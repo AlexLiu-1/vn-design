@@ -20,7 +20,7 @@ const pack = {
 function recipe(blocks: Record<string, unknown>[], extra: Partial<BuildRecipe> = {}): BuildRecipe {
   return {
     name: "demo",
-    params: { rows: 3, cols: 3, duration_sec: 12, intro_sec: 1 },
+    params: { rows: 3, cols: 3, duration_sec: 12, intro_sec: 1, title_y: 0.45, title_size: 48 },
     stages: { rough: { requires: ["image"], record: ["items.grid"], blocks: blocks as never } },
     ...extra,
   };

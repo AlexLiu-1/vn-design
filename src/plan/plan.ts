@@ -18,7 +18,7 @@ import type { Stage } from "../sequence/types.js";
 const MEDIA_CHECKS = ["aspect", "minPixels", "minSec", "maxSec"];
 /** Stages of a normal production, in order (replace is only for swapping media later). */
 const PRODUCTION_STAGES: Stage[] = ["setup", "rough", "style", "export"];
-/** detect_beats plus a second analyze_music when VN has no beats for the music yet. */
+/** detect_beats plus following its job with get_job, when VN has no beats for the music yet. */
 const CONDITIONAL_BEAT_STEPS = 2;
 const CAPABILITY_WARNING =
   "VN capability check skipped: no capability list for this VN version is bundled; run doctor and compare with get_workspace.";

@@ -86,8 +86,9 @@ When the user says to go on:
 - `image`: `{ path, width, height }` of the main photo, from `inspect_media`.
 - `music.beatsSec` and `music.beatSource` from the `analyze_music` result:
   - It has beats: record them, `beatSource: "vn"`.
-  - No beats, VN library music: run `detect_beats` (free, nothing uploaded),
-    then `analyze_music` again; record the beats, `beatSource: "vn-auto"`.
+  - No beats, VN library music: run `detect_beats` (free, nothing uploaded).
+    It runs as a job: follow it with `get_job`, then record `beatsSec` from the
+    finished result, `beatSource: "vn-auto"`. Do not call `analyze_music` again.
   - No beats, the user's own music: ask before `detect_beats` (it uploads the
     music). If they agree, as above. If they decline or there are still no beats,
     record `beatSource: "interval"` (cells then appear at a fixed interval).

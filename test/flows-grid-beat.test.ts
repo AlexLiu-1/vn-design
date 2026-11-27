@@ -53,6 +53,8 @@ describe("grid-beat setup", () => {
       "revision",
     ]);
     expect(seq.notes[0]).toMatch(/^If analyze_music returns no beats, run detect_beats/);
+    expect(seq.notes[0]).toContain("follow the job with get_job and record its beatsSec");
+    expect(seq.notes[0]).not.toContain("analyze_music again");
   });
 
   it("uses user music path and marks detect_beats upload in notes when no library preset", async () => {
@@ -161,6 +163,9 @@ describe("grid-beat style", () => {
       atSec: 0,
       durationSec: 1,
       color: "#FFCC00",
+      y: 0.45,
+      fontSize: 48,
+      alignment: "center",
     });
     expect(seq.steps[10]?.checkpoint).toBe("styled");
   });

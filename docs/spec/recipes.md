@@ -65,8 +65,8 @@ and lists in block arguments hold at most 1000 items.
 
 **Output blocks** add VN calls to the stage's sequence; `as` is the name the
 agent stores the new item ids under. Names are lowercase (`grid`, `title`),
-unique within a stage, and never `project`. Media paths (`music.own_path`,
-`overlay_cells.path`, `replace_cells.path`) must be `$input` references: a pack
+unique within a stage, and never `project`. Media paths (`media_clips.paths`,
+`music.own_path`, `overlay_cells.path`, `replace_cells.path`) must be `$input` references: a pack
 cannot point at files itself. Durations are at least 0.05 s, the shortest item VN
 accepts.
 
@@ -74,10 +74,11 @@ accepts.
 |---|---|---|
 | `create_project` | `title` (defaults to the pack name), `aspect` | `create_project` |
 | `color_clip` | `color` (VN color name or `#RRGGBB`), `duration` | `add_clips` with a color block |
+| `media_clips` | `paths` (a list input), `duration`, `trim_start`, `trim_end`, `scale` (`fill`, `fit`) | `add_clips` with the user's videos and pictures, 30 files per call at most; `duration` is a picture's length (or a video's first seconds), a trim is for one file and not with `duration`; `duration` applies to every file in the block (a video keeps only its first seconds), so give photos and videos separate blocks |
 | `music` | `library_id`, `own_path`, `duration` | `add_audio` (the user's own music wins over the library track) and `analyze_music` |
 | `overlay_cells` | `path`, `cells`, `order`, `times`, `end`, `fit` | `add_overlay`, 30 overlays per call at most |
 | `animate_items` | `ref`, `count`, `animation` (or `null` to skip), `duration` | one `set_animation` per item |
-| `title_text` | `content`, `at`, `duration` (0 skips), `font`, `color` | `add_text` |
+| `title_text` | `content`, `at`, `duration` (0 skips), `font`, `color`, `x`, `y` (0-1, the box's place in the picture), `font_size` (1-400), `alignment`, `stroke_color`, `stroke_width` (needs `stroke_color`) | `add_text`; without `y` and `font_size` VN shows small text at the bottom |
 | `preview` | `times`, `checkpoint` (`rough_cut`, `styled`, `pre_export`) | `preview_frames` at 480 px |
 | `export_video` | `resolution` (720 or 1080) | `export_project` |
 | `replace_cells` | `ref`, `path`, `cells`, `order` | `replace_media` and a new crop (`update_overlay`) per cell |

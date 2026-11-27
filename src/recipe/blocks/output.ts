@@ -7,6 +7,8 @@ import { VN_ASPECT_RATIOS, VN_COLORS } from "../vn.js";
 
 /** add_overlay takes at most this many overlays per call. */
 const MAX_OVERLAYS_PER_CALL = 30;
+/** add_clips takes at most this many files per call. */
+const MAX_CLIPS_PER_CALL = 30;
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
 /** Shortest item VN accepts (durationSec in add_clips, add_overlay, add_text). */
 const MIN_DURATION = 0.05;
@@ -48,6 +50,54 @@ export const colorClipBlock: BlockSpec = {
   },
 };
 
+/** The user's videos and pictures on the main track, in order (VN copies the files into the project). */
+export const mediaClipsBlock: BlockSpec = {
+  name: "media_clips",
+  kind: "output",
+  needsAs: true,
+  args: {
+    paths: { type: "string[]", required: true, fromInput: true },
+    duration: { type: "number", min: MIN_DURATION },
+    trim_start: { type: "number", min: 0 },
+    trim_end: { type: "number", positive: true },
+    scale: { type: "string", enum: ["fill", "fit"] },
+  },
+  run(a, ctx) {
+    const paths = a.paths as string[];
+    if (paths.length === 0) throw new UsageError(`${ctx.where} media_clips.paths: needs at least one file`);
+    const { duration, trim_start: from, trim_end: to } = a as Record<string, number | undefined>;
+    const trimmed = from !== undefined || to !== undefined;
+    if (duration !== undefined && trimmed) {
+      throw new UsageError(`${ctx.where} media_clips: use duration or trim_start/trim_end, not both`);
+    }
+    if (trimmed && paths.length > 1) {
+      throw new UsageError(
+        `${ctx.where} media_clips.${from !== undefined ? "trim_start" : "trim_end"}: only for one file`,
+      );
+    }
+    if (to !== undefined && to <= (from ?? 0)) {
+      throw new UsageError(`${ctx.where} media_clips.trim_end: must be after trim_start`);
+    }
+    const clips = paths.map((path) => ({
+      path,
+      ...(duration !== undefined ? { durationSec: duration } : {}),
+      ...(from !== undefined ? { trimStartSec: from } : {}),
+      ...(to !== undefined ? { trimEndSec: to } : {}),
+    }));
+    for (let i = 0; i < clips.length; i += MAX_CLIPS_PER_CALL) {
+      ctx.steps.add(
+        "add_clips",
+        {
+          projectId: PROJECT,
+          clips: clips.slice(i, i + MAX_CLIPS_PER_CALL),
+          ...(a.scale ? { scaleMode: a.scale } : {}),
+        },
+        { saveAs: ctx.as ?? null, rebase: "bound" },
+      );
+    }
+  },
+};
+
 /** The user's own music, or else the pack's VN library track; then read its beats. */
 export const musicBlock: BlockSpec = {
   name: "music",
@@ -75,8 +125,8 @@ export const musicBlock: BlockSpec = {
     ctx.steps.add("analyze_music", { projectId: PROJECT, itemId: item(as, 0) });
     ctx.notes.push(
       own
-        ? "If analyze_music returns no beats: detect_beats uploads the user's music to VN's server, so ask first; if they decline, record music.beatSource as interval."
-        : "If analyze_music returns no beats, run detect_beats (free; VN identifies library music by id and uploads nothing), then analyze_music again.",
+        ? "If analyze_music returns no beats: detect_beats uploads the user's music to VN's server, so ask first; if they agree, follow the job with get_job and record its beatsSec (no second analyze_music); if they decline, record music.beatSource as interval."
+        : "If analyze_music returns no beats, run detect_beats (free; VN identifies library music by id and uploads nothing), follow the job with get_job and record its beatsSec (no second analyze_music).",
     );
   },
 };
@@ -170,8 +220,18 @@ export const titleTextBlock: BlockSpec = {
     duration: { type: "number", required: true },
     font: { type: "string", nullable: true },
     color: { type: "string", nullable: true },
+    // Where the text box sits (fractions of the picture), its size and look. VN's defaults put a title small at the bottom.
+    x: { type: "number", min: 0, max: 1 },
+    y: { type: "number", min: 0, max: 1 },
+    font_size: { type: "number", min: 1, max: 400 },
+    alignment: { type: "string", enum: ["left", "center", "right"] },
+    stroke_color: { type: "string" },
+    stroke_width: { type: "number", min: 0, max: 20 },
   },
   run(a, ctx) {
+    if (a.stroke_width !== undefined && !a.stroke_color) {
+      throw new UsageError(`${ctx.where} title_text.stroke_width: needs stroke_color`);
+    }
     const duration = a.duration as number;
     if (duration < 0 || (duration > 0 && duration < MIN_DURATION)) {
       throw new UsageError(`${ctx.where} title_text.duration: must be 0 (no title) or at least ${MIN_DURATION}`);
@@ -190,6 +250,12 @@ export const titleTextBlock: BlockSpec = {
         durationSec: a.duration,
         ...(a.font ? { font: a.font } : {}),
         ...(a.color ? { color: a.color } : {}),
+        ...(a.x !== undefined ? { x: a.x } : {}),
+        ...(a.y !== undefined ? { y: a.y } : {}),
+        ...(a.font_size !== undefined ? { fontSize: a.font_size } : {}),
+        ...(a.alignment ? { alignment: a.alignment } : {}),
+        ...(a.stroke_color ? { strokeColor: a.stroke_color } : {}),
+        ...(a.stroke_width !== undefined ? { strokeWidth: a.stroke_width } : {}),
       },
       { saveAs: ctx.as ?? null },
     );
@@ -261,6 +327,7 @@ export const replaceCellsBlock: BlockSpec = {
 export const OUTPUT_BLOCKS: BlockSpec[] = [
   createProjectBlock,
   colorClipBlock,
+  mediaClipsBlock,
   musicBlock,
   overlayCellsBlock,
   animateItemsBlock,

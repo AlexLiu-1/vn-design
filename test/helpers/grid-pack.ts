@@ -12,6 +12,8 @@ export const gridParams = {
   aspect: "9:16",
   duration_sec: 12,
   intro_sec: 1,
+  title_y: 0.45,
+  title_size: 48,
   min_gap_sec: 0.4,
   fallback_interval_sec: 0.5,
   background: "black",
