@@ -1,0 +1,70 @@
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { readJson } from "../pack/files.js";
+import { isMediaInput, type LoadedPack } from "../pack/load.js";
+import { isObject } from "../pack/types.js";
+import type { Facts, Sequence, Stage } from "../sequence/types.js";
+import { buildSequence } from "./index.js";
+
+/** Stages a sample pack keeps snapshots for. */
+export const SNAPSHOT_STAGES: Stage[] = ["setup", "rough", "style", "export"];
+/** Media inputs in snapshots are written under this placeholder instead of a machine-specific absolute path. */
+export const PACK_PLACEHOLDER = "<pack>";
+
+const exampleFile = (pack: LoadedPack, name: string) => path.join(pack.dir, "example", name);
+const serialize = (seq: Sequence) => `${JSON.stringify(seq, null, 2)}\n`;
+
+async function exampleInputs(pack: LoadedPack): Promise<Record<string, string>> {
+  const raw = await readJson(exampleFile(pack, "inputs.json"));
+  const media = new Set(pack.inputs.filter(isMediaInput).map((i) => i.id));
+  const inputs: Record<string, string> = {};
+  for (const [k, v] of Object.entries(isObject(raw) ? raw : {})) {
+    if (typeof v === "string") inputs[k] = media.has(k) ? `${PACK_PLACEHOLDER}/example/${v}` : v;
+  }
+  return inputs;
+}
+
+async function exampleSequence(pack: LoadedPack, inputs: Record<string, string>, stage: Stage): Promise<Sequence> {
+  const facts = await readJson(exampleFile(pack, `facts.${stage}.json`));
+  return buildSequence({ pack, inputs, facts: (isObject(facts) ? facts : {}) as Facts, stage });
+}
+
+/** The sequences `build` generates for the pack's example inputs and example facts, one per snapshot stage. */
+export async function exampleSequences(pack: LoadedPack): Promise<Partial<Record<Stage, Sequence>>> {
+  const inputs = await exampleInputs(pack);
+  const out: Partial<Record<Stage, Sequence>> = {};
+  for (const stage of SNAPSHOT_STAGES) out[stage] = await exampleSequence(pack, inputs, stage);
+  return out;
+}
+
+/** Snapshots that are missing, cannot be generated from the example files, or no longer match what `build` generates. */
+export async function snapshotProblems(pack: LoadedPack): Promise<string[]> {
+  const problems: string[] = [];
+  const inputs = await exampleInputs(pack);
+  for (const stage of SNAPSHOT_STAGES) {
+    const rel = `example/sequence.${stage}.json`;
+    let seq: Sequence;
+    try {
+      seq = await exampleSequence(pack, inputs, stage);
+    } catch (e) {
+      problems.push(`${rel} cannot be generated: ${e instanceof Error ? e.message : String(e)}`);
+      continue;
+    }
+    const current = await readFile(exampleFile(pack, `sequence.${stage}.json`), "utf8").catch(() => undefined);
+    if (current === undefined) problems.push(`${rel} is missing`);
+    else if (current.replace(/\r\n/g, "\n") !== serialize(seq))
+      problems.push(`${rel} differs from what build generates`);
+  }
+  return problems;
+}
+
+/** Regenerate the example sequence snapshots of a pack. */
+export async function writeSnapshots(pack: LoadedPack): Promise<string[]> {
+  const written: string[] = [];
+  for (const [stage, seq] of Object.entries(await exampleSequences(pack))) {
+    const file = exampleFile(pack, `sequence.${stage}.json`);
+    await writeFile(file, serialize(seq));
+    written.push(file);
+  }
+  return written;
+}

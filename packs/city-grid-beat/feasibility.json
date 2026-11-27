@@ -1,0 +1,49 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "3x3 grid from one photo",
+      "status": "supported",
+      "vn": { "tool": "add_overlay", "args": "nine overlays, each with frame and crop" },
+      "alternative": "",
+      "ref": "",
+      "deviation": ""
+    },
+    {
+      "id": "E2",
+      "name": "cells on the beat",
+      "status": "supported",
+      "vn": { "tool": "analyze_music", "args": "beatsSec; detect_beats when VN has none" },
+      "alternative": "fixed 0.5 s interval",
+      "ref": "",
+      "deviation": ""
+    },
+    {
+      "id": "E3",
+      "name": "cell entrance animation",
+      "status": "untested",
+      "vn": { "tool": "set_animation", "args": "in: cell_in preset" },
+      "alternative": "no animation: cells simply appear",
+      "ref": "",
+      "deviation": ""
+    },
+    {
+      "id": "E4",
+      "name": "title before the grid",
+      "status": "supported",
+      "vn": { "tool": "add_text", "args": "default text style, accent color" },
+      "alternative": "",
+      "ref": "",
+      "deviation": ""
+    },
+    {
+      "id": "E5",
+      "name": "replace the photo in all cells at once",
+      "status": "approximate",
+      "vn": { "tool": "replace_media", "args": "once per cell, then update_overlay with the new crop" },
+      "alternative": "nine replacements",
+      "ref": "",
+      "deviation": "VN has no one-shot replacement of media shared by several items"
+    }
+  ]
+}

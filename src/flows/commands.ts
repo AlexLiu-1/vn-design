@@ -1,0 +1,91 @@
+import { writeFile } from "node:fs/promises";
+import path from "node:path";
+import { parseCommandArgs } from "../cli/args.js";
+import { UsageError } from "../cli/errors.js";
+import type { Io } from "../cli/io.js";
+import { type Command, registerCommand } from "../cli/main.js";
+import { isDir, readJson } from "../pack/files.js";
+import { isMediaInput, type LoadedPack, loadPack } from "../pack/load.js";
+import { isObject } from "../pack/types.js";
+import { validateFacts } from "../sequence/facts.js";
+import { type Facts, type Sequence, STAGES, type Stage } from "../sequence/types.js";
+import { buildSequence } from "./index.js";
+import { snapshotProblems, writeSnapshots } from "./snapshot.js";
+
+/** Read inputs.json; media inputs given as relative paths are resolved against the file's folder (VN needs absolute paths). */
+export async function readInputs(file: string, pack: LoadedPack): Promise<Record<string, string>> {
+  const raw = await readJson(file);
+  if (!isObject(raw)) throw new UsageError(`inputs file must contain a JSON object: ${file}`);
+  const media = new Set(pack.inputs.filter(isMediaInput).map((i) => i.id));
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (typeof v !== "string") continue;
+    out[k] = media.has(k) ? path.resolve(path.dirname(file), v) : v;
+  }
+  return out;
+}
+
+export async function readFacts(file: string | undefined): Promise<Facts> {
+  if (!file) return {};
+  const raw = await readJson(file);
+  if (raw === undefined) throw new UsageError(`facts file is missing or not valid JSON: ${file}`);
+  return validateFacts(raw);
+}
+
+export async function packAt(arg: string, io: Io): Promise<LoadedPack> {
+  const dir = path.resolve(io.cwd, arg);
+  if (!(await isDir(dir))) throw new UsageError(`not a folder: ${dir}`);
+  return loadPack(dir);
+}
+
+function sequenceText(seq: Sequence): string {
+  const lines = [`stage ${seq.stage} (${seq.steps.length} steps)`];
+  for (const s of seq.steps) {
+    const flags = [
+      s.saveAs ? `-> ${s.saveAs}` : "",
+      s.checkpoint ? `[stop: ${s.checkpoint}]` : "",
+      s.quote ? "[quote]" : "",
+    ];
+    lines.push(`${s.id} ${s.tool} ${flags.filter(Boolean).join(" ")}`.trimEnd());
+  }
+  for (const n of seq.notes) lines.push(`note: ${n}`);
+  if (seq.needsFacts.length) lines.push(`record facts: ${seq.needsFacts.join(", ")}`);
+  return lines.join("\n");
+}
+
+const build: Command = async (args, io) => {
+  const { values, positionals } = parseCommandArgs(
+    args,
+    { stage: { type: "string" }, inputs: { type: "string" }, facts: { type: "string" }, out: { type: "string" } },
+    1,
+  );
+  const stage = values.stage as Stage | undefined;
+  if (!stage || !(STAGES as readonly string[]).includes(stage)) {
+    throw new UsageError(`--stage must be one of ${STAGES.join(", ")}`);
+  }
+  if (typeof values.inputs !== "string") throw new UsageError("--inputs <file> is required");
+  const pack = await packAt(positionals[0] as string, io);
+  const inputs = await readInputs(path.resolve(io.cwd, values.inputs), pack);
+  const facts = await readFacts(typeof values.facts === "string" ? path.resolve(io.cwd, values.facts) : undefined);
+  const seq = buildSequence({ pack, inputs, facts, stage });
+  if (typeof values.out !== "string") return { exit: 0, result: seq, text: sequenceText(seq) };
+  const out = path.resolve(io.cwd, values.out);
+  await writeFile(out, `${JSON.stringify(seq, null, 2)}\n`);
+  const summary = { out, stage, steps: seq.steps.length, needsFacts: seq.needsFacts, notes: seq.notes };
+  return { exit: 0, result: summary, text: `wrote ${out}\n${sequenceText(seq)}` };
+};
+
+/** Maintainer command: check or rewrite a sample pack's example sequence snapshots. */
+const devSequences: Command = async (args, io) => {
+  const { values, positionals } = parseCommandArgs(args, { write: { type: "boolean", default: false } }, 1);
+  const pack = await packAt(positionals[0] as string, io);
+  if (values.write === true) {
+    const written = await writeSnapshots(pack);
+    return { exit: 0, result: { written }, text: written.map((f) => `wrote ${f}`).join("\n") };
+  }
+  const problems = await snapshotProblems(pack);
+  return { exit: problems.length ? 1 : 0, result: { problems }, text: problems.join("\n") || "OK" };
+};
+
+registerCommand("build", build);
+registerCommand("dev sequences", devSequences);

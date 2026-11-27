@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import "../src/commands.js";
 import { main } from "../src/cli/main.js";
 import { runGuard } from "../src/guard/index.js";
+import { makeGridPack } from "./helpers/grid-pack.js";
 import { memoryIo } from "./helpers/io.js";
 import { makePack } from "./helpers/pack.js";
 
@@ -52,6 +53,27 @@ describe("runGuard", () => {
     await import("node:fs/promises").then((fs) => fs.cp(pack, dest, { recursive: true }));
     const r = await runGuard(root, memoryIo());
     expect(r.findings).toContainEqual(expect.objectContaining({ rule: "pack.public.local_json", file: "packs/demo" }));
+  });
+
+  it("flags sample packs whose sequence snapshots are missing or stale", async () => {
+    const root = await repo({});
+    const pack = await makeGridPack();
+    const dest = path.join(root, "packs", "grid");
+    await mkdir(path.dirname(dest), { recursive: true });
+    await cp(pack, dest, { recursive: true });
+    const r = await runGuard(root, memoryIo());
+    expect(r.findings).toContainEqual({
+      rule: "pack.sequence_snapshot",
+      file: "packs/grid",
+      message: "example/sequence.setup.json is missing",
+    });
+  });
+
+  it("checks skill frontmatter", async () => {
+    const r = await runGuard(await repo({ "skills/demo/SKILL.md": "# no frontmatter\n" }), memoryIo());
+    expect(r.findings).toEqual([
+      { rule: "skill.frontmatter", file: "skills/demo/SKILL.md", message: "SKILL.md has no frontmatter block" },
+    ]);
   });
 
   it("scans every text file, not only known suffixes", async () => {

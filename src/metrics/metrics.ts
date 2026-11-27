@@ -1,0 +1,112 @@
+import { appendFile, mkdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { UsageError } from "../cli/errors.js";
+import { isObject } from "../pack/types.js";
+
+/** One production run, appended as a JSON line. */
+export interface MetricRecord {
+  time: string;
+  pack: string;
+  packVersion: string;
+  kind: string;
+  platform: string;
+  vnVersion: string;
+  /** VN MCP calls the agent made. */
+  steps: number;
+  tokens: number | null;
+  minutes: number;
+  /** Credits spent on this computer and in the cloud, as VN reported them. */
+  creditsLocal: number;
+  creditsCloud: number;
+  /** Stops at checkpoints plus times the user stepped in. */
+  interventions: number;
+  cawcut: boolean;
+  status: "done" | "partial" | "abandoned";
+  checklist: { passed: string[]; failed: string[] };
+  /** false for the comparison runs made without vn-design. */
+  withVnDesign: boolean;
+}
+
+export interface GroupSummary {
+  runs: number;
+  avgSteps: number;
+  creditsLocal: number;
+  creditsCloud: number;
+  avgInterventions: number;
+  /** Share of runs that finished with no failed acceptance item. */
+  firstTimeUsable: number;
+}
+
+const NUMBERS = ["steps", "minutes", "creditsLocal", "creditsCloud", "interventions"] as const;
+const STRINGS = ["time", "pack", "packVersion", "kind", "platform", "vnVersion"] as const;
+
+function validate(r: unknown): MetricRecord {
+  if (!isObject(r)) throw new UsageError("a metric record must be a JSON object");
+  for (const k of STRINGS)
+    if (typeof r[k] !== "string" || r[k] === "") throw new UsageError(`${k} must be a non-empty string`);
+  for (const k of NUMBERS) {
+    if (typeof r[k] !== "number" || (r[k] as number) < 0) throw new UsageError(`${k} must be a non-negative number`);
+  }
+  if (r.tokens !== null && !(typeof r.tokens === "number" && r.tokens >= 0))
+    throw new UsageError("tokens must be a number or null");
+  if (typeof r.cawcut !== "boolean" || typeof r.withVnDesign !== "boolean") {
+    throw new UsageError("cawcut and withVnDesign must be true or false");
+  }
+  if (!["done", "partial", "abandoned"].includes(String(r.status)))
+    throw new UsageError("status must be done, partial or abandoned");
+  const c = r.checklist;
+  if (!isObject(c) || !Array.isArray(c.passed) || !Array.isArray(c.failed)) {
+    throw new UsageError("checklist must have passed and failed lists");
+  }
+  return r as unknown as MetricRecord;
+}
+
+/** Validate a record and append it to the metrics file. */
+export async function addMetric(file: string, record: unknown): Promise<void> {
+  const r = validate(record);
+  await mkdir(path.dirname(file), { recursive: true });
+  await appendFile(file, `${JSON.stringify(r)}\n`);
+}
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+function group(runs: MetricRecord[]): GroupSummary | null {
+  if (!runs.length) return null;
+  const sum = (f: (r: MetricRecord) => number) => runs.reduce((n, r) => n + f(r), 0);
+  return {
+    runs: runs.length,
+    avgSteps: round2(sum((r) => r.steps) / runs.length),
+    creditsLocal: sum((r) => r.creditsLocal),
+    creditsCloud: sum((r) => r.creditsCloud),
+    avgInterventions: round2(sum((r) => r.interventions) / runs.length),
+    firstTimeUsable: round2(
+      runs.filter((r) => r.status === "done" && r.checklist.failed.length === 0).length / runs.length,
+    ),
+  };
+}
+
+/** Totals for runs with and without vn-design, optionally since a date; corrupt lines are counted and skipped. */
+export async function summarize(
+  file: string,
+  since?: string,
+): Promise<{ groups: { withVnDesign: GroupSummary | null; withoutVnDesign: GroupSummary | null }; badLines: number }> {
+  const text = await readFile(file, "utf8").catch(() => "");
+  const runs: MetricRecord[] = [];
+  let badLines = 0;
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      runs.push(validate(JSON.parse(line)));
+    } catch {
+      badLines++;
+    }
+  }
+  const kept = since ? runs.filter((r) => r.time >= since) : runs;
+  return {
+    groups: {
+      withVnDesign: group(kept.filter((r) => r.withVnDesign)),
+      withoutVnDesign: group(kept.filter((r) => !r.withVnDesign)),
+    },
+    badLines,
+  };
+}

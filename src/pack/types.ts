@@ -48,6 +48,7 @@ export type RuleId =
   | "verification.invalid"
   | "public.asset_origin"
   | "public.asset_unlisted"
+  | "build.invalid"
   | "public.reference_only"
   | "public.manifest_private_ids"
   | "public.asset_private_id"

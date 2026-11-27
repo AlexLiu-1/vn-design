@@ -1,0 +1,162 @@
+import { isRefArg, type RefArg, type Sequence, type Stage, type Step } from "./types.js";
+
+/** VN MCP tools a vn-design sequence may use. */
+export const SUPPORTED_TOOLS = new Set([
+  "create_project",
+  "add_clips",
+  "add_audio",
+  "analyze_music",
+  "detect_beats",
+  "set_beats",
+  "add_overlay",
+  "update_overlay",
+  "set_animation",
+  "add_text",
+  "update_text",
+  "set_transition",
+  "set_crop",
+  "set_aspect_ratio",
+  "trim_clip",
+  "remove_items",
+  "replace_media",
+  "import_srt",
+  "generate_captions_in_project",
+  "generate_tts",
+  "preview_frames",
+  "export_project",
+  "get_project",
+  "get_items",
+  "get_project_changes",
+  "inspect_media",
+]);
+
+/** Tools that burn content into media instead of keeping it as project parameters. */
+export const BURN_TOOLS = new Set(["generate_captions", "burn_srt_captions", "concat_videos"]);
+
+/** Tools for which VN quotes credits before running (they take maxCredits). */
+export const CREDIT_TOOLS = new Set([
+  "transcribe_media",
+  "generate_captions",
+  "set_transition",
+  "set_cutout_image",
+  "generate_captions_in_project",
+  "generate_tts",
+  "change_voice",
+  "set_text_voice",
+]);
+
+/** Supported tools that take expectedRevision; the others reject it (additionalProperties false). */
+export const REVISION_TOOLS = new Set([
+  "add_clips",
+  "add_audio",
+  "add_overlay",
+  "update_overlay",
+  "set_animation",
+  "add_text",
+  "update_text",
+  "set_transition",
+  "set_crop",
+  "set_aspect_ratio",
+  "trim_clip",
+  "remove_items",
+  "replace_media",
+  "import_srt",
+  "generate_captions_in_project",
+  "generate_tts",
+]);
+
+export const PREVIEW_MAX_SIZE = 480;
+const MAX_OVERLAYS_PER_CALL = 30;
+const STAGE_END_CHECKPOINT: Partial<Record<Stage, string>> = { rough: "rough_cut", style: "styled" };
+
+export interface Violation {
+  rule: string;
+  stepId: string;
+  message: string;
+}
+
+function refsIn(value: unknown, out: RefArg[] = []): RefArg[] {
+  if (isRefArg(value)) out.push(value);
+  else if (Array.isArray(value)) for (const v of value) refsIn(v, out);
+  else if (typeof value === "object" && value !== null) for (const v of Object.values(value)) refsIn(v, out);
+  return out;
+}
+
+const sameRef = (a: unknown, b: RefArg) => isRefArg(a) && a.$ref === b.$ref && (a.index ?? 0) === (b.index ?? 0);
+const hasCrop = (s: Step) => s.args.crop !== undefined || s.tool === "set_crop";
+
+/**
+ * Rules every generated sequence must satisfy: refs resolve, edits stay parametric, crops survive replacements,
+ * credits and uploads are flagged, previews are small, and every stage stops at its checkpoint.
+ */
+export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Violation[] {
+  const out: Violation[] = [];
+  const origin = new Map<string, string>(opts.knownItems.map((k) => [k, "known"]));
+  let tts = 0;
+
+  seq.steps.forEach((s, i) => {
+    const v = (rule: string, message: string) => out.push({ rule, stepId: s.id, message });
+    const later = seq.steps.slice(i + 1);
+    const seen = new Set<string>();
+    for (const r of [...refsIn(s.args), ...s.targets]) {
+      if (!origin.has(r.$ref) && !seen.has(r.$ref))
+        v("seq.ref_undefined", `$ref ${r.$ref} is not defined before ${s.id}`);
+      seen.add(r.$ref);
+    }
+    const target = isRefArg(s.args.itemId) ? s.args.itemId : undefined;
+    const targetOrigin = target ? origin.get(target.$ref) : undefined;
+
+    if (BURN_TOOLS.has(s.tool)) v("seq.burn_tool", `${s.tool} burns content into media; keep it as project parameters`);
+    else if (!SUPPORTED_TOOLS.has(s.tool)) v("seq.unknown_tool", `${s.tool} is not a VN tool vn-design supports`);
+
+    if (s.tool === "set_crop" && targetOrigin === "add_overlay") {
+      v("seq.overlay_set_crop", "crop overlays with update_overlay frame and crop, not set_crop");
+    }
+    if (s.tool === "replace_media" && target && !later.some((l) => hasCrop(l) && sameRef(l.args.itemId, target))) {
+      v("seq.replace_without_crop", "replace_media must be followed by a crop for the new picture");
+    }
+    if (
+      s.tool === "set_aspect_ratio" &&
+      seq.steps.slice(0, i).some((p) => p.tool === "add_clips" || p.tool === "add_overlay") &&
+      !later.some(hasCrop)
+    ) {
+      v("seq.aspect_without_crop_reset", "set_aspect_ratio clears crops; reset them afterwards");
+    }
+    if (s.tool === "add_text" && (s.args.type === "caption" || s.args.type === "subtitle")) {
+      v("seq.caption_text", "captions go through import_srt or generate_captions_in_project");
+    } else if (s.tool === "add_text" && s.args.type !== undefined) {
+      v("seq.text_type", "add_text types other than the default are not available in this VN build; leave type out");
+    }
+    if (REVISION_TOOLS.has(s.tool) !== s.revision) {
+      v("seq.revision_flag", `revision must be ${REVISION_TOOLS.has(s.tool)} for ${s.tool}`);
+    }
+    if (s.tool === "set_animation" && targetOrigin === "add_clips") {
+      v("seq.main_clip_animation", "main-track clips have no animations in VN");
+    }
+    if (s.tool === "generate_tts" && ++tts > 1)
+      v("seq.tts_twice", "a project keeps one narration: one generate_tts at most");
+    if (CREDIT_TOOLS.has(s.tool) !== s.quote)
+      v("seq.quote_flag", `quote must be ${CREDIT_TOOLS.has(s.tool)} for ${s.tool}`);
+    if (s.tool === "preview_frames" && s.args.maxSize !== PREVIEW_MAX_SIZE) {
+      v("seq.preview_size", `preview_frames needs maxSize ${PREVIEW_MAX_SIZE}`);
+    }
+    if (s.tool === "add_overlay" && Array.isArray(s.args.overlays) && s.args.overlays.length > MAX_OVERLAYS_PER_CALL) {
+      v("seq.overlay_batch", `add_overlay takes at most ${MAX_OVERLAYS_PER_CALL} overlays`);
+    }
+    if (s.tool === "export_project" && seq.steps[i - 1]?.checkpoint !== "pre_export") {
+      v("seq.checkpoint_missing", "the step before export_project must be the pre_export checkpoint");
+    }
+    if (s.saveAs) origin.set(s.saveAs, s.tool);
+  });
+
+  const end = STAGE_END_CHECKPOINT[seq.stage];
+  const last = seq.steps[seq.steps.length - 1];
+  if (end && last && last.checkpoint !== end) {
+    out.push({
+      rule: "seq.checkpoint_missing",
+      stepId: last.id,
+      message: `stage ${seq.stage} must end at checkpoint ${end}`,
+    });
+  }
+  return out;
+}

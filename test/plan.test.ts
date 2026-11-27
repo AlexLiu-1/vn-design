@@ -1,0 +1,99 @@
+import { writeFile } from "node:fs/promises";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import "../src/commands.js";
+import { main } from "../src/cli/main.js";
+import { loadPack } from "../src/pack/load.js";
+import { planProduction } from "../src/plan/plan.js";
+import { gridInputs, makeGridPack, presets } from "./helpers/grid-pack.js";
+import { memoryIo } from "./helpers/io.js";
+
+async function withImage(opts: Parameters<typeof makeGridPack>[0] = {}) {
+  const dir = await makeGridPack(opts);
+  const image = path.join(path.dirname(dir), "city.png");
+  await writeFile(image, "png");
+  return { pack: await loadPack(dir), dir, image };
+}
+
+describe("planProduction", () => {
+  it("counts steps per stage", async () => {
+    const { pack, image } = await withImage();
+    const plan = await planProduction({ pack, inputs: { main_image: image, title: "Night city" } });
+    expect(plan.stages.map((s) => [s.stage, s.steps])).toEqual([
+      ["setup", 4],
+      ["rough", 2],
+      ["style", 11],
+      ["export", 2],
+    ]);
+    expect(plan.totalSteps).toEqual({ min: 19, max: 21 });
+    expect(plan.checkpoints).toEqual(["rough_cut", "styled", "pre_export"]);
+    expect(plan.projectsToCreate).toBe(1);
+    expect(plan.quoteSteps).toEqual([]);
+    expect(plan.uploadSteps).toEqual([]);
+    expect(plan.ok).toBe(true);
+  });
+
+  it("flags missing input", async () => {
+    const { pack } = await withImage();
+    const plan = await planProduction({ pack, inputs: { title: "Night city" } });
+    expect(plan.inputProblems).toEqual(["main_image: required"]);
+    expect(plan.ok).toBe(false);
+  });
+
+  it("flags a missing file and too long title", async () => {
+    const { pack } = await withImage();
+    const plan = await planProduction({
+      pack,
+      inputs: { main_image: path.resolve("/fixture/none.png"), title: "x".repeat(21) },
+    });
+    expect(plan.inputProblems).toEqual([
+      `main_image: file not found: ${path.resolve("/fixture/none.png")}`,
+      "title: 21 characters, at most 20",
+    ]);
+  });
+
+  it("lists media checks for the agent", async () => {
+    const inputs = gridInputs.map((i) =>
+      i.id === "main_image" ? { ...i, constraints: { aspect: "9:16", minPixels: 1080, formats: ["png", "jpg"] } } : i,
+    );
+    const { pack, image } = await withImage({ inputs });
+    const plan = await planProduction({ pack, inputs: { main_image: image, title: "t" } });
+    expect(plan.agentChecks).toEqual([
+      "main_image: run inspect_media and check aspect 9:16, minPixels 1080, rotation 0 (a turned phone photo cannot be cropped: ask for an upright copy)",
+    ]);
+    const bad = await planProduction({ pack, inputs: { main_image: image.replace(".png", ".gif"), title: "t" } });
+    expect(bad.inputProblems).toContain("main_image: format gif is not one of png, jpg");
+  });
+
+  it("own music means detect_beats may upload it", async () => {
+    const { pack, image } = await withImage({ presets: presets({ music: null }) });
+    const song = path.join(path.dirname(image), "song.mp3");
+    await writeFile(song, "mp3");
+    const plan = await planProduction({ pack, inputs: { main_image: image, title: "t", music: song } });
+    expect(plan.uploadSteps).toEqual([
+      "setup: detect_beats uploads the user's music (only if VN has no beats for it; ask first)",
+    ]);
+  });
+
+  it("warns that capability check is skipped", async () => {
+    const { pack, image } = await withImage();
+    const plan = await planProduction({ pack, inputs: { main_image: image, title: "t" } });
+    expect(plan.warnings).toEqual([
+      "VN capability check skipped: no capability list for this VN version is bundled; run doctor and compare with get_workspace.",
+    ]);
+  });
+});
+
+describe("plan command", () => {
+  it("exits 1 when inputs have problems and 0 otherwise", async () => {
+    const { dir, image } = await withImage();
+    const ok = path.join(path.dirname(dir), "ok.json");
+    await writeFile(ok, JSON.stringify({ main_image: path.basename(image), title: "Night city" }));
+    expect(await main(["plan", dir, "--inputs", ok], memoryIo())).toBe(0);
+    const bad = path.join(path.dirname(dir), "bad.json");
+    await writeFile(bad, JSON.stringify({ title: "Night city" }));
+    const io = memoryIo();
+    expect(await main(["plan", dir, "--inputs", bad, "--format", "text"], io)).toBe(1);
+    expect(io.out.join("")).toContain("input problems:\n- main_image: required");
+  });
+});

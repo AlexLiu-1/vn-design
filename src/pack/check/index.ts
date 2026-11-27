@@ -3,6 +3,7 @@ import { emptyTopFolders, listFiles } from "../files.js";
 import { readManifest, specVersion } from "../manifest.js";
 import { type CheckResult, isObject, type Json, SPEC_VERSION } from "../types.js";
 import { checkAssets, checkDocs, checkGeneration, generationPaths } from "./base.js";
+import { checkBuild } from "./build.js";
 import { checkAssetOrigin, checkDataFiles, checkUnlistedFiles } from "./data.js";
 import { checkPublic } from "./public.js";
 import { checkStructure } from "./structure.js";
@@ -31,7 +32,7 @@ export async function checkPack(packDir: string, opts: { public: boolean }): Pro
   const gen = generationPaths(assets);
   problems.push(...(await checkAssets(packDir, assets)), ...checkGeneration(manifest, gen));
   problems.push(...(await checkStructure(packDir, manifest, assets)));
-  problems.push(...(await checkDataFiles(packDir, manifest)));
+  problems.push(...(await checkDataFiles(packDir, manifest)), ...checkBuild(manifest));
   if (opts.public) {
     problems.push(
       ...(await checkPublic(packDir, manifest, assets)),

@@ -14,7 +14,11 @@ export function registerCommand(path: string, cmd: Command): void {
   commands.set(path, cmd);
 }
 
+/** Set by the single-file bundle (scripts/bundle.mjs), which has no package.json next to it. */
+declare const __VN_DESIGN_VERSION__: string | undefined;
+
 function packageVersion(): string {
+  if (typeof __VN_DESIGN_VERSION__ === "string") return __VN_DESIGN_VERSION__;
   const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version: string };
   return pkg.version;
 }

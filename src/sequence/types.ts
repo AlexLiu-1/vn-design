@@ -1,0 +1,64 @@
+/** Format id written into every sequence file. */
+export const SEQUENCE_FORMAT = "vn-design.sequence/1";
+
+export const STAGES = ["setup", "rough", "style", "export", "replace"] as const;
+export type Stage = (typeof STAGES)[number];
+
+export type Checkpoint = "rough_cut" | "styled" | "pre_export";
+
+/** Placeholder the agent replaces with an item id: facts.items[ref][index], or the project id for ref "project". */
+export interface RefArg {
+  $ref: string;
+  index?: number;
+}
+
+/** Placeholder the agent replaces with a value from facts.json. */
+export interface FactArg {
+  $fact: string;
+}
+
+export interface Step {
+  id: string;
+  tool: string;
+  args: Record<string, unknown>;
+  /** Name under which the agent stores this step's new item ids (the project id for create_project). */
+  saveAs: string | null;
+  /** Items this step changes, so a user's edits to them can be detected before running it. */
+  targets: RefArg[];
+  /** safe: still valid after the user edits the project; bound: depends on the structure the plan assumed. */
+  rebase: "safe" | "bound";
+  /** Stop here and let the user look before going on. */
+  checkpoint: Checkpoint | null;
+  /** VN quotes credits for this step; ask before running it with maxCredits. */
+  quote: boolean;
+  /** This step uploads the user's media; ask before running it. */
+  upload: boolean;
+  /** Pass the latest revision as expectedRevision (only tools that accept it). */
+  revision: boolean;
+  note?: string;
+}
+
+export interface Sequence {
+  format: typeof SEQUENCE_FORMAT;
+  pack: string;
+  packVersion: string;
+  flow: string;
+  stage: Stage;
+  steps: Step[];
+  /** Facts the agent must record after this stage for the next one. */
+  needsFacts: string[];
+  notes: string[];
+}
+
+/** What the agent learned while running earlier stages; written by the agent, read by `build`. */
+export interface Facts {
+  projectId?: string;
+  revision?: string;
+  image?: { path: string; width: number; height: number };
+  music?: { itemId?: string; beatsSec?: number[]; beatSource?: "vn" | "vn-auto" | "bpm" | "interval"; bpm?: number };
+  items?: Record<string, string[]>;
+}
+
+export function isRefArg(v: unknown): v is RefArg {
+  return typeof v === "object" && v !== null && typeof (v as RefArg).$ref === "string";
+}

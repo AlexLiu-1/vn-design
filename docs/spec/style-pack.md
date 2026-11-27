@@ -111,7 +111,8 @@ leave them out: they are the pack's cost and privacy declaration.
 ### 4.2 Inputs
 
 `inputs` lists what the user must replace to make a new work. Each input has an
-`id`, a `role` and a `type`, and may have `count` and `constraints`. Allowed
+`id`, a `role` and a `type`, and may have `count`, `constraints` and
+`optional: true` (inputs are required unless marked optional). Allowed
 constraint keys: `maxChars`, `minChars`, `minPixels`, `minSec`, `maxSec` (positive
 numbers), `aspect` (`"9:16"` form) and `formats` (non-empty list of strings).
 `vn-design plan` uses them to validate the user's inputs before any VN call.
@@ -132,9 +133,11 @@ files), `shows`, `use`, `for_generation`.
 
 ### 4.4 VN presets
 
-`reusable/vn-presets.json` records VN preset ids the pack relies on, with their
-`kind`, `id`, `tool_value`, `pro` flag and the `catalogVersion` they were found
-in, so a later run can check that the ids are still valid.
+`reusable/vn-presets.json` records VN preset ids the pack relies on, by role,
+with their `kind`, `id`, `tool_value`, `pro` flag and the `catalogVersion` they
+were found in, so a later run can check that the ids are still valid. An `id` of
+`null` means "choose one in VN on the first run" (see
+[pack-files.md](../formats/pack-files.md#reusablevn-presetsjson)).
 
 ### 4.5 The CawCut layer
 
@@ -148,6 +151,36 @@ A pack works fully without it.
 - `cawcut.references` names published apps or templates by `published_name` and
   `url` only. Account-private ids (workflow ids, `cawcut_asset_id`, signed URLs)
   go in a local `local.json`, which is never committed or published.
+
+### 4.6 The build block
+
+`build` tells `vn-design build` which flow generates the VN call sequence and
+with which parameters. A pack without it can be checked and read but not built.
+
+```json
+"build": {
+  "flow": "grid-beat",
+  "params": {
+    "rows": 3, "cols": 3, "aspect": "9:16", "duration_sec": 12, "intro_sec": 1,
+    "min_gap_sec": 0.4, "fallback_interval_sec": 0.5, "background": "black",
+    "reveal_order": "row-major", "export_resolution": 1080
+  }
+}
+```
+
+The `grid-beat` flow cuts one picture into a `rows` x `cols` grid that tiles the
+canvas and reveals the cells on the music's beats (at least `min_gap_sec` apart,
+after `intro_sec`), falling back to `fallback_interval_sec` when there are not
+enough beats. Parameters: `rows`, `cols` integers 1-6 with at most 30 cells; `aspect` a VN aspect
+ratio name; `duration_sec` 3-60; `intro_sec` at least 0 and below
+`duration_sec`; `min_gap_sec` at least 0.1; `fallback_interval_sec` positive, and
+small enough that the last cell starts at least 0.5 s before the end;
+`background` a VN color name or `#RRGGBB`; `reveal_order` `row-major`,
+`column-major` or `spiral`; `export_resolution` 720 or 1080.
+
+Packs that ship sample inputs keep, in `example/`, the facts and the sequences
+`build` generates for each stage (`facts.<stage>.json`,
+`sequence.<stage>.json`); `vn-design guard` regenerates and compares them.
 
 ## 5. Style card
 
@@ -269,6 +302,7 @@ marked *public*. Each problem is reported with its rule id and a message.
 | `unrecovered.invalid` | `unrecovered.json` is missing or invalid |
 | `example.invalid` | `example/inputs.json` is missing, invalid, or names an undeclared input |
 | `verification.invalid` | `verification.json` exists but a run is malformed |
+| `build.invalid` | the `build` block names an unknown flow or has an invalid parameter |
 | `public.reference_only` | *public*: the pack contains a `reference-only` asset |
 | `public.manifest_private_ids` | *public*: the manifest has `cawcut_workflows` or `cawcut_apps` |
 | `public.asset_private_id` | *public*: an asset has a `cawcut_asset_id` |
@@ -276,6 +310,6 @@ marked *public*. Each problem is reported with its rule id and a message.
 | `public.local_json` | *public*: `local.json` exists |
 | `public.signed_url` | *public*: a text file up to 2,000,000 bytes looks like it contains a signed URL |
 | `public.asset_origin` | *public*: a reusable asset lacks `origin` or `license` |
-| `public.asset_unlisted` | *public*: a file under `reusable/` or `example/` is not listed in `assets` (except `reusable/vn-presets.json` and `example/inputs.json`) |
+| `public.asset_unlisted` | *public*: a file under `reusable/` or `example/` is not listed in `assets` (except `reusable/vn-presets.json`, `example/inputs.json`, `example/facts.*.json` and `example/sequence.*.json`) |
 
 Folders without any files are listed as information and are not problems.

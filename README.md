@@ -24,9 +24,38 @@ The output is always an editable VN project, never a burned-in video.
 - VN Desktop with its MCP server enabled (Windows or macOS)
 - Optional: ffmpeg, for contact sheets and deep export checks
 
+## Try it (from source)
+
+```sh
+npm ci
+npm run bundle          # writes skills/vn-design/scripts/vn-design.mjs
+```
+
+Copy the three folders under `skills/` into your agent's skills folder (for
+Claude Code: `~/.claude/skills/`), turn on the MCP server in VN Desktop, and ask
+the agent for a video in the style of `packs/city-grid-beat`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `doctor [--path produce\|make]` | checks Node, folders, skills and (for pack making) ffmpeg |
+| `pack init <name>` | creates an empty style pack |
+| `pack check <pack> [--public]` | checks a pack against the spec; `--public` also checks it is safe to share |
+| `pack brief <pack>` | short, stable summary of a pack for the agent |
+| `pack merge <pack> <entries.json>` | adds or updates asset entries |
+| `plan <pack> --inputs <file>` | steps, checkpoints, credits and uploads before anything starts |
+| `build <pack> --stage <stage> --inputs <file> [--facts <file>]` | the VN calls of one stage |
+| `session classify` / `session overlap` | what to do after a VN error; which steps to skip after the user's edits |
+| `verify-export --spec <file> --pack <pack>` | technical checks of the exported video |
+| `metrics add <record>` / `metrics summary` | records and sums up production runs |
+| `guard` | repository checks (maintainers and CI) |
+
 ## Documentation
 
 - [Style pack specification](docs/spec/style-pack.md)
+- [Pack data files](docs/formats/pack-files.md)
+- [Production files](docs/formats/production-files.md): sequences, facts, metrics
 
 ## License
 

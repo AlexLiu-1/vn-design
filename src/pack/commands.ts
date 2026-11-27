@@ -3,9 +3,11 @@ import { parseCommandArgs as parse } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
 import type { Io } from "../cli/io.js";
 import { type Command, registerCommand } from "../cli/main.js";
+import { packBrief } from "./brief.js";
 import { checkPack } from "./check/index.js";
 import { isDir, readJson } from "./files.js";
 import { initPack } from "./init.js";
+import { loadPack } from "./load.js";
 import { mergeAssets } from "./merge.js";
 import type { CheckResult, PackKind } from "./types.js";
 
@@ -73,6 +75,13 @@ const packMerge: Command = async (args, io) => {
   return { exit: 0, result: { pack: dir, assets: count }, text: `assets: ${count}` };
 };
 
+const packBriefCommand: Command = async (args, io) => {
+  const { positionals } = parse(args, {}, 1);
+  const brief = packBrief(await loadPack(await packDir(positionals[0] as string, io)));
+  return { exit: 0, result: { brief, chars: brief.length }, text: brief };
+};
+
+registerCommand("pack brief", packBriefCommand);
 registerCommand("pack check", packCheck);
 registerCommand("pack init", packInit);
 registerCommand("pack merge", packMerge);

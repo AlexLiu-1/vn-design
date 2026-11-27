@@ -1,0 +1,57 @@
+# Working rules for VN projects
+
+These rules add to VN's own guidance; they do not repeat it. For VN's rules, read
+the relevant guide with `get_guide` (topics include `mcp`, `editing`,
+`editing-decisions`, `preflight`, `captions-check`, `media`, `capabilities`), and
+read only the section you need.
+
+## The user works in the same project
+
+- Stop at the three checkpoints: after the rough cut, after styling, before
+  export. Show preview frames and wait for the user.
+- Before you continue after any pause, call `get_project_changes` with the last
+  revision **you** received. Every change after it is the user's: tell them what
+  changed, and never overwrite it. `vn-design session overlap` tells you which
+  remaining steps to skip.
+- Keep everything as project parameters: crops, frames, timing, text items,
+  imported captions. Never burn captions or text into the picture.
+
+## Sequences from `vn-design build`
+
+- Run steps in order, one call per step, exactly as written after replacing the
+  `$ref` and `$fact` placeholders. Do not merge, reorder or "improve" steps; if a
+  step looks wrong, stop and tell the user.
+- `rebase: "safe"` steps still apply after user edits to other items;
+  `rebase: "bound"` steps assume the structure the stage was built for. When
+  `session overlap` says `replan`, stop and ask the user how to go on.
+- Pass `expectedRevision` only on steps marked `revision: true`; the other tools
+  reject it.
+- A result with `status: "running"` and a `jobId` is not finished: poll
+  `get_job`; never start the same call again.
+- When a call times out or the result is unclear, read the project before
+  retrying: VN has no request ids, so a blind retry can apply an edit twice.
+
+## Cost, privacy and Pro
+
+- Credits: call without `maxCredits` to get VN's price, tell the user, and retry
+  with `maxCredits` only after they agree. After a refusal, use free options and
+  do not suggest paid ones again unless asked.
+- Uploads: ask before any step that uploads the user's media, such as automatic
+  beat detection on their own music, cloud recognition, text to speech or voice
+  change. VN library music is identified by id and not uploaded.
+- Pro resources: use the pack's free fallback unless the user has VN Pro and
+  wants the Pro one.
+- `project_limit_reached`: tell the user; never delete projects to make room.
+
+## Seeing the result
+
+- Call `preview_frames` with `maxSize: 480` and only the times the sequence gives
+  (checkpoints and visual changes). Larger previews cost far more context.
+- After export, check the file with `inspect_media` and `vn-design verify-export`.
+  Passing the technical checks is not acceptance: the pack's checklist items still
+  need the user's eyes.
+
+## Honesty
+
+If VN cannot make an effect the pack asks for, say so and offer the pack's
+alternative from `feasibility.json`. Do not fake it with a different effect.

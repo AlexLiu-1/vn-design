@@ -231,7 +231,12 @@ export function checkAssetOrigin(assets: Json[]): Problem[] {
 
 /** Folders whose files ship with a public pack, and the data files in them that are not media. */
 const SHIPPED_DIRS = ["reusable", "example"];
-const SHIPPED_DATA = new Set(["reusable/vn-presets.json", "example/inputs.json"]);
+/** vn-design's own data files in shipped folders: they are not media and need no license entry. */
+const DATA_FILES = [
+  /^reusable\/vn-presets\.json$/,
+  /^example\/inputs\.json$/,
+  /^example\/(facts|sequence)\.[a-z]+\.json$/,
+];
 
 /** Public packs: every shipped media file is listed in assets, so it carries origin and license. */
 export async function checkUnlistedFiles(packDir: string, assets: Json[]): Promise<Problem[]> {
@@ -244,7 +249,7 @@ export async function checkUnlistedFiles(packDir: string, assets: Json[]): Promi
   for (const dir of SHIPPED_DIRS) {
     for (const f of await listFiles(path.join(packDir, dir))) {
       const rel = `${dir}/${f.rel}`;
-      if (!SHIPPED_DATA.has(rel) && !listed.has(rel)) {
+      if (!DATA_FILES.some((re) => re.test(rel)) && !listed.has(rel)) {
         out.push(p("public.asset_unlisted", `file not listed in assets (needs origin and license): ${rel}`));
       }
     }

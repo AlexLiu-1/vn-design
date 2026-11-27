@@ -1,0 +1,218 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "city-grid-beat",
+  "packVersion": "0.1",
+  "flow": "grid-beat",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/example/grid-sample.png",
+            "atSec": 1,
+            "durationSec": 11,
+            "fit": "fill",
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 0.3333,
+              "height": 0.3333
+            },
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 0.3333,
+              "height": 0.3333
+            }
+          },
+          {
+            "path": "<pack>/example/grid-sample.png",
+            "atSec": 1.5,
+            "durationSec": 10.5,
+            "fit": "fill",
+            "frame": {
+              "x": 0.3333,
+              "y": 0,
+              "width": 0.3333,
+              "height": 0.3333
+            },
+            "crop": {
+              "x": 0.3333,
+              "y": 0,
+              "width": 0.3333,
+              "height": 0.3333
+            }
+          },
+          {
+            "path": "<pack>/example/grid-sample.png",
+            "atSec": 2,
+            "durationSec": 10,
+            "fit": "fill",
+            "frame": {
+              "x": 0.6667,
+              "y": 0,
+              "width": 0.3333,
+              "height": 0.3333
+            },
+            "crop": {
+              "x": 0.6667,
+              "y": 0,
+              "width": 0.3333,
+              "height": 0.3333
+            }
+          },
+          {
+            "path": "<pack>/example/grid-sample.png",
+            "atSec": 2.5,
+            "durationSec": 9.5,
+            "fit": "fill",
+            "frame": {
+              "x": 0,
+              "y": 0.3333,
+              "width": 0.3333,
+              "height": 0.3333
+            },
+            "crop": {
+              "x": 0,
+              "y": 0.3333,
+              "width": 0.3333,
+              "height": 0.3333
+            }
+          },
+          {
+            "path": "<pack>/example/grid-sample.png",
+            "atSec": 3,
+            "durationSec": 9,
+            "fit": "fill",
+            "frame": {
+              "x": 0.3333,
+              "y": 0.3333,
+              "width": 0.3333,
+              "height": 0.3333
+            },
+            "crop": {
+              "x": 0.3333,
+              "y": 0.3333,
+              "width": 0.3333,
+              "height": 0.3333
+            }
+          },
+          {
+            "path": "<pack>/example/grid-sample.png",
+            "atSec": 3.5,
+            "durationSec": 8.5,
+            "fit": "fill",
+            "frame": {
+              "x": 0.6667,
+              "y": 0.3333,
+              "width": 0.3333,
+              "height": 0.3333
+            },
+            "crop": {
+              "x": 0.6667,
+              "y": 0.3333,
+              "width": 0.3333,
+              "height": 0.3333
+            }
+          },
+          {
+            "path": "<pack>/example/grid-sample.png",
+            "atSec": 4,
+            "durationSec": 8,
+            "fit": "fill",
+            "frame": {
+              "x": 0,
+              "y": 0.6667,
+              "width": 0.3333,
+              "height": 0.3333
+            },
+            "crop": {
+              "x": 0,
+              "y": 0.6667,
+              "width": 0.3333,
+              "height": 0.3333
+            }
+          },
+          {
+            "path": "<pack>/example/grid-sample.png",
+            "atSec": 4.5,
+            "durationSec": 7.5,
+            "fit": "fill",
+            "frame": {
+              "x": 0.3333,
+              "y": 0.6667,
+              "width": 0.3333,
+              "height": 0.3333
+            },
+            "crop": {
+              "x": 0.3333,
+              "y": 0.6667,
+              "width": 0.3333,
+              "height": 0.3333
+            }
+          },
+          {
+            "path": "<pack>/example/grid-sample.png",
+            "atSec": 5,
+            "durationSec": 7,
+            "fit": "fill",
+            "frame": {
+              "x": 0.6667,
+              "y": 0.6667,
+              "width": 0.3333,
+              "height": 0.3333
+            },
+            "crop": {
+              "x": 0.6667,
+              "y": 0.6667,
+              "width": 0.3333,
+              "height": 0.3333
+            }
+          }
+        ]
+      },
+      "saveAs": "grid",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1.2,
+          3.2,
+          5.2
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.grid",
+    "revision"
+  ],
+  "notes": [
+    "Cells appear on the music's beats."
+  ]
+}

@@ -1,0 +1,60 @@
+import { aspectValue } from "../flows/geometry.js";
+
+/** What the agent copied from inspect_media on the exported file. */
+export interface ExportSpec {
+  durationSec: number;
+  width: number;
+  height: number;
+  fps: number;
+  hasAudio: boolean;
+}
+
+export interface ExportExpectation {
+  durationSec: number;
+  aspect: string;
+  /** Short edge in pixels. */
+  resolution: number;
+  checklistIds: string[];
+}
+
+export interface ExportCheck {
+  id: string;
+  ok: boolean;
+  detail: string;
+}
+
+const DURATION_TOLERANCE_SEC = 0.2;
+const ASPECT_TOLERANCE = 0.01;
+
+/**
+ * Technical checks of an exported file. Passing them does not accept the work: `remainingChecks` lists the
+ * pack's acceptance items a person still has to look at.
+ */
+export function verifyExport(opts: { spec: ExportSpec; expect: ExportExpectation }): {
+  status: "pass" | "fail";
+  checks: ExportCheck[];
+  remainingChecks: string[];
+} {
+  const { spec, expect } = opts;
+  const aspect = spec.width / spec.height;
+  const want = aspectValue(expect.aspect);
+  const checks: ExportCheck[] = [
+    {
+      id: "duration",
+      ok: Math.abs(spec.durationSec - expect.durationSec) <= DURATION_TOLERANCE_SEC,
+      detail: `${spec.durationSec} s, expected ${expect.durationSec} s`,
+    },
+    {
+      id: "aspect",
+      ok: Math.abs(aspect - want) / want <= ASPECT_TOLERANCE,
+      detail: `${spec.width}x${spec.height}, expected ${expect.aspect}`,
+    },
+    {
+      id: "resolution",
+      ok: Math.min(spec.width, spec.height) === expect.resolution,
+      detail: `short edge ${Math.min(spec.width, spec.height)}, expected ${expect.resolution}`,
+    },
+    { id: "audio", ok: spec.hasAudio, detail: spec.hasAudio ? "has audio" : "no audio track" },
+  ];
+  return { status: checks.every((c) => c.ok) ? "pass" : "fail", checks, remainingChecks: expect.checklistIds };
+}

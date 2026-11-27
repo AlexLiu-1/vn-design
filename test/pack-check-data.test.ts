@@ -248,6 +248,21 @@ describe("public packs list every shipped media file", () => {
     expect((await checkPack(dir, { public: false })).problems).toEqual([]);
   });
 
+  it("exempts only the known data files, not any JSON or Markdown", async () => {
+    const dir = await makePack({
+      files: {
+        "example/facts.rough.json": "{}",
+        "example/sequence.rough.json": "{}",
+        "example/notes.md": "# n",
+        "reusable/lottie.json": "{}",
+      },
+    });
+    expect((await checkPack(dir, { public: true })).problems.map((p) => p.message)).toEqual([
+      "file not listed in assets (needs origin and license): example/notes.md",
+      "file not listed in assets (needs origin and license): reusable/lottie.json",
+    ]);
+  });
+
   it("accepts listed files, backslash paths, vn-presets.json and example/inputs.json", async () => {
     const asset = (p: string) => ({
       path: p,

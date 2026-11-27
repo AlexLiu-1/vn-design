@@ -92,6 +92,29 @@ relative to `example/` or text.
 { "main_image": "city.jpg", "title": "Night city" }
 ```
 
+## reusable/vn-presets.json
+
+VN preset ids by role. `id: null` means the agent chooses one in VN on the
+first run (with the user) and records it here.
+
+```json
+{
+  "catalogVersion": null,
+  "presets": {
+    "music": { "kind": "music", "id": null, "pro": false },
+    "cell_in": { "kind": "clip_animation", "id": null, "tool_value": null, "pro": false },
+    "title_font": { "kind": "font", "id": null, "pro": false }
+  }
+}
+```
+
+`kind` is a `search_resources` kind. Record what `search_resources` returned:
+its `id`, and its `tool_value` where it has one. Tools take different values: for
+example `add_audio` takes a music `id`, but `set_animation` takes a clip
+animation's `tool_value` (its `id` is `<slot>/<tool_value>`). Roles used by the
+`grid-beat` flow: `music` (only when the user brings no music), `cell_in`,
+`title_font`.
+
 ## verification.json (optional)
 
 Runs that verified the pack.

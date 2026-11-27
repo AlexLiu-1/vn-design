@@ -5,8 +5,10 @@ import { promisify } from "node:util";
 import { UsageError } from "../cli/errors.js";
 import type { Io } from "../cli/io.js";
 import { type Command, registerCommand } from "../cli/main.js";
+import { snapshotProblems } from "../flows/snapshot.js";
 import { checkPack } from "../pack/check/index.js";
 import { MAX_SCAN_BYTES, readJson, stripBom } from "../pack/files.js";
+import { loadPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
 import {
   type Finding,
@@ -17,6 +19,7 @@ import {
   scanPaths,
   scanVnFixture,
 } from "./hygiene.js";
+import { checkSkill } from "./skills.js";
 
 const run = promisify(execFile);
 
@@ -68,12 +71,32 @@ async function scanFile(root: string, file: string, cfg: GuardConfig): Promise<F
   return findings;
 }
 
+/** Every committed skills/<name>/SKILL.md has valid frontmatter, including the vn block. */
+async function scanSkills(root: string, files: string[]): Promise<Finding[]> {
+  const findings: Finding[] = [];
+  for (const file of files) {
+    const m = /^skills\/([^/]+)\/SKILL\.md$/.exec(file);
+    if (!m) continue;
+    const text = await readFile(path.join(root, ...file.split("/")), "utf8").catch(() => undefined);
+    if (text === undefined) continue;
+    for (const message of checkSkill(m[1] as string, text)) findings.push({ rule: "skill.frontmatter", file, message });
+  }
+  return findings;
+}
+
 async function scanPacks(root: string): Promise<Finding[]> {
   const findings: Finding[] = [];
   const entries = await readdir(path.join(root, "packs"), { withFileTypes: true }).catch(() => []);
   for (const d of entries.filter((e) => e.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
-    const r = await checkPack(path.join(root, "packs", d.name), { public: true });
-    for (const p of r.problems) findings.push({ rule: `pack.${p.rule}`, file: `packs/${d.name}`, message: p.message });
+    const dir = path.join(root, "packs", d.name);
+    const file = `packs/${d.name}`;
+    const r = await checkPack(dir, { public: true });
+    for (const p of r.problems) findings.push({ rule: `pack.${p.rule}`, file, message: p.message });
+    if (r.problems.length) continue;
+    const pack = await loadPack(dir);
+    if (!pack.build) continue;
+    for (const message of await snapshotProblems(pack))
+      findings.push({ rule: "pack.sequence_snapshot", file, message });
   }
   return findings;
 }
@@ -88,7 +111,7 @@ export async function runGuard(
   const cfg = await loadConfig(root);
   const findings = [...scanPaths(files)];
   for (const f of files) findings.push(...(await scanFile(root, f, cfg)));
-  findings.push(...(await scanPacks(root)));
+  findings.push(...(await scanSkills(root, files)), ...(await scanPacks(root)));
   return { ok: findings.length === 0, findings };
 }
 

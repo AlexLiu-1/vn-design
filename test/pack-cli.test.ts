@@ -43,6 +43,17 @@ describe("pack commands", () => {
     );
   });
 
+  it("pack brief prints the brief as text and its size as JSON", async () => {
+    const dir = await makePack();
+    const text = memoryIo();
+    expect(await main(["pack", "brief", dir, "--format", "text"], text)).toBe(0);
+    expect(text.out.join("")).toMatch(/^# Pack demo 0\.1 \(video-style\)\n/);
+    const json = memoryIo();
+    await main(["pack", "brief", dir], json);
+    const r = JSON.parse(json.out.join(""));
+    expect(r.chars).toBe(r.brief.length);
+  });
+
   it("not a folder exits 2", async () => {
     const io = memoryIo();
     expect(await main(["pack", "check", path.join(os.tmpdir(), "vnd-no-such-pack")], io)).toBe(2);
