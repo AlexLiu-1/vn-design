@@ -144,7 +144,8 @@ export async function initPack(opts: InitOptions, io: Io): Promise<InitResult> {
 
   const date = new Date().toISOString().slice(0, 10);
   await writeJson(path.join(pack, "source", "source.json"), {
-    original_file: src,
+    // The record names the reference by file name; its folder is nobody else's business.
+    original_file: src ? path.basename(src) : null,
     vn_inbox_copy: inboxCopy,
     ...(specs ?? {}),
     language: opts.language,

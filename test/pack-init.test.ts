@@ -102,7 +102,7 @@ describe("initPack", () => {
     const w = await initPack({ ...base, name: "demo2", source: src }, win);
     expect(w.vnInboxCopy).toBeNull();
     const source = JSON.parse(await readFile(path.join(w.pack, "source", "source.json"), "utf8"));
-    expect(source.original_file).toBe(src);
+    expect(source.original_file).toBe(path.basename(src));
     expect(source.rights).toMatch(/^Third-party creator's work\. Reference only/);
   });
 

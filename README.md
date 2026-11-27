@@ -22,7 +22,7 @@ The output is always an editable VN project, never a burned-in video.
 
 - Node.js 22 or later
 - VN Desktop with its MCP server enabled (Windows or macOS)
-- Optional: ffmpeg, for contact sheets and deep export checks
+- Optional: ffmpeg, for the `analyze` pixel, motion and contact sheet commands and `compare`
 
 ## Try it (from source)
 
@@ -31,7 +31,7 @@ npm ci
 npm run bundle          # writes skills/vn-design/scripts/vn-design.mjs
 ```
 
-Copy the three folders under `skills/` into your agent's skills folder (for
+Copy the four folders under `skills/` into your agent's skills folder (for
 Claude Code: `~/.claude/skills/`), turn on the MCP server in VN Desktop, and ask
 the agent for a video in the style of `packs/city-grid-beat`.
 
@@ -49,7 +49,13 @@ the agent for a video in the style of `packs/city-grid-beat`.
 | `session classify` / `session overlap` | what to do after a VN error; which steps to skip after the user's edits |
 | `verify-export --spec <file> --pack <pack>` | technical checks of the exported video |
 | `metrics add <record>` / `metrics summary` | records and sums up production runs |
+| `analyze transcript <srt>` / `analyze cuts <cuts.json>` | word rate and sentences of a transcript; shot lengths from cut times |
+| `analyze colors <image>` / `analyze motion <video>` | colors at points and regions; whether a video ever changes (needs ffmpeg) |
+| `analyze draft <pack> --measurements <file>` | writes token, open-question and source drafts from measurements |
+| `analyze sheet <frames>` / `analyze board <pack>` | contact sheet of frames; the style board of a pack (needs ffmpeg) |
+| `compare --reference ... --output ...` | brightness, detail, accent and region checks between frames (needs ffmpeg) |
 | `guard` | repository checks (maintainers and CI) |
+| `dev eval-report` / `dev snapshot-tools` | maintainers only: numbers of a comparison run from a Claude Code session; VN's tool list from a running server |
 
 ## Permissions
 

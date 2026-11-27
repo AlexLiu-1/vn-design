@@ -6,7 +6,18 @@ type Frontmatter = Record<string, Value>;
 
 const NEEDS = ["node", "ffmpeg"];
 /** VN tools skills use directly besides the ones sequences contain. */
-const AGENT_TOOLS = new Set(["get_job", "search_resources", "get_resource", "get_workspace", "get_guide"]);
+const AGENT_TOOLS = new Set([
+  "get_job",
+  "search_resources",
+  "get_resource",
+  "get_workspace",
+  "get_guide",
+  // measuring tools a skill may use; they are never steps of a built sequence
+  "extract_frame",
+  "detect_scenes",
+  "analyze_audio",
+  "transcribe_media",
+]);
 const MAX_DESCRIPTION = 1024;
 
 function scalar(raw: string): Value {
@@ -58,6 +69,10 @@ export function checkSkill(folder: string, text: string): string[] {
   const fm = parseFrontmatter(text);
   if (!fm) return ["SKILL.md has no frontmatter block"];
   const problems: string[] = [];
+  const raw = /^description:[ \t]*(.*)$/m.exec(/^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? "")?.[1] ?? "";
+  if (raw !== "" && !/^["'|>]/.test(raw) && raw.includes(": ")) {
+    problems.push("description: put it in quotes when it contains ': ' (YAML would read it as a mapping)");
+  }
   if (fm.name !== folder) problems.push(`name must equal the folder name ${folder}`);
   const d = fm.description;
   if (typeof d !== "string" || d.length < 1 || d.length > MAX_DESCRIPTION) {

@@ -70,8 +70,25 @@ describe("checkSkill", () => {
     ]);
   });
 
+  it("lets a skill list the tools that only measure", () => {
+    const text = [
+      "---",
+      "name: vn-design-pack-making",
+      "description: Make a pack.",
+      "vn:",
+      "  kinds: [video-style]",
+      "  tools: [extract_frame, detect_scenes, analyze_audio, transcribe_media]",
+      "  may_spend_credits: true",
+      "  may_upload_media: true",
+      "  needs: [node, ffmpeg]",
+      "---",
+      "# x",
+    ].join("\n");
+    expect(checkSkill("vn-design-pack-making", text)).toEqual([]);
+  });
+
   it("the repository's skills are valid", async () => {
-    for (const name of ["vn-design", "vn-design-produce", "vn-design-refine"]) {
+    for (const name of ["vn-design", "vn-design-produce", "vn-design-refine", "vn-design-pack-making"]) {
       const text = await readFile(path.join(root, "skills", name, "SKILL.md"), "utf8");
       expect(checkSkill(name, text), name).toEqual([]);
     }

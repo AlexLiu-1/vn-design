@@ -1,6 +1,6 @@
 ---
 name: vn-design
-description: Entry point for making VN video projects from style packs through the VN MCP server. Use when the user wants a video "in the style of" a pack, asks which packs exist, or wants to check their setup. To build a video from a pack, continue with vn-design-produce; to change a project that already exists, use vn-design-refine.
+description: Entry point for making VN video projects from style packs through the VN MCP server. Use when the user wants a video "in the style of" a pack, asks which packs exist, or wants to check their setup. To build a video from a pack, continue with vn-design-produce; to change a project that already exists, use vn-design-refine; to make a new style pack from a reference video, use vn-design-pack-making.
 vn:
   kinds: [video-style, courseware, clip-slicing]
   tools: [get_project, get_workspace, get_guide]
@@ -51,3 +51,4 @@ what costs credits and what uploads their media. Start only after they agree.
 
 - Make a new video from a pack: **vn-design-produce**.
 - Change, re-export or swap media in an existing project: **vn-design-refine**.
+- Make a new style pack from a reference video the user has: **vn-design-pack-making**.

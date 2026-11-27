@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { exists, listFiles, MAX_SCAN_BYTES } from "../files.js";
+import { exists, listFiles, MAX_SCAN_BYTES, readJson } from "../files.js";
 import { isObject, type Json, type Problem } from "../types.js";
 
 const TEXT_SUFFIXES = new Set([".md", ".json", ".txt", ".yaml", ".yml"]);
@@ -52,6 +52,13 @@ async function executables(packDir: string): Promise<string[]> {
 /** Extra checks for a pack that will be shared publicly. */
 export async function checkPublic(packDir: string, m: Json, assets: Json[]): Promise<Problem[]> {
   const problems: Problem[] = [];
+  const source = await readJson(path.join(packDir, "source", "source.json"));
+  if (isObject(source) && typeof source.original_file === "string" && /[\\/]/.test(source.original_file)) {
+    problems.push({
+      rule: "public.source_path",
+      message: "source/source.json: original_file must be a file name, not a path",
+    });
+  }
   for (const a of assets) {
     if (a.rights === "reference-only") {
       problems.push({

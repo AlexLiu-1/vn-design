@@ -58,6 +58,7 @@ export type RuleId =
   | "public.cawcut_ref_private_id"
   | "public.local_json"
   | "public.signed_url"
+  | "public.source_path"
   | "public.executable";
 
 export interface Problem {
