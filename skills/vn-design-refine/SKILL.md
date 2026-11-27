@@ -3,7 +3,7 @@ name: vn-design-refine
 description: Change a VN project that vn-design built or the user already has open - swap the photo, adjust a cell, re-check and re-export - without overwriting the user's own edits. Use vn-design-produce to build a new video from a pack.
 vn:
   kinds: [video-style]
-  tools: [get_project, get_items, get_project_changes, replace_media, update_overlay, update_text, preview_frames, export_project, inspect_media, get_job]
+  tools: [get_project, get_items, get_project_changes, replace_media, update_overlay, update_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, preview_frames, export_project, inspect_media, get_job]
   may_spend_credits: false
   may_upload_media: false
   needs: [node]
@@ -39,6 +39,26 @@ Read `../vn-design/references/vn-constraints.md` first. Sequences from
 Use VN's tools directly, one change per call, with `expectedRevision` on tools
 that accept it. Keep everything parametric (no burned-in text). Preview after each
 visual change.
+
+| The user wants | Tool |
+|---|---|
+| a different title text, size or place | `update_text` |
+| new captions from a file | `import_srt` (`replaceExisting: true` only after they agree) |
+| a different caption style | `set_caption_style` (replaces the style and size of every caption) |
+| a different transition, zoom, speed or effect | `set_transition` (never an `ai:` style: it spends credits, so ask for vn-design-produce's credit rules first), `set_clip_zoom`, `set_clip_speed`, `set_clip_fx` |
+| another background behind clips that do not fill the canvas | `set_background` |
+| louder, quieter, faded or trimmed music | `update_audio` |
+| a video clip's own sound changed or muted | `set_clip_audio` |
+| a sticker, shape or frame added | `add_sticker` (id from `search_resources`) |
+| a clip shorter or longer | `trim_clip` |
+| a clip's opacity, rotation, flip, border, filter or colour adjustment | `set_clip_appearance` |
+| a clip cut to a shape | `set_mask` (not the `custom` shape: it needs Pro) |
+| a different cover | `set_cover` |
+| something hidden or enlarged | `add_mosaic`, `add_magnifier` |
+
+Read the tool's own description for its limits (for example a transition cannot be
+longer than its clips). Use free options; for anything that costs credits, follow
+the credit rules in the constraints reference (price first, then the user's yes).
 
 ## Re-export
 

@@ -3,7 +3,7 @@ name: vn-design-produce
 description: Build a new VN project from a style pack and the user's media, stage by stage, with the user reviewing at three checkpoints, then export and verify it. Use after vn-design has picked the pack. For changes to an existing project use vn-design-refine.
 vn:
   kinds: [video-style]
-  tools: [create_project, add_clips, add_audio, analyze_music, detect_beats, add_overlay, set_animation, add_text, preview_frames, export_project, inspect_media, get_project_changes, get_items, get_job, search_resources]
+  tools: [create_project, add_clips, add_audio, analyze_music, detect_beats, add_overlay, set_animation, add_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, preview_frames, export_project, inspect_media, get_project_changes, get_items, get_job, search_resources]
   may_spend_credits: false
   may_upload_media: true
   needs: [node]
@@ -24,13 +24,16 @@ Read `../vn-design/references/vn-constraints.md` first. Commands below are
 4. Run `vn-design plan <pack> --inputs inputs.json`. Fix every `inputProblems`
    entry with the user. For each `agentChecks` entry, call `inspect_media` and
    check it; a photo whose `rotation` is not 0 cannot be cropped by VN, so ask the
-   user for an upright copy. Show the plan, including its `permissions` (the VN
-   tools the production uses, uploads, credits), and get the user's go-ahead.
-5. Missing preset ids in the pack's `reusable/vn-presets.json`:
-   - `music`: only needed when the user gave no music of their own (their music
-     always wins).
-   - `cell_in`, `title_font`: optional; without them the flow skips the cell
-     animation or uses VN's default font.
+   user for an upright copy. A `warnings` entry saying a list input has no files
+   yet means the step counts are only an estimate: get the files and plan again.
+   Show the plan, including its `permissions` (the VN tools the production uses,
+   uploads, credits), and get the user's go-ahead.
+5. Missing preset ids in the pack's `reusable/vn-presets.json` (the brief lists
+   them as "Presets still to choose"):
+   - A music preset is only needed when the user gave no music of their own
+     (their music always wins).
+   - Other presets (an animation, a font, an effect) are optional: without one the
+     flow skips that step or uses VN's default.
    To fill one, follow the pack's `prompts.md` (`search_resources`), let the user
    choose, and record what search_resources returned (`id`, and `tool_value`
    where there is one). Ask before writing into the pack; never edit a pack inside
@@ -81,9 +84,14 @@ When the user says to go on:
    hand, or undo their change). Do not rebuild earlier stages.
 5. Store the new revision in `facts.revision`, then run the sequence.
 
-### Facts the grid-beat flow needs
+### Facts a sequence needs
+
+Each sequence lists them in `needsFacts`; the ones packs use most:
 
 - `image`: `{ path, width, height }` of the main photo, from `inspect_media`.
+- `items.<name>`: the ids a step saved with `saveAs <name>`, in order. A block
+  that works on clips already on the track (transitions, zoom, speed, effects)
+  needs one id per clip, so keep every id, including those of later batches.
 - `music.beatsSec` and `music.beatSource` from the `analyze_music` result:
   - It has beats: record them, `beatSource: "vn"`.
   - No beats, VN library music: run `detect_beats` (free, nothing uploaded).
@@ -92,6 +100,35 @@ When the user says to go on:
   - No beats, the user's own music: ask before `detect_beats` (it uploads the
     music). If they agree, as above. If they decline or there are still no beats,
     record `beatSource: "interval"` (cells then appear at a fixed interval).
+
+### Notes for particular steps
+
+- `import_srt`: the files must be UTF-8 `.srt`. `srt_parse_failed` or
+  `file_not_found`: tell the user which file. `captions_exist`: the project
+  already has captions; ask before replacing them.
+- `set_caption_style` replaces the style and font size that `import_srt` set, so a
+  sequence normally has one or the other.
+- `set_transition` sits between clips: the last clip has none. If VN answers
+  `transition_too_long`, `session classify` tells you how to shorten it.
+- `set_clip_speed` changes clip lengths and moves the later clips, so times in
+  sequences built before it no longer fit. After it, read the project
+  (`get_project`) and build the later stages again with fresh facts.
+- `set_clip_fx` with a body effect needs a clearly visible person: check the
+  preview frames and say if there is none.
+- `add_sticker` ids come from `search_resources` (kind sticker, shape or frame); VN
+  downloads each material first and answers `resource_download_failed` when it
+  cannot. A sticker must start inside the main track. If the result has a
+  warning that the `frame` was not applied, set the place afterwards with
+  `update_overlay` (frame) and say so.
+- `update_audio` and `set_clip_audio` keep VN's fade limit (about half the item's
+  length); photos and silent videos have no sound for `set_clip_audio`.
+- `set_mask` with the `custom` shape needs VN Pro; sequences never use it.
+  `set_clip_appearance` with a filter needs the filter id from `search_resources`.
+- `add_mosaic` and `add_magnifier` become overlays: like stickers, the `frame` may
+  be ignored with a warning; set the place afterwards with `update_overlay`.
+- `set_cover` with a photo: png, jpg or jpeg only (convert a heic photo first).
+- `add_clips` with large files can return `running` with a `jobId`: follow it with
+  `get_job` and do not add the files again.
 
 ## 3. After export
 

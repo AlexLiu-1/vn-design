@@ -66,7 +66,7 @@ and lists in block arguments hold at most 1000 items.
 **Output blocks** add VN calls to the stage's sequence; `as` is the name the
 agent stores the new item ids under. Names are lowercase (`grid`, `title`),
 unique within a stage, and never `project`. Media paths (`media_clips.paths`,
-`captions_srt.srt_paths`, `music.own_path`, `overlay_cells.path`, `replace_cells.path`) must be `$input` references: a pack
+`captions_srt.srt_paths`, `cover.path`, `music.own_path`, `overlay_cells.path`, `replace_cells.path`) must be `$input` references: a pack
 cannot point at files itself. Durations are at least 0.05 s, the shortest item VN
 accepts.
 
@@ -74,13 +74,27 @@ accepts.
 |---|---|---|
 | `create_project` | `title` (defaults to the pack name), `aspect` | `create_project` |
 | `color_clip` | `color` (VN color name or `#RRGGBB`), `duration` | `add_clips` with a color block |
-| `media_clips` | `paths` (a list input), `duration`, `trim_start`, `trim_end`, `scale` (`fill`, `fit`) | `add_clips` with the user's videos and pictures, 30 files per call at most; `duration` is a picture's length (or a video's first seconds), a trim is for one file and not with `duration`; `duration` applies to every file in the block (a video keeps only its first seconds), so give photos and videos separate blocks |
-| `music` | `library_id`, `own_path`, `duration` | `add_audio` (the user's own music wins over the library track) and `analyze_music` |
+| `media_clips` | `paths` (a file input, or a list input), `duration`, `trim_start`, `trim_end`, `scale` (`fill`, `fit`) | `add_clips` with the user's videos and pictures, 30 files per call at most; `duration` is a picture's length (or a video's first seconds), a trim is for one file and not with `duration`; `duration` applies to every file in the block (a video keeps only its first seconds), so give photos and videos separate blocks |
+| `music` | `library_id`, `own_path`, `duration`, `analyze` (`false` for a plain background track) | `add_audio` (the user's own music wins over the library track) and, unless `analyze` is `false`, `analyze_music` |
 | `overlay_cells` | `path`, `cells`, `order`, `times`, `end`, `fit` | `add_overlay`, 30 overlays per call at most |
 | `animate_items` | `ref`, `count`, `animation` (or `null` to skip), `duration` | one `set_animation` per item |
 | `title_text` | `content`, `at`, `duration` (0 skips), `font`, `color`, `x`, `y` (0-1, the box's place in the picture), `font_size` (1-400), `alignment`, `stroke_color`, `stroke_width` (needs `stroke_color`) | `add_text`; without `y` and `font_size` VN shows small text at the bottom |
 | `captions_srt` | `srt_paths` (a list input of `subtitles`), `at`, `caption_style`, `replace_existing`, and the text look (`font`, `color`, `x`, `y`, `font_size`, `alignment`, `stroke_color`, `stroke_width`) | `import_srt`: captions on VN's subtitle track, never `add_text` |
 | `caption_style` | `style` (one of VN's caption styles: `default`, `shadow`, `classic`, `black_fill`, `yellow_fill`, `purple_fill`, `active_word`, `active_word_zoom`, `word_by_word`, `popping_words`, `popping_lines`, `expanding_lines`, `typewriter_classic`, `yellow_bg_reveal`) | `set_caption_style` on every caption; put it after the captions exist, or VN answers `no_captions`; it replaces the style and font size that `captions_srt` set, so use one or the other |
+| `transitions` | `ref`, `count` (at least 2), `type` (a free VN transition name such as `dissolve`; `ai:*` styles spend credits and are refused), `duration` (0.2-5) | `set_transition` on every clip but the last |
+| `clip_zoom` | `ref`, `count`, `zoom` (`zoom-in`, `zoom-out`, `move-left`, ...; `none` removes it) | `set_clip_zoom` on every clip |
+| `clip_speed` | `ref`, `count`, `speed` (0.1-100) or `curve` (`montage`, `hero-time`, `bullet-time`, `jump-cut`, `fast-in`, `fast-out`) | `set_clip_speed` on every video clip; it changes clip lengths and later clips move, so run it before blocks that use timeline times |
+| `clip_fx` | `ref`, `count`, `fx_id` (an effect id from `search_resources`, or `null` to skip), `start`, `duration` | `set_clip_fx` on every clip; a body effect needs a clearly visible person |
+| `background` | `type` (`color`, `gradient`, `blur`), `color`, `gradient_preset` (1-28), `blur` (0-100) | `set_background` behind main-track clips that do not fill the canvas; give only the field of the chosen `type` |
+| `audio_edit` | `ref`, `index` (default 0), `volume` (0-1), `fade_in`, `fade_out`, `start`, `trim_start`, `trim_end`, `duration`; at least one, and `duration` not with a trim | `update_audio` on one music or sound-effect item; fades are limited by VN to about half its length |
+| `clip_audio` | `ref`, `count`, `volume` (0-1), `muted`, `fade_in`, `fade_out`; at least one | `set_clip_audio` on every video clip; photos and silent videos have no sound (VN answers `no_audio`) |
+| `stickers` | `stickers`: a list of `{ id, at, duration, frame, opacity, rotation }` (`id` from `search_resources` kind sticker, shape or frame; `null` skips it until chosen) | `add_sticker`, 30 per call at most; a sticker must start inside the main track; VN may ignore `frame` and warn when it does not know the canvas size yet (check the result's `warnings`); a file shown inside a frame is not supported |
+| `trim_clip` | `ref`, `index` (default 0), `trim_start`, `trim_end` (source seconds, video), `duration` (a photo's length, or a video's length from its in point); at least one, `duration` not with an in or out point | `trim_clip` on one clip; later clips move, so run it before blocks that use timeline times |
+| `clip_look` | `ref`, `count`, `opacity`, `rotation`, `flip_horizontal`, `flip_vertical`, `border_color`, `border_width` (0-50), `filter_id` (from `search_resources` kind filter; `null` skips it), `filter_intensity` (needs `filter_id`), and the Adjust sliders `brightness`, `contrast`, `saturation`, `exposure`, `temperature`, `vignette` (-100 to 100); at least one | `set_clip_appearance` on every clip |
+| `clip_mask` | `ref`, `count`, `shape` (VN's mask shapes; `none` removes the mask; the `custom` shape needs Pro and is not offered), `x`, `y`, `size`, `feather`, `invert`, `rotation`; a `rectangle` takes `width`, `height`, `corner_radius` and not `size` | `set_mask` on every clip |
+| `cover` | `at` (a time of the timeline) or `path` (a photo, an `$input`), one of them | `set_cover` |
+| `mosaic` | `at`, `duration`, `frame` (`{x, y, width, height}`, no other keys), `style`, `shape`, `strength` (0-100) | `add_mosaic`: a patch that pixelates, blurs or frosts what is under it |
+| `magnifier` | `at`, `duration`, `frame`, `shape`, `zoom` (1-5), `border_width`, `border_color` | `add_magnifier`: a lens that enlarges what is under it |
 | `preview` | `times`, `checkpoint` (`rough_cut`, `styled`, `pre_export`) | `preview_frames` at 480 px |
 | `export_video` | `resolution` (720 or 1080) | `export_project` |
 | `replace_cells` | `ref`, `path`, `cells`, `order` | `replace_media` and a new crop (`update_overlay`) per cell |
@@ -93,7 +107,7 @@ accepts.
    malformed or repeated `as`, media paths that are not `$input` references,
    too deep nesting, and references to params, inputs, presets or results that
    do not exist.
-2. **Dry run**: every stage is built in order with placeholder inputs and facts.
+2. **Dry run**: every stage is built in order with placeholder inputs and facts (a list input gets its `minCount` placeholders, or two, within its `count`).
    Argument types and ranges, and impossible timings (an item that would start
    after the end), are reported with the stage and block position, for example
    `build.stages.rough[0] grid_cells.rows: must be an integer from 1 to 6`. The
