@@ -30,6 +30,7 @@ function checkText(r: CheckResult): string {
   if (r.emptyFolders.length) lines.push(`empty folders (fine if not applicable): ${r.emptyFolders.join(", ")}`);
   if (r.problems.length) lines.push("PROBLEMS:", ...r.problems.map((p) => `- ${p.message} [${p.rule}]`));
   else lines.push("OK");
+  if (r.warnings.length) lines.push("WARNINGS:", ...r.warnings.map((p) => `- ${p.message} [${p.rule}]`));
   return lines.join("\n");
 }
 

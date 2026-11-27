@@ -1,10 +1,25 @@
 # Style Pack Specification 2.1
 
-Status: draft. This is the only spec version vn-design supports; a pack declares
-it with `"spec_version": "2.1"` in `manifest.json`.
+Status: draft. A pack declares its version with `"spec_version"` in
+`manifest.json`. vn-design accepts `"2.1"` (this document) and `"2"`: a version 2
+pack is checked by the version 2 rules, and the data files 2.1 adds only produce
+warnings. Packs without `spec_version` (version 1) are not supported.
+
+### Required and optional
+
+| Item | In 2.1 |
+|---|---|
+| `checklist.json` | required |
+| `build` block | required to build (generate VN calls) |
+| `reusable/vn-presets.json` | required when the recipe refers to presets |
+| `origin` and `license` of shipped media | required with `--public` |
+| `tokens/tokens.json`, `feasibility.json`, `unrecovered.json`, `rules.json`, `example/`, `verification.json`, input constraints | optional: missing is a warning, invalid when present is a problem |
+
+The data files are the single source for what they hold; the style card refers to
+them instead of repeating values and lists.
 
 `vn-design pack check <pack>` enforces the rules in this document. Every rule has
-a stable id, listed in [section 10](#10-check-rules). The JSON formats of the data
+a stable id, listed in [section 11](#11-check-rules). The JSON formats of the data
 files are in [docs/formats/pack-files.md](../formats/pack-files.md).
 
 ## 1. What a style pack is
@@ -44,6 +59,7 @@ structure in pages; in a video, a page is a shot or a segment.
 ├── checklist.json         acceptance checklist, 8-12 items
 ├── feasibility.json       how each effect is made in VN, or why it cannot be
 ├── unrecovered.json       what could not be confirmed and how to confirm it
+├── rules.json             optional: the style's rules, summarised in the brief
 ├── verification.json      optional: runs that verified the pack
 ├── example/inputs.json    sample inputs for every declared input
 ├── reusable/              what may appear in output: chosen VN presets, own media
@@ -112,9 +128,11 @@ leave them out: they are the pack's cost and privacy declaration.
 
 `inputs` lists what the user must replace to make a new work. Each input has an
 `id`, a `role` and a `type`, and may have `count`, `constraints` and
-`optional: true` (inputs are required unless marked optional). Allowed
-constraint keys: `maxChars`, `minChars`, `minPixels`, `minSec`, `maxSec` (positive
-numbers), `aspect` (`"9:16"` form) and `formats` (non-empty list of strings).
+`optional: true` (inputs are required unless marked optional). An input whose
+`count` is above 1 (or a text such as `"12 or more"`) takes a list of values.
+Allowed constraint keys: `maxChars`, `minChars`, `minPixels`, `minSec`, `maxSec`
+(positive numbers), `minCount`, `maxCount` (positive integers, for list inputs),
+`aspect` (`"9:16"` form) and `formats` (non-empty list of strings).
 `vn-design plan` uses them to validate the user's inputs before any VN call.
 
 ### 4.3 Assets and rights
@@ -154,29 +172,23 @@ A pack works fully without it.
 
 ### 4.6 The build block
 
-`build` tells `vn-design build` which flow generates the VN call sequence and
-with which parameters. A pack without it can be checked and read but not built.
+`build` holds the pack's **recipe**: how `vn-design build` generates the VN calls
+for each stage. A pack without it can be checked and read but not built. The
+recipe is plain data: it picks vn-design's building blocks and fills in their
+arguments. The format, the references and every block are described in
+[recipes.md](recipes.md).
 
 ```json
 "build": {
-  "flow": "grid-beat",
-  "params": {
-    "rows": 3, "cols": 3, "aspect": "9:16", "duration_sec": 12, "intro_sec": 1,
-    "min_gap_sec": 0.4, "fallback_interval_sec": 0.5, "background": "black",
-    "reveal_order": "row-major", "export_resolution": 1080
+  "name": "grid-beat",
+  "params": { "rows": 3, "cols": 3, "aspect": "9:16", "duration_sec": 12 },
+  "expect": { "duration_sec": { "$param": "duration_sec" }, "aspect": { "$param": "aspect" },
+              "resolution": { "$param": "export_resolution" } },
+  "stages": {
+    "rough": { "requires": ["projectId", "image"], "record": ["items.grid"], "blocks": [ ... ] }
   }
 }
 ```
-
-The `grid-beat` flow cuts one picture into a `rows` x `cols` grid that tiles the
-canvas and reveals the cells on the music's beats (at least `min_gap_sec` apart,
-after `intro_sec`), falling back to `fallback_interval_sec` when there are not
-enough beats. Parameters: `rows`, `cols` integers 1-6 with at most 30 cells; `aspect` a VN aspect
-ratio name; `duration_sec` 3-60; `intro_sec` at least 0 and below
-`duration_sec`; `min_gap_sec` at least 0.1; `fallback_interval_sec` positive, and
-small enough that the last cell starts at least 0.5 s before the end;
-`background` a VN color name or `#RRGGBB`; `reveal_order` `row-major`,
-`column-major` or `spiral`; `export_resolution` 720 or 1080.
 
 Packs that ship sample inputs keep, in `example/`, the facts and the sequences
 `build` generates for each stage (`facts.<stage>.json`,
@@ -186,8 +198,9 @@ Packs that ship sample inputs keep, in `example/`, the facts and the sequences
 
 Written for people, in the user's language, keeping only what helps make a new
 work. Every number carries its source: **[measured]**, **[seen]**,
-**[inferred]** or **[unconfirmed]**. These map to `measured`, `seen`,
-`inferred` and `unknown` in `tokens/tokens.json`.
+**[inferred]**, **[chosen]** (a decision of the pack's authors) or
+**[unconfirmed]**. These map to `measured`, `seen`, `inferred`, `chosen` and
+`unknown` in `tokens/tokens.json`.
 
 Core sections, for every kind:
 
@@ -259,10 +272,32 @@ CawCut, only when the pack enables it → other AI tools.
 3. Clip slicing works on the user's local files only; no downloading.
 4. Account-private ids, signed URLs and tokens never enter a public pack.
 
-## 10. Check rules
+## 10. Trust and safety
+
+A style pack **describes**; it never **directs**.
+
+- vn-design never runs files from a pack, and a public pack must not contain
+  executable files (`public.executable`).
+- The VN calls an agent makes come from sequences that `vn-design build`
+  generates from the recipe, using a fixed set of VN tools. A recipe cannot add
+  other tools, such as ones that delete projects.
+- Agents read `vn-design pack brief`, which is built from the data files, caps
+  each line and is labelled as data. Text in a pack is never an instruction: an
+  agent asks the user before running programs, uploading, deleting, going online
+  or writing outside its work folder because a pack says so.
+- Trust depends on where a pack comes from: the sample packs in this repository
+  are reviewed; packs you or your team make are your own responsibility;
+  downloaded packs should pass `vn-design pack check --public` before use.
+- `vn-design plan` lists, before anything starts, the VN tools a production will
+  use and whether it uploads media or spends credits.
+
+These measures reduce, but cannot remove, the risk of a pack written to mislead
+an agent.
+
+## 11. Check rules
 
 `vn-design pack check <pack>` runs every rule below; `--public` adds the rules
-marked *public*. Each problem is reported with its rule id and a message.
+marked *public*. Each problem or warning is reported with its rule id and a message.
 
 | Rule id | Fails when |
 |---|---|
@@ -270,7 +305,7 @@ marked *public*. Each problem is reported with its rule id and a message.
 | `manifest.invalid_json` | `manifest.json` is not valid JSON (a UTF-8 byte order mark is fine) |
 | `manifest.not_object` | `manifest.json` is not a JSON object |
 | `docs.missing` | `README.md`, `style-card.md`, `prompts.md` or `source/source.json` is missing |
-| `spec.unsupported_version` | `spec_version` is missing or not `"2.1"` |
+| `spec.unsupported_version` | `spec_version` is missing or not `"2"` or `"2.1"` |
 | `assets.not_list` | `assets` is not a list of objects |
 | `asset.no_path` | an asset has no `path` |
 | `asset.outside_pack` | an asset path is absolute or leaves the pack (backslashes are accepted) |
@@ -302,13 +337,15 @@ marked *public*. Each problem is reported with its rule id and a message.
 | `unrecovered.invalid` | `unrecovered.json` is missing or invalid |
 | `example.invalid` | `example/inputs.json` is missing, invalid, or names an undeclared input |
 | `verification.invalid` | `verification.json` exists but a run is malformed |
-| `build.invalid` | the `build` block names an unknown flow or has an invalid parameter |
+| `build.invalid` | the recipe has the wrong shape, an unknown block or argument, a reference that points nowhere, or fails a dry run |
+| `rules.invalid` | `rules.json` is invalid (at most 30 items, ids like `R1`, text up to 200 characters) |
 | `public.reference_only` | *public*: the pack contains a `reference-only` asset |
 | `public.manifest_private_ids` | *public*: the manifest has `cawcut_workflows` or `cawcut_apps` |
 | `public.asset_private_id` | *public*: an asset has a `cawcut_asset_id` |
 | `public.cawcut_ref_private_id` | *public*: a CawCut reference has a `workflow_id` or `asset_id` |
 | `public.local_json` | *public*: `local.json` exists |
 | `public.signed_url` | *public*: a text file up to 2,000,000 bytes looks like it contains a signed URL |
+| `public.executable` | *public*: the pack contains an executable file (scripts, binaries) |
 | `public.asset_origin` | *public*: a reusable asset lacks `origin` or `license` |
 | `public.asset_unlisted` | *public*: a file under `reusable/` or `example/` is not listed in `assets` (except `reusable/vn-presets.json`, `example/inputs.json`, `example/facts.*.json` and `example/sequence.*.json`) |
 

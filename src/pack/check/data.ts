@@ -3,9 +3,19 @@ import { exists, listFiles, readJson, readText } from "../files.js";
 import { normalizeAssetPath } from "../manifest.js";
 import { isObject, type Json, type Problem, type RuleId } from "../types.js";
 
-export const CONSTRAINT_KEYS = ["maxChars", "minChars", "aspect", "minPixels", "minSec", "maxSec", "formats"] as const;
+export const CONSTRAINT_KEYS = [
+  "maxChars",
+  "minChars",
+  "aspect",
+  "minPixels",
+  "minSec",
+  "maxSec",
+  "minCount",
+  "maxCount",
+  "formats",
+] as const;
 export const TOKEN_GROUPS = ["colors", "fonts", "type_scale", "spacing", "aspect"] as const;
-export const TOKEN_SOURCES = ["measured", "seen", "inferred", "unknown"] as const;
+export const TOKEN_SOURCES = ["measured", "seen", "inferred", "chosen", "unknown"] as const;
 export const FEASIBILITY_STATUS = ["supported", "approximate", "impossible", "untested"] as const;
 export const VERIFICATION_PLATFORMS = ["windows", "macos"] as const;
 export const VERIFICATION_RESULTS = ["pass", "partial", "fail"] as const;
@@ -13,9 +23,11 @@ export const CHECKLIST_MIN = 8;
 export const CHECKLIST_MAX = 12;
 
 const NUMERIC_KEYS = ["maxChars", "minChars", "minPixels", "minSec", "maxSec"];
+const INTEGER_KEYS = ["minCount", "maxCount"];
 const MIN_MAX: [string, string][] = [
   ["minChars", "maxChars"],
   ["minSec", "maxSec"],
+  ["minCount", "maxCount"],
 ];
 const NOT_JSON = "missing or not valid JSON";
 
@@ -34,6 +46,11 @@ function constraintProblems(c: unknown): string[] {
     const v = c[key];
     if (v !== undefined && !(typeof v === "number" && v > 0)) out.push(`${key} must be a positive number`);
   }
+  for (const key of INTEGER_KEYS) {
+    const v = c[key];
+    if (v !== undefined && !(Number.isInteger(v) && (v as number) > 0)) out.push(`${key} must be a positive integer`);
+  }
+
   if (c.aspect !== undefined && !(typeof c.aspect === "string" && /^\d+:\d+$/.test(c.aspect))) {
     out.push("aspect must look like 9:16");
   }
@@ -206,20 +223,61 @@ function checkVerification(present: boolean, data: unknown): Problem[] {
 }
 
 /** Rules on the data files spec 2.1 adds next to the manifest. */
-export async function checkDataFiles(packDir: string, m: Json): Promise<Problem[]> {
+const MAX_RULES = 30;
+const MAX_RULE_CHARS = 200;
+
+function checkRules(data: unknown): Problem[] {
+  const r = (d: string) => p("rules.invalid", `rules.json: ${d}`);
+  if (!isObject(data) || !Array.isArray(data.items)) return [r(NOT_JSON)];
+  const out: Problem[] = [];
+  if (data.items.length > MAX_RULES) out.push(r(`at most ${MAX_RULES} items, found ${data.items.length}`));
+  const seen = new Set<string>();
+  data.items.forEach((item, i) => {
+    const ok =
+      isObject(item) &&
+      typeof item.id === "string" &&
+      /^R\d+$/.test(item.id) &&
+      nonEmpty(item.text) &&
+      (item.text as string).length <= MAX_RULE_CHARS;
+    if (!ok) {
+      out.push(r(`items[${i}] needs an id like R1 and text of at most ${MAX_RULE_CHARS} characters`));
+      return;
+    }
+    if (seen.has(item.id as string)) out.push(r(`duplicate id ${String(item.id)}`));
+    seen.add(item.id as string);
+  });
+  return out;
+}
+
+/**
+ * Rules on the data files spec 2.1 adds. For a version "2" pack every finding is a warning. For "2.1",
+ * checklist.json is required; the other files are optional (missing: warning) but must be valid when present.
+ */
+export async function checkDataFiles(
+  packDir: string,
+  m: Json,
+  version: string,
+): Promise<{ problems: Problem[]; warnings: Problem[] }> {
   const at = (rel: string) => path.join(packDir, ...rel.split("/"));
+  const problems: Problem[] = [];
+  const warnings: Problem[] = [];
+  const strict = version !== "2";
+  const route = async (rel: string | null, found: Problem[], required = false) => {
+    if (!found.length) return;
+    const missing = rel !== null && !(await exists(at(rel)));
+    (strict && (required || !missing) ? problems : warnings).push(...found);
+  };
   const tokens = await readJson(at("tokens/tokens.json"));
-  return [
-    ...checkInputConstraints(m),
-    ...checkProFallback(m),
-    ...checkTokens(tokens),
-    ...checkCard(tokens, await readText(at("style-card.md"))),
-    ...checkChecklist(await readJson(at("checklist.json"))),
-    ...checkFeasibility(await readJson(at("feasibility.json"))),
-    ...checkUnrecovered(await readJson(at("unrecovered.json"))),
-    ...checkExample(m, await readJson(at("example/inputs.json"))),
-    ...checkVerification(await exists(at("verification.json")), await readJson(at("verification.json"))),
-  ];
+  await route(null, [...checkInputConstraints(m), ...checkProFallback(m)]);
+  await route("tokens/tokens.json", checkTokens(tokens));
+  await route(null, checkCard(tokens, await readText(at("style-card.md"))));
+  await route("checklist.json", checkChecklist(await readJson(at("checklist.json"))), true);
+  await route("feasibility.json", checkFeasibility(await readJson(at("feasibility.json"))));
+  await route("unrecovered.json", checkUnrecovered(await readJson(at("unrecovered.json"))));
+  await route("example/inputs.json", checkExample(m, await readJson(at("example/inputs.json"))));
+  if (await exists(at("rules.json"))) await route("rules.json", checkRules(await readJson(at("rules.json"))));
+  await route(null, checkVerification(await exists(at("verification.json")), await readJson(at("verification.json"))));
+  return { problems, warnings };
 }
 
 /** Public packs: every reusable asset names where it came from and under which license. */

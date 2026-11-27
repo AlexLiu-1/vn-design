@@ -5,7 +5,7 @@ import { UsageError } from "../cli/errors.js";
 import type { Io } from "../cli/io.js";
 import { type Command, registerCommand } from "../cli/main.js";
 import { isDir, readJson } from "../pack/files.js";
-import { isMediaInput, type LoadedPack, loadPack } from "../pack/load.js";
+import { type Inputs, isMediaInput, type LoadedPack, loadPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
 import { validateFacts } from "../sequence/facts.js";
 import { type Facts, type Sequence, STAGES, type Stage } from "../sequence/types.js";
@@ -13,14 +13,15 @@ import { buildSequence } from "./index.js";
 import { snapshotProblems, writeSnapshots } from "./snapshot.js";
 
 /** Read inputs.json; media inputs given as relative paths are resolved against the file's folder (VN needs absolute paths). */
-export async function readInputs(file: string, pack: LoadedPack): Promise<Record<string, string>> {
+export async function readInputs(file: string, pack: LoadedPack): Promise<Inputs> {
   const raw = await readJson(file);
   if (!isObject(raw)) throw new UsageError(`inputs file must contain a JSON object: ${file}`);
   const media = new Set(pack.inputs.filter(isMediaInput).map((i) => i.id));
-  const out: Record<string, string> = {};
+  const out: Inputs = {};
+  const resolve = (k: string, v: string) => (media.has(k) ? path.resolve(path.dirname(file), v) : v);
   for (const [k, v] of Object.entries(raw)) {
-    if (typeof v !== "string") continue;
-    out[k] = media.has(k) ? path.resolve(path.dirname(file), v) : v;
+    if (typeof v === "string") out[k] = resolve(k, v);
+    else if (Array.isArray(v) && v.every((x) => typeof x === "string")) out[k] = v.map((x) => resolve(k, x));
   }
   return out;
 }

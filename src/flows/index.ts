@@ -1,36 +1,41 @@
 import { UsageError } from "../cli/errors.js";
+import { type Inputs, isListInput, type LoadedPack } from "../pack/load.js";
+import { evaluateStage, sequenceProblems } from "../recipe/engine.js";
 import { validateFacts } from "../sequence/facts.js";
-import { checkSequence } from "../sequence/invariants.js";
-import { SEQUENCE_FORMAT, type Sequence } from "../sequence/types.js";
-import { type FlowInput, gridBeat, type StageResult } from "./grid-beat.js";
+import { type Facts, SEQUENCE_FORMAT, type Sequence, type Stage } from "../sequence/types.js";
 
-export type { FlowInput } from "./grid-beat.js";
+export interface FlowInput {
+  pack: LoadedPack;
+  inputs: Inputs;
+  facts: Facts;
+  stage: Stage;
+}
 
-const FLOWS: Record<string, (input: FlowInput) => StageResult> = { "grid-beat": gridBeat };
-
-/** Generate one stage's call sequence for a pack; the result always passes `checkSequence`. */
+/** Generate one stage's call sequence from the pack's recipe; the result always passes `checkSequence`. */
 export function buildSequence(input: FlowInput): Sequence {
-  const build = input.pack.build;
-  if (!build) throw new UsageError(`pack ${input.pack.name} has no build block`);
-  const flow = FLOWS[build.flow];
-  if (!flow) throw new UsageError(`unknown flow ${build.flow}`);
-  const r = flow({ ...input, facts: validateFacts(input.facts) });
+  const recipe = input.pack.build;
+  if (!recipe) throw new UsageError(`pack ${input.pack.name} has no build block`);
+  const facts = validateFacts(input.facts);
+  for (const declared of input.pack.inputs) {
+    const v = input.inputs[declared.id];
+    if (v === undefined) continue;
+    if (isListInput(declared) && !Array.isArray(v)) throw new UsageError(`inputs.${declared.id}: expected a list`);
+    if (!isListInput(declared) && Array.isArray(v)) {
+      throw new UsageError(`inputs.${declared.id}: expected one value, got a list`);
+    }
+  }
+  const r = evaluateStage({ pack: input.pack, recipe, inputs: input.inputs, facts }, input.stage);
   const seq: Sequence = {
     format: SEQUENCE_FORMAT,
     pack: input.pack.name,
     packVersion: input.pack.version,
-    flow: build.flow,
+    flow: recipe.name,
     stage: input.stage,
-    steps: r.steps.steps,
+    steps: r.steps,
     needsFacts: r.needsFacts,
     notes: r.notes,
   };
-  const known = [...(input.facts.projectId ? ["project"] : []), ...Object.keys(input.facts.items ?? {})];
-  const violations = checkSequence(seq, { knownItems: known });
-  if (violations.length) {
-    throw new Error(
-      `generated sequence breaks its own rules: ${violations.map((v) => `${v.stepId} ${v.rule}`).join(", ")}`,
-    );
-  }
+  const problems = sequenceProblems(input.stage, r.steps, facts);
+  if (problems.length) throw new UsageError(problems.join("; "));
   return seq;
 }

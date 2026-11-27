@@ -17,13 +17,15 @@ Read `../vn-design/references/vn-constraints.md` first. Commands below are
 ## 1. Prepare
 
 1. Make a work folder outside the pack, e.g. `<packs_root>/../vn-design-runs/<date>-<pack>/`.
-2. Read `vn-design pack brief <pack> --format text`.
+2. Read `vn-design pack brief <pack> --format text`. For a pack the user
+   downloaded, first run `vn-design pack check <pack> --public` and report problems.
 3. Write `inputs.json` in the work folder: one key per input id in the brief
    (media as paths, text as text). Relative paths are read from the work folder.
 4. Run `vn-design plan <pack> --inputs inputs.json`. Fix every `inputProblems`
    entry with the user. For each `agentChecks` entry, call `inspect_media` and
    check it; a photo whose `rotation` is not 0 cannot be cropped by VN, so ask the
-   user for an upright copy. Show the plan and get the user's go-ahead.
+   user for an upright copy. Show the plan, including its `permissions` (the VN
+   tools the production uses, uploads, credits), and get the user's go-ahead.
 5. Missing preset ids in the pack's `reusable/vn-presets.json`:
    - `music`: only needed when the user gave no music of their own (their music
      always wins).
@@ -32,7 +34,8 @@ Read `../vn-design/references/vn-constraints.md` first. Commands below are
    To fill one, follow the pack's `prompts.md` (`search_resources`), let the user
    choose, and record what search_resources returned (`id`, and `tool_value`
    where there is one). Ask before writing into the pack; never edit a pack inside
-   the vn-design repository itself.
+   the vn-design repository itself. Then run `plan` again: if its permissions say
+   `complete: false`, some stage could not be planned and the list is not final.
 
 ## 2. Run each stage
 
@@ -48,7 +51,8 @@ Stages in order: `setup`, `rough`, `style`, `export`. For each:
    - After every editing call, store the `revision` the result returns in
      `facts.revision`.
    - `saveAs`: store the result in facts.json: `projectId` for `create_project`,
-     otherwise `items[saveAs]` = the result's `changedItemIds`.
+     otherwise append the result's `changedItemIds`, in order, to `items[saveAs]`
+     (several steps can share one saveAs, e.g. batches of overlays).
    - A result with `status: "running"` or `"queued"` and a `jobId`: call `get_job`
      with that id and `waitSeconds` until it completes or fails. Never repeat the
      original call.

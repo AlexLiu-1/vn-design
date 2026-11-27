@@ -1,0 +1,146 @@
+import { UsageError } from "../cli/errors.js";
+import type { Inputs, LoadedPack } from "../pack/load.js";
+import { isListInput, isMediaInput } from "../pack/load.js";
+import { isObject, type Json, type Problem } from "../pack/types.js";
+import { STAGES, type Stage } from "../sequence/types.js";
+import { blockSpec, callArgs, evaluateStage, placeholderFacts, sequenceProblems, simulateFacts } from "./engine.js";
+import { MAX_DEPTH } from "./refs.js";
+import type { BuildRecipe } from "./types.js";
+
+const problem = (message: string): Problem => ({ rule: "build.invalid", message });
+const isStrings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
+
+/** Check that the build block has the recipe shape; returns the problems (empty when it does). */
+function checkShape(raw: unknown): string[] {
+  if (!isObject(raw)) return ["build: must be an object with name, params and stages"];
+  const out: string[] = [];
+  if (typeof raw.name !== "string" || raw.name === "") out.push("build.name: must be text");
+  if (!isObject(raw.params)) out.push("build.params: must be an object");
+  if (raw.expect !== undefined && !isObject(raw.expect)) out.push("build.expect: must be an object");
+  if (!isObject(raw.stages)) return [...out, "build.stages: must be an object"];
+  for (const [stage, body] of Object.entries(raw.stages)) {
+    if (!(STAGES as readonly string[]).includes(stage)) {
+      out.push(`build.stages: unknown stage ${stage}`);
+      continue;
+    }
+    const at = `build.stages.${stage}`;
+    if (!isObject(body)) {
+      out.push(`${at}: must be an object with requires, record and blocks`);
+      continue;
+    }
+    if (!isStrings(body.requires)) out.push(`${at}.requires: must be a list of fact paths`);
+    if (!isStrings(body.record)) out.push(`${at}.record: must be a list of fact paths`);
+    if (!Array.isArray(body.blocks) || !body.blocks.every((b) => isObject(b) && typeof b.block === "string")) {
+      out.push(`${at}.blocks: must be a list of block calls`);
+    }
+  }
+  return out;
+}
+
+/** Walk a value for references that can be checked without running anything. */
+function staticRefs(
+  value: unknown,
+  known: { params: Json; inputs: Set<string>; vars: Set<string>; presets: Set<string> },
+  depth = 0,
+): string[] {
+  if (depth > MAX_DEPTH) return [`values are nested more than ${MAX_DEPTH} levels deep`];
+  if (Array.isArray(value)) return value.flatMap((v) => staticRefs(v, known, depth + 1));
+  if (!isObject(value)) return [];
+  const has = (k: string) => Object.hasOwn(value, k);
+  const name = (k: string) => String(value[k]);
+  if (has("$param") && !Object.hasOwn(known.params, name("$param"))) return [`unknown param ${name("$param")}`];
+  if (has("$input") && !known.inputs.has(name("$input"))) return [`unknown input ${name("$input")}`];
+  if (has("$var") && !known.vars.has(name("$var"))) return [`$var ${name("$var")} is used before it is defined`];
+  if (has("$preset") && !known.presets.has(name("$preset"))) {
+    return [`preset role ${name("$preset")} is not in reusable/vn-presets.json`];
+  }
+  return Object.values(value).flatMap((v) => staticRefs(v, known, depth + 1));
+}
+
+/** Names results are stored under: lowercase words, never the reserved "project". */
+const AS_NAME = /^[a-z][a-z0-9_]*$/;
+
+const isInputRef = (v: unknown) => isObject(v) && Object.keys(v).length === 1 && Object.hasOwn(v, "$input");
+
+function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
+  const out: string[] = [];
+  for (const stage of STAGES) {
+    const body = recipe.stages[stage];
+    if (!body) continue;
+    const vars = new Set<string>();
+    const names = new Set<string>();
+    body.blocks.forEach((call, i) => {
+      const where = `build.stages.${stage}[${i}]`;
+      const spec = blockSpec(call.block);
+      if (!spec) {
+        out.push(`${where}: unknown block ${call.block}`);
+        return;
+      }
+      for (const [k, v] of Object.entries(callArgs(call))) {
+        const arg = Object.hasOwn(spec.args, k) ? spec.args[k] : undefined;
+        if (!arg) out.push(`${where} ${spec.name}: unknown argument ${k}`);
+        else if (arg.fromInput && !isInputRef(v)) {
+          out.push(`${where} ${spec.name}.${k}: must be an $input reference (a pack cannot point at files)`);
+        }
+      }
+      const known = {
+        params: recipe.params,
+        inputs: new Set(pack.inputs.map((x) => x.id)),
+        vars,
+        presets: new Set(Object.keys(pack.presets)),
+      };
+      out.push(...new Set(staticRefs(callArgs(call), known).map((m) => `${where}: ${m}`)));
+      if (spec.needsAs && !call.as) out.push(`${where} ${spec.name}: needs "as"`);
+      if (call.as !== undefined) {
+        if (typeof call.as !== "string" || !AS_NAME.test(call.as) || call.as === "project") {
+          out.push(`${where}: "as" must be a lowercase name like grid, not ${String(call.as)}`);
+          return;
+        }
+        if (names.has(call.as)) out.push(`${where}: "as" name ${call.as} is used twice`);
+        names.add(call.as);
+        if (spec.kind === "compute") vars.add(call.as);
+      }
+    });
+  }
+  return out;
+}
+
+/** Inputs with placeholder values for a dry run: every declared input, or only the required ones. */
+export function placeholderInputs(pack: LoadedPack, opts: { optional: boolean } = { optional: true }): Inputs {
+  const out: Inputs = {};
+  for (const input of pack.inputs) {
+    if (input.optional && !opts.optional) continue;
+    const one = isMediaInput(input) ? "planned.png" : "planned";
+    out[input.id] = isListInput(input) ? [one] : one;
+  }
+  return out;
+}
+
+/** Dry-run every stage in order with placeholder facts; a usage error becomes a problem. */
+function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
+  const inputs = placeholderInputs(pack);
+  let facts = placeholderFacts();
+  const out: string[] = [];
+  for (const stage of STAGES as readonly Stage[]) {
+    if (!recipe.stages[stage]) continue;
+    try {
+      const steps = evaluateStage({ pack, recipe, inputs, facts }, stage).steps;
+      out.push(...sequenceProblems(stage, steps, facts));
+      facts = simulateFacts(steps, facts);
+    } catch (e) {
+      if (!(e instanceof UsageError)) throw e;
+      out.push(e.message.startsWith("build.") ? e.message : `build.stages.${stage}: ${e.message}`);
+    }
+  }
+  return out;
+}
+
+/** Problems with a pack's build block: its shape, its blocks and references, then a dry run of every stage. */
+export function checkRecipe(pack: LoadedPack, raw: unknown): Problem[] {
+  const shape = checkShape(raw);
+  if (shape.length) return shape.map(problem);
+  const recipe = raw as BuildRecipe;
+  const statics = checkBlocks(pack, recipe);
+  if (statics.length) return statics.map(problem);
+  return dryRun(pack, recipe).map(problem);
+}

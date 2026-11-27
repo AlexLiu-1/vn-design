@@ -75,12 +75,68 @@ describe("planProduction", () => {
     ]);
   });
 
+  it("plan lists permissions", async () => {
+    const { pack, image } = await withImage();
+    const plan = await planProduction({ pack, inputs: { main_image: image, title: "t" } });
+    expect(plan.permissions).toEqual({
+      tools: [
+        "add_audio",
+        "add_clips",
+        "add_overlay",
+        "add_text",
+        "analyze_music",
+        "create_project",
+        "export_project",
+        "preview_frames",
+        "set_animation",
+      ],
+      uploads: false,
+      credits: false,
+      plugins: [],
+      complete: true,
+    });
+  });
+
   it("warns that capability check is skipped", async () => {
     const { pack, image } = await withImage();
     const plan = await planProduction({ pack, inputs: { main_image: image, title: "t" } });
     expect(plan.warnings).toEqual([
       "VN capability check skipped: no capability list for this VN version is bundled; run doctor and compare with get_workspace.",
     ]);
+  });
+});
+
+describe("multi-file inputs", () => {
+  const photosInput = {
+    id: "photos",
+    role: "photos",
+    type: "image",
+    count: "12 or more",
+    constraints: { minCount: 12 },
+  };
+  const inputs = [...gridInputs, photosInput];
+
+  it("plan checks list counts", async () => {
+    const { pack, image } = await withImage({ inputs });
+    const plan = await planProduction({
+      pack,
+      inputs: { main_image: image, title: "t", photos: [image, image, image] },
+    });
+    expect(plan.inputProblems).toContain("photos: 3 files, at least 12");
+  });
+
+  it("plan checks each listed file exists", async () => {
+    const { pack, image } = await withImage({ inputs });
+    const missing = path.resolve("/fixture/none.png");
+    const photos = [...Array(11).fill(image), missing];
+    const plan = await planProduction({ pack, inputs: { main_image: image, title: "t", photos } });
+    expect(plan.inputProblems).toEqual([`photos: file not found: ${missing}`]);
+  });
+
+  it("rejects list for single input and single value for list input", async () => {
+    const { pack, image } = await withImage({ inputs });
+    const plan = await planProduction({ pack, inputs: { main_image: [image, image], title: "t", photos: image } });
+    expect(plan.inputProblems).toEqual(["main_image: expected one value, got a list", "photos: expected a list"]);
   });
 });
 

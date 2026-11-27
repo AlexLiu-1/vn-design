@@ -12,8 +12,10 @@ One value per input id the pack declares. Media inputs are paths; relative paths
 are resolved against the folder of `inputs.json`, because VN needs absolute paths.
 
 ```json
-{ "main_image": "photos/night.jpg", "title": "Night city" }
+{ "main_image": "photos/night.jpg", "title": "Night city", "photos": ["a.jpg", "b.jpg"] }
 ```
+
+List inputs (count above 1) take a list of values.
 
 ## sequence.&lt;stage&gt;.json
 
@@ -51,7 +53,8 @@ stage, in order.
   `{ "$ref": name, "index": n }` is `facts.items[name][n]`; `{ "$fact": key }` is
   a value from facts.json.
 - `saveAs`: where the agent stores the step's new item ids (the project id for
-  `create_project`).
+  `create_project`). Several steps may share a saveAs (for example overlays added
+  in batches of 30): append their ids in order.
 - `targets`: items the step changes, used to avoid overwriting the user's edits.
 - `rebase`: `safe` steps stay valid after the user edits other items; `bound`
   steps assume the stage's structure: when the user changed it, stop and ask how to go on.

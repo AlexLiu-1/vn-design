@@ -30,7 +30,7 @@ Design tokens, independent of output format. Allowed top-level groups:
 }
 ```
 
-- `source`: `measured`, `seen`, `inferred` or `unknown`.
+- `source`: `measured`, `seen`, `inferred`, `chosen` or `unknown`.
 - `from`: required unless `source` is `unknown`.
 - Fonts use `family`; every other token uses `value`. Sizes and spacing are
   fractions of the frame height.
@@ -114,6 +114,15 @@ example `add_audio` takes a music `id`, but `set_animation` takes a clip
 animation's `tool_value` (its `id` is `<slot>/<tool_value>`). Roles used by the
 `grid-beat` flow: `music` (only when the user brings no music), `cell_in`,
 `title_font`.
+
+## rules.json (optional)
+
+The style's rules in one line each, summarised in `vn-design pack brief`. At most
+30 items; ids like `R1`; text up to 200 characters.
+
+```json
+{ "items": [ { "id": "R1", "text": "The cells tile the whole canvas; lines continue across cell borders." } ] }
+```
 
 ## verification.json (optional)
 

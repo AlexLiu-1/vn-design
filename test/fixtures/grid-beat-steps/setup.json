@@ -1,0 +1,90 @@
+{
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "create_project",
+      "args": {
+        "title": "Night city",
+        "aspectRatio": "9:16"
+      },
+      "saveAs": "project",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": false
+    },
+    {
+      "id": "s02",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "black",
+            "durationSec": 12
+          }
+        ]
+      },
+      "saveAs": "background",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_audio",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "atSec": 0,
+        "durationSec": 12,
+        "kind": "music",
+        "path": "<pack>/example/click-120bpm.m4a"
+      },
+      "saveAs": "music",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "analyze_music",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "music",
+          "index": 0
+        }
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "projectId",
+    "items.background",
+    "items.music",
+    "music.beatsSec",
+    "music.beatSource",
+    "image",
+    "revision"
+  ]
+}

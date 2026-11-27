@@ -5,8 +5,35 @@ import { type Command, registerCommand } from "../cli/main.js";
 import { runDoctor } from "../doctor/doctor.js";
 import { packAt } from "../flows/commands.js";
 import { readJson } from "../pack/files.js";
+import type { LoadedPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
-import { type ExportSpec, verifyExport } from "./export.js";
+import { resolveValue } from "../recipe/refs.js";
+import { type ExportExpectation, type ExportSpec, verifyExport } from "./export.js";
+
+/** What the export should be, from the recipe's expect block (values may refer to its params). */
+function expectations(pack: LoadedPack): ExportExpectation {
+  const recipe = pack.build;
+  if (!recipe?.expect) throw new UsageError(`pack ${pack.name} has no build.expect`);
+  const refs = {
+    params: recipe.params,
+    inputs: {},
+    inputIds: new Set<string>(),
+    facts: {},
+    vars: new Map<string, unknown>(),
+    tokens: pack.tokens,
+    presets: pack.presets,
+  };
+  const e = resolveValue(recipe.expect, refs, "build.expect") as Record<string, unknown>;
+  if (typeof e.duration_sec !== "number" || typeof e.aspect !== "string" || typeof e.resolution !== "number") {
+    throw new UsageError("build.expect needs duration_sec (number), aspect (text) and resolution (number)");
+  }
+  return {
+    durationSec: e.duration_sec,
+    aspect: e.aspect,
+    resolution: e.resolution,
+    checklistIds: pack.checklist.map((c) => c.id),
+  };
+}
 
 const verify: Command = async (args, io) => {
   const { values } = parseCommandArgs(args, { spec: { type: "string" }, pack: { type: "string" } }, 0);
@@ -20,17 +47,8 @@ const verify: Command = async (args, io) => {
     throw new UsageError("spec needs durationSec, width, height, fps (numbers) and hasAudio (true or false)");
   }
   const pack = await packAt(values.pack, io);
-  const p = pack.build?.params;
-  if (!p) throw new UsageError(`pack ${pack.name} has no build block to take expectations from`);
-  const r = verifyExport({
-    spec: spec as unknown as ExportSpec,
-    expect: {
-      durationSec: Number(p.duration_sec),
-      aspect: String(p.aspect),
-      resolution: Number(p.export_resolution),
-      checklistIds: pack.checklist.map((c) => c.id),
-    },
-  });
+  const expect = expectations(pack);
+  const r = verifyExport({ spec: spec as unknown as ExportSpec, expect });
   const text = [
     `export ${r.status}`,
     ...r.checks.map((c) => `- ${c.ok ? "ok" : "FAIL"} ${c.id}: ${c.detail}`),

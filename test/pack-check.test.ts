@@ -33,12 +33,12 @@ const cases: Case[] = [
   { rule: "assets.not_list", message: "assets must be a list of objects", pack: { manifest: { assets: ["x"] } } },
   {
     rule: "spec.unsupported_version",
-    message: "unsupported spec_version: 2 (supported: 2.1)",
-    pack: { manifest: { spec_version: "2" } },
+    message: "unsupported spec_version: 3 (supported: 2, 2.1)",
+    pack: { manifest: { spec_version: "3" } },
   },
   {
     rule: "spec.unsupported_version",
-    message: "unsupported spec_version: (missing) (supported: 2.1)",
+    message: "unsupported spec_version: (missing) (supported: 2, 2.1)",
     pack: { manifest: { spec_version: undefined } },
   },
   {
@@ -201,6 +201,22 @@ describe.each(cases)("rule $rule", (c) => {
   it("is quiet on a valid pack", async () => {
     const r = await checkPack(await makePack(), { public: c.public ?? false });
     expect(r.problems.filter((p) => p.rule === c.rule)).toEqual([]);
+  });
+});
+
+describe("executable files", () => {
+  it("public pack with a script fails", async () => {
+    const dir = await makePack({ files: { "tools/x.py": "print(1)", "a.PS1": "Write-Host 1" } });
+    const r = await checkPack(dir, { public: true });
+    expect(r.problems).toEqual([
+      { rule: "public.executable", message: "executable file in a public pack: a.PS1" },
+      { rule: "public.executable", message: "executable file in a public pack: tools/x.py" },
+    ]);
+  });
+
+  it("private pack with a script passes", async () => {
+    const dir = await makePack({ files: { "tools/x.py": "print(1)" } });
+    expect((await checkPack(dir, { public: false })).problems).toEqual([]);
   });
 });
 

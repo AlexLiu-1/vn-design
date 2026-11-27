@@ -1,0 +1,72 @@
+import type { StepList } from "../flows/steps.js";
+import type { Inputs, LoadedPack } from "../pack/load.js";
+import type { Json } from "../pack/types.js";
+import type { Facts, Stage } from "../sequence/types.js";
+
+/** One building block in a recipe: its name, the name its result is stored under, and its arguments. */
+export interface BlockCall {
+  block: string;
+  as?: string;
+  [arg: string]: unknown;
+}
+
+export interface StageRecipe {
+  /** Fact paths that must exist before the stage can be built. */
+  requires: string[];
+  /** Fact paths the agent records after the stage (revision is always added). */
+  record: string[];
+  blocks: BlockCall[];
+}
+
+/** The manifest's build block: a pack's recipe. Pure data, interpreted by vn-design's blocks. */
+export interface BuildRecipe {
+  name: string;
+  params: Json;
+  expect?: Json;
+  stages: Partial<Record<Stage, StageRecipe>>;
+}
+
+export type ArgType =
+  | "number"
+  | "integer"
+  | "string"
+  | "boolean"
+  | "number[]"
+  | "string[]"
+  | "object"
+  | "array"
+  | "any";
+
+export interface ArgSpec {
+  type: ArgType;
+  required?: boolean;
+  nullable?: boolean;
+  min?: number;
+  max?: number;
+  positive?: boolean;
+  enum?: readonly (string | number)[];
+  /** The value must be an $input reference: packs cannot point at files themselves. */
+  fromInput?: boolean;
+}
+
+/** What a block sees while it runs. */
+export interface BlockContext {
+  pack: LoadedPack;
+  inputs: Inputs;
+  facts: Facts;
+  stage: Stage;
+  steps: StepList;
+  notes: string[];
+  /** Position of the block for messages, e.g. build.stages.rough[2]. */
+  where: string;
+  /** The block's "as" name: the step saveAs for output blocks. */
+  as?: string;
+}
+
+export interface BlockSpec {
+  name: string;
+  kind: "compute" | "output";
+  args: Record<string, ArgSpec>;
+  needsAs?: boolean;
+  run(args: Record<string, unknown>, ctx: BlockContext): unknown;
+}

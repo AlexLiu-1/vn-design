@@ -19,6 +19,16 @@ interface Case {
 const cases: Case[] = [
   {
     rule: "inputs.constraints",
+    message: "inputs[0].constraints: minCount is greater than maxCount",
+    pack: { manifest: inputWith({ minCount: 12, maxCount: 3 }) },
+  },
+  {
+    rule: "inputs.constraints",
+    message: "inputs[0].constraints: minCount must be a positive integer",
+    pack: { manifest: inputWith({ minCount: 1.5 }) },
+  },
+  {
+    rule: "inputs.constraints",
     message: "inputs[0].constraints: unknown key maxWords",
     pack: { manifest: inputWith({ maxWords: 3 }) },
   },
@@ -57,7 +67,7 @@ const cases: Case[] = [
   {
     rule: "tokens.file",
     message: "tokens/tokens.json: missing or not valid JSON",
-    pack: { files: { "tokens/tokens.json": null, "tokens/.keep": "" } },
+    pack: { files: { "tokens/tokens.json": "{broken" } },
   },
   {
     rule: "tokens.file",
@@ -66,7 +76,7 @@ const cases: Case[] = [
   },
   {
     rule: "tokens.source",
-    message: "token colors.accent: source must be one of measured, seen, inferred, unknown",
+    message: "token colors.accent: source must be one of measured, seen, inferred, chosen, unknown",
     pack: { files: tokens({ colors: { accent: { value: "#FFCC00", source: "guess", from: "x" } } }) },
   },
   {
@@ -138,7 +148,7 @@ const cases: Case[] = [
   {
     rule: "example.invalid",
     message: "example/inputs.json: missing or not valid JSON",
-    pack: { files: { "example/inputs.json": null } },
+    pack: { files: { "example/inputs.json": "{broken" } },
   },
   {
     rule: "example.invalid",

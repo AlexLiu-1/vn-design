@@ -1,8 +1,13 @@
 # Style card: city-grid-beat
 
-Sources of numbers: [measured], [seen], [inferred], [unconfirmed]. This pack was
-designed by its authors, not copied from a reference, so its numbers are design
-decisions marked [inferred].
+Sources of numbers: [measured], [seen], [inferred], [chosen], [unconfirmed].
+This pack was designed by its authors, not copied from a reference, so its values
+are design decisions marked [chosen].
+
+The data files are the source for tokens (`tokens/tokens.json`), rules
+(`rules.json`), how VN makes each effect (`feasibility.json`), acceptance
+(`checklist.json`) and open questions (`unrecovered.json`). This card explains
+the choices; it does not repeat the values.
 
 ## 0. When to use
 
@@ -28,11 +33,10 @@ decisions marked [inferred].
 
 ## 1. Design tokens
 
-- Accent color #FFD400 [inferred], used for the title.
-- Title font Montserrat [inferred]; the closest VN font is chosen in
-  `reusable/vn-presets.json` (`title_font`).
-- Title size 6% of the frame height [inferred].
-- Background black.
+See `tokens/tokens.json`. The accent #FFD400 is a warm yellow that stays
+readable on black; the title font Montserrat is a plain geometric face (the
+closest VN font is chosen once in `reusable/vn-presets.json`, `title_font`); the
+background is black so the grid's edges stay crisp. [chosen]
 
 ## 2. Media and inputs
 
@@ -44,13 +48,10 @@ decisions marked [inferred].
 
 ## 3. How to make it in VN
 
-| Effect | Status | How |
-|---|---|---|
-| 3x3 grid from one photo | supported | one `add_overlay` call with nine overlays, each with a `frame` (its place) and a `crop` (its part of the photo) |
-| Cells on the beat | supported | beats from `analyze_music` (VN's own beats), or a fixed 0.5 s interval |
-| Cell entrance animation | untested | `set_animation` on each overlay with the `cell_in` preset |
-| Title | supported | `add_text` with the default text style, in the accent color |
-| Replace the photo later | approximate | VN replaces each cell separately; nine replacements plus nine crop updates |
+See `feasibility.json`. The grid is nine overlays of the same photo, each with
+its own frame and crop, added in one call; cells land on VN's beats or, without
+them, every 0.5 s. Replacing the photo later is approximate: VN replaces each
+cell separately.
 
 ## 4. Cost and privacy
 

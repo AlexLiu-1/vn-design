@@ -2,9 +2,18 @@ import path from "node:path";
 import { UsageError } from "../cli/errors.js";
 import { buildSequence } from "../flows/index.js";
 import { exists } from "../pack/files.js";
-import { isMediaInput, type LoadedPack, type PackInput } from "../pack/load.js";
+import {
+  type Inputs,
+  type InputValue,
+  isListInput,
+  isMediaInput,
+  type LoadedPack,
+  type PackInput,
+} from "../pack/load.js";
 import { isObject, type Json } from "../pack/types.js";
-import type { Facts, Stage } from "../sequence/types.js";
+import { placeholderInputs } from "../recipe/check.js";
+import { placeholderFacts, simulateFacts } from "../recipe/engine.js";
+import type { Stage } from "../sequence/types.js";
 
 const MEDIA_CHECKS = ["aspect", "minPixels", "minSec", "maxSec"];
 /** Stages of a normal production, in order (replace is only for swapping media later). */
@@ -34,6 +43,8 @@ export interface Plan {
   inputProblems: string[];
   agentChecks: string[];
   warnings: string[];
+  /** What this pack will make the agent do in VN; shown to the user before starting (design 5.6). */
+  permissions: { tools: string[]; uploads: boolean; credits: boolean; plugins: string[]; complete: boolean };
 }
 
 function constraintsOf(input: PackInput): Json {
@@ -42,21 +53,36 @@ function constraintsOf(input: PackInput): Json {
 
 async function checkInput(
   input: PackInput,
-  value: string | undefined,
+  raw: InputValue | undefined,
 ): Promise<{ problems: string[]; checks: string[] }> {
   const problems: string[] = [];
   const checks: string[] = [];
   const c = constraintsOf(input);
   const optional = input.optional === true;
-  if (!value) {
+  if (raw === undefined || raw === "" || (Array.isArray(raw) && raw.length === 0)) {
     if (!optional) problems.push(`${input.id}: required`);
     return { problems, checks };
   }
+  const list = isListInput(input);
+  if (list && !Array.isArray(raw)) return { problems: [`${input.id}: expected a list`], checks };
+  if (!list && Array.isArray(raw)) return { problems: [`${input.id}: expected one value, got a list`], checks };
+  const values = Array.isArray(raw) ? raw : [raw];
+  if (list) {
+    if (typeof c.minCount === "number" && values.length < c.minCount) {
+      problems.push(`${input.id}: ${values.length} files, at least ${c.minCount}`);
+    }
+    if (typeof c.maxCount === "number" && values.length > c.maxCount) {
+      problems.push(`${input.id}: ${values.length} files, at most ${c.maxCount}`);
+    }
+  }
+  const value = values[0] as string;
   if (isMediaInput(input)) {
-    if (!(await exists(value))) problems.push(`${input.id}: file not found: ${value}`);
-    const ext = path.extname(value).slice(1).toLowerCase();
-    if (Array.isArray(c.formats) && !c.formats.includes(ext)) {
-      problems.push(`${input.id}: format ${ext} is not one of ${c.formats.join(", ")}`);
+    for (const v of new Set(values)) {
+      if (!(await exists(v))) problems.push(`${input.id}: file not found: ${v}`);
+      const ext = path.extname(v).slice(1).toLowerCase();
+      if (Array.isArray(c.formats) && !c.formats.includes(ext)) {
+        problems.push(`${input.id}: format ${ext} is not one of ${c.formats.join(", ")}`);
+      }
     }
     const media = MEDIA_CHECKS.filter((k) => c[k] !== undefined).map((k) => `${k} ${String(c[k])}`);
     if (input.type === "image") {
@@ -73,31 +99,18 @@ async function checkInput(
   return { problems, checks };
 }
 
-/** Facts that let every stage be generated before anything exists in VN, to count steps. */
-function placeholderFacts(pack: LoadedPack, inputs: Record<string, string>): Facts {
-  const p = pack.build?.params ?? {};
-  const cells = Number(p.rows ?? 0) * Number(p.cols ?? 0);
-  return {
-    projectId: "planned",
-    image: { path: inputs.main_image ?? "planned.png", width: 1080, height: 1920 },
-    music: { beatSource: "interval" },
-    items: {
-      background: ["planned"],
-      music: ["planned"],
-      grid: Array.from({ length: cells }, (_, i) => `planned-${i}`),
-    },
-  };
-}
-
 /** Everything the user should know before a production starts: steps, stops, costs, uploads and input problems. */
-export async function planProduction(opts: { pack: LoadedPack; inputs: Record<string, string> }): Promise<Plan> {
+export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs }): Promise<Plan> {
   const { pack, inputs } = opts;
   const inputProblems: string[] = [];
   const agentChecks: string[] = [];
+  // The dry run below uses placeholders for inputs that already have a problem, so it is reported once.
+  const usable: Inputs = { ...inputs };
   for (const input of pack.inputs) {
     const r = await checkInput(input, inputs[input.id]);
     inputProblems.push(...r.problems);
     agentChecks.push(...r.checks);
+    if (r.problems.length) delete usable[input.id];
   }
 
   const stages: StagePlan[] = [];
@@ -105,15 +118,16 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Record<st
   const uploadSteps: string[] = [];
   if (!pack.build) inputProblems.push(`pack ${pack.name} has no build block`);
   else {
-    const facts = placeholderFacts(pack, inputs);
+    let facts = placeholderFacts();
     for (const stage of PRODUCTION_STAGES) {
       try {
         const seq = buildSequence({
           pack,
-          inputs: { title: "planned", main_image: "planned.png", ...inputs },
+          inputs: { ...placeholderInputs(pack, { optional: false }), ...usable },
           facts,
           stage,
         });
+        facts = simulateFacts(seq.steps, facts);
         const tools: Record<string, number> = {};
         for (const s of seq.steps) {
           tools[s.tool] = (tools[s.tool] ?? 0) + 1;
@@ -141,7 +155,7 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Record<st
   return {
     ok: inputProblems.length === 0,
     pack: pack.name,
-    flow: pack.build?.flow ?? null,
+    flow: pack.build?.name ?? null,
     stages,
     totalSteps: { min, max: min + CONDITIONAL_BEAT_STEPS },
     checkpoints: stages.map((s) => s.checkpoint).filter((c): c is string => c !== null),
@@ -151,6 +165,14 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Record<st
     inputProblems,
     agentChecks,
     warnings: [CAPABILITY_WARNING],
+    permissions: {
+      tools: [...new Set(stages.flatMap((s) => Object.keys(s.tools)))].sort(),
+      uploads: uploadSteps.length > 0,
+      credits: quoteSteps.length > 0,
+      plugins: [],
+      // false when a stage could not be planned: its tools are missing from the list.
+      complete: stages.length === PRODUCTION_STAGES.length,
+    },
   };
 }
 
@@ -161,6 +183,7 @@ export function planText(p: Plan): string {
     ...p.stages.map((s) => `- ${s.stage}: ${s.steps} steps${s.checkpoint ? `, then stop at ${s.checkpoint}` : ""}`),
     `credits: ${p.quoteSteps.length ? p.quoteSteps.join("; ") : "none"}`,
     `uploads: ${p.uploadSteps.length ? p.uploadSteps.join("; ") : "none"}`,
+    `VN tools: ${p.permissions.tools.join(", ") || "none"}${p.permissions.complete ? "" : " (incomplete: fix the input problems and plan again)"}`,
   ];
   if (p.agentChecks.length) lines.push("check before starting:", ...p.agentChecks.map((c) => `- ${c}`));
   if (p.inputProblems.length) lines.push("input problems:", ...p.inputProblems.map((c) => `- ${c}`));

@@ -101,7 +101,7 @@ describe("grid-beat rough", () => {
       args: { projectId: { $ref: "project" }, timesSec: [1.2, 3.2, 5.2], maxSize: 480 },
       checkpoint: "rough_cut",
     });
-    expect(seq.notes).toEqual(["Cells appear on the music's beats."]);
+    expect(seq.notes).toEqual(["Placed on the music's beats."]);
   });
 
   it("falls back to a fixed interval and says so", async () => {
@@ -109,13 +109,13 @@ describe("grid-beat rough", () => {
     const seq = buildSequence({ pack: await pack(), inputs, facts: f, stage: "rough" });
     const overlays = seq.steps[0]?.args.overlays as Record<string, unknown>[];
     expect(overlays.map((o) => o.atSec)).toEqual([1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]);
-    expect(seq.notes).toEqual(["Not enough usable beats: cells appear every 0.5 s."]);
+    expect(seq.notes).toEqual(["Not enough usable beats: placed every 0.5 s."]);
   });
 
   it("uses the fixed interval when facts say so", async () => {
     const f: Facts = { ...facts, music: { beatSource: "interval" } };
     const seq = buildSequence({ pack: await pack(), inputs, facts: f, stage: "rough" });
-    expect(seq.notes).toEqual(["No beats used: cells appear every 0.5 s."]);
+    expect(seq.notes).toEqual(["No beats used: placed every 0.5 s."]);
   });
 
   it("rejects facts missing required fields per stage", async () => {
@@ -127,7 +127,7 @@ describe("grid-beat rough", () => {
       "facts.image (path, width, height) is required for stage rough",
     );
     expect(() => buildSequence({ pack: p, inputs, facts, stage: "style" })).toThrow(
-      "facts.items.grid with 9 ids is required for stage style",
+      "facts.items.grid is required for stage style",
     );
     expect(() => buildSequence({ pack: p, inputs, facts: { ...facts, music: undefined }, stage: "rough" })).toThrow(
       "facts.music.beatsSec (or music.beatSource interval) is required for stage rough",
@@ -173,7 +173,7 @@ describe("grid-beat style", () => {
       stage: "style",
     });
     expect(tools(seq.steps)).toEqual(["add_text", "preview_frames"]);
-    expect(seq.notes).toContain("No cell_in animation preset id: cell animations skipped.");
+    expect(seq.notes).toContain("No animation preset: animations skipped.");
   });
 
   it("without an intro there is no title", async () => {
@@ -184,7 +184,7 @@ describe("grid-beat style", () => {
       stage: "style",
     });
     expect(tools(seq.steps)).not.toContain("add_text");
-    expect(seq.notes).toContain("intro_sec is 0: no title, so it cannot cover the first cell.");
+    expect(seq.notes).toContain("No title: its duration is 0.");
   });
 
   it("uses the title font preset when present", async () => {

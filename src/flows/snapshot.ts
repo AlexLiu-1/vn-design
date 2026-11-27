@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { readJson } from "../pack/files.js";
-import { isMediaInput, type LoadedPack } from "../pack/load.js";
+import { type Inputs, isMediaInput, type LoadedPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
 import type { Facts, Sequence, Stage } from "../sequence/types.js";
 import { buildSequence } from "./index.js";
@@ -14,17 +14,19 @@ export const PACK_PLACEHOLDER = "<pack>";
 const exampleFile = (pack: LoadedPack, name: string) => path.join(pack.dir, "example", name);
 const serialize = (seq: Sequence) => `${JSON.stringify(seq, null, 2)}\n`;
 
-async function exampleInputs(pack: LoadedPack): Promise<Record<string, string>> {
+async function exampleInputs(pack: LoadedPack): Promise<Inputs> {
   const raw = await readJson(exampleFile(pack, "inputs.json"));
   const media = new Set(pack.inputs.filter(isMediaInput).map((i) => i.id));
-  const inputs: Record<string, string> = {};
+  const inputs: Inputs = {};
   for (const [k, v] of Object.entries(isObject(raw) ? raw : {})) {
-    if (typeof v === "string") inputs[k] = media.has(k) ? `${PACK_PLACEHOLDER}/example/${v}` : v;
+    const place = (x: string) => (media.has(k) ? `${PACK_PLACEHOLDER}/example/${x}` : x);
+    if (typeof v === "string") inputs[k] = place(v);
+    else if (Array.isArray(v)) inputs[k] = v.filter((x): x is string => typeof x === "string").map(place);
   }
   return inputs;
 }
 
-async function exampleSequence(pack: LoadedPack, inputs: Record<string, string>, stage: Stage): Promise<Sequence> {
+async function exampleSequence(pack: LoadedPack, inputs: Inputs, stage: Stage): Promise<Sequence> {
   const facts = await readJson(exampleFile(pack, `facts.${stage}.json`));
   return buildSequence({ pack, inputs, facts: (isObject(facts) ? facts : {}) as Facts, stage });
 }

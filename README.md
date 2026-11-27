@@ -51,9 +51,18 @@ the agent for a video in the style of `packs/city-grid-beat`.
 | `metrics add <record>` / `metrics summary` | records and sums up production runs |
 | `guard` | repository checks (maintainers and CI) |
 
+## Permissions
+
+vn-design runs only on your computer and never runs files from a style pack.
+In Claude Code, you can let the agent run vn-design itself without asking each
+time, for example by allowing `node <skills folder>/vn-design/scripts/vn-design.mjs *`.
+Keep confirmations on for every other command, and do not "always allow"
+anything inside a style pack's folder.
+
 ## Documentation
 
 - [Style pack specification](docs/spec/style-pack.md)
+- [Recipes](docs/spec/recipes.md): the build block and its building blocks
 - [Pack data files](docs/formats/pack-files.md)
 - [Production files](docs/formats/production-files.md): sequences, facts, metrics
 

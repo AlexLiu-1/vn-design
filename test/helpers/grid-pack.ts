@@ -1,4 +1,10 @@
+import { readFileSync } from "node:fs";
 import { makePack } from "./pack.js";
+
+/** The grid-beat recipe of the sample pack: tests use the same recipe the pack ships. */
+const sampleRecipe = JSON.parse(
+  readFileSync(new URL("../../packs/city-grid-beat/manifest.json", import.meta.url), "utf8"),
+).build as Record<string, unknown>;
 
 export const gridParams = {
   rows: 3,
@@ -43,7 +49,7 @@ export function makeGridPack(
   return makePack({
     manifest: {
       inputs: opts.inputs ?? gridInputs,
-      build: { flow: "grid-beat", params: { ...gridParams, ...opts.params } },
+      build: { ...sampleRecipe, params: { ...gridParams, ...opts.params } },
     },
     files: {
       "reusable/vn-presets.json": opts.presets ?? presets(),

@@ -1,0 +1,156 @@
+import { UsageError } from "../cli/errors.js";
+import { StepList } from "../flows/steps.js";
+import type { Inputs, LoadedPack } from "../pack/load.js";
+import { isObject } from "../pack/types.js";
+import { checkSequence } from "../sequence/invariants.js";
+import { type Facts, SEQUENCE_FORMAT, type Sequence, type Stage, type Step } from "../sequence/types.js";
+import { validateArgs } from "./args.js";
+import { BLOCKS } from "./blocks/index.js";
+import { getPath, type RefContext, resolveValue } from "./refs.js";
+import type { BlockCall, BlockSpec, BuildRecipe } from "./types.js";
+
+export interface RecipeEnv {
+  pack: LoadedPack;
+  recipe: BuildRecipe;
+  inputs: Inputs;
+  facts: Facts;
+}
+
+export interface StageOutput {
+  steps: Step[];
+  notes: string[];
+  needsFacts: string[];
+}
+
+const RESERVED = new Set(["block", "as"]);
+
+/** The block with this name; never a property every object inherits (constructor, toString, ...). */
+export function blockSpec(name: string): BlockSpec | undefined {
+  return Object.hasOwn(BLOCKS, name) ? BLOCKS[name] : undefined;
+}
+
+/** Sequence rules broken by a stage's steps, as messages naming the stage (empty when it follows them). */
+export function sequenceProblems(stage: Stage, steps: Step[], facts: Facts): string[] {
+  const seq: Sequence = {
+    format: SEQUENCE_FORMAT,
+    pack: "",
+    packVersion: "",
+    flow: "",
+    stage,
+    steps,
+    needsFacts: [],
+    notes: [],
+  };
+  const known = [...(facts.projectId ? ["project"] : []), ...Object.keys(facts.items ?? {})];
+  return checkSequence(seq, { knownItems: known }).map(
+    (v) => `build.stages.${stage}: the generated steps break a sequence rule: ${v.stepId} ${v.rule} (${v.message})`,
+  );
+}
+
+/** Usage errors that name the input when an $input argument is missing or has the wrong shape. */
+function checkInputArgs(spec: BlockSpec, call: BlockCall, args: Record<string, unknown>, stage: Stage): void {
+  for (const [k, raw] of Object.entries(callArgs(call))) {
+    if (!isObject(raw) || !Object.hasOwn(raw, "$input")) continue;
+    const id = String(raw.$input);
+    const arg = Object.hasOwn(spec.args, k) ? spec.args[k] : undefined;
+    const v = args[k];
+    if (v === undefined && arg?.required) throw new UsageError(`inputs.${id} is required for stage ${stage}`);
+    if (Array.isArray(v) && arg?.type === "string")
+      throw new UsageError(`inputs.${id}: expected one value, got a list`);
+    if (typeof v === "string" && (arg?.type === "string[]" || arg?.type === "array")) {
+      throw new UsageError(`inputs.${id}: expected a list`);
+    }
+  }
+}
+
+function checkRequires(facts: Facts, paths: string[], stage: Stage): void {
+  for (const p of paths) {
+    if (p === "image") {
+      const img = facts.image;
+      if (!img?.path || !(img.width > 0) || !(img.height > 0)) {
+        throw new UsageError(`facts.image (path, width, height) is required for stage ${stage}`);
+      }
+      continue;
+    }
+    const v = getPath(facts, p);
+    if (v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0)) {
+      throw new UsageError(`facts.${p} is required for stage ${stage}`);
+    }
+  }
+}
+
+/** The arguments of a block call (everything except "block" and "as"). */
+export function callArgs(call: BlockCall): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(call).filter(([k]) => !RESERVED.has(k)));
+}
+
+/** Run one stage of a recipe: resolve references, validate arguments, run the blocks, collect steps and notes. */
+export function evaluateStage(env: RecipeEnv, stage: Stage): StageOutput {
+  const stageRecipe = env.recipe.stages[stage];
+  if (!stageRecipe) throw new UsageError(`pack ${env.pack.name} has no stage ${stage} in its build block`);
+  checkRequires(env.facts, stageRecipe.requires, stage);
+  const vars = new Map<string, unknown>();
+  const refs: RefContext = {
+    params: env.recipe.params,
+    inputs: env.inputs,
+    inputIds: new Set(env.pack.inputs.map((i) => i.id)),
+    facts: env.facts,
+    vars,
+    tokens: env.pack.tokens,
+    presets: env.pack.presets,
+  };
+  const steps = new StepList();
+  const notes: string[] = [];
+  stageRecipe.blocks.forEach((call, i) => {
+    const where = `build.stages.${stage}[${i}]`;
+    const spec = blockSpec(call.block);
+    if (!spec) throw new UsageError(`${where}: unknown block ${call.block}`);
+    if (spec.needsAs && !call.as) throw new UsageError(`${where} ${spec.name}: needs "as"`);
+    const args = resolveValue(callArgs(call), refs, where) as Record<string, unknown>;
+    checkInputArgs(spec, call, args, stage);
+    validateArgs(spec, args, where);
+    const result = spec.run(args, {
+      pack: env.pack,
+      inputs: env.inputs,
+      facts: env.facts,
+      stage,
+      steps,
+      notes,
+      where,
+      as: call.as,
+    });
+    if (spec.kind === "compute" && call.as) vars.set(call.as, result);
+  });
+  return { steps: steps.steps, notes, needsFacts: [...stageRecipe.record, "revision"] };
+}
+
+/** Facts that let a recipe be dry-run before anything exists in VN. */
+export function placeholderFacts(): Facts {
+  return {
+    projectId: "planned",
+    image: { path: "planned.png", width: 1080, height: 1920 },
+    music: { beatSource: "interval" },
+    items: {},
+  };
+}
+
+/** What the agent would record after running these steps, with placeholder ids. */
+export function simulateFacts(steps: Step[], facts: Facts): Facts {
+  const out: Facts = { ...facts, items: { ...(facts.items ?? {}) } };
+  const items = out.items as Record<string, string[]>;
+  for (const s of steps) {
+    if (!s.saveAs) continue;
+    if (s.tool === "create_project") {
+      out.projectId = "planned";
+      continue;
+    }
+    const list = s.tool === "add_overlay" ? s.args.overlays : s.tool === "add_clips" ? s.args.clips : undefined;
+    const count = Array.isArray(list) ? list.length : 1;
+    const existing = items[s.saveAs] ?? [];
+    items[s.saveAs] = [
+      ...existing,
+      ...Array.from({ length: count }, (_, n) => `planned-${s.saveAs}-${existing.length + n}`),
+    ];
+  }
+  return out;
+}

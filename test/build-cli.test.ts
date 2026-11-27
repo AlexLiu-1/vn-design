@@ -23,6 +23,21 @@ async function setupFiles() {
   return { dir, work, inputs, facts };
 }
 
+describe("readInputs", () => {
+  it("resolves every path in a list", async () => {
+    const { readInputs } = await import("../src/flows/commands.js");
+    const { loadPack } = await import("../src/pack/load.js");
+    const dir = await makeGridPack({
+      inputs: [{ id: "photos", role: "photos", type: "image", count: 12 }],
+    });
+    const file = path.join(path.dirname(dir), "in.json");
+    await writeFile(file, JSON.stringify({ photos: ["a.png", "sub/b.png"] }));
+    expect(await readInputs(file, await loadPack(dir))).toEqual({
+      photos: [path.join(path.dirname(dir), "a.png"), path.join(path.dirname(dir), "sub", "b.png")],
+    });
+  });
+});
+
 describe("build command", () => {
   it("prints the stage sequence and resolves media inputs against the inputs file", async () => {
     const { dir, work, inputs, facts } = await setupFiles();
