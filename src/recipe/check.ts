@@ -1,5 +1,5 @@
 import { UsageError } from "../cli/errors.js";
-import type { Inputs, LoadedPack } from "../pack/load.js";
+import type { Inputs, LoadedPack, PackInput } from "../pack/load.js";
 import { isListInput, isMediaInput } from "../pack/load.js";
 import { isObject, type Json, type Problem } from "../pack/types.js";
 import { STAGES, type Stage } from "../sequence/types.js";
@@ -105,13 +105,21 @@ function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
   return out;
 }
 
+/** How many placeholder values a list input gets: its minimum count, or two, within what the input allows. */
+export function placeholderCount(input: PackInput): number {
+  const c = isObject(input.constraints) ? input.constraints : {};
+  const wanted = typeof c.minCount === "number" ? c.minCount : 2;
+  const most = typeof input.count === "number" ? input.count : typeof c.maxCount === "number" ? c.maxCount : wanted;
+  return Math.max(1, Math.min(wanted, most));
+}
+
 /** Inputs with placeholder values for a dry run: every declared input, or only the required ones. */
 export function placeholderInputs(pack: LoadedPack, opts: { optional: boolean } = { optional: true }): Inputs {
   const out: Inputs = {};
   for (const input of pack.inputs) {
     if (input.optional && !opts.optional) continue;
     const one = isMediaInput(input) ? "planned.png" : "planned";
-    out[input.id] = isListInput(input) ? [one] : one;
+    out[input.id] = isListInput(input) ? Array.from({ length: placeholderCount(input) }, () => one) : one;
   }
   return out;
 }

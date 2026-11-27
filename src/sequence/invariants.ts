@@ -14,6 +14,18 @@ export const SUPPORTED_TOOLS = new Set([
   "add_text",
   "update_text",
   "set_transition",
+  "set_clip_fx",
+  "set_clip_speed",
+  "set_clip_zoom",
+  "set_background",
+  "update_audio",
+  "set_clip_audio",
+  "add_sticker",
+  "set_clip_appearance",
+  "set_mask",
+  "set_cover",
+  "add_mosaic",
+  "add_magnifier",
   "set_crop",
   "set_aspect_ratio",
   "trim_clip",
@@ -56,6 +68,18 @@ export const REVISION_TOOLS = new Set([
   "add_text",
   "update_text",
   "set_transition",
+  "set_clip_fx",
+  "set_clip_speed",
+  "set_clip_zoom",
+  "set_background",
+  "update_audio",
+  "set_clip_audio",
+  "add_sticker",
+  "set_clip_appearance",
+  "set_mask",
+  "set_cover",
+  "add_mosaic",
+  "add_magnifier",
   "set_crop",
   "set_aspect_ratio",
   "trim_clip",
@@ -66,6 +90,12 @@ export const REVISION_TOOLS = new Set([
   "generate_captions_in_project",
   "generate_tts",
 ]);
+
+/** Whether a call spends credits: the credit tools, except a transition unless its style is an AI one. */
+export function spendsCredits(tool: string, args: Record<string, unknown>): boolean {
+  if (tool === "set_transition") return typeof args.type === "string" && args.type.startsWith("ai:");
+  return CREDIT_TOOLS.has(tool);
+}
 
 export const PREVIEW_MAX_SIZE = 480;
 const MAX_OVERLAYS_PER_CALL = 30;
@@ -137,8 +167,8 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Vi
     }
     if (s.tool === "generate_tts" && ++tts > 1)
       v("seq.tts_twice", "a project keeps one narration: one generate_tts at most");
-    if (CREDIT_TOOLS.has(s.tool) !== s.quote)
-      v("seq.quote_flag", `quote must be ${CREDIT_TOOLS.has(s.tool)} for ${s.tool}`);
+    if (spendsCredits(s.tool, s.args) !== s.quote)
+      v("seq.quote_flag", `quote must be ${spendsCredits(s.tool, s.args)} for ${s.tool}`);
     if (s.tool === "preview_frames" && s.args.maxSize !== PREVIEW_MAX_SIZE) {
       v("seq.preview_size", `preview_frames needs maxSize ${PREVIEW_MAX_SIZE}`);
     }

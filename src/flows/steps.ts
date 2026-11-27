@@ -1,4 +1,4 @@
-import { CREDIT_TOOLS, REVISION_TOOLS } from "../sequence/invariants.js";
+import { REVISION_TOOLS, spendsCredits } from "../sequence/invariants.js";
 import type { RefArg, Step } from "../sequence/types.js";
 
 export const PROJECT: RefArg = { $ref: "project" };
@@ -16,7 +16,7 @@ export class StepList {
       targets: [],
       rebase: "safe",
       checkpoint: null,
-      quote: CREDIT_TOOLS.has(tool),
+      quote: spendsCredits(tool, args),
       upload: false,
       revision: REVISION_TOOLS.has(tool),
       ...extra,

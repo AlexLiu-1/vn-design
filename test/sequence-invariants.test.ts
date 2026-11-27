@@ -121,7 +121,7 @@ describe("checkSequence", () => {
 
   it("seq.quote_flag", () => {
     const s = valid();
-    s.steps.splice(3, 0, step("set_transition", { projectId: project }));
+    s.steps.splice(3, 0, step("set_transition", { projectId: project, type: "ai:custom" }));
     expect(rules(s)).toEqual(["seq.quote_flag"]);
   });
 

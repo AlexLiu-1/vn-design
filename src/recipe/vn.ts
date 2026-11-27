@@ -48,3 +48,40 @@ export const VN_CAPTION_STYLES = [
   "typewriter_classic",
   "yellow_bg_reveal",
 ];
+/** Zoom options of set_clip_zoom (none removes the zoom). */
+export const VN_ZOOMS = ["none", "zoom-out", "zoom-in", "move-right", "move-left", "move-down", "move-up"];
+/** Preset speed curves of set_clip_speed. */
+export const VN_SPEED_CURVES = ["montage", "hero-time", "bullet-time", "jump-cut", "fast-in", "fast-out"];
+/** Background kinds of set_background that need no file (an image background needs one). */
+export const VN_BACKGROUND_TYPES = ["color", "gradient", "blur"];
+/** Mask shapes of set_mask that a free account can use (none removes the mask; custom needs Pro). */
+export const VN_MASK_SHAPES = [
+  "none",
+  "linear",
+  "mirror",
+  "circle",
+  "rectangle",
+  "heart",
+  "star",
+  "triangle",
+  "triangle2",
+  "pentagon",
+  "octagon",
+  "octagram",
+  "hexagram",
+  "flower",
+  "cloud",
+  "drop",
+  "bookmark",
+  "vase",
+  "arch",
+  "flower2",
+  "star12",
+  "burst",
+  "star4",
+  "cookie",
+  "hourglass",
+];
+export const VN_MOSAIC_STYLES = ["square", "triangle", "hexagon", "blur", "glass"];
+export const VN_MOSAIC_SHAPES = ["square", "circle", "ellipse", "triangle"];
+export const VN_MAGNIFIER_SHAPES = ["round", "square", "rounded-square", "style-1", "style-2"];

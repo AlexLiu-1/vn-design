@@ -4,15 +4,13 @@ import { PROJECT } from "../../flows/steps.js";
 import { PREVIEW_MAX_SIZE } from "../../sequence/invariants.js";
 import type { ArgSpec, BlockSpec } from "../types.js";
 import { VN_ASPECT_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
+import { checkTrim, given, item, MIN_DURATION, requireItems } from "./shared.js";
 
 /** add_overlay takes at most this many overlays per call. */
 const MAX_OVERLAYS_PER_CALL = 30;
 /** add_clips takes at most this many files per call. */
 const MAX_CLIPS_PER_CALL = 30;
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
-/** Shortest item VN accepts (durationSec in add_clips, add_overlay, add_text). */
-const MIN_DURATION = 0.05;
-const item = (ref: string, index: number) => ({ $ref: ref, index });
 
 /** Look of VN text (titles, imported captions): where it sits, how big, aligned, outlined. */
 const TEXT_LOOK_ARGS = {
@@ -85,34 +83,28 @@ export const mediaClipsBlock: BlockSpec = {
   kind: "output",
   needsAs: true,
   args: {
-    paths: { type: "string[]", required: true, fromInput: true },
+    paths: { type: "any", required: true, fromInput: true },
     duration: { type: "number", min: MIN_DURATION },
     trim_start: { type: "number", min: 0 },
     trim_end: { type: "number", positive: true },
     scale: { type: "string", enum: ["fill", "fit"] },
   },
   run(a, ctx) {
-    const paths = a.paths as string[];
+    // One path (a single file input) or a list of paths (a list input).
+    const raw = a.paths;
+    const paths = typeof raw === "string" ? [raw] : raw;
+    if (!Array.isArray(paths) || !paths.every((p) => typeof p === "string")) {
+      throw new UsageError(`${ctx.where} media_clips.paths: must be a path or a list of paths`);
+    }
     if (paths.length === 0) throw new UsageError(`${ctx.where} media_clips.paths: needs at least one file`);
-    const { duration, trim_start: from, trim_end: to } = a as Record<string, number | undefined>;
-    const trimmed = from !== undefined || to !== undefined;
-    if (duration !== undefined && trimmed) {
-      throw new UsageError(`${ctx.where} media_clips: use duration or trim_start/trim_end, not both`);
+    checkTrim(ctx, "media_clips", a);
+    if (paths.length > 1) {
+      for (const k of ["trim_start", "trim_end"]) {
+        if (a[k] !== undefined) throw new UsageError(`${ctx.where} media_clips.${k}: only for one file`);
+      }
     }
-    if (trimmed && paths.length > 1) {
-      throw new UsageError(
-        `${ctx.where} media_clips.${from !== undefined ? "trim_start" : "trim_end"}: only for one file`,
-      );
-    }
-    if (to !== undefined && to <= (from ?? 0)) {
-      throw new UsageError(`${ctx.where} media_clips.trim_end: must be after trim_start`);
-    }
-    const clips = paths.map((path) => ({
-      path,
-      ...(duration !== undefined ? { durationSec: duration } : {}),
-      ...(from !== undefined ? { trimStartSec: from } : {}),
-      ...(to !== undefined ? { trimEndSec: to } : {}),
-    }));
+    const how = given(a, { duration: "durationSec", trim_start: "trimStartSec", trim_end: "trimEndSec" });
+    const clips = paths.map((path) => ({ path, ...how }));
     for (let i = 0; i < clips.length; i += MAX_CLIPS_PER_CALL) {
       ctx.steps.add(
         "add_clips",
@@ -136,6 +128,8 @@ export const musicBlock: BlockSpec = {
     library_id: { type: "string", nullable: true },
     own_path: { type: "string", fromInput: true },
     duration: { type: "number", required: true, min: MIN_DURATION },
+    // false: a plain background track, no beat analysis and no upload question.
+    analyze: { type: "boolean" },
   },
   run(a, ctx) {
     const own = a.own_path as string | undefined;
@@ -151,6 +145,7 @@ export const musicBlock: BlockSpec = {
       { projectId: PROJECT, atSec: 0, durationSec: a.duration, kind: "music", ...source },
       { saveAs: as, rebase: "bound" },
     );
+    if (a.analyze === false) return;
     ctx.steps.add("analyze_music", { projectId: PROJECT, itemId: item(as, 0) });
     ctx.notes.push(
       own
@@ -221,9 +216,7 @@ export const animateItemsBlock: BlockSpec = {
   run(a, ctx) {
     const ref = a.ref as string;
     const count = a.count as number;
-    if ((ctx.facts.items?.[ref]?.length ?? 0) !== count) {
-      throw new UsageError(`facts.items.${ref} with ${count} ids is required for stage ${ctx.stage}`);
-    }
+    requireItems(ctx, ref, count);
     if (!a.animation) {
       ctx.notes.push("No animation preset: animations skipped.");
       return;

@@ -84,9 +84,9 @@ describe("media_clips", () => {
     expect(msgs([{ block: "media_clips", as: "s", paths: ["C:/x.png"] }])).toEqual([
       "build.stages.rough[0] media_clips.paths: must be an $input reference (a pack cannot point at files)",
     ]);
-    expect(() => run([{ block: "media_clips", as: "s", paths: { $input: "photos" } }], { photos: "a.png" })).toThrow(
-      "inputs.photos: expected a list",
-    );
+    expect(() =>
+      run([{ block: "media_clips", as: "s", paths: { $input: "photos" } }], { photos: "a.png" }),
+    ).not.toThrow();
   });
 
   it("pack check passes a valid recipe", () => {
