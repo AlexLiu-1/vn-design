@@ -1,0 +1,94 @@
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import "../src/commands.js";
+import { main } from "../src/cli/main.js";
+import { runGuard } from "../src/guard/index.js";
+import { memoryIo } from "./helpers/io.js";
+import { makePack } from "./helpers/pack.js";
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+async function repo(files: Record<string, string>): Promise<string> {
+  const root = await mkdtemp(path.join(os.tmpdir(), "vnd-guard-"));
+  execFileSync("git", ["init", "-q"], { cwd: root });
+  await writeFile(
+    path.join(root, "guard.config.json"),
+    JSON.stringify({ allowEmails: [], cjkAllow: [], internalNames: [] }),
+  );
+  for (const [rel, text] of Object.entries(files)) {
+    await mkdir(path.dirname(path.join(root, rel)), { recursive: true });
+    await writeFile(path.join(root, rel), text);
+  }
+  return root;
+}
+
+describe("runGuard", () => {
+  it("clean repository passes", async () => {
+    const r = await runGuard(await repo({ "README.md": "# hello\n", "src/a.ts": "export const a = 1;\n" }), memoryIo());
+    expect(r).toEqual({ ok: true, findings: [] });
+  });
+
+  it("flags an internal doc even when untracked", async () => {
+    const r = await runGuard(await repo({ "docs/superpowers/specs/x.md": "# x\n" }), memoryIo());
+    expect(r.ok).toBe(false);
+    expect(r.findings.map((f) => f.rule)).toEqual(["path.internal"]);
+  });
+
+  it("ignores files excluded by .gitignore", async () => {
+    const r = await runGuard(await repo({ ".gitignore": "runs/\n", "runs/a.json": "{}" }), memoryIo());
+    expect(r.ok).toBe(true);
+  });
+
+  it("checks sample packs with the public rules", async () => {
+    const root = await repo({});
+    const pack = await makePack({ files: { "local.json": "{}" } });
+    execFileSync("git", ["-C", root, "status"]);
+    const dest = path.join(root, "packs", "demo");
+    await mkdir(path.dirname(dest), { recursive: true });
+    await import("node:fs/promises").then((fs) => fs.cp(pack, dest, { recursive: true }));
+    const r = await runGuard(root, memoryIo());
+    expect(r.findings).toContainEqual(expect.objectContaining({ rule: "pack.public.local_json", file: "packs/demo" }));
+  });
+
+  it("scans every text file, not only known suffixes", async () => {
+    const r = await runGuard(
+      await repo({
+        ".npmrc": "//registry.npmjs.org/:_authToken=npm_" + "A".repeat(36) + "\nkey=sk" + "-" + "x".repeat(24) + "\n",
+        "tools/tool.py": "SRC = '/Us" + "ers/alice/clip.mp4'\n",
+        "logo.png": Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 0, 0]).toString("latin1") + "/Us" + "ers/alice",
+      }),
+      memoryIo(),
+    );
+    expect(r.findings.map((f) => `${f.file}:${f.rule}`)).toEqual([
+      ".npmrc:content.secret",
+      "tools/tool.py:content.user_path",
+    ]);
+  });
+
+  it("guard command checks the whole repository from a subfolder", async () => {
+    const root = await repo({ "plans/x.md": "x", "sub/a.md": "a" });
+    const io = memoryIo({ cwd: path.join(root, "sub") });
+    expect(await main(["guard"], io)).toBe(1);
+    expect(JSON.parse(io.out.join("")).findings).toEqual([
+      { rule: "path.internal", file: "plans/x.md", message: "internal material must not be committed" },
+    ]);
+  });
+
+  it("repo itself passes guard", async () => {
+    const r = await runGuard(repoRoot, memoryIo());
+    expect(r.findings).toEqual([]);
+    expect(r.ok).toBe(true);
+  });
+
+  it("guard command exits 1 with findings and 0 when clean", async () => {
+    const dirty = memoryIo({ cwd: await repo({ "plans/x.md": "x" }) });
+    expect(await main(["guard", "--format", "text"], dirty)).toBe(1);
+    expect(dirty.out.join("")).toBe("plans/x.md: [path.internal] internal material must not be committed\n");
+    const clean = memoryIo({ cwd: await repo({ "a.md": "a" }) });
+    expect(await main(["guard"], clean)).toBe(0);
+  });
+});

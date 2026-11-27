@@ -1,0 +1,281 @@
+# Style Pack Specification 2.1
+
+Status: draft. This is the only spec version vn-design supports; a pack declares
+it with `"spec_version": "2.1"` in `manifest.json`.
+
+`vn-design pack check <pack>` enforces the rules in this document. Every rule has
+a stable id, listed in [section 10](#10-check-rules). The JSON formats of the data
+files are in [docs/formats/pack-files.md](../formats/pack-files.md).
+
+## 1. What a style pack is
+
+A style pack is a reusable specification of a kind of work: what it should look
+and sound like, which parts it is made of, how to build it in a VN project, and
+how to accept the result. Replace the inputs the pack declares and you get a new
+work in the same style.
+
+"Recreating" a reference means making **a new work in the same style**, never a
+copy. The reference's picture, people, voice, text, account and series names are
+used for analysis and comparison only and never appear in the output.
+
+A VN project can be a video or a one- or multi-page design. Packs describe
+structure in pages; in a video, a page is a shot or a segment.
+
+## 2. Kinds
+
+`kind` is a non-empty list; a pack may declare several kinds.
+
+| kind | For | Own module |
+|---|---|---|
+| `video-style` | talking head, tutorial, B-roll explainer, vlog, beat-synced photo edits, grids | pacing, transitions, captions, audio |
+| `courseware` | explainer videos, multi-page explanations | page types, layouts, text limits, reveal timing, narration |
+| `clip-slicing` | cutting panels, interviews and long videos into short clips | selection rules, framing rules, cover and copy |
+
+## 3. Folder layout
+
+```
+<pack>/
+├── README.md              what to read first, folder guide, usage rules, status
+├── style-card.md          rules and parameters for humans (section 5)
+├── prompts.md             prompts for the agent (section 6)
+├── manifest.json          index of every asset and the pack declarations (section 4)
+├── source/source.json     facts about the reference (path, specs, rights note); never the reference itself
+├── tokens/tokens.json     design tokens, independent of output format
+├── checklist.json         acceptance checklist, 8-12 items
+├── feasibility.json       how each effect is made in VN, or why it cannot be
+├── unrecovered.json       what could not be confirmed and how to confirm it
+├── verification.json      optional: runs that verified the pack
+├── example/inputs.json    sample inputs for every declared input
+├── reusable/              what may appear in output: chosen VN presets, own media
+│   └── vn-presets.json    optional: VN preset ids (section 4.4)
+├── 00-style-board/        one image that explains the style
+├── 01-keyframes/ … 09-camera-lighting/   video-style only
+├── pages/                 courseware only: page types and layouts
+├── selection/             clip-slicing only: selection rules, scored samples, framing
+└── cawcut/                optional CawCut layer
+```
+
+`vn-design pack init` creates this skeleton.
+
+## 4. manifest.json
+
+```json
+{
+  "pack": "city-grid-beat",
+  "version": "0.1",
+  "spec_version": "2.1",
+  "kind": ["video-style"],
+  "created": "2026-11-27",
+  "summary": "One sentence: what this style is",
+  "docs": { "style_card": "style-card.md", "prompts": "prompts.md" },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": "0.6.4",
+    "verified_on": null,
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    { "id": "main_image", "role": "main image", "type": "image", "count": 1,
+      "constraints": { "aspect": "9:16", "minPixels": 1080 } }
+  ],
+  "cawcut": { "enabled": false, "references": [] },
+  "assets": [
+    { "path": "reusable/logo.png", "module": "core", "rights": "reusable",
+      "for_generation": false, "origin": "made by the pack authors", "license": "CC0-1.0" }
+  ]
+}
+```
+
+`version` is the pack's own version; raise it whenever the pack changes, for
+example after a verification run. `spec_version` is the version of this spec.
+
+### 4.1 The `vn` block
+
+- `min_version`: the oldest VN version the pack is meant for. Required.
+- `verified_on`: `null` until the pack has been verified; details of each run go
+  in `verification.json`.
+- `pro_required`: VN Pro resources the pack uses. Each entry names a free
+  fallback: `{ "resource", "kind", "free_fallback", "note" }`. When there is no
+  free fallback, `free_fallback` is `null` and `note` says why.
+- `credit_steps`: steps that spend credits (for example AI transitions, cloud
+  caption translation, text to speech, voice change, AI cutout).
+- `uploads_user_media`: steps that upload the user's media (for example
+  automatic beat detection of the user's own music, cloud recognition, text to
+  speech, voice change).
+
+All three lists are required; write an empty list when a pack has none. Never
+leave them out: they are the pack's cost and privacy declaration.
+
+### 4.2 Inputs
+
+`inputs` lists what the user must replace to make a new work. Each input has an
+`id`, a `role` and a `type`, and may have `count` and `constraints`. Allowed
+constraint keys: `maxChars`, `minChars`, `minPixels`, `minSec`, `maxSec` (positive
+numbers), `aspect` (`"9:16"` form) and `formats` (non-empty list of strings).
+`vn-design plan` uses them to validate the user's inputs before any VN call.
+
+### 4.3 Assets and rights
+
+Every asset has a `path` inside the pack and `rights`:
+
+- `reference-only`: taken from a third-party reference; for analysis and
+  comparison only. Never in output, never in `reusable/`, never in a public pack.
+- `reusable`: owned by the pack authors or properly licensed; may appear in
+  output and ship with the pack. In a public pack every reusable asset also
+  names its `origin` and `license`.
+
+Optional fields: `module` (a kind or `core`), `category`, `source_time_sec`
+(a number for a frame, `[start, end]` for a clip or audio, `null` for derived
+files), `shows`, `use`, `for_generation`.
+
+### 4.4 VN presets
+
+`reusable/vn-presets.json` records VN preset ids the pack relies on, with their
+`kind`, `id`, `tool_value`, `pro` flag and the `catalogVersion` they were found
+in, so a later run can check that the ids are still valid.
+
+### 4.5 The CawCut layer
+
+CawCut is an optional, closed-source AI service that needs sign-in and credits.
+A pack works fully without it.
+
+- `cawcut.enabled` is `true` or `false`. When `false`, no asset may have
+  `for_generation: true`, and skills never mention CawCut.
+- When `true`, 1 to 3 assets are marked `for_generation`: clean frames (no
+  captions, cards or stickers) or the user's own media.
+- `cawcut.references` names published apps or templates by `published_name` and
+  `url` only. Account-private ids (workflow ids, `cawcut_asset_id`, signed URLs)
+  go in a local `local.json`, which is never committed or published.
+
+## 5. Style card
+
+Written for people, in the user's language, keeping only what helps make a new
+work. Every number carries its source: **[measured]**, **[seen]**,
+**[inferred]** or **[unconfirmed]**. These map to `measured`, `seen`,
+`inferred` and `unknown` in `tokens/tokens.json`.
+
+Core sections, for every kind:
+
+| Section | Content |
+|---|---|
+| 0. When to use | fits, prerequisites, does not fit, one-line definition; first list **the core style (must keep)** and **adjustable parameters** |
+| 1. Design tokens | colors, fonts (with the closest VN font), type scale, spacing; mirrored in `tokens/tokens.json` |
+| 2. Media and inputs | what to prepare and where it comes from; mirrored in `inputs` |
+| 3. How to make it in VN | each effect as supported, approximate, impossible or untested, with alternatives; mirrored in `feasibility.json` |
+| 4. Cost and privacy | Pro resources, credit steps, upload steps; must match the `vn` block |
+| 5. Acceptance checklist | 8-12 items a reviewer can tick; mirrored in `checklist.json` |
+| 6. Do not copy | the reference's people, voice, text, account, series name, original artwork |
+| 7. Open questions | what could not be confirmed and how to confirm it; mirrored in `unrecovered.json` |
+
+Kind modules:
+
+- **video-style**: structure by duration, script template, shooting specs,
+  editing rules (pacing, opening, recurring elements, ending), caption specs,
+  audio.
+- **courseware**: page types (purpose, when to use, maximum points per page),
+  layouts as fractions of the frame, text limits, reveal order and timing,
+  narration (one narration track per project), how tables, charts, formulas and
+  code are produced (as external images, marked as such), page count and timing.
+- **clip-slicing**: input limits (local files only, duration and language
+  range), selection rules (clip length range, cut at sentence boundaries,
+  scoring, number of candidates, fallback when nothing qualifies), framing rules,
+  editable captions, cover and copy, and the batch plan.
+
+## 6. Prompts
+
+`prompts.md` holds the prompts the agent uses: script, opening and ending,
+captions and transitions, music and sound, camera and look, page-by-page
+building (courseware) and clip selection (clip-slicing). Variables use
+`{VARIABLE}`. Prompts that depend on the CawCut layer say so. When VN cannot
+make an effect, the prompt tells the agent to say so instead of faking it.
+
+## 7. Resource ladder
+
+Use the first that works: VN built-in presets → the user's own files → local
+tools (local transcription, scene detection, loudness analysis, local cutout) →
+CawCut, only when the pack enables it → other AI tools.
+
+1. **Quote before spending.** Any step that spends credits states the price and
+   waits for the user's consent.
+2. **No repeated upsell.** After the user declines, pick free options; list paid
+   ones only when asked.
+3. **Ask before uploading.** Any step that uploads the user's media is announced
+   and needs consent, and is declared in `vn.uploads_user_media`.
+4. **Missing from search is not missing from VN.** When a VN resource cannot be
+   found through MCP, ask the user to check in VN before generating one.
+
+## 8. Working with the user
+
+1. The project stays open in VN; the user can watch and edit at any time.
+2. Stop at three checkpoints: after the rough cut, after styling, before export.
+3. Before every change, read what the user changed, tell them, and never
+   overwrite it.
+4. Stay parametric: crops, speed, captions and other project parameters, never
+   tools that burn content into the picture, unless VN cannot express it and the
+   user agreed.
+5. Preview after every visual change before reporting it done.
+6. Plan before batch work: steps, credits and uploads first.
+
+## 9. Rights and privacy
+
+1. Reference content is for analysis only, marked `reference-only`, and never
+   shipped in a public pack or placed in `reusable/`.
+2. Never clone a voice; voice samples only help pick a similar preset voice.
+3. Clip slicing works on the user's local files only; no downloading.
+4. Account-private ids, signed URLs and tokens never enter a public pack.
+
+## 10. Check rules
+
+`vn-design pack check <pack>` runs every rule below; `--public` adds the rules
+marked *public*. Each problem is reported with its rule id and a message.
+
+| Rule id | Fails when |
+|---|---|
+| `manifest.missing` | `manifest.json` does not exist |
+| `manifest.invalid_json` | `manifest.json` is not valid JSON (a UTF-8 byte order mark is fine) |
+| `manifest.not_object` | `manifest.json` is not a JSON object |
+| `docs.missing` | `README.md`, `style-card.md`, `prompts.md` or `source/source.json` is missing |
+| `spec.unsupported_version` | `spec_version` is missing or not `"2.1"` |
+| `assets.not_list` | `assets` is not a list of objects |
+| `asset.no_path` | an asset has no `path` |
+| `asset.outside_pack` | an asset path is absolute or leaves the pack (backslashes are accepted) |
+| `asset.missing_file` | an asset's file does not exist |
+| `asset.rights_unset` | `rights` is not `reference-only` or `reusable` |
+| `asset.reference_only_in_reusable` | a `reference-only` asset sits in `reusable/` |
+| `asset.module_unknown` | `module` is not a known kind or `core` |
+| `generation.count` | CawCut is enabled and not 1-3 assets are `for_generation` |
+| `generation.disabled` | CawCut is disabled and some asset is `for_generation` |
+| `kind.invalid` | `kind` is not a non-empty list |
+| `kind.unknown` | `kind` contains an unknown kind |
+| `kind.folder_missing` | `pages/` (courseware) or `selection/` (clip-slicing) is missing |
+| `vn.missing` | there is no `vn` block |
+| `vn.min_version` | `vn.min_version` is empty |
+| `vn.verified_on` | `vn.verified_on` is absent (use `null` while untested) |
+| `vn.list` | `pro_required`, `credit_steps` or `uploads_user_media` is not a list |
+| `vn.pro_fallback` | a `pro_required` entry lacks `resource`, `kind` or `free_fallback`, or has no fallback and no `note` |
+| `inputs.not_list` | `inputs` is not a list |
+| `inputs.item` | an input lacks `id`, `role` or `type` |
+| `inputs.constraints` | a constraint key is unknown or its value is invalid, or a minimum exceeds its maximum |
+| `cawcut.enabled` | `cawcut.enabled` is not a boolean |
+| `cawcut.references` | `cawcut.references` is not a list |
+| `tokens.folder_missing` | `tokens/` is missing |
+| `tokens.file` | `tokens/tokens.json` is missing, invalid, or has an unknown group |
+| `tokens.source` | a token lacks a valid `source`, its `value` (`family` for fonts), or `from` when measured, seen or inferred |
+| `tokens.card_mismatch` | a color value or font family from the tokens does not appear in `style-card.md` |
+| `checklist.invalid` | `checklist.json` is missing or invalid, has fewer than 8 or more than 12 items, or has a bad or duplicate id |
+| `feasibility.invalid` | `feasibility.json` is missing or invalid, an effect has a bad status, or an id repeats |
+| `unrecovered.invalid` | `unrecovered.json` is missing or invalid |
+| `example.invalid` | `example/inputs.json` is missing, invalid, or names an undeclared input |
+| `verification.invalid` | `verification.json` exists but a run is malformed |
+| `public.reference_only` | *public*: the pack contains a `reference-only` asset |
+| `public.manifest_private_ids` | *public*: the manifest has `cawcut_workflows` or `cawcut_apps` |
+| `public.asset_private_id` | *public*: an asset has a `cawcut_asset_id` |
+| `public.cawcut_ref_private_id` | *public*: a CawCut reference has a `workflow_id` or `asset_id` |
+| `public.local_json` | *public*: `local.json` exists |
+| `public.signed_url` | *public*: a text file up to 2,000,000 bytes looks like it contains a signed URL |
+| `public.asset_origin` | *public*: a reusable asset lacks `origin` or `license` |
+| `public.asset_unlisted` | *public*: a file under `reusable/` or `example/` is not listed in `assets` (except `reusable/vn-presets.json` and `example/inputs.json`) |
+
+Folders without any files are listed as information and are not problems.

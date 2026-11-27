@@ -1,0 +1,104 @@
+import { execFile } from "node:child_process";
+import { readdir, readFile, stat } from "node:fs/promises";
+import path from "node:path";
+import { promisify } from "node:util";
+import { UsageError } from "../cli/errors.js";
+import type { Io } from "../cli/io.js";
+import { type Command, registerCommand } from "../cli/main.js";
+import { checkPack } from "../pack/check/index.js";
+import { MAX_SCAN_BYTES, readJson, stripBom } from "../pack/files.js";
+import { isObject } from "../pack/types.js";
+import {
+  type Finding,
+  type GuardConfig,
+  isScannedText,
+  isVnFixture,
+  scanContent,
+  scanPaths,
+  scanVnFixture,
+} from "./hygiene.js";
+
+const run = promisify(execFile);
+
+/** The top of the git work tree containing dir, so guard checks the whole repository from any subfolder. */
+async function repoRoot(dir: string): Promise<string> {
+  try {
+    const { stdout } = await run("git", ["rev-parse", "--show-toplevel"], { cwd: dir });
+    return path.resolve(stdout.trim());
+  } catch {
+    throw new UsageError(`not inside a git repository: ${dir}`);
+  }
+}
+
+/** Files git would commit: tracked plus untracked-but-not-ignored, as POSIX paths. */
+async function gitFiles(root: string): Promise<string[]> {
+  const { stdout } = await run("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], {
+    cwd: root,
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  return [...new Set(stdout.split("\0").filter(Boolean))].sort();
+}
+
+async function loadConfig(root: string): Promise<GuardConfig> {
+  const raw = await readJson(path.join(root, "guard.config.json"));
+  const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+  const c = isObject(raw) ? raw : {};
+  return { allowEmails: list(c.allowEmails), cjkAllow: list(c.cjkAllow), internalNames: list(c.internalNames) };
+}
+
+async function scanFile(root: string, file: string, cfg: GuardConfig): Promise<Finding[]> {
+  const abs = path.join(root, ...file.split("/"));
+  let text: string;
+  try {
+    if ((await stat(abs)).size > MAX_SCAN_BYTES) return [];
+    const bytes = await readFile(abs);
+    if (!isScannedText(file, bytes)) return [];
+    text = bytes.toString("utf8");
+  } catch {
+    return []; // listed by git but deleted from the working tree
+  }
+  const findings = scanContent(file, text, cfg);
+  if (isVnFixture(file)) {
+    try {
+      findings.push(...scanVnFixture(file, JSON.parse(stripBom(text))));
+    } catch {
+      findings.push({ rule: "fixture.unscrubbed", file, message: "fixture is not valid JSON" });
+    }
+  }
+  return findings;
+}
+
+async function scanPacks(root: string): Promise<Finding[]> {
+  const findings: Finding[] = [];
+  const entries = await readdir(path.join(root, "packs"), { withFileTypes: true }).catch(() => []);
+  for (const d of entries.filter((e) => e.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
+    const r = await checkPack(path.join(root, "packs", d.name), { public: true });
+    for (const p of r.problems) findings.push({ rule: `pack.${p.rule}`, file: `packs/${d.name}`, message: p.message });
+  }
+  return findings;
+}
+
+/** Repository gate: nothing internal, private or non-English gets committed, and sample packs pass --public. */
+export async function runGuard(
+  root: string,
+  _io: Io,
+  listFiles: (root: string) => Promise<string[]> = gitFiles,
+): Promise<{ ok: boolean; findings: Finding[] }> {
+  const files = await listFiles(root);
+  const cfg = await loadConfig(root);
+  const findings = [...scanPaths(files)];
+  for (const f of files) findings.push(...(await scanFile(root, f, cfg)));
+  findings.push(...(await scanPacks(root)));
+  return { ok: findings.length === 0, findings };
+}
+
+const guard: Command = async (args, io) => {
+  if (args.length) throw new UsageError(`guard takes no arguments, got: ${args.join(" ")}`);
+  const r = await runGuard(await repoRoot(io.cwd), io);
+  const text = r.ok
+    ? "OK"
+    : r.findings.map((f) => `${f.file}${f.line ? `:${f.line}` : ""}: [${f.rule}] ${f.message}`).join("\n");
+  return { exit: r.ok ? 0 : 1, result: r, text };
+};
+
+registerCommand("guard", guard);

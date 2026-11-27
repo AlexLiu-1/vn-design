@@ -1,0 +1,253 @@
+import path from "node:path";
+import { exists, listFiles, readJson, readText } from "../files.js";
+import { normalizeAssetPath } from "../manifest.js";
+import { isObject, type Json, type Problem, type RuleId } from "../types.js";
+
+export const CONSTRAINT_KEYS = ["maxChars", "minChars", "aspect", "minPixels", "minSec", "maxSec", "formats"] as const;
+export const TOKEN_GROUPS = ["colors", "fonts", "type_scale", "spacing", "aspect"] as const;
+export const TOKEN_SOURCES = ["measured", "seen", "inferred", "unknown"] as const;
+export const FEASIBILITY_STATUS = ["supported", "approximate", "impossible", "untested"] as const;
+export const VERIFICATION_PLATFORMS = ["windows", "macos"] as const;
+export const VERIFICATION_RESULTS = ["pass", "partial", "fail"] as const;
+export const CHECKLIST_MIN = 8;
+export const CHECKLIST_MAX = 12;
+
+const NUMERIC_KEYS = ["maxChars", "minChars", "minPixels", "minSec", "maxSec"];
+const MIN_MAX: [string, string][] = [
+  ["minChars", "maxChars"],
+  ["minSec", "maxSec"],
+];
+const NOT_JSON = "missing or not valid JSON";
+
+const p = (rule: RuleId, message: string): Problem => ({ rule, message });
+const includes = (list: readonly string[], v: unknown) => typeof v === "string" && list.includes(v);
+const nonEmpty = (v: unknown) => typeof v === "string" && v.trim() !== "";
+
+function constraintProblems(c: unknown): string[] {
+  if (c === undefined) return [];
+  if (!isObject(c)) return ["must be an object"];
+  const out: string[] = [];
+  for (const key of Object.keys(c)) {
+    if (!(CONSTRAINT_KEYS as readonly string[]).includes(key)) out.push(`unknown key ${key}`);
+  }
+  for (const key of NUMERIC_KEYS) {
+    const v = c[key];
+    if (v !== undefined && !(typeof v === "number" && v > 0)) out.push(`${key} must be a positive number`);
+  }
+  if (c.aspect !== undefined && !(typeof c.aspect === "string" && /^\d+:\d+$/.test(c.aspect))) {
+    out.push("aspect must look like 9:16");
+  }
+  for (const [lo, hi] of MIN_MAX) {
+    if (typeof c[lo] === "number" && typeof c[hi] === "number" && (c[lo] as number) > (c[hi] as number)) {
+      out.push(`${lo} is greater than ${hi}`);
+    }
+  }
+  const f = c.formats;
+  if (f !== undefined && !(Array.isArray(f) && f.length > 0 && f.every((x) => typeof x === "string"))) {
+    out.push("formats must be a non-empty list of strings");
+  }
+  return out;
+}
+
+function checkInputConstraints(m: Json): Problem[] {
+  if (!Array.isArray(m.inputs)) return [];
+  return m.inputs.flatMap((item, i) =>
+    isObject(item)
+      ? constraintProblems(item.constraints).map((d) => p("inputs.constraints", `inputs[${i}].constraints: ${d}`))
+      : [],
+  );
+}
+
+function checkProFallback(m: Json): Problem[] {
+  const list = isObject(m.vn) && Array.isArray(m.vn.pro_required) ? m.vn.pro_required : [];
+  return list.flatMap((item, i): Problem[] => {
+    const shapeOk =
+      isObject(item) &&
+      nonEmpty(item.resource) &&
+      nonEmpty(item.kind) &&
+      (typeof item.free_fallback === "string" || item.free_fallback === null);
+    if (!shapeOk) {
+      return [p("vn.pro_fallback", `vn.pro_required[${i}] needs resource, kind and free_fallback (string or null)`)];
+    }
+    if (item.free_fallback === null && !nonEmpty(item.note)) {
+      return [p("vn.pro_fallback", `vn.pro_required[${i}] has no free fallback: explain why in note`)];
+    }
+    return [];
+  });
+}
+
+function leafProblems(name: string, group: string, leaf: unknown): Problem[] {
+  const out: Problem[] = [];
+  const t = (d: string) => p("tokens.source", `token ${name}: ${d}`);
+  if (!isObject(leaf)) return [t("must be an object")];
+  if (!includes(TOKEN_SOURCES, leaf.source)) out.push(t(`source must be one of ${TOKEN_SOURCES.join(", ")}`));
+  if (group === "fonts" ? !nonEmpty(leaf.family) : leaf.value === undefined || leaf.value === null) {
+    out.push(t(group === "fonts" ? "needs family" : "needs value"));
+  }
+  if (leaf.source !== "unknown" && includes(TOKEN_SOURCES, leaf.source) && !nonEmpty(leaf.from)) {
+    out.push(t("needs from (where it was measured or seen)"));
+  }
+  return out;
+}
+
+function checkTokens(tokens: unknown): Problem[] {
+  if (!isObject(tokens)) return [p("tokens.file", `tokens/tokens.json: ${NOT_JSON}`)];
+  const out: Problem[] = [];
+  for (const [group, body] of Object.entries(tokens)) {
+    if (!(TOKEN_GROUPS as readonly string[]).includes(group)) {
+      out.push(p("tokens.file", `tokens/tokens.json: unknown token group ${group}`));
+    } else if (group === "aspect") {
+      out.push(...leafProblems("aspect", group, body));
+    } else if (!isObject(body)) {
+      out.push(p("tokens.file", `tokens/tokens.json: ${group} must be an object of named tokens`));
+    } else {
+      for (const [name, leaf] of Object.entries(body)) out.push(...leafProblems(`${group}.${name}`, group, leaf));
+    }
+  }
+  return out;
+}
+
+function checkCard(tokens: unknown, card: string | undefined): Problem[] {
+  if (card === undefined || !isObject(tokens)) return [];
+  const text = card.toLowerCase();
+  const out: Problem[] = [];
+  const mention = (group: string, field: "value" | "family") => {
+    const body = tokens[group];
+    if (!isObject(body)) return;
+    for (const [name, leaf] of Object.entries(body)) {
+      const v = isObject(leaf) ? leaf[field] : undefined;
+      if (typeof v === "string" && v.trim() && !text.includes(v.toLowerCase())) {
+        out.push(p("tokens.card_mismatch", `style-card.md does not mention token ${group}.${name} (${v})`));
+      }
+    }
+  };
+  mention("colors", "value");
+  mention("fonts", "family");
+  return out;
+}
+
+function checkChecklist(data: unknown): Problem[] {
+  const c = (d: string) => p("checklist.invalid", `checklist.json: ${d}`);
+  if (!isObject(data) || !Array.isArray(data.items)) return [c(NOT_JSON)];
+  const items = data.items;
+  const out: Problem[] = [];
+  if (items.length < CHECKLIST_MIN || items.length > CHECKLIST_MAX) {
+    out.push(c(`needs ${CHECKLIST_MIN}-${CHECKLIST_MAX} items, found ${items.length}`));
+  }
+  const seen = new Set<string>();
+  items.forEach((item, i) => {
+    if (!isObject(item) || typeof item.id !== "string" || !/^C\d+$/.test(item.id) || !nonEmpty(item.text)) {
+      out.push(c(`items[${i}] needs an id like C1 and text`));
+      return;
+    }
+    if (seen.has(item.id)) out.push(c(`duplicate id ${item.id}`));
+    seen.add(item.id);
+  });
+  return [...new Map(out.map((x) => [x.message, x])).values()];
+}
+
+function checkFeasibility(data: unknown): Problem[] {
+  const f = (d: string) => p("feasibility.invalid", `feasibility.json: ${d}`);
+  if (!isObject(data)) return [f(NOT_JSON)];
+  if (!Array.isArray(data.effects)) return [f("effects must be a list")];
+  const out: Problem[] = [];
+  const seen = new Set<string>();
+  data.effects.forEach((e, i) => {
+    if (!isObject(e) || !nonEmpty(e.id) || !nonEmpty(e.name) || !includes(FEASIBILITY_STATUS, e.status)) {
+      out.push(f(`effects[${i}] needs id, name and status (${FEASIBILITY_STATUS.join(", ")})`));
+      return;
+    }
+    const id = e.id as string;
+    if (seen.has(id)) out.push(f(`duplicate id ${id}`));
+    seen.add(id);
+  });
+  return out;
+}
+
+function checkUnrecovered(data: unknown): Problem[] {
+  const u = (d: string) => p("unrecovered.invalid", `unrecovered.json: ${d}`);
+  if (!isObject(data)) return [u(NOT_JSON)];
+  if (!Array.isArray(data.items)) return [u("items must be a list")];
+  return data.items.flatMap((item, i) =>
+    isObject(item) && nonEmpty(item.question) && nonEmpty(item.how_to_confirm)
+      ? []
+      : [u(`items[${i}] needs question and how_to_confirm`)],
+  );
+}
+
+function checkExample(m: Json, data: unknown): Problem[] {
+  const e = (d: string) => p("example.invalid", `example/inputs.json: ${d}`);
+  if (!isObject(data)) return [e(NOT_JSON)];
+  const ids = new Set(Array.isArray(m.inputs) ? m.inputs.filter(isObject).map((i) => i.id) : []);
+  return Object.keys(data)
+    .filter((k) => !ids.has(k))
+    .map((k) => e(`unknown input ${k}`));
+}
+
+function checkVerification(present: boolean, data: unknown): Problem[] {
+  if (!present) return [];
+  const v = (d: string) => p("verification.invalid", `verification.json: ${d}`);
+  if (data === undefined) return [v("not valid JSON")];
+  if (!isObject(data) || !Array.isArray(data.runs)) return [v("runs must be a list")];
+  const need =
+    "needs date (YYYY-MM-DD), platform (windows or macos), vn_version, checked, not_checked and result (pass, partial, fail)";
+  return data.runs.flatMap((run, i) =>
+    isObject(run) &&
+    typeof run.date === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(run.date) &&
+    includes(VERIFICATION_PLATFORMS, run.platform) &&
+    nonEmpty(run.vn_version) &&
+    Array.isArray(run.checked) &&
+    Array.isArray(run.not_checked) &&
+    includes(VERIFICATION_RESULTS, run.result)
+      ? []
+      : [v(`runs[${i}] ${need}`)],
+  );
+}
+
+/** Rules on the data files spec 2.1 adds next to the manifest. */
+export async function checkDataFiles(packDir: string, m: Json): Promise<Problem[]> {
+  const at = (rel: string) => path.join(packDir, ...rel.split("/"));
+  const tokens = await readJson(at("tokens/tokens.json"));
+  return [
+    ...checkInputConstraints(m),
+    ...checkProFallback(m),
+    ...checkTokens(tokens),
+    ...checkCard(tokens, await readText(at("style-card.md"))),
+    ...checkChecklist(await readJson(at("checklist.json"))),
+    ...checkFeasibility(await readJson(at("feasibility.json"))),
+    ...checkUnrecovered(await readJson(at("unrecovered.json"))),
+    ...checkExample(m, await readJson(at("example/inputs.json"))),
+    ...checkVerification(await exists(at("verification.json")), await readJson(at("verification.json"))),
+  ];
+}
+
+/** Public packs: every reusable asset names where it came from and under which license. */
+export function checkAssetOrigin(assets: Json[]): Problem[] {
+  return assets
+    .filter((a) => a.rights === "reusable" && !(nonEmpty(a.origin) && nonEmpty(a.license)))
+    .map((a) => p("public.asset_origin", `reusable asset without origin and license: ${String(a.path)}`));
+}
+
+/** Folders whose files ship with a public pack, and the data files in them that are not media. */
+const SHIPPED_DIRS = ["reusable", "example"];
+const SHIPPED_DATA = new Set(["reusable/vn-presets.json", "example/inputs.json"]);
+
+/** Public packs: every shipped media file is listed in assets, so it carries origin and license. */
+export async function checkUnlistedFiles(packDir: string, assets: Json[]): Promise<Problem[]> {
+  const listed = new Set(
+    assets
+      .map((a) => (typeof a.path === "string" ? normalizeAssetPath(a.path) : null))
+      .filter((x): x is string => x !== null),
+  );
+  const out: Problem[] = [];
+  for (const dir of SHIPPED_DIRS) {
+    for (const f of await listFiles(path.join(packDir, dir))) {
+      const rel = `${dir}/${f.rel}`;
+      if (!SHIPPED_DATA.has(rel) && !listed.has(rel)) {
+        out.push(p("public.asset_unlisted", `file not listed in assets (needs origin and license): ${rel}`));
+      }
+    }
+  }
+  return out.sort((a, b) => a.message.localeCompare(b.message));
+}
