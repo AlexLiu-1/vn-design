@@ -203,10 +203,12 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
 
 /** Calls the agent makes besides the sequence steps: get_workspace, inspect_media per file, get_project_changes per stop, the export check. */
 function readCalls(pack: LoadedPack, inputs: Inputs, stages: number, stops: number): number {
-  const files = pack.inputs
-    .filter(isMediaInput)
-    .flatMap((i) => [inputs[i.id] ?? []].flat())
-    .filter((v) => v !== "").length;
+  // A required file not given yet will still be inspected: count the placeholders the dry run uses for it.
+  const files = pack.inputs.filter(isMediaInput).reduce((n, i) => {
+    const given = [inputs[i.id] ?? []].flat().filter((v) => v !== "").length;
+    if (given > 0 || i.optional) return n + given;
+    return n + (isListInput(i) ? placeholderCount(i) : 1);
+  }, 0);
   return stages === 0 ? 0 : files + stops + 2;
 }
 

@@ -53,6 +53,14 @@ describe("checkEvalFile", () => {
     expect(problems).toContain("evals[0].inputs.other: must be a relative path");
   });
 
+  it("rejects input paths that climb out of the repository", () => {
+    const g = good();
+    g.evals[0] = { ...(g.evals[0] as object), inputs: { a: "../x.png", b: "packs/../../x.png" } } as never;
+    const problems = checkEvalFile(g);
+    expect(problems).toContain("evals[0].inputs.a: must stay inside the repository");
+    expect(problems).toContain("evals[0].inputs.b: must stay inside the repository");
+  });
+
   it("expected must be a non-empty list of texts", () => {
     const g = good();
     g.evals[0] = { ...(g.evals[0] as object), expected: [] } as never;

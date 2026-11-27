@@ -146,7 +146,14 @@ export function readTranscript(text: string, opts: TranscriptOptions = {}): Tran
       const content = message.content;
       if (o.type === "assistant") {
         // The same message is written several times as it streams: the last line holds its final usage.
-        const id = typeof message.id === "string" ? `${tag}${message.id}` : `${tag}anonymous-${anonymous++}`;
+        // A line without a message id is keyed by its request id, so its copies are still counted once.
+        const key =
+          typeof message.id === "string"
+            ? message.id
+            : typeof o.requestId === "string"
+              ? `request-${o.requestId}`
+              : undefined;
+        const id = key === undefined ? `${tag}anonymous-${anonymous++}` : `${tag}${key}`;
         usageById.set(id, { tokens: tokensOf(message.usage), sidechain });
         for (const b of Array.isArray(content) ? content : []) {
           if (!isObject(b) || b.type !== "tool_use" || typeof b.id !== "string" || typeof b.name !== "string") continue;

@@ -125,6 +125,12 @@ describe("multi-file inputs", () => {
     expect(plan.warnings).toContain("photos: no files given yet, step counts assume 12 files");
   });
 
+  it("counts an inspect_media call for a photo that is not given yet", async () => {
+    const { pack } = await withImage();
+    const plan = await planProduction({ pack, inputs: { title: "t" } });
+    expect(plan.readCalls).toBe(1 + 3 + 2);
+  });
+
   it("calls the values of a text list values, not files", async () => {
     const tags = { id: "tags", role: "tags", type: "text", count: "3 or more" };
     const { pack, image } = await withImage({ inputs: [...gridInputs, tags] });

@@ -84,6 +84,27 @@ describe("runGuard", () => {
     ]);
   });
 
+  it("flags an eval input file that does not exist", async () => {
+    const evals = {
+      format: "vn-design.evals/1",
+      evals: [
+        {
+          id: "E1",
+          title: "t",
+          pack: "p",
+          promptWithout: "a",
+          promptWith: "b",
+          inputs: { photo: "media/missing.png" },
+          expected: ["ok"],
+        },
+      ],
+    };
+    const r = await runGuard(await repo({ "evals/evals.json": JSON.stringify(evals) }), memoryIo());
+    expect(r.findings.map((f) => [f.rule, f.message])).toEqual([
+      ["evals.invalid", "evals[0].inputs.photo: file not found: media/missing.png"],
+    ]);
+  });
+
   it("scans every text file, not only known suffixes", async () => {
     const r = await runGuard(
       await repo({

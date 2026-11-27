@@ -139,6 +139,17 @@ describe("dev eval-report", () => {
     expect(await main(["dev", "eval-report", file, "--since", "yesterday"], b)).toBe(2);
   });
 
+  it("does not overwrite an existing record unless forced", async () => {
+    const { dir, file } = await session();
+    const record = path.join(dir, "run.json");
+    const args = ["dev", "eval-report", file, "--record", record, "--with-vn-design", "true", ...flags];
+    expect(await main(args, memoryIo())).toBe(0);
+    const io = memoryIo();
+    expect(await main(args, io)).toBe(2);
+    expect(io.err.join("")).toContain("already exists");
+    expect(await main([...args, "--force"], memoryIo())).toBe(0);
+  });
+
   it("a missing session file exits 2", async () => {
     const io = memoryIo();
     expect(await main(["dev", "eval-report", path.join(os.tmpdir(), "vnd-none.jsonl")], io)).toBe(2);

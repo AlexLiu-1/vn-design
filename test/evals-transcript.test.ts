@@ -172,3 +172,17 @@ describe("readTranscript: time window", () => {
     expect(() => readTranscript(t, { until: "later" })).toThrow("--until is not a time: later");
   });
 });
+
+describe("readTranscript: lines without a message id", () => {
+  it("counts the copies of one request once", () => {
+    const line = (output: number) => ({
+      type: "assistant",
+      timestamp: at(0),
+      requestId: "req-1",
+      message: { usage: usage(output), content: [] },
+    });
+    const s = readTranscript(text(line(5), line(30)));
+    expect(s.assistantMessages).toBe(1);
+    expect(s.tokens.output).toBe(30);
+  });
+});

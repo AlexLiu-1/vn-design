@@ -38,6 +38,7 @@ function checkCase(c: unknown, i: number, seen: Set<string>): string[] {
   else {
     for (const [id, v] of Object.entries(c.inputs)) {
       if (!isText(v) || isAbsolute(v)) out.push(`${at}.inputs.${id}: must be a relative path`);
+      else if (v.split(/[/\\]/).includes("..")) out.push(`${at}.inputs.${id}: must stay inside the repository`);
     }
   }
   const e = c.expected;

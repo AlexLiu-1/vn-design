@@ -145,7 +145,9 @@ export async function summarize(
       badLines++;
     }
   }
-  const kept = since ? runs.filter((r) => r.time >= since) : runs;
+  const from = since === undefined ? undefined : Date.parse(since);
+  if (from !== undefined && Number.isNaN(from)) throw new UsageError(`--since is not a time: ${since}`);
+  const kept = from === undefined ? runs : runs.filter((r) => Date.parse(r.time) >= from);
   const withVnDesign = group(kept.filter((r) => r.withVnDesign));
   const withoutVnDesign = group(kept.filter((r) => !r.withVnDesign));
   return {

@@ -132,3 +132,19 @@ describe("metrics summary", () => {
     expect(io.out.join("")).toContain("verdict: no comparison yet");
   });
 });
+
+describe("metrics summary --since", () => {
+  it("compares times, not text", async () => {
+    const file = await metricsFile([record({ time: "2026-11-27T10:30:00Z" })]);
+    const kept = await summarize(file, "2026-11-27T18:00:00+08:00");
+    expect(kept.groups.withoutVnDesign?.runs).toBe(1);
+    const dropped = await summarize(file, "2026-11-27T19:00:00+08:00");
+    expect(dropped.groups.withoutVnDesign).toBeNull();
+  });
+
+  it("rejects a date that does not parse", async () => {
+    await expect(summarize(await metricsFile([record()]), "yesterday")).rejects.toThrow(
+      "--since is not a time: yesterday",
+    );
+  });
+});

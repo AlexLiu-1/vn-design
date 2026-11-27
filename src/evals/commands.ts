@@ -4,7 +4,7 @@ import { parseCommandArgs } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
 import type { Io } from "../cli/io.js";
 import { type Command, registerCommand } from "../cli/main.js";
-import { readText } from "../pack/files.js";
+import { exists, readText } from "../pack/files.js";
 import { platformInfo } from "../platform/index.js";
 import { readTranscript, type TranscriptStats } from "./transcript.js";
 
@@ -23,6 +23,7 @@ const OPTIONS = {
   "credits-local": { type: "string" },
   "credits-cloud": { type: "string" },
   kind: { type: "string" },
+  force: { type: "boolean" },
 } as const;
 
 /** The flags `--record` needs, as written on the command line. */
@@ -106,6 +107,9 @@ const evalReport: Command = async (args, io) => {
   let recordFile: string | undefined;
   if (typeof values.record === "string") {
     recordFile = path.resolve(io.cwd, values.record);
+    if (values.force !== true && (await exists(recordFile))) {
+      throw new UsageError(`${recordFile} already exists: use --force to replace it`);
+    }
     await writeFile(recordFile, `${JSON.stringify(recordOf(stats, values, io), null, 2)}\n`);
   }
   const t = stats.tokens;

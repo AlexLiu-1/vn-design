@@ -96,7 +96,19 @@ async function scanEvals(root: string): Promise<Finding[]> {
   } catch {
     return [{ rule: "evals.invalid", file, message: "not valid JSON" }];
   }
-  return checkEvalFile(json).map((message) => ({ rule: "evals.invalid", file, message }));
+  const problems = checkEvalFile(json);
+  // The listed input files must exist, so a misspelled path is found here and not in the first run.
+  const cases = isObject(json) && Array.isArray(json.evals) ? json.evals : [];
+  for (const [i, c] of cases.entries()) {
+    const inputs = isObject(c) && isObject(c.inputs) ? c.inputs : {};
+    for (const [id, v] of Object.entries(inputs)) {
+      if (typeof v !== "string" || problems.some((p) => p.startsWith(`evals[${i}].inputs.${id}:`))) continue;
+      if (!(await stat(path.join(root, ...v.split("/"))).catch(() => undefined))) {
+        problems.push(`evals[${i}].inputs.${id}: file not found: ${v}`);
+      }
+    }
+  }
+  return problems.map((message) => ({ rule: "evals.invalid", file, message }));
 }
 
 async function scanPacks(root: string): Promise<Finding[]> {
