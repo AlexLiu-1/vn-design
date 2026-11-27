@@ -107,6 +107,9 @@ structure in pages; in a video, a page is a shot or a segment.
 `version` is the pack's own version; raise it whenever the pack changes, for
 example after a verification run. `spec_version` is the version of this spec.
 
+An input's `type` is `text`, or a file type: `image`, `video`, `audio` or `subtitles`
+(an `.srt` file). File inputs are checked for existence by `plan`.
+
 ### 4.1 The `vn` block
 
 - `min_version`: the oldest VN version the pack is meant for. Required.

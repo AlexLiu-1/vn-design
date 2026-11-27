@@ -2,8 +2,8 @@ import { UsageError } from "../../cli/errors.js";
 import type { Cell } from "../../flows/geometry.js";
 import { PROJECT } from "../../flows/steps.js";
 import { PREVIEW_MAX_SIZE } from "../../sequence/invariants.js";
-import type { BlockSpec } from "../types.js";
-import { VN_ASPECT_RATIOS, VN_COLORS } from "../vn.js";
+import type { ArgSpec, BlockSpec } from "../types.js";
+import { VN_ASPECT_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
 
 /** add_overlay takes at most this many overlays per call. */
 const MAX_OVERLAYS_PER_CALL = 30;
@@ -13,6 +13,35 @@ const round3 = (n: number) => Math.round(n * 1000) / 1000;
 /** Shortest item VN accepts (durationSec in add_clips, add_overlay, add_text). */
 const MIN_DURATION = 0.05;
 const item = (ref: string, index: number) => ({ $ref: ref, index });
+
+/** Look of VN text (titles, imported captions): where it sits, how big, aligned, outlined. */
+const TEXT_LOOK_ARGS = {
+  font: { type: "string", nullable: true },
+  color: { type: "string", nullable: true },
+  x: { type: "number", min: 0, max: 1 },
+  y: { type: "number", min: 0, max: 1 },
+  font_size: { type: "number", min: 1, max: 400 },
+  alignment: { type: "string", enum: ["left", "center", "right"] },
+  stroke_color: { type: "string" },
+  stroke_width: { type: "number", min: 0, max: 20 },
+} as const satisfies Record<string, ArgSpec>;
+
+/** The text look arguments the block was given, as VN's field names. */
+function textLook(a: Record<string, unknown>, where: string, block: string): Record<string, unknown> {
+  if (a.stroke_width !== undefined && !a.stroke_color) {
+    throw new UsageError(`${where} ${block}.stroke_width: needs stroke_color`);
+  }
+  return {
+    ...(a.font ? { font: a.font } : {}),
+    ...(a.color ? { color: a.color } : {}),
+    ...(a.x !== undefined ? { x: a.x } : {}),
+    ...(a.y !== undefined ? { y: a.y } : {}),
+    ...(a.font_size !== undefined ? { fontSize: a.font_size } : {}),
+    ...(a.alignment ? { alignment: a.alignment } : {}),
+    ...(a.stroke_color ? { strokeColor: a.stroke_color } : {}),
+    ...(a.stroke_width !== undefined ? { strokeWidth: a.stroke_width } : {}),
+  };
+}
 
 /** A new project with the pack's canvas. */
 export const createProjectBlock: BlockSpec = {
@@ -218,20 +247,11 @@ export const titleTextBlock: BlockSpec = {
     content: { type: "string", required: true },
     at: { type: "number", required: true, min: 0 },
     duration: { type: "number", required: true },
-    font: { type: "string", nullable: true },
-    color: { type: "string", nullable: true },
-    // Where the text box sits (fractions of the picture), its size and look. VN's defaults put a title small at the bottom.
-    x: { type: "number", min: 0, max: 1 },
-    y: { type: "number", min: 0, max: 1 },
-    font_size: { type: "number", min: 1, max: 400 },
-    alignment: { type: "string", enum: ["left", "center", "right"] },
-    stroke_color: { type: "string" },
-    stroke_width: { type: "number", min: 0, max: 20 },
+    // VN's defaults put a title small at the bottom: give y and font_size.
+    ...TEXT_LOOK_ARGS,
   },
   run(a, ctx) {
-    if (a.stroke_width !== undefined && !a.stroke_color) {
-      throw new UsageError(`${ctx.where} title_text.stroke_width: needs stroke_color`);
-    }
+    const look = textLook(a, ctx.where, "title_text");
     const duration = a.duration as number;
     if (duration < 0 || (duration > 0 && duration < MIN_DURATION)) {
       throw new UsageError(`${ctx.where} title_text.duration: must be 0 (no title) or at least ${MIN_DURATION}`);
@@ -248,17 +268,50 @@ export const titleTextBlock: BlockSpec = {
         content: a.content,
         atSec: a.at,
         durationSec: a.duration,
-        ...(a.font ? { font: a.font } : {}),
-        ...(a.color ? { color: a.color } : {}),
-        ...(a.x !== undefined ? { x: a.x } : {}),
-        ...(a.y !== undefined ? { y: a.y } : {}),
-        ...(a.font_size !== undefined ? { fontSize: a.font_size } : {}),
-        ...(a.alignment ? { alignment: a.alignment } : {}),
-        ...(a.stroke_color ? { strokeColor: a.stroke_color } : {}),
-        ...(a.stroke_width !== undefined ? { strokeWidth: a.stroke_width } : {}),
+        ...look,
       },
       { saveAs: ctx.as ?? null },
     );
+  },
+};
+
+/** Captions from the user's SRT files, on VN's subtitle track (never add_text). */
+export const captionsSrtBlock: BlockSpec = {
+  name: "captions_srt",
+  kind: "output",
+  needsAs: true,
+  args: {
+    srt_paths: { type: "string[]", required: true, fromInput: true },
+    at: { type: "number", min: 0 },
+    caption_style: { type: "string", enum: VN_CAPTION_STYLES },
+    replace_existing: { type: "boolean" },
+    ...TEXT_LOOK_ARGS,
+  },
+  run(a, ctx) {
+    const paths = a.srt_paths as string[];
+    if (paths.length === 0) throw new UsageError(`${ctx.where} captions_srt.srt_paths: needs at least one file`);
+    ctx.steps.add(
+      "import_srt",
+      {
+        projectId: PROJECT,
+        srtPaths: paths,
+        ...(a.at !== undefined ? { atSec: a.at } : {}),
+        ...(a.caption_style ? { captionStyle: a.caption_style } : {}),
+        ...(a.replace_existing !== undefined ? { replaceExisting: a.replace_existing } : {}),
+        ...textLook(a, ctx.where, "captions_srt"),
+      },
+      { saveAs: ctx.as ?? null },
+    );
+  },
+};
+
+/** One of VN's caption styles on every caption of the project (run after the captions exist). */
+export const captionStyleBlock: BlockSpec = {
+  name: "caption_style",
+  kind: "output",
+  args: { style: { type: "string", required: true, enum: VN_CAPTION_STYLES } },
+  run(a, ctx) {
+    ctx.steps.add("set_caption_style", { projectId: PROJECT, styleId: a.style });
   },
 };
 
@@ -332,6 +385,8 @@ export const OUTPUT_BLOCKS: BlockSpec[] = [
   overlayCellsBlock,
   animateItemsBlock,
   titleTextBlock,
+  captionsSrtBlock,
+  captionStyleBlock,
   previewBlock,
   exportVideoBlock,
   replaceCellsBlock,

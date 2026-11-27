@@ -16,7 +16,7 @@ export interface PackInput {
 }
 
 /** Input types whose values are file paths. */
-const MEDIA_INPUT_TYPES = new Set(["image", "video", "audio"]);
+const MEDIA_INPUT_TYPES = new Set(["image", "video", "audio", "subtitles"]);
 
 /** An input value: one path or text, or a list of them for list inputs. */
 export type InputValue = string | string[];

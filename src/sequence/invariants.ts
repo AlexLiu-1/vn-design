@@ -20,6 +20,7 @@ export const SUPPORTED_TOOLS = new Set([
   "remove_items",
   "replace_media",
   "import_srt",
+  "set_caption_style",
   "generate_captions_in_project",
   "generate_tts",
   "preview_frames",
@@ -61,6 +62,7 @@ export const REVISION_TOOLS = new Set([
   "remove_items",
   "replace_media",
   "import_srt",
+  "set_caption_style",
   "generate_captions_in_project",
   "generate_tts",
 ]);

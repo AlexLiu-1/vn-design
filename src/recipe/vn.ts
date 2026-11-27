@@ -31,3 +31,20 @@ export const VN_COLORS = [
   "yellow",
   "sage-green",
 ];
+/** VN's caption style ids (set_caption_style, import_srt captionStyle). */
+export const VN_CAPTION_STYLES = [
+  "default",
+  "shadow",
+  "classic",
+  "black_fill",
+  "yellow_fill",
+  "purple_fill",
+  "active_word",
+  "active_word_zoom",
+  "word_by_word",
+  "popping_words",
+  "popping_lines",
+  "expanding_lines",
+  "typewriter_classic",
+  "yellow_bg_reveal",
+];

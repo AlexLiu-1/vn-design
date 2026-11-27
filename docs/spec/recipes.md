@@ -66,7 +66,7 @@ and lists in block arguments hold at most 1000 items.
 **Output blocks** add VN calls to the stage's sequence; `as` is the name the
 agent stores the new item ids under. Names are lowercase (`grid`, `title`),
 unique within a stage, and never `project`. Media paths (`media_clips.paths`,
-`music.own_path`, `overlay_cells.path`, `replace_cells.path`) must be `$input` references: a pack
+`captions_srt.srt_paths`, `music.own_path`, `overlay_cells.path`, `replace_cells.path`) must be `$input` references: a pack
 cannot point at files itself. Durations are at least 0.05 s, the shortest item VN
 accepts.
 
@@ -79,6 +79,8 @@ accepts.
 | `overlay_cells` | `path`, `cells`, `order`, `times`, `end`, `fit` | `add_overlay`, 30 overlays per call at most |
 | `animate_items` | `ref`, `count`, `animation` (or `null` to skip), `duration` | one `set_animation` per item |
 | `title_text` | `content`, `at`, `duration` (0 skips), `font`, `color`, `x`, `y` (0-1, the box's place in the picture), `font_size` (1-400), `alignment`, `stroke_color`, `stroke_width` (needs `stroke_color`) | `add_text`; without `y` and `font_size` VN shows small text at the bottom |
+| `captions_srt` | `srt_paths` (a list input of `subtitles`), `at`, `caption_style`, `replace_existing`, and the text look (`font`, `color`, `x`, `y`, `font_size`, `alignment`, `stroke_color`, `stroke_width`) | `import_srt`: captions on VN's subtitle track, never `add_text` |
+| `caption_style` | `style` (one of VN's caption styles: `default`, `shadow`, `classic`, `black_fill`, `yellow_fill`, `purple_fill`, `active_word`, `active_word_zoom`, `word_by_word`, `popping_words`, `popping_lines`, `expanding_lines`, `typewriter_classic`, `yellow_bg_reveal`) | `set_caption_style` on every caption; put it after the captions exist, or VN answers `no_captions`; it replaces the style and font size that `captions_srt` set, so use one or the other |
 | `preview` | `times`, `checkpoint` (`rough_cut`, `styled`, `pre_export`) | `preview_frames` at 480 px |
 | `export_video` | `resolution` (720 or 1080) | `export_project` |
 | `replace_cells` | `ref`, `path`, `cells`, `order` | `replace_media` and a new crop (`update_overlay`) per cell |
