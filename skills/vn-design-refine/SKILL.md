@@ -22,7 +22,8 @@ Read `../vn-design/references/vn-constraints.md` first. Sequences from
    write the facts you need, and take `facts.revision` from `get_project`.
 2. Call `get_project_changes` with `sinceRevision` = `facts.revision` and tell the
    user what changed since. Never undo or overwrite their edits.
-3. After every editing call, store the returned revision in `facts.revision`.
+3. Take `toRevision` from step 2's result as the new `facts.revision`, and after
+   every editing call store the returned revision in `facts.revision`.
 
 ## Swap the main photo
 

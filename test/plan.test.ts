@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import "../src/commands.js";
 import { main } from "../src/cli/main.js";
 import { loadPack } from "../src/pack/load.js";
-import { planProduction } from "../src/plan/plan.js";
+import { planProduction, planText } from "../src/plan/plan.js";
 import { gridInputs, makeGridPack, presets } from "./helpers/grid-pack.js";
 import { memoryIo } from "./helpers/io.js";
 
@@ -26,6 +26,9 @@ describe("planProduction", () => {
       ["export", 2],
     ]);
     expect(plan.totalSteps).toEqual({ min: 19, max: 21 });
+    // one inspect_media for the photo, one get_project_changes per stop, get_workspace and the export check
+    expect(plan.readCalls).toBe(1 + 3 + 2);
+    expect(planText(plan)).toContain("about 6 more calls to read and check");
     expect(plan.checkpoints).toEqual(["rough_cut", "styled", "pre_export"]);
     expect(plan.projectsToCreate).toBe(1);
     expect(plan.quoteSteps).toEqual([]);

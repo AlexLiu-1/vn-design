@@ -74,6 +74,8 @@ When the user says to go on:
 
 1. Call `get_project_changes` with `sinceRevision` = `facts.revision` (your own
    last revision). Every change after it is the user's. Tell them what changed.
+   Its result's `toRevision` is the project's current revision: that is the new
+   `facts.revision` to use (step 5).
 2. Build the next stage's sequence (step 2.1 above).
 3. If anything changed, run `vn-design session overlap --sequence
    sequence.<next stage>.json --from s01 --facts facts.json --changed <ids>`,
@@ -82,7 +84,9 @@ When the user says to go on:
 4. If it says `replan`, the user changed something the rest of the plan depends
    on: stop and ask the user how to go on (keep their version and continue by
    hand, or undo their change). Do not rebuild earlier stages.
-5. Store the new revision in `facts.revision`, then run the sequence.
+5. Store `toRevision` from step 1 in `facts.revision`, then run the sequence. If a
+   call still answers `revision_conflict`, read `get_project_changes` again from
+   your last revision and use its new `toRevision`.
 
 ### Facts a sequence needs
 

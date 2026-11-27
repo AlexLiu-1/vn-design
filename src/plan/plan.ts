@@ -36,6 +36,8 @@ export interface Plan {
   flow: string | null;
   stages: StagePlan[];
   totalSteps: { min: number; max: number };
+  /** Calls beyond the sequence steps: inspecting the files, reading changes after each stop, checking the export. */
+  readCalls: number;
   checkpoints: string[];
   quoteSteps: string[];
   uploadSteps: string[];
@@ -173,13 +175,15 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
   }
 
   const min = stages.reduce((n, s) => n + s.steps, 0);
+  const checkpoints = stages.map((s) => s.checkpoint).filter((c): c is string => c !== null);
   return {
     ok: inputProblems.length === 0,
     pack: pack.name,
     flow: pack.build?.name ?? null,
     stages,
     totalSteps: { min, max: min + (readsBeats ? CONDITIONAL_BEAT_STEPS : 0) },
-    checkpoints: stages.map((s) => s.checkpoint).filter((c): c is string => c !== null),
+    readCalls: readCalls(pack, inputs, stages.length, checkpoints.length),
+    checkpoints,
     quoteSteps,
     uploadSteps,
     projectsToCreate: 1,
@@ -197,10 +201,20 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
   };
 }
 
+/** Calls the agent makes besides the sequence steps: get_workspace, inspect_media per file, get_project_changes per stop, the export check. */
+function readCalls(pack: LoadedPack, inputs: Inputs, stages: number, stops: number): number {
+  const files = pack.inputs
+    .filter(isMediaInput)
+    .flatMap((i) => [inputs[i.id] ?? []].flat())
+    .filter((v) => v !== "").length;
+  return stages === 0 ? 0 : files + stops + 2;
+}
+
 /** Text rendering of a plan for people. */
 export function planText(p: Plan): string {
   const lines = [
     `pack ${p.pack} (${p.flow ?? "no flow"}): ${p.totalSteps.min}-${p.totalSteps.max} VN calls, ${p.projectsToCreate} new project`,
+    `about ${p.readCalls} more calls to read and check (inspect_media on each file, get_project_changes after each stop, get_workspace, the export check)`,
     ...p.stages.map((s) => `- ${s.stage}: ${s.steps} steps${s.checkpoint ? `, then stop at ${s.checkpoint}` : ""}`),
     `credits: ${p.quoteSteps.length ? p.quoteSteps.join("; ") : "none"}`,
     `uploads: ${p.uploadSteps.length ? p.uploadSteps.join("; ") : "none"}`,

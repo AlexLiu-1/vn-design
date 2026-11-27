@@ -4,7 +4,7 @@ import { parseCommandArgs } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
 import type { Io } from "../cli/io.js";
 import { type Command, registerCommand } from "../cli/main.js";
-import { isDir, readJson } from "../pack/files.js";
+import { isDir, readText, stripBom } from "../pack/files.js";
 import { type Inputs, isMediaInput, type LoadedPack, loadPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
 import { validateFacts } from "../sequence/facts.js";
@@ -12,9 +12,23 @@ import { type Facts, type Sequence, STAGES, type Stage } from "../sequence/types
 import { buildSequence } from "./index.js";
 import { snapshotProblems, writeSnapshots } from "./snapshot.js";
 
+/** Parse a JSON file the user wrote; a missing file and a broken one get different messages. */
+async function loadJson(file: string, label: string): Promise<unknown> {
+  const text = await readText(file);
+  if (text === undefined) throw new UsageError(`${label} file not found: ${file}`);
+  try {
+    return JSON.parse(stripBom(text)) as unknown;
+  } catch (e) {
+    const why = e instanceof Error ? e.message : String(e);
+    throw new UsageError(
+      `${label} file is not valid JSON: ${file} (${why}). On Windows write paths with forward slashes (C:/Users/<you>/a.png) or double backslashes.`,
+    );
+  }
+}
+
 /** Read inputs.json; media inputs given as relative paths are resolved against the file's folder (VN needs absolute paths). */
 export async function readInputs(file: string, pack: LoadedPack): Promise<Inputs> {
-  const raw = await readJson(file);
+  const raw = await loadJson(file, "inputs");
   if (!isObject(raw)) throw new UsageError(`inputs file must contain a JSON object: ${file}`);
   const media = new Set(pack.inputs.filter(isMediaInput).map((i) => i.id));
   const out: Inputs = {};
@@ -28,9 +42,7 @@ export async function readInputs(file: string, pack: LoadedPack): Promise<Inputs
 
 export async function readFacts(file: string | undefined): Promise<Facts> {
   if (!file) return {};
-  const raw = await readJson(file);
-  if (raw === undefined) throw new UsageError(`facts file is missing or not valid JSON: ${file}`);
-  return validateFacts(raw);
+  return validateFacts(await loadJson(file, "facts"));
 }
 
 export async function packAt(arg: string, io: Io): Promise<LoadedPack> {
