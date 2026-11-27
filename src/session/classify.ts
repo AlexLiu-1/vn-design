@@ -66,6 +66,10 @@ const TABLE: Record<string, Classification> = {
     say: "The job is queued: call get_job with its jobId and waitSeconds until it completes or fails; never repeat the original call.",
   },
   project_busy: { action: "wait", say: "The project is exporting: wait for the export job to finish, then retry." },
+  transition_too_long: {
+    action: "retry_or_pick",
+    say: "The transition is longer than the clips allow: retry with details.maxDurationSec or less (or leave the duration out); tell the user if maxDurationSec is 0.",
+  },
   resource_download_failed: {
     action: "retry_or_pick",
     say: "VN could not download the resource: check the network and retry, or pick another resource.",

@@ -20,11 +20,16 @@ describe("classifyResult", () => {
     ["running", undefined, "poll_job"],
     ["queued", undefined, "poll_job"],
     ["resource_download_failed", undefined, "retry_or_pick"],
+    ["transition_too_long", undefined, "retry_or_pick"],
     ["invalid_edit", "overlap", "stop"],
     ["invalid_argument", undefined, "stop"],
     ["something_new", undefined, "stop"],
   ])("%s %s -> %s", (code, reason, action) => {
     expect(classifyResult({ tool: "add_overlay", code, reason }).action).toBe(action);
+  });
+
+  it("tells how to shorten a transition that does not fit", () => {
+    expect(classifyResult({ tool: "set_transition", code: "transition_too_long" }).say).toMatch(/maxDurationSec/);
   });
 
   it("explains what to do", () => {

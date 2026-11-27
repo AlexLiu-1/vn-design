@@ -116,6 +116,19 @@ describe("multi-file inputs", () => {
   };
   const inputs = [...gridInputs, photosInput];
 
+  it("warns that the estimate assumes a file count when a list input has no files yet", async () => {
+    const { pack, image } = await withImage({ inputs });
+    const plan = await planProduction({ pack, inputs: { main_image: image, title: "t" } });
+    expect(plan.warnings).toContain("photos: no files given yet, step counts assume 12 files");
+  });
+
+  it("calls the values of a text list values, not files", async () => {
+    const tags = { id: "tags", role: "tags", type: "text", count: "3 or more" };
+    const { pack, image } = await withImage({ inputs: [...gridInputs, tags] });
+    const plan = await planProduction({ pack, inputs: { main_image: image, title: "t" } });
+    expect(plan.warnings).toContain("tags: no values given yet, step counts assume 2 values");
+  });
+
   it("plan checks list counts", async () => {
     const { pack, image } = await withImage({ inputs });
     const plan = await planProduction({

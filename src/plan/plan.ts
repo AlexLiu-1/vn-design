@@ -11,7 +11,7 @@ import {
   type PackInput,
 } from "../pack/load.js";
 import { isObject, type Json } from "../pack/types.js";
-import { placeholderInputs } from "../recipe/check.js";
+import { placeholderCount, placeholderInputs } from "../recipe/check.js";
 import { placeholderFacts, simulateFacts } from "../recipe/engine.js";
 import type { Stage } from "../sequence/types.js";
 
@@ -51,9 +51,18 @@ function constraintsOf(input: PackInput): Json {
   return isObject(input.constraints) ? input.constraints : {};
 }
 
+/** Blocks that crop a photo to fit the canvas: only then does a turned photo matter. */
+const CROPPING_BLOCKS = new Set(["grid_cells", "overlay_cells", "replace_cells"]);
+
+function cropsPhotos(pack: LoadedPack): boolean {
+  const stages = Object.values(pack.build?.stages ?? {});
+  return stages.some((s) => s.blocks.some((b) => CROPPING_BLOCKS.has(b.block)));
+}
+
 async function checkInput(
   input: PackInput,
   raw: InputValue | undefined,
+  crops: boolean,
 ): Promise<{ problems: string[]; checks: string[] }> {
   const problems: string[] = [];
   const checks: string[] = [];
@@ -85,7 +94,7 @@ async function checkInput(
       }
     }
     const media = MEDIA_CHECKS.filter((k) => c[k] !== undefined).map((k) => `${k} ${String(c[k])}`);
-    if (input.type === "image") {
+    if (input.type === "image" && crops) {
       media.push("rotation 0 (a turned phone photo cannot be cropped: ask for an upright copy)");
     }
     if (media.length) checks.push(`${input.id}: run inspect_media and check ${media.join(", ")}`);
@@ -106,16 +115,27 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
   const agentChecks: string[] = [];
   // The dry run below uses placeholders for inputs that already have a problem, so it is reported once.
   const usable: Inputs = { ...inputs };
+  const crops = cropsPhotos(pack);
   for (const input of pack.inputs) {
-    const r = await checkInput(input, inputs[input.id]);
+    const r = await checkInput(input, inputs[input.id], crops);
     inputProblems.push(...r.problems);
     agentChecks.push(...r.checks);
     if (r.problems.length) delete usable[input.id];
   }
 
+  // A list input without files makes the dry run use placeholders, so the step counts are only an estimate.
+  const warnings = [CAPABILITY_WARNING];
+  for (const input of pack.inputs) {
+    if (isListInput(input) && !input.optional && usable[input.id] === undefined && inputs[input.id] === undefined) {
+      const noun = isMediaInput(input) ? "files" : "values";
+      warnings.push(`${input.id}: no ${noun} given yet, step counts assume ${placeholderCount(input)} ${noun}`);
+    }
+  }
+
   const stages: StagePlan[] = [];
   const quoteSteps: string[] = [];
   const uploadSteps: string[] = [];
+  let readsBeats = false;
   if (!pack.build) inputProblems.push(`pack ${pack.name} has no build block`);
   else {
     let facts = placeholderFacts();
@@ -131,6 +151,7 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
         const tools: Record<string, number> = {};
         for (const s of seq.steps) {
           tools[s.tool] = (tools[s.tool] ?? 0) + 1;
+          if (s.tool === "analyze_music") readsBeats = true;
           if (s.quote) quoteSteps.push(`${stage}: ${s.tool}`);
           if (s.upload) uploadSteps.push(`${stage}: ${s.tool}`);
         }
@@ -146,7 +167,7 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
       }
     }
     const libraryMusic = typeof pack.presets.music?.id === "string" && pack.presets.music.id !== "";
-    if (!libraryMusic && inputs.music) {
+    if (readsBeats && !libraryMusic && inputs.music) {
       uploadSteps.push("setup: detect_beats uploads the user's music (only if VN has no beats for it; ask first)");
     }
   }
@@ -157,14 +178,14 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
     pack: pack.name,
     flow: pack.build?.name ?? null,
     stages,
-    totalSteps: { min, max: min + CONDITIONAL_BEAT_STEPS },
+    totalSteps: { min, max: min + (readsBeats ? CONDITIONAL_BEAT_STEPS : 0) },
     checkpoints: stages.map((s) => s.checkpoint).filter((c): c is string => c !== null),
     quoteSteps,
     uploadSteps,
     projectsToCreate: 1,
     inputProblems,
     agentChecks,
-    warnings: [CAPABILITY_WARNING],
+    warnings,
     permissions: {
       tools: [...new Set(stages.flatMap((s) => Object.keys(s.tools)))].sort(),
       uploads: uploadSteps.length > 0,
