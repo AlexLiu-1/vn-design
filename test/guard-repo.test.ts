@@ -76,6 +76,14 @@ describe("runGuard", () => {
     ]);
   });
 
+  it("checks the evals file", async () => {
+    const r = await runGuard(await repo({ "evals/evals.json": '{"format":"x","evals":[]}' }), memoryIo());
+    expect(r.findings.map((f) => [f.rule, f.file, f.message])).toEqual([
+      ["evals.invalid", "evals/evals.json", "format must be vn-design.evals/1"],
+      ["evals.invalid", "evals/evals.json", "evals must be a non-empty list"],
+    ]);
+  });
+
   it("scans every text file, not only known suffixes", async () => {
     const r = await runGuard(
       await repo({

@@ -46,6 +46,9 @@ describe("metrics", () => {
       creditsCloud: 4,
       avgInterventions: 1,
       firstTimeUsable: 0.5,
+      avgTokens: null,
+      tokenRuns: 0,
+      avgMinutes: 12,
     });
     expect(s.groups.withoutVnDesign?.avgSteps).toBe(50);
     expect(s.badLines).toBe(0);

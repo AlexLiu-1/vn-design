@@ -5,6 +5,7 @@ import { promisify } from "node:util";
 import { UsageError } from "../cli/errors.js";
 import type { Io } from "../cli/io.js";
 import { type Command, registerCommand } from "../cli/main.js";
+import { checkEvalFile } from "../evals/evals.js";
 import { snapshotProblems } from "../flows/snapshot.js";
 import { checkPack } from "../pack/check/index.js";
 import { MAX_SCAN_BYTES, readJson, stripBom } from "../pack/files.js";
@@ -84,6 +85,20 @@ async function scanSkills(root: string, files: string[]): Promise<Finding[]> {
   return findings;
 }
 
+/** evals/evals.json, when present, follows the evals format. */
+async function scanEvals(root: string): Promise<Finding[]> {
+  const file = "evals/evals.json";
+  const text = await readFile(path.join(root, "evals", "evals.json"), "utf8").catch(() => undefined);
+  if (text === undefined) return [];
+  let json: unknown;
+  try {
+    json = JSON.parse(stripBom(text));
+  } catch {
+    return [{ rule: "evals.invalid", file, message: "not valid JSON" }];
+  }
+  return checkEvalFile(json).map((message) => ({ rule: "evals.invalid", file, message }));
+}
+
 async function scanPacks(root: string): Promise<Finding[]> {
   const findings: Finding[] = [];
   const entries = await readdir(path.join(root, "packs"), { withFileTypes: true }).catch(() => []);
@@ -111,7 +126,7 @@ export async function runGuard(
   const cfg = await loadConfig(root);
   const findings = [...scanPaths(files)];
   for (const f of files) findings.push(...(await scanFile(root, f, cfg)));
-  findings.push(...(await scanSkills(root, files)), ...(await scanPacks(root)));
+  findings.push(...(await scanSkills(root, files)), ...(await scanEvals(root)), ...(await scanPacks(root)));
   return { ok: findings.length === 0, findings };
 }
 
