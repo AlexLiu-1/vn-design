@@ -51,6 +51,32 @@ describe("title_text with a text template", () => {
   it("passes opacity", () => {
     expect(title({ content: "Hi", opacity: 0.5 }).steps[0]?.args).toMatchObject({ opacity: 0.5 });
   });
+
+  it("keeps the words inside the 2000 characters VN on Windows takes", () => {
+    expect(title({ content: "a".repeat(2000) }).steps).toHaveLength(1);
+    expect(() => title({ content: "a".repeat(2001) })).toThrow("title_text.content: 2001 characters, at most 2000");
+    // VN counts UTF-16 units: an emoji is two
+    expect(() => title({ content: "\u{1F600}".repeat(1001) })).toThrow("2002 characters, at most 2000");
+  });
+});
+
+describe("animate_items keeps the entrance and exit inside what VN takes", () => {
+  const animate = (extra: Record<string, unknown>) => run({ block: "animate_items", ref: "cells", count: 2, ...extra });
+
+  it("refuses an entrance or exit shorter than 0.1 s, not a loop", () => {
+    expect(() => animate({ animation: "fade", duration: 0.05 })).toThrow(
+      "animate_items.duration: must be a number of at least 0.1",
+    );
+    expect(() => animate({ out_animation: "fade", out_duration: 0.09 })).toThrow(
+      "animate_items.out_duration: must be a number of at least 0.1",
+    );
+    expect(animate({ animation: "fade", duration: 0.1 }).steps).toHaveLength(2);
+    expect(animate({ loop_animation: "breathe", loop_duration: 0.05 }).steps).toHaveLength(2);
+  });
+
+  it("passes none through to switch an animation off", () => {
+    expect(animate({ animation: "none" }).steps[0]?.args).toMatchObject({ in: { id: "none" } });
+  });
 });
 
 describe("animate_items with exit and loop", () => {

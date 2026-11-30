@@ -16,6 +16,29 @@ async function withImage(opts: Parameters<typeof makeGridPack>[0] = {}) {
 }
 
 describe("planProduction", () => {
+  it("refuses file paths VN on Windows refuses: network, device and stream paths", async () => {
+    const { pack } = await withImage();
+    const problems = async (p: string) =>
+      (await planProduction({ pack, inputs: { main_image: p, title: "t" } })).inputProblems.join("\n");
+    expect(await problems("\\\\server\\share\\city.png")).toContain("main_image: network or device path");
+    expect(await problems("//server/share/city.png")).toContain("main_image: network or device path");
+    expect(await problems("\\\\?\\UNC\\server\\share\\city.png")).toContain("main_image: network or device path");
+    expect(await problems("\\\\.\\C:\\city.png")).toContain("main_image: network or device path");
+    expect(await problems("C:\\media\\city.png:hidden")).toContain("main_image: alternate data stream");
+    expect(await problems("\\\\?\\C:\\media\\city.png:hidden")).toContain("main_image: alternate data stream");
+    expect(await problems("C:city.png:hidden")).toContain("main_image: alternate data stream");
+    // a network path gets that one problem only: the plan does not touch it to see whether it exists
+    const unc = (await planProduction({ pack, inputs: { main_image: "\\\\server\\share\\city.png", title: "t" } }))
+      .inputProblems;
+    expect(unc).toHaveLength(1);
+    expect(unc[0]).not.toContain("file not found");
+    // ordinary paths, and the \\?\ form of a drive path, are not refused for their shape
+    for (const ok of ["C:\\media\\city.png", "C:/media/city.png", "\\\\?\\C:\\media\\city.png"]) {
+      expect(await problems(ok)).not.toContain("network or device path");
+      expect(await problems(ok)).not.toContain("alternate data stream");
+    }
+  });
+
   it("counts steps per stage", async () => {
     const { pack, image } = await withImage();
     const plan = await planProduction({ pack, inputs: { main_image: image, title: "Night city" } });

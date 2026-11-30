@@ -84,6 +84,19 @@ describe("clip_speed", () => {
     );
   });
 
+  it("says when a speed is not on the scale VN on Windows offers", () => {
+    const notes = (speed: number) => one({ block: "clip_speed", speed }).notes.join(" ");
+    for (const on of [0.1, 0.3, 0.5, 1.5, 2.2, 4.9, 5, 6, 10, 20, 50, 100])
+      expect(notes(on)).not.toContain("not on VN's speed scale");
+    for (const off of [0.25, 5.5, 7.5, 10.5, 15, 25]) expect(notes(off)).toContain("not on VN's speed scale");
+  });
+
+  it("names the block in the note about a speed off the scale", () => {
+    expect(one({ block: "clip_speed", speed: 0.25 }).notes.join(" ")).toContain(
+      "build.stages.rough[0] clip_speed.speed 0.25 is not on VN's speed scale",
+    );
+  });
+
   it("warns that later clips move with a speed change", () => {
     expect(one({ block: "clip_speed", speed: 2 }).notes.join(" ")).toContain("later clips move");
   });

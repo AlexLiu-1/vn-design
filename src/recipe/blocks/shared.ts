@@ -6,6 +6,16 @@ import type { ArgSpec, BlockContext } from "../types.js";
 /** Shortest item VN accepts (durationSec in add_clips, add_overlay, add_text). */
 export const MIN_DURATION = 0.05;
 
+/** The longest text VN on Windows takes in a title (UTF-16 units, as `.length` counts them). */
+const MAX_TEXT_CHARS = 2000;
+
+/** A text longer than VN on Windows takes is refused when the recipe is checked, not when the call runs. */
+export function checkTextLength(content: unknown, where: string): void {
+  if (typeof content === "string" && content.length > MAX_TEXT_CHARS) {
+    throw new UsageError(`${where}: ${content.length} characters, at most ${MAX_TEXT_CHARS} (VN on Windows)`);
+  }
+}
+
 /** A reference to the index-th item saved under `ref` by an earlier step. */
 export const item = (ref: string, index: number) => ({ $ref: ref, index });
 

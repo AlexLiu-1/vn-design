@@ -205,7 +205,15 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   jobs: follow them with `get_job` and never repeat the call; they are free.
 - `set_animation` is refused for main-track clips. A text takes `textAnimation` (`id`, and `durationSec` only for the tunable ones: frame, fade-in-fade-out, line-by-line, expanding-lines, shake, zoom, shuffle-letters, typewriter-cursor, widen-letter-spacing, typewriter-background), never with `in`, `out` or `combo` in the same call. The colour of the current word (`activeWordColor` of `update_text`) shows only with an animation that paints it (active-word, active-word-zoom, active-line-pop, active-word-pop, active-word-background, typewriter-background): set the animation first.
 - `add_clips` with large files can return `running` with a `jobId`: follow it with
-  `get_job` and do not add the files again.
+  `get_job` and do not add the files again. A file that fails to import is skipped and
+  counted, not an error: compare the number of clips added with the files you gave and
+  tell the user which are missing. `scaleMode` has no default on Windows: a `media_clips`
+  without `scale` leaves VN to choose, so give `fill` or `fit` when the framing matters.
+- VN on Windows refuses network (UNC) and device paths and file names with `:` after the
+  drive letter (`plan` reports them as input problems): ask for a copy on a local drive.
+  Only one export runs at a time, and an edit sent while a long import runs waits for it
+  while reads answer at once: do not send it again. An export is always SDR (`hdr` has no
+  effect), and the content of a title or text (`add_text`, `update_text`) is at most 2000 characters.
 
 ## 3. After export
 

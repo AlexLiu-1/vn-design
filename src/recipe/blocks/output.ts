@@ -5,6 +5,7 @@ import { MAX_OVERLAYS_PER_CALL, PREVIEW_MAX_SIZE } from "../../sequence/invarian
 import type { BlockContext, BlockSpec } from "../types.js";
 import { VN_BLEND_MODES, VN_CANVAS_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
 import {
+  checkTextLength,
   checkTrim,
   colorOf,
   given,
@@ -18,7 +19,6 @@ import {
 
 /** add_clips takes at most this many files per call. */
 const MAX_CLIPS_PER_CALL = 30;
-
 /** The longest project title VN takes. */
 const MAX_TITLE = 200;
 
@@ -238,10 +238,11 @@ export const animateItemsBlock: BlockSpec = {
     ref: { type: "string", required: true },
     count: { type: "integer", required: true, min: 1 },
     // The entrance; null skips it until the preset is chosen.
+    // VN: an entrance or an exit lasts 0.1 s up to half of the item (the upper bound is checked by VN when the call runs).
     animation: { type: "string", nullable: true },
-    duration: { type: "number", positive: true },
+    duration: { type: "number", min: 0.1 },
     out_animation: { type: "string", nullable: true },
-    out_duration: { type: "number", positive: true },
+    out_duration: { type: "number", min: 0.1 },
     loop_animation: { type: "string", nullable: true },
     loop_duration: { type: "number", positive: true },
     // A text's own reveal (typewriter-cursor, word-by-word, ...): texts only, instead of an entrance, an exit or a loop.
@@ -313,6 +314,7 @@ export const titleTextBlock: BlockSpec = {
     } else if (a.content === undefined) {
       throw new UsageError(`${ctx.where} title_text.content: required unless template_id is given`);
     }
+    checkTextLength(a.content, `${ctx.where} title_text.content`);
     const look = template ? {} : textLook(a, ctx.where, "title_text");
     const duration = a.duration as number;
     if (duration < 0 || (duration > 0 && duration < MIN_DURATION)) {

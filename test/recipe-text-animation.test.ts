@@ -86,6 +86,11 @@ describe("a text's own animation", () => {
 describe("the active word colour", () => {
   const edit = (a: Record<string, unknown>) => run({ block: "text_edit", ref: "title", ...a });
 
+  it("text_edit keeps the words inside the 2000 characters VN on Windows takes", () => {
+    expect(edit({ content: "a".repeat(2000) }).steps).toHaveLength(1);
+    expect(() => edit({ content: "a".repeat(2001) })).toThrow("text_edit.content: 2001 characters, at most 2000");
+  });
+
   it("text_edit sets the colour of the current word", () => {
     expect(edit({ active_word_color: "#FFD400" }).steps[0]?.args).toMatchObject({ activeWordColor: "#FFD400" });
     expect(edit({ active_word_color: "#FFD40080" }).steps[0]?.args).toMatchObject({ activeWordColor: "#FFD40080" });

@@ -151,6 +151,15 @@ function curvePoints(raw: unknown, at: string): { x: number; speed: number }[] {
   return points;
 }
 
+/** Whether a constant speed is one VN on Windows offers: 0.1 to 5 in steps of 0.1, whole numbers 6 to 10, then 20 to 100 in steps of 10. */
+function onSpeedScale(speed: number): boolean {
+  const tenths = Math.round(speed * 10);
+  if (Math.abs(speed * 10 - tenths) > 1e-9) return false;
+  if (speed <= 5) return tenths >= 1;
+  if (speed <= 10) return Number.isInteger(speed) && speed >= 6;
+  return speed >= 20 && speed <= 100 && speed % 10 === 0;
+}
+
 /** A constant speed or one of VN's preset speed curves on each video clip. */
 export const clipSpeedBlock: BlockSpec = {
   name: "clip_speed",
@@ -167,6 +176,11 @@ export const clipSpeedBlock: BlockSpec = {
     ctx.notes.push(
       "clip_speed changes clip lengths and later clips move: run it before blocks that use timeline times.",
     );
+    if (typeof a.speed === "number" && !onSpeedScale(a.speed)) {
+      ctx.notes.push(
+        `${ctx.where} clip_speed.speed ${a.speed} is not on VN's speed scale (0.1 to 5 in steps of 0.1, then 6 to 10, then 20 to 100 in steps of 10): VN on Windows may refuse or round it, so check the result.`,
+      );
+    }
     const custom =
       a.curve_points === undefined
         ? {}

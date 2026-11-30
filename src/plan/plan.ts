@@ -61,6 +61,23 @@ function cropsPhotos(pack: LoadedPack): boolean {
   return stages.some((s) => s.blocks.some((b) => CROPPING_BLOCKS.has(b.block)));
 }
 
+/**
+ * A file path VN on Windows refuses (it would let a network share ask for the user's login):
+ * a network (UNC) or device path, or an alternate data stream after the drive letter. `\\?\C:\...` is fine.
+ */
+function pathShapeProblem(p: string): string | null {
+  const slashes = p.replace(/\//g, "\\");
+  if (slashes.startsWith("\\\\") && !/^\\\\\?\\[A-Za-z]:\\/.test(slashes)) {
+    return "network or device path (VN on Windows refuses it: copy the file to a local drive)";
+  }
+  // `\\?\C:\...` is a drive path in the long form: look for the stream colon after the prefix.
+  const drive = slashes.replace(/^\\\\\?\\/, "");
+  if (/^[A-Za-z]:/.test(drive) && drive.slice(2).includes(":")) {
+    return "alternate data stream in the file name (VN on Windows refuses it)";
+  }
+  return null;
+}
+
 async function checkInput(
   input: PackInput,
   raw: InputValue | undefined,
@@ -89,6 +106,12 @@ async function checkInput(
   const value = values[0] as string;
   if (isMediaInput(input)) {
     for (const v of new Set(values)) {
+      const shape = pathShapeProblem(v);
+      if (shape) {
+        // Not even looked at: touching a network path would send the user's login to that host.
+        problems.push(`${input.id}: ${shape}: ${v}`);
+        continue;
+      }
       if (!(await exists(v))) problems.push(`${input.id}: file not found: ${v}`);
       const ext = path.extname(v).slice(1).toLowerCase();
       if (Array.isArray(c.formats) && !c.formats.includes(ext)) {

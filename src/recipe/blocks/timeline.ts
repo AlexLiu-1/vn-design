@@ -2,7 +2,17 @@ import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import type { BlockSpec } from "../types.js";
 import { VN_BLEND_MODES } from "../vn.js";
-import { colorOf, eachItem, given, itemRefs, needAtLeastOne, oneItem, TEXT_LOOK_ARGS, textLook } from "./shared.js";
+import {
+  checkTextLength,
+  colorOf,
+  eachItem,
+  given,
+  itemRefs,
+  needAtLeastOne,
+  oneItem,
+  TEXT_LOOK_ARGS,
+  textLook,
+} from "./shared.js";
 
 /** remove_items takes at most this many items per call. */
 const MAX_REMOVED = 100;
@@ -151,6 +161,7 @@ export const textEditBlock: BlockSpec = {
     );
     const { ref, index } = oneItem(ctx, a);
     if (a.content === "") throw new UsageError(`${ctx.where} text_edit.content: must not be empty`);
+    checkTextLength(a.content, `${ctx.where} text_edit.content`);
     eachItem(ctx, "update_text", ref, [index], {
       ...given(a, {
         content: "content",
