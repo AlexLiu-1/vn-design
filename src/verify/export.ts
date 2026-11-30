@@ -11,9 +11,10 @@ export interface ExportSpec {
 
 export interface ExportExpectation {
   durationSec: number;
-  aspect: string;
-  /** Short edge in pixels. */
-  resolution: number;
+  /** A ratio like 9:16; left out or `original` when VN follows the first clip. */
+  aspect?: string;
+  /** Short edge in pixels; left out when VN picks it. */
+  resolution?: number;
   checklistIds: string[];
 }
 
@@ -25,6 +26,7 @@ export interface ExportCheck {
 
 const DURATION_TOLERANCE_SEC = 0.2;
 const ASPECT_TOLERANCE = 0.01;
+const AUTOMATIC = "not checked: VN's automatic choice";
 
 /**
  * Technical checks of an exported file. Passing them does not accept the work: `remainingChecks` lists the
@@ -37,23 +39,28 @@ export function verifyExport(opts: { spec: ExportSpec; expect: ExportExpectation
 } {
   const { spec, expect } = opts;
   const aspect = spec.width / spec.height;
-  const want = aspectValue(expect.aspect);
+  const wantsAspect = expect.aspect !== undefined && expect.aspect !== "original";
+  const want = wantsAspect ? aspectValue(expect.aspect as string) : 0;
   const checks: ExportCheck[] = [
     {
       id: "duration",
       ok: Math.abs(spec.durationSec - expect.durationSec) <= DURATION_TOLERANCE_SEC,
       detail: `${spec.durationSec} s, expected ${expect.durationSec} s`,
     },
-    {
-      id: "aspect",
-      ok: Math.abs(aspect - want) / want <= ASPECT_TOLERANCE,
-      detail: `${spec.width}x${spec.height}, expected ${expect.aspect}`,
-    },
-    {
-      id: "resolution",
-      ok: Math.min(spec.width, spec.height) === expect.resolution,
-      detail: `short edge ${Math.min(spec.width, spec.height)}, expected ${expect.resolution}`,
-    },
+    wantsAspect
+      ? {
+          id: "aspect",
+          ok: Math.abs(aspect - want) / want <= ASPECT_TOLERANCE,
+          detail: `${spec.width}x${spec.height}, expected ${expect.aspect}`,
+        }
+      : { id: "aspect", ok: true, detail: AUTOMATIC },
+    expect.resolution === undefined
+      ? { id: "resolution", ok: true, detail: AUTOMATIC }
+      : {
+          id: "resolution",
+          ok: Math.min(spec.width, spec.height) === expect.resolution,
+          detail: `short edge ${Math.min(spec.width, spec.height)}, expected ${expect.resolution}`,
+        },
     { id: "audio", ok: spec.hasAudio, detail: spec.hasAudio ? "has audio" : "no audio track" },
   ];
   return { status: checks.every((c) => c.ok) ? "pass" : "fail", checks, remainingChecks: expect.checklistIds };

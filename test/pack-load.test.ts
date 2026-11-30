@@ -49,7 +49,10 @@ interface BuildCase {
 
 const buildCases: BuildCase[] = [
   { message: "build.stages.rough[0] grid_cells.rows: must be an integer from 1 to 6", params: { rows: 7 } },
-  { message: /^build\.stages\.setup\[0\] create_project\.aspect: must be one of 9:16, /, params: { aspect: "10:16" } },
+  {
+    message: /^build\.stages\.setup\[0\] create_project\.aspect: must be one of original, 9:16, /,
+    params: { aspect: "10:16" },
+  },
   {
     message:
       "build.stages.rough[2] beat_times: the last item would start after the end: start + (count - 1) x fallback_interval must be at most end",
@@ -69,8 +72,8 @@ const buildCases: BuildCase[] = [
     params: { reveal_order: "random" },
   },
   {
-    message: "build.stages.export[1] export_video.resolution: must be one of 720, 1080",
-    params: { export_resolution: 480 },
+    message: "build.stages.export[1] export_video.resolution: must be one of 480, 720, 1080, 1520, 2160",
+    params: { export_resolution: 1000 },
   },
 ];
 

@@ -179,6 +179,12 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   already has and a text's look. Blur, mask and filter need that effect on the item
   first. A clip that has a mask refuses `x`, `y` and `scale` keyframes, and a clip with
   those keyframes refuses a mask keyframe; a custom svg mask cannot be keyframed.
+- `export_project` can run long: when it returns `running` with a `jobId`, follow it with
+  `get_job` and never start the export again (every edit is `project_busy` meanwhile).
+  It is refused for an empty project (`empty_project`), for VN Pro materials without a Pro
+  account (`pro_required`) and while a cutout or an AI transition is still being
+  processed (`project_busy`: wait and try again). Settings the pack
+  does not give are VN's automatic ones.
 - `freeze_frame` splits the clip like `split_item` (its id is gone; read the project
   again for the new ids) and inserts a 1.5 s picture. `reverse_clip` mutes the clip.
   `move_to_track` to the overlay lanes drops the clip's transition, and the clip may

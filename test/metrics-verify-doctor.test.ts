@@ -4,6 +4,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { runDoctor } from "../src/doctor/doctor.js";
 import { addMetric, type MetricRecord, summarize } from "../src/metrics/metrics.js";
+import type { LoadedPack } from "../src/pack/load.js";
+import { expectations } from "../src/verify/commands.js";
 import { verifyExport } from "../src/verify/export.js";
 import { memoryIo } from "./helpers/io.js";
 
@@ -128,6 +130,56 @@ describe("runDoctor", () => {
     });
     expect(r.checks.find((c) => c.id === "ffmpeg")?.detail).toBe(
       "not found; install it yourself: winget install Gyan.FFmpeg",
+    );
+  });
+});
+
+describe("verifyExport when VN chooses the canvas and the resolution", () => {
+  const spec = { durationSec: 12, width: 1080, height: 1920, fps: 30, hasAudio: true };
+
+  it("does not check what the pack leaves to VN", () => {
+    for (const expect_ of [
+      { durationSec: 12, checklistIds: [] },
+      { durationSec: 12, aspect: "original", checklistIds: [] },
+    ]) {
+      const r = verifyExport({ spec, expect: expect_ });
+      expect(r.status).toBe("pass");
+      expect(r.checks.find((c) => c.id === "aspect")?.detail).toBe("not checked: VN's automatic choice");
+      expect(r.checks.find((c) => c.id === "resolution")?.detail).toBe("not checked: VN's automatic choice");
+    }
+  });
+
+  it("still checks what the pack states", () => {
+    const r = verifyExport({ spec, expect: { durationSec: 12, resolution: 720, checklistIds: [] } });
+    expect(r.checks.filter((c) => !c.ok).map((c) => c.id)).toEqual(["resolution"]);
+  });
+});
+
+describe("build.expect", () => {
+  const packWith = (expect_: Record<string, unknown>) =>
+    ({
+      name: "demo",
+      build: { name: "d", params: {}, expect: expect_, stages: {} },
+      tokens: {},
+      presets: {},
+      checklist: [],
+    }) as unknown as LoadedPack;
+
+  it("needs only the duration; aspect and resolution are optional", () => {
+    expect(expectations(packWith({ duration_sec: 12 }))).toMatchObject({ durationSec: 12 });
+    expect(expectations(packWith({ duration_sec: 12, aspect: "original", resolution: 1080 }))).toMatchObject({
+      aspect: "original",
+      resolution: 1080,
+    });
+  });
+
+  it("says what is wrong", () => {
+    expect(() => expectations(packWith({ aspect: "9:16" }))).toThrow("build.expect.duration_sec: must be a number");
+    expect(() => expectations(packWith({ duration_sec: 12, aspect: "tall" }))).toThrow(
+      "build.expect.aspect: must be original or a ratio like 9:16",
+    );
+    expect(() => expectations(packWith({ duration_sec: 12, resolution: "1080" }))).toThrow(
+      "build.expect.resolution: must be a number",
     );
   });
 });

@@ -11,7 +11,10 @@ import { resolveValue } from "../recipe/refs.js";
 import { type ExportExpectation, type ExportSpec, verifyExport } from "./export.js";
 
 /** What the export should be, from the recipe's expect block (values may refer to its params). */
-function expectations(pack: LoadedPack): ExportExpectation {
+/** A ratio such as 9:16 or 1.85:1. */
+const RATIO = /^\d+(\.\d+)?:\d+(\.\d+)?$/;
+
+export function expectations(pack: LoadedPack): ExportExpectation {
   const recipe = pack.build;
   if (!recipe?.expect) throw new UsageError(`pack ${pack.name} has no build.expect`);
   const refs = {
@@ -24,13 +27,18 @@ function expectations(pack: LoadedPack): ExportExpectation {
     presets: pack.presets,
   };
   const e = resolveValue(recipe.expect, refs, "build.expect") as Record<string, unknown>;
-  if (typeof e.duration_sec !== "number" || typeof e.aspect !== "string" || typeof e.resolution !== "number") {
-    throw new UsageError("build.expect needs duration_sec (number), aspect (text) and resolution (number)");
+  // The duration is always checked; the aspect and the resolution only when the pack states them (else VN chooses).
+  if (typeof e.duration_sec !== "number") throw new UsageError("build.expect.duration_sec: must be a number");
+  if (e.aspect !== undefined && (typeof e.aspect !== "string" || !(e.aspect === "original" || RATIO.test(e.aspect)))) {
+    throw new UsageError("build.expect.aspect: must be original or a ratio like 9:16");
+  }
+  if (e.resolution !== undefined && typeof e.resolution !== "number") {
+    throw new UsageError("build.expect.resolution: must be a number");
   }
   return {
     durationSec: e.duration_sec,
-    aspect: e.aspect,
-    resolution: e.resolution,
+    ...(e.aspect !== undefined ? { aspect: e.aspect } : {}),
+    ...(e.resolution !== undefined ? { resolution: e.resolution } : {}),
     checklistIds: pack.checklist.map((c) => c.id),
   };
 }

@@ -3,7 +3,7 @@ import type { Cell } from "../../flows/geometry.js";
 import { PROJECT } from "../../flows/steps.js";
 import { MAX_OVERLAYS_PER_CALL, PREVIEW_MAX_SIZE } from "../../sequence/invariants.js";
 import type { BlockSpec } from "../types.js";
-import { VN_ASPECT_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
+import { VN_CANVAS_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
 import {
   checkTrim,
   colorOf,
@@ -19,17 +19,34 @@ import {
 /** add_clips takes at most this many files per call. */
 const MAX_CLIPS_PER_CALL = 30;
 
-/** A new project with the pack's canvas. */
+/** The longest project title VN takes. */
+const MAX_TITLE = 200;
+
+/**
+ * A new project with a title and the pack's canvas. Without `aspect` the canvas follows the first clip (VN's own default,
+ * "original"). The project stays closed: opening it in the editor is the user's call, never a recipe's.
+ */
 export const createProjectBlock: BlockSpec = {
   name: "create_project",
   kind: "output",
   args: {
     title: { type: "string" },
-    aspect: { type: "string", required: true, enum: VN_ASPECT_RATIOS },
+    aspect: { type: "string", enum: VN_CANVAS_RATIOS },
   },
   run(a, ctx) {
     const title = (a.title as string | undefined) || ctx.pack.name;
-    ctx.steps.add("create_project", { title, aspectRatio: a.aspect }, { saveAs: "project", rebase: "bound" });
+    // VN counts characters by code point and refuses a title of only spaces.
+    if ([...title].length > MAX_TITLE) {
+      throw new UsageError(`${ctx.where} create_project.title: must be 1 to ${MAX_TITLE} characters`);
+    }
+    if (title.trim() === "") {
+      throw new UsageError(`${ctx.where} create_project.title: must not be empty or only spaces`);
+    }
+    ctx.steps.add(
+      "create_project",
+      { title, ...(a.aspect !== undefined ? { aspectRatio: a.aspect } : {}) },
+      { saveAs: "project", rebase: "bound" },
+    );
   },
 };
 
@@ -345,13 +362,39 @@ export const previewBlock: BlockSpec = {
   },
 };
 
-/** Export the project. */
+/** VN's export panel values: the short edge in pixels (1520 is 2.7K, 2160 is 4K) and the frame rates. */
+const EXPORT_RESOLUTIONS = [480, 720, 1080, 1520, 2160];
+const EXPORT_FPS = [24, 25, 30, 50, 60, 120];
+
+/**
+ * Export the project as a video, or only its sound (an .m4a). What is not given is VN's automatic choice for the project's
+ * clips. The file goes to VN's outbox, under the project's title; where it goes is not a recipe's to say.
+ */
 export const exportVideoBlock: BlockSpec = {
   name: "export_video",
   kind: "output",
-  args: { resolution: { type: "integer", required: true, enum: [720, 1080] } },
+  args: {
+    resolution: { type: "integer", enum: EXPORT_RESOLUTIONS },
+    fps: { type: "integer", enum: EXPORT_FPS },
+    bitrate_kbps: { type: "integer", min: 1000, max: 300000 },
+    audio_only: { type: "boolean" },
+  },
   run(a, ctx) {
-    ctx.steps.add("export_project", { projectId: PROJECT, resolution: a.resolution });
+    if (a.audio_only === true) {
+      for (const k of ["resolution", "fps", "bitrate_kbps"]) {
+        if (a[k] !== undefined) throw new UsageError(`${ctx.where} export_video.${k}: not used with audio_only`);
+      }
+      ctx.notes.push(
+        "export_video audio_only writes an .m4a: verify-export checks videos, so it does not apply to it.",
+      );
+    }
+    ctx.notes.push(
+      "export_video waits for the file; a long export returns status running with a jobId: follow it with get_job and never start the export again. While it runs every edit of the project is project_busy.",
+    );
+    ctx.steps.add("export_project", {
+      projectId: PROJECT,
+      ...given(a, { resolution: "resolution", fps: "fps", bitrate_kbps: "bitrateKbps", audio_only: "audioOnly" }),
+    });
   },
 };
 

@@ -29,7 +29,7 @@ pack.
 |---|---|
 | `name` | written into every sequence as `flow` |
 | `params` | the pack's adjustable values, referred to with `$param` |
-| `expect` | what `vn-design verify-export` checks: `duration_sec`, `aspect`, `resolution` |
+| `expect` | what `vn-design verify-export` checks: `duration_sec` (always), and `aspect` (`original` or a ratio) and `resolution` (the short edge) when the pack states them; when the recipe leaves them to VN's automatic choice, leave them out and they are reported as not checked |
 | `stages` | one entry per stage: `setup`, `rough`, `style`, `export`, `replace` |
 | `requires` | facts that must exist before the stage is built (`image` means path, width and height) |
 | `record` | facts the agent records after the stage; `revision` is always added |
@@ -72,7 +72,7 @@ accepts.
 
 | Block | Arguments | VN calls |
 |---|---|---|
-| `create_project` | `title` (defaults to the pack name), `aspect` | `create_project` |
+| `create_project` | `title` (defaults to the pack name; 1 to 200 characters), `aspect` (`original` or a ratio of VN's menu; left out, the canvas follows the first clip, as VN's own default) | `create_project`; the project stays closed: a recipe never opens it in the editor |
 | `color_clip` | `color` (VN color name or `#RRGGBB`), `duration` | `add_clips` with a color block |
 | `media_clips` | `paths` (a file input, or a list input), `duration`, `trim_start`, `trim_end`, `scale` (`fill`, `fit`) | `add_clips` with the user's videos and pictures, 30 files per call at most; `duration` is a picture's length (or a video's first seconds), a trim is for one file and not with `duration`; `duration` applies to every file in the block (a video keeps only its first seconds), so give photos and videos separate blocks |
 | `music` | `library_id`, `own_path`, `duration`, `at` (default 0), `volume`, `analyze` (`false` for a plain background track) | `add_audio` (the user's own music wins over the library track) and, unless `analyze` is `false`, `analyze_music` |
@@ -121,7 +121,7 @@ accepts.
 | `cutout_image` | `ref`, `count`, `enabled`, `method` (`quick`, local and free, or `ai`), `invert`, `stroke` (as `cutout_video`); `method`, `invert` and `stroke` are not used with `enabled` false | `set_cutout_image`; `method` `ai` spends credits and sends the photo to VN's server: the step is flagged `quote` and `upload`, runs as a job |
 | `auto_captions` | `engine` (`whisper_turbo` by default, `whisper_medium`, `whisper_base`, `whisper_tiny`, or `cloud`), `language` (`auto` or a code), `replace_existing`, `caption_style` (one of VN's caption styles; `null` skips it), `language` takes a code such as `en` or `zh-Hans`, `items` (the videos, `{ ref, index }` list; all videos when left out), the text look fields of `title_text` (a stroke width needs a stroke colour), and for `cloud` only `translate_language` and `keep_original` (needs `translate_language`) | `generate_captions_in_project`: captions saved under `as` when given; the whisper engines are local and free (the first use downloads a model, about 1.5 GB for `whisper_turbo`); `cloud` spends credits and uploads the audio: the step is flagged `quote` and `upload`; runs as a job; a project that has captions refuses it unless `replace_existing` is true |
 | `preview` | `times`, `checkpoint` (`rough_cut`, `styled`, `pre_export`) | `preview_frames` at 480 px |
-| `export_video` | `resolution` (720 or 1080) | `export_project` |
+| `export_video` | `resolution` (the short edge: 480, 720, 1080, 1520 for 2.7K, 2160 for 4K), `fps` (24, 25, 30, 50, 60, 120), `bitrate_kbps` (1000 to 300000), `audio_only` (an .m4a; none of the picture settings goes with it); what is left out is VN's automatic choice for the project's clips | `export_project`; the file goes to VN's outbox under the project's title, a recipe cannot name a folder; a long export runs as a job (`get_job`, never start it again) |
 | `replace_cells` | `ref`, `path`, `cells`, `order` | `replace_media` and a new crop (`update_overlay`) per cell |
 
 ## Checks
