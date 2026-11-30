@@ -12,6 +12,15 @@ const AGENT_TOOLS = new Set([
   "get_resource",
   "get_workspace",
   "get_guide",
+  // project housekeeping the user may ask for while refining; never steps of a built sequence
+  "undo",
+  "list_projects",
+  "cancel_job",
+  "import_fonts",
+  "duplicate_project",
+  "rename_project",
+  "trash_project",
+  "restore_project",
   // measuring tools a skill may use; they are never steps of a built sequence
   "extract_frame",
   "detect_scenes",

@@ -3,7 +3,7 @@ name: vn-design-refine
 description: Change a VN project that vn-design built or the user already has open - swap the photo, adjust a cell, re-check and re-export - without overwriting the user's own edits. Use vn-design-produce to build a new video from a pack.
 vn:
   kinds: [video-style]
-  tools: [get_project, get_items, get_project_changes, replace_media, update_overlay, update_text, set_animation, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, split_item, move_clip, remove_items, duplicate_items, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, freeze_frame, reverse_clip, move_to_track, set_locked, set_crop, set_aspect_ratio, set_beats, set_audio_denoise, set_clip_extract_audio, set_video_quality, set_cutout_video, preview_frames, export_project, inspect_media, get_job, get_workspace, search_resources]
+  tools: [get_project, get_items, get_project_changes, replace_media, update_overlay, update_text, add_text, add_audio, add_clips, add_overlay, set_keyframes, set_animation, undo, list_projects, cancel_job, import_fonts, duplicate_project, rename_project, trash_project, restore_project, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, split_item, move_clip, remove_items, duplicate_items, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, freeze_frame, reverse_clip, move_to_track, set_locked, set_crop, set_aspect_ratio, set_beats, set_audio_denoise, set_clip_extract_audio, set_video_quality, set_cutout_video, preview_frames, export_project, inspect_media, get_job, get_workspace, search_resources]
   may_spend_credits: false
   may_upload_media: false
   needs: [node]
@@ -50,6 +50,11 @@ visual change.
 | another background behind clips that do not fill the canvas | `set_background` |
 | louder, quieter, faded or trimmed music | `update_audio` |
 | a video clip's own sound changed or muted | `set_clip_audio` |
+| a new title or free text | `add_text` (captions are never `add_text`: use `import_srt`) |
+| music or a sound effect added | `add_audio` (`kind` `music` or `sound-effect`; `musicId` / `soundEffectId` from `search_resources`, or the user's own `path`) |
+| more clips on the main track | `add_clips` (`insertAt` puts them before a position: later clips move back, so read the project after) |
+| a picture or video above the main track | `add_overlay` (it must start inside the main track; give `frame` and `crop` in the same call) |
+| a value that changes over time (move, fade, grow) | `set_keyframes` (`keyframes` to add, `remove` to delete the ones at given times, `replace` true to start over) |
 | a sticker, shape or frame added | `add_sticker` (id from `search_resources`) |
 | a clip shorter or longer | `trim_clip` |
 | a clip cut in two | `split_item` (read `newItemIds`: the original id is gone) |
@@ -75,6 +80,12 @@ visual change.
 | a video's sound split into its own item | `set_clip_extract_audio` |
 | smoother or steadier video | `set_video_quality` (a job: follow it with `get_job`) |
 | a video's background removed | `set_cutout_video` (local and free; a job: follow it with `get_job`) |
+| the last change taken back | `undo` (`steps` 1 takes back the last one; it refuses the user's own edits, so never pass `includeUserSteps` unless they asked; nothing is left to undo once the project was closed and reopened) |
+| the project's id when it is not known | `list_projects` (`query` matches part of the title) |
+| a job that must stop | `cancel_job`, only when the user asks |
+| the user's own font files | `import_fonts` (absolute `.ttf` / `.otf` / `.ttc` paths or a folder; then the font's PostScript name goes in `font`) |
+| a copy or a new name for the project | `duplicate_project`, `rename_project` |
+| the project thrown away | `trash_project` only when the user asked (`restore_project` brings it back); never delete a project for good |
 
 Read the tool's own description for its limits (for example a transition cannot be
 longer than its clips). Use free options; for anything that costs credits, follow
