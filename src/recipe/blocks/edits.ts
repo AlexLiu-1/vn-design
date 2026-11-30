@@ -28,6 +28,11 @@ function checkStyleArgs(a: Record<string, unknown>, at: string, type: string): v
   if (type.startsWith("ai:")) {
     if (type === "ai:custom" && a.prompt === undefined) throw new UsageError(`${at}.prompt: needed with ai:custom`);
     if (type !== "ai:custom" && a.prompt !== undefined) throw new UsageError(`${at}.prompt: only for ai:custom`);
+    // VN counts the trimmed text in UTF-16 units: 3 to 2500.
+    if (a.prompt !== undefined) {
+      const length = String(a.prompt).trim().length;
+      if (length < 3 || length > 2500) throw new UsageError(`${at}.prompt: must be 3 to 2500 characters`);
+    }
     if (a.end_image !== undefined && a.end_picture !== undefined) {
       throw new UsageError(`${at}.end_picture: give end_image or end_picture, not both`);
     }
@@ -39,20 +44,15 @@ function checkStyleArgs(a: Record<string, unknown>, at: string, type: string): v
 }
 
 /** The clips named in `only`: at least one, each once, from the first to the last that can take the style. */
-function checkOnly(a: Record<string, unknown>, only: number[], at: string, type: string, count: number): void {
+function checkOnly(only: number[], at: string, type: string, count: number): void {
   if (only.length === 0) throw new UsageError(`${at}.only: needs at least one clip`);
-  // ai:custom may also end the video: after the last clip, with no picture to end on.
-  const last = type === "ai:custom" ? count - 1 : count - 2;
+  // An AI style may name the last clip of ref: whether a clip follows it on the main track is VN's to decide.
+  const last = type.startsWith("ai:") ? count - 1 : count - 2;
   for (const [i, k] of only.entries()) {
     if (!Number.isInteger(k) || k < 0 || k > last) {
       throw new UsageError(`${at}.only: each must be a clip from 0 to ${last}`);
     }
     if (only.indexOf(k) !== i) throw new UsageError(`${at}.only: ${k} is listed twice`);
-    if (k === count - 1) {
-      for (const key of ["end_image", "end_picture"]) {
-        if (a[key] !== undefined) throw new UsageError(`${at}.${key}: not after the last clip`);
-      }
-    }
   }
 }
 
@@ -94,7 +94,12 @@ export const transitionsBlock: BlockSpec = {
     requireItems(ctx, a.ref as string, count);
     checkStyleArgs(a, at, type);
     const only = a.only as number[] | undefined;
-    if (only) checkOnly(a, only, at, type, count);
+    if (only) checkOnly(only, at, type, count);
+    if (ai && only?.includes(count - 1)) {
+      ctx.notes.push(
+        "transitions: the last clip of ref is the last clip of the main track only if no clip follows it: then ai:custom ends the video (no end image) and the other AI styles are refused; with a clip after it VN makes the transition into that clip.",
+      );
+    }
     if (ai) {
       ctx.notes.push(
         `transitions ${type} spends credits and sends frames of the clips to VN's server, for each clip named. It adds a generated clip to the main track and pushes the later clips back, so the project gets longer: read the project and rebuild the later stages that use timeline times. ${CREDIT_RULES}`,

@@ -29,7 +29,7 @@ pack.
 |---|---|
 | `name` | written into every sequence as `flow` |
 | `params` | the pack's adjustable values, referred to with `$param` |
-| `expect` | what `vn-design verify-export` checks: `duration_sec` (always), and `aspect` (`original` or a ratio) and `resolution` (the short edge) when the pack states them; when the recipe leaves them to VN's automatic choice, leave them out and they are reported as not checked |
+| `expect` | what `vn-design verify-export` checks; every field is optional, and what the pack does not state is reported as not checked: `duration_sec` (leave it out when an AI transition adds a length VN decides), `aspect` (`original` or a ratio) and `resolution` (the short edge). A stated `aspect` or `resolution` must be the one `create_project` / `export_video` set (when the recipe leaves it to VN a correct export could fail), and neither goes with a sound-only export (`audio_only`), which has no picture; `pack check` reports a mismatch |
 | `stages` | one entry per stage: `setup`, `rough`, `style`, `export`, `replace` |
 | `requires` | facts that must exist before the stage is built (`image` means path, width and height) |
 | `record` | facts the agent records after the stage; `revision` is always added |
@@ -81,7 +81,7 @@ accepts.
 | `title_text` | `content`, `template_id` (a text template of VN's Text panel; it brings its own words and look, so `content` and the look arguments are not used with it), `opacity`, `at`, `duration` (0 skips), `font`, `color`, `x`, `y` (0-1, the box's place in the picture), `font_size` (1-400), `alignment`, `stroke_color`, `stroke_width` (needs `stroke_color`) | `add_text`; without `y` and `font_size` VN shows small text at the bottom |
 | `captions_srt` | `srt_paths` (a list input of `subtitles`), `at`, `caption_style`, `replace_existing`, and the text look (`font`, `color`, `x`, `y`, `font_size`, `alignment`, `stroke_color`, `stroke_width`) | `import_srt`: captions on VN's subtitle track, never `add_text` |
 | `caption_style` | `style` (one of VN's caption styles: `default`, `shadow`, `classic`, `black_fill`, `yellow_fill`, `purple_fill`, `active_word`, `active_word_zoom`, `word_by_word`, `popping_words`, `popping_lines`, `expanding_lines`, `typewriter_classic`, `yellow_bg_reveal`) | `set_caption_style` on every caption; put it after the captions exist, or VN answers `no_captions`; it replaces the style and font size that `captions_srt` set, so use one or the other |
-| `transitions` | `ref`, `count` (at least 2), `type` (a VN transition name such as `dissolve`, or an AI style `ai:custom` / `ai:<name>`), `duration` (0.2-5; not for AI styles), `only` (the clips, 0 is the first, whose leaving transition is set; all but the last when left out; **required for AI styles**, which cost credits for each clip; `ai:custom` may also name the last clip, to end the video, without an end image), and for AI styles `prompt` (needed with `ai:custom`, refused for the others), `end_image` (`next` or `none`) or `end_picture` (a picture input) | `set_transition`; an AI style is generated on VN's server: the step is flagged `quote` and `upload` (it spends credits and sends frames of the clips); an AI transition adds a generated clip to the main track and pushes the later clips back, so the project gets longer and its steps are bound to the stage |
+| `transitions` | `ref`, `count` (at least 2), `type` (a VN transition name such as `dissolve`, or an AI style `ai:custom` / `ai:<name>`), `duration` (0.2-5; not for AI styles), `only` (the clips, 0 is the first, whose leaving transition is set; all but the last when left out; **required for AI styles**, which cost credits for each clip; an AI style may also name the last clip of `ref`: if no clip follows it on the main track `ai:custom` ends the video (no end image) and the other styles are refused by VN, if one follows VN makes the transition into it), and for AI styles `prompt` (3 to 2500 characters; needed with `ai:custom`, refused for the others), `end_image` (`next` or `none`) or `end_picture` (a picture input) | `set_transition`; an AI style is generated on VN's server: the step is flagged `quote` and `upload` (it spends credits and sends frames of the clips); an AI transition adds a generated clip to the main track and pushes the later clips back, so the project gets longer and its steps are bound to the stage |
 | `clip_zoom` | `ref`, `count`, `zoom` (`zoom-in`, `zoom-out`, `move-left`, ...; `none` removes it) | `set_clip_zoom` on every clip |
 | `clip_speed` | `ref`, `count`, `speed` (0.1-100) or `curve` (`montage`, `hero-time`, `bullet-time`, `jump-cut`, `fast-in`, `fast-out`) | `set_clip_speed` on every video clip; it changes clip lengths and later clips move, so run it before blocks that use timeline times |
 | `clip_fx` | `ref`, `count`, `fx_id` (an effect id from `search_resources`, or `null` to skip), `start`, `duration` | `set_clip_fx` on every clip; a body effect needs a clearly visible person |
@@ -139,7 +139,9 @@ accepts.
    dry run also applies the sequence rules below, so a pack that passes the check
    builds. A step that spends credits or sends the user's media to VN (an AI cutout,
    cloud captions, an AI transition, a voice) must be declared in the pack's
-   `vn.credit_steps` and `vn.uploads_user_media`, which the brief shows to the user.
+   `vn.credit_steps` and `vn.uploads_user_media`, which the brief shows to the user: a
+   list that does not mention the kind of step (an AI transition, a voice, ...) does
+   not declare it, and a step behind a preset still empty counts once it is chosen.
 
 Every generated sequence also passes vn-design's sequence rules (for example:
 overlays are cropped with frame and crop, previews are small, each stage stops at
@@ -168,9 +170,10 @@ the stages remember what earlier stages did to it in a dry run (`pack check`);
   VN takes only on overlays (blend mode, chroma key), only on overlays and not on
   main-track clips or texts (`update_overlay`), and what is cropped with
   `update_overlay` instead of `set_crop`.
-- `seq.captions_exist`: `import_srt` or `generate_captions_in_project` is refused when
-  the project already has captions (imported, recognised or voiced) unless
-  `replaceExisting` is true; replacing uses up the ids of the captions saved before.
+- `seq.captions_exist`: `import_srt` is refused when the project already has imported or
+  recognised captions, and `generate_captions_in_project` also when it has voiced texts
+  (a voice-over, a voice on a text), unless `replaceExisting` is true; replacing uses up
+  the ids of the captions saved before.
 - `seq.aspect_without_crop_reset`: `set_aspect_ratio` clears the crops of the clips
   added before it, so they are cropped again afterwards.
 

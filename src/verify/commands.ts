@@ -7,40 +7,30 @@ import { packAt } from "../flows/commands.js";
 import { readJson } from "../pack/files.js";
 import type { LoadedPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
-import { resolveValue } from "../recipe/refs.js";
+import { expectOf } from "./expect.js";
 import { type ExportExpectation, type ExportSpec, verifyExport } from "./export.js";
 
 /** What the export should be, from the recipe's expect block (values may refer to its params). */
-/** A ratio such as 9:16 or 1.85:1. */
-const RATIO = /^\d+(\.\d+)?:\d+(\.\d+)?$/;
-
 export function expectations(pack: LoadedPack): ExportExpectation {
-  const recipe = pack.build;
-  if (!recipe?.expect) throw new UsageError(`pack ${pack.name} has no build.expect`);
-  const refs = {
-    params: recipe.params,
-    inputs: {},
-    inputIds: new Set<string>(),
-    facts: {},
-    vars: new Map<string, unknown>(),
-    tokens: pack.tokens,
-    presets: pack.presets,
-  };
-  const e = resolveValue(recipe.expect, refs, "build.expect") as Record<string, unknown>;
-  // The duration is always checked; the aspect and the resolution only when the pack states them (else VN chooses).
-  if (typeof e.duration_sec !== "number") throw new UsageError("build.expect.duration_sec: must be a number");
-  if (e.aspect !== undefined && (typeof e.aspect !== "string" || !(e.aspect === "original" || RATIO.test(e.aspect)))) {
-    throw new UsageError("build.expect.aspect: must be original or a ratio like 9:16");
+  const e = pack.build ? expectOf(pack, pack.build) : undefined;
+  if (!e) throw new UsageError(`pack ${pack.name} has no build.expect`);
+  return e;
+}
+
+/**
+ * The spec the agent wrote from inspect_media: the duration and hasAudio, and for a video the whole picture (width, height
+ * and fps); a sound-only file has none of it.
+ */
+export function checkSpec(spec: unknown): ExportSpec {
+  const num = (k: string) => isObject(spec) && typeof spec[k] === "number" && Number.isFinite(spec[k]);
+  const picture = ["width", "height", "fps"].map((k) => isObject(spec) && spec[k] !== undefined);
+  const wholePicture = picture.every(Boolean) ? ["width", "height", "fps"].every(num) : !picture.some(Boolean);
+  if (!isObject(spec) || !num("durationSec") || typeof spec.hasAudio !== "boolean" || !wholePicture) {
+    throw new UsageError(
+      "spec needs durationSec (a number) and hasAudio (true or false); width, height and fps (numbers) all together for a video, none for a sound-only file",
+    );
   }
-  if (e.resolution !== undefined && typeof e.resolution !== "number") {
-    throw new UsageError("build.expect.resolution: must be a number");
-  }
-  return {
-    durationSec: e.duration_sec,
-    ...(e.aspect !== undefined ? { aspect: e.aspect } : {}),
-    ...(e.resolution !== undefined ? { resolution: e.resolution } : {}),
-    checklistIds: pack.checklist.map((c) => c.id),
-  };
+  return spec as unknown as ExportSpec;
 }
 
 const verify: Command = async (args, io) => {
@@ -49,14 +39,10 @@ const verify: Command = async (args, io) => {
     throw new UsageError("--spec <file> and --pack <pack> are required");
   }
   const specFile = path.resolve(io.cwd, values.spec);
-  const spec = await readJson(specFile);
-  const num = (k: string) => isObject(spec) && typeof spec[k] === "number" && Number.isFinite(spec[k]);
-  if (!isObject(spec) || !["durationSec", "width", "height", "fps"].every(num) || typeof spec.hasAudio !== "boolean") {
-    throw new UsageError("spec needs durationSec, width, height, fps (numbers) and hasAudio (true or false)");
-  }
+  const spec = checkSpec(await readJson(specFile));
   const pack = await packAt(values.pack, io);
   const expect = expectations(pack);
-  const r = verifyExport({ spec: spec as unknown as ExportSpec, expect });
+  const r = verifyExport({ spec, expect });
   const text = [
     `export ${r.status}`,
     ...r.checks.map((c) => `- ${c.ok ? "ok" : "FAIL"} ${c.id}: ${c.detail}`),

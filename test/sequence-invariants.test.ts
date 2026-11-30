@@ -431,3 +431,27 @@ describe("captions that already exist", () => {
     expect(seqOf(srt({}, "first"), edit)).toEqual([]);
   });
 });
+
+describe("captions: imported and voiced are counted as VN counts them", () => {
+  const tts = () => step("generate_tts", { projectId: project }, { quote: true, upload: true });
+  const textVoice = (voiceId: string) =>
+    step("set_text_voice", { projectId: project, voiceId }, { quote: voiceId !== "none", upload: voiceId !== "none" });
+  const caps = () => step("generate_captions_in_project", { projectId: project });
+  const srt = () => step("import_srt", { projectId: project, path: "a.srt" });
+  const seqOf = (...steps: Step[]) => {
+    const s = valid();
+    s.steps.splice(3, 0, ...steps);
+    return rules(s);
+  };
+
+  it("import_srt does not count voiced captions; generate_captions_in_project does", () => {
+    expect(seqOf(tts(), srt())).toEqual([]);
+    expect(seqOf(tts(), caps())).toEqual(["seq.captions_exist"]);
+  });
+
+  it("a text given a voice counts as voiced for generate_captions_in_project only", () => {
+    expect(seqOf(textVoice("v1"), caps())).toEqual(["seq.captions_exist"]);
+    expect(seqOf(textVoice("v1"), srt())).toEqual([]);
+    expect(seqOf(textVoice("none"), caps())).toEqual([]);
+  });
+});

@@ -193,8 +193,10 @@ export interface SequenceState {
   /** Items with keyframes; `position` when some keyframe moves or resizes the picture. */
   keyframed: Map<string, { frames: { at: number | null; position: boolean }[] }>;
   reversed: Set<string>;
-  /** Whether the project has captions (imported, recognised or voiced): a new set needs replaceExisting. */
-  captions: boolean;
+  /** Whether the project has imported or recognised captions: a new set needs replaceExisting. */
+  imported: boolean;
+  /** Whether it has voiced texts (a voice-over, a voice on a text): generate_captions_in_project counts them too. */
+  voiced: boolean;
 }
 
 export function newSequenceState(): SequenceState {
@@ -204,7 +206,8 @@ export function newSequenceState(): SequenceState {
     locked: new Set(),
     keyframed: new Map(),
     reversed: new Set(),
-    captions: false,
+    imported: false,
+    voiced: false,
   };
 }
 
@@ -347,9 +350,11 @@ function recordStep(s: Step, target: RefArg | undefined, state: SequenceState): 
           consumed.set(`${name}#*`, "replaced captions");
       }
     }
-    state.captions = true;
+    state.imported = true;
   }
-  if (s.tool === "generate_tts") state.captions = true;
+  if (s.tool === "generate_tts" || (s.tool === "set_text_voice" && isRealVoice(s.tool, s.args.voiceId))) {
+    state.voiced = true;
+  }
   if (s.tool === "reverse_clip" && target) {
     if (s.args.reversed === true) reversed.add(keyOf(target));
     else reversed.delete(keyOf(target));
@@ -407,11 +412,12 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
         `${label(target)} has keyframes: ${s.tool} is refused (set the value first or clear the keyframes)`,
       );
     }
-    if (
-      (s.tool === "import_srt" || s.tool === "generate_captions_in_project") &&
-      state.captions &&
-      s.args.replaceExisting !== true
-    ) {
+    // VN's import_srt counts imported and recognised captions; generate_captions_in_project counts the voiced ones too.
+    const hasCaptions =
+      s.tool === "import_srt"
+        ? state.imported
+        : s.tool === "generate_captions_in_project" && (state.imported || state.voiced);
+    if (hasCaptions && s.args.replaceExisting !== true) {
       v(
         "seq.captions_exist",
         `${s.tool} is refused when the project already has captions: give replaceExisting or leave it out`,

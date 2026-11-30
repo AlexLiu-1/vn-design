@@ -165,7 +165,7 @@ describe("build.expect", () => {
       checklist: [],
     }) as unknown as LoadedPack;
 
-  it("needs only the duration; aspect and resolution are optional", () => {
+  it("states only what it checks: every field is optional", () => {
     expect(expectations(packWith({ duration_sec: 12 }))).toMatchObject({ durationSec: 12 });
     expect(expectations(packWith({ duration_sec: 12, aspect: "original", resolution: 1080 }))).toMatchObject({
       aspect: "original",
@@ -174,7 +174,10 @@ describe("build.expect", () => {
   });
 
   it("says what is wrong", () => {
-    expect(() => expectations(packWith({ aspect: "9:16" }))).toThrow("build.expect.duration_sec: must be a number");
+    expect(() => expectations(packWith({ duration_sec: "12" }))).toThrow("build.expect.duration_sec: must be a number");
+    expect(() => expectations(packWith({ duration_sec: 12, aspect: "0:0" }))).toThrow(
+      "build.expect.aspect: must be original or a ratio like 9:16",
+    );
     expect(() => expectations(packWith({ duration_sec: 12, aspect: "tall" }))).toThrow(
       "build.expect.aspect: must be original or a ratio like 9:16",
     );

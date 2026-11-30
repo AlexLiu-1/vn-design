@@ -385,7 +385,7 @@ export const exportVideoBlock: BlockSpec = {
         if (a[k] !== undefined) throw new UsageError(`${ctx.where} export_video.${k}: not used with audio_only`);
       }
       ctx.notes.push(
-        "export_video audio_only writes an .m4a: verify-export checks videos, so it does not apply to it.",
+        "export_video audio_only writes an .m4a: for verify-export leave width, height and fps out of spec.json.",
       );
     }
     ctx.notes.push(

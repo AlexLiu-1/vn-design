@@ -4,6 +4,7 @@ import { isListInput, isMediaInput } from "../pack/load.js";
 import { isObject, type Json, type Problem } from "../pack/types.js";
 import { forgetItems, newSequenceState } from "../sequence/invariants.js";
 import { STAGES, type Stage, type Step } from "../sequence/types.js";
+import { expectOf, expectProblems } from "../verify/expect.js";
 import { blockSpec, callArgs, evaluateStage, placeholderFacts, sequenceProblems, simulateFacts } from "./engine.js";
 import { MAX_DEPTH } from "./refs.js";
 import type { BuildRecipe } from "./types.js";
@@ -132,25 +133,84 @@ function declaresPro(pack: LoadedPack, kind: string): boolean {
   return list.some((e) => isObject(e) && e.kind === kind);
 }
 
-/** Steps that spend credits or upload media while the pack's vn.credit_steps / vn.uploads_user_media is empty. */
+/** What a step that spends credits or uploads media is, so the pack's declaration can be checked for it by kind. */
+const KINDS: Record<string, { label: string; credit: RegExp; upload: RegExp }> = {
+  set_transition: { label: "AI transition", credit: /transition/i, upload: /transition|frames/i },
+  set_cutout_image: {
+    label: "AI cutout",
+    credit: /cut[- ]?out|background/i,
+    upload: /cut[- ]?out|photo|picture|image/i,
+  },
+  generate_captions_in_project: {
+    label: "cloud captions",
+    credit: /caption|subtitle|transcri|recogni|speech/i,
+    upload: /caption|subtitle|transcri|recogni|audio|speech|sound/i,
+  },
+};
+const VOICE = {
+  label: "voice",
+  credit: /voice|tts|narrat|speech|spoken/i,
+  upload: /voice|tts|narrat|script|speech|spoken/i,
+};
+const kindOf = (tool: string) =>
+  KINDS[tool] ?? (["generate_tts", "change_voice", "set_text_voice"].includes(tool) ? VOICE : undefined);
+
+/** The entries of a vn list as text (an entry may be text or an object). */
+const entriesOf = (list: unknown): string[] =>
+  Array.isArray(list) ? list.map((e) => (typeof e === "string" ? e : JSON.stringify(e))) : [];
+
+/**
+ * Steps that spend credits or upload media must be named in the pack's vn.credit_steps / vn.uploads_user_media: a list
+ * that does not mention the kind of step (an AI transition, a voice, ...) does not declare it.
+ */
 function declarationProblems(pack: LoadedPack, stage: Stage, steps: Step[]): string[] {
-  const filled = (key: "credit_steps" | "uploads_user_media") => {
-    const list = pack.vn?.[key];
-    return Array.isArray(list) && list.length > 0;
-  };
   const out: string[] = [];
   const said = new Set<string>();
-  const say = (tool: string, what: string, key: string) => {
-    const message = `build.stages.${stage}: ${tool} ${what}: declare it in vn.${key}`;
+  const say = (tool: string, what: string, key: string, list: unknown, pattern: RegExp | undefined, label: string) => {
+    // Each entry is read on its own: one that names the kind declares it; with no kind known any entry does.
+    const entries = entriesOf(list);
+    if (entries.some((e) => pattern === undefined || pattern.test(e))) return;
+    const hint = pattern === undefined ? "" : ` (name the kind, for example "${label}")`;
+    const message = `build.stages.${stage}: ${tool} ${what}: declare it in vn.${key}${hint}`;
     if (!said.has(message)) out.push(message);
     said.add(message);
   };
   for (const s of steps) {
-    if (s.quote && !filled("credit_steps")) say(s.tool, "spends credits", "credit_steps");
-    if (s.upload && !filled("uploads_user_media"))
-      say(s.tool, "sends the user's media to VN's server", "uploads_user_media");
+    const kind = kindOf(s.tool);
+    if (s.quote) say(s.tool, "spends credits", "credit_steps", pack.vn?.credit_steps, kind?.credit, kind?.label ?? "");
+    if (s.upload) {
+      say(
+        s.tool,
+        "sends the user's media to VN's server",
+        "uploads_user_media",
+        pack.vn?.uploads_user_media,
+        kind?.upload,
+        kind?.label ?? "",
+      );
+    }
   }
   return out;
+}
+
+const fillNull = (v: unknown): unknown =>
+  v === null
+    ? "planned"
+    : Array.isArray(v)
+      ? v.map(fillNull)
+      : isObject(v)
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fillNull(x)]))
+        : v;
+
+/**
+ * The packs to look at for what an empty (null) preset will do once it is chosen: all of them filled with a placeholder,
+ * and each one alone (a placeholder can fail another block's checks, which would hide the step the first one makes).
+ */
+function placeholderPacks(pack: LoadedPack): LoadedPack[] {
+  const presets = pack.presets as Record<string, unknown>;
+  const empty = Object.keys(presets).filter((k) => JSON.stringify(presets[k]) !== JSON.stringify(fillNull(presets[k])));
+  if (empty.length === 0) return [];
+  const only = (key: string) => ({ ...pack, presets: { ...presets, [key]: fillNull(presets[key]) } }) as LoadedPack;
+  return [{ ...pack, presets: fillNull(presets) } as LoadedPack, ...empty.map(only)];
 }
 
 function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
@@ -159,6 +219,7 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
   // The rules remember what earlier stages did to the items (used-up ids, locks, keyframes).
   const state = newSequenceState();
   const out: string[] = [];
+  const all: Step[] = [];
   for (const stage of STAGES as readonly Stage[]) {
     if (!recipe.stages[stage]) continue;
     try {
@@ -171,7 +232,17 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
         );
       }
       // What spends credits or sends the user's media to VN must be declared, so the user knows before the stage runs.
-      out.push(...declarationProblems(pack, stage, steps));
+      // A preset still empty skips its step, so look at the steps it will make once chosen.
+      const declarable = [...steps];
+      for (const filled of placeholderPacks(pack)) {
+        try {
+          declarable.push(...evaluateStage({ pack: filled, recipe, inputs, facts }, stage).steps);
+        } catch {
+          // A placeholder may fail another block's checks: that is no problem of the recipe.
+        }
+      }
+      out.push(...declarationProblems(pack, stage, declarable));
+      all.push(...steps);
       facts = simulateFacts(steps, facts);
       // Items the stage records are read again by the agent: their ids and indexes are new.
       const recorded = (recipe.stages[stage]?.record ?? [])
@@ -181,6 +252,16 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
     } catch (e) {
       if (!(e instanceof UsageError)) throw e;
       out.push(e.message.startsWith("build.") ? e.message : `build.stages.${stage}: ${e.message}`);
+    }
+  }
+  // The expectation of verify-export must fit the recipe it is meant for.
+  if (recipe.expect !== undefined) {
+    try {
+      const expectation = expectOf(pack, recipe);
+      if (expectation) out.push(...expectProblems(expectation, all));
+    } catch (e) {
+      if (!(e instanceof UsageError)) throw e;
+      out.push(e.message);
     }
   }
   return out;

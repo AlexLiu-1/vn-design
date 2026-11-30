@@ -92,7 +92,7 @@ describe("verify-export and doctor", () => {
     const bad = memoryIo();
     expect(await main(["verify-export", "--spec", spec, "--pack", pack], bad)).toBe(2);
     expect(JSON.parse(bad.err.join("")).error.message).toBe(
-      "spec needs durationSec, width, height, fps (numbers) and hasAudio (true or false)",
+      "spec needs durationSec (a number) and hasAudio (true or false); width, height and fps (numbers) all together for a video, none for a sound-only file",
     );
   });
 

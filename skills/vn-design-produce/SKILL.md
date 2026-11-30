@@ -202,7 +202,10 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
 
 1. `inspect_media` the exported file and write `spec.json`:
    `{ "durationSec", "width", "height", "fps", "hasAudio" }`.
-2. `vn-design verify-export --spec spec.json --pack <pack>`. Report failures.
+2. `vn-design verify-export --spec spec.json --pack <pack>`. Report failures. What the
+   pack leaves to VN (a duration, a canvas or a resolution it does not state) is reported
+   as not checked. For a sound-only export (`audioOnly`) write `spec.json` without
+   `width`, `height` and `fps`.
 3. Walk the user through `remainingChecks` (the pack's acceptance items).
 4. Record the run: write a metrics record (format in the repository's
    `docs/formats/production-files.md`) with steps, credits, interventions and the

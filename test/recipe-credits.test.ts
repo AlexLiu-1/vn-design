@@ -271,7 +271,10 @@ describe("pack check accepts the credit blocks with their flags", () => {
       tokens: {},
       checklist: [],
       presets: {},
-      vn: { credit_steps: ["AI cutout, AI transition, cloud captions"], uploads_user_media: ["the photos, the audio"] },
+      vn: {
+        credit_steps: ["AI cutout, AI transition, cloud captions"],
+        uploads_user_media: ["the photos, frames of the clips, the audio"],
+      },
     } as unknown as LoadedPack;
     const problems = checkRecipe(p, {
       name: "d",
@@ -309,12 +312,12 @@ describe("review fixes", () => {
     expect(ai({ type: "dissolve" }).steps[0]?.rebase).toBe("safe");
   });
 
-  it("ai:custom can end the video after the last clip, with no end image", () => {
+  it("an AI style may name the last clip of ref", () => {
     expect(ai({ type: "ai:custom", prompt: "fade out", only: [2] }).steps[0]?.args.itemId).toEqual(ref("shots", 2));
-    expect(() => ai({ type: "ai:glow", only: [2] })).toThrow("transitions.only: each must be a clip from 0 to 1");
-    expect(() => ai({ type: "ai:custom", prompt: "x", only: [2], end_image: "next" })).toThrow(
-      "transitions.end_image: not after the last clip",
-    );
+    // Whether a clip follows on the main track is VN's to decide: any AI style, with or without an end image.
+    expect(ai({ type: "ai:glow", only: [2] }).steps).toHaveLength(1);
+    expect(ai({ type: "ai:custom", prompt: "fade", only: [2], end_image: "next" }).steps).toHaveLength(1);
+    expect(() => ai({ type: "dissolve", only: [2] })).toThrow("transitions.only: each must be a clip from 0 to 1");
   });
 
   it("only needs at least one clip", () => {
