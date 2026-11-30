@@ -6,6 +6,7 @@ import { EDIT_BLOCKS } from "./edits.js";
 import { KEYFRAME_BLOCKS } from "./keyframes.js";
 import { LOOK_BLOCKS } from "./looks.js";
 import { OUTPUT_BLOCKS } from "./output.js";
+import { OVERLAY_BLOCKS } from "./overlays.js";
 import { TIMELINE_BLOCKS } from "./timeline.js";
 import { VOICE_BLOCKS } from "./voice.js";
 
@@ -21,5 +22,6 @@ export const BLOCKS: Record<string, BlockSpec> = Object.fromEntries(
     ...VOICE_BLOCKS,
     ...CLIP_BLOCKS,
     ...AUDIO_BLOCKS,
+    ...OVERLAY_BLOCKS,
   ].map((b) => [b.name, b]),
 );

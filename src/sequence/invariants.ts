@@ -219,6 +219,12 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Vi
     ) {
       v("seq.overlay_only_look", "blendMode and chromaKey are for overlays: a main-track clip refuses them");
     }
+    if (s.tool === "update_overlay" && (targetOrigin === "add_clips" || targetOrigin === "add_text")) {
+      v(
+        "seq.update_overlay_target",
+        "update_overlay is for overlays: move main-track clips with move_clip, texts with update_text",
+      );
+    }
     if (s.tool === "set_crop" && targetOrigin === "add_overlay") {
       v("seq.overlay_set_crop", "crop overlays with update_overlay frame and crop, not set_crop");
     }

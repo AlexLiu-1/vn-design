@@ -124,6 +124,17 @@ describe("checkSequence", () => {
     expect(rules(good)).toEqual([]);
   });
 
+  it("seq.update_overlay_target", () => {
+    const edit = (ref: string) =>
+      step("update_overlay", { projectId: project, itemId: { $ref: ref, index: 0 }, atSec: 2 });
+    const bad = valid();
+    bad.steps.splice(3, 0, edit("background"));
+    expect(rules(bad)).toEqual(["seq.update_overlay_target"]);
+    const good = valid();
+    good.steps.splice(3, 0, edit("grid"));
+    expect(rules(good)).toEqual([]);
+  });
+
   it("seq.tts_twice", () => {
     const s = valid();
     const tts = () => step("generate_tts", { projectId: project }, { quote: true, upload: true });

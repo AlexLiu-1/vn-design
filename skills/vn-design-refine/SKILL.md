@@ -61,7 +61,8 @@ visual change.
 | an overlay's blend mode or chroma key, or a colour block's colour | `set_clip_appearance` (`blendMode` and `chromaKey` are for overlays only; `color` for colour blocks only) |
 | a clip cut to a shape | `set_mask` (the `custom` outline needs VN Pro: check `get_workspace` first) |
 | a different cover | `set_cover` |
-| something hidden or enlarged | `add_mosaic`, `add_magnifier` |
+| something hidden or enlarged | `add_mosaic`, `add_magnifier` (their look: `update_overlay` with `mosaic` / `magnifier`, on its own) |
+| an overlay moved, placed in a rectangle, cropped, lifted to another layer or an svg recoloured | `update_overlay` (`atSec`, `frame` with `fit`, `crop`, `layer`, `svgColors`; a frame is refused on an overlay with keyframes) |
 | a still frame held in a clip | `freeze_frame` (the clip's id is gone: read `get_items` again) |
 | a clip played backwards | `reverse_clip` (it mutes the clip; the revision can change once more after it, so read it again) |
 | a clip moved to the overlay lanes or back | `move_to_track` (to overlay drops its transition; the clip may get a new id: read `newItemId`) |
