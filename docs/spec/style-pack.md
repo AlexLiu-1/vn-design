@@ -287,7 +287,13 @@ CawCut, only when the pack enables it → other AI tools.
 A style pack **describes**; it never **directs**.
 
 - vn-design never runs files from a pack, and a public pack must not contain
-  executable files (`public.executable`).
+  executable files (`public.executable`). A private pack may contain programs;
+  `pack check` then passes with the warning `pack.programs`, and the brief and the
+  plan name up to five of them (the plan's `permissions.programs` lists all), so
+  that the user sees them before anything runs.
+- An agent runs a program of a pack only after the user says yes to that exact
+  command, shown with what it reads, what it writes and whether it goes online.
+  A yes to the plan, or to one command, does not cover another.
 - The VN calls an agent makes come from sequences that `vn-design build`
   generates from the recipe, using a fixed set of VN tools. A recipe cannot add
   other tools, such as ones that delete projects.
@@ -356,6 +362,7 @@ marked *public*. Each problem or warning is reported with its rule id and a mess
 | `public.local_json` | *public*: `local.json` exists |
 | `public.signed_url` | *public*: a text file up to 2,000,000 bytes looks like it contains a signed URL |
 | `public.executable` | *public*: the pack contains an executable file (scripts, binaries) |
+| `pack.programs` | *warning, not public*: the pack contains program files (scripts, binaries); vn-design never runs them |
 | `public.source_path` | *public*: `source/source.json` has an `original_file` that is a path, not a file name |
 | `public.asset_origin` | *public*: a reusable asset lacks `origin` or `license` |
 | `public.asset_unlisted` | *public*: a file under `reusable/` or `example/` is not listed in `assets` (except `reusable/vn-presets.json`, `example/inputs.json`, `example/facts.*.json` and `example/sequence.*.json`) |

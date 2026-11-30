@@ -10,6 +10,7 @@ import {
   type LoadedPack,
   type PackInput,
 } from "../pack/load.js";
+import { programsSummary } from "../pack/programs.js";
 import { isObject, type Json } from "../pack/types.js";
 import { placeholderCount, placeholderInputs } from "../recipe/check.js";
 import { placeholderFacts, simulateFacts } from "../recipe/engine.js";
@@ -46,7 +47,15 @@ export interface Plan {
   agentChecks: string[];
   warnings: string[];
   /** What this pack will make the agent do in VN; shown to the user before starting (design 5.6). */
-  permissions: { tools: string[]; uploads: boolean; credits: boolean; plugins: string[]; complete: boolean };
+  permissions: {
+    tools: string[];
+    uploads: boolean;
+    credits: boolean;
+    plugins: string[];
+    /** Programs in the pack (relative paths): vn-design never runs them, the agent asks the user per command. */
+    programs: string[];
+    complete: boolean;
+  };
 }
 
 function constraintsOf(input: PackInput): Json {
@@ -200,6 +209,7 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
       uploads: uploadSteps.length > 0,
       credits: quoteSteps.length > 0,
       plugins: [],
+      programs: pack.programs,
       // false when a stage could not be planned: its tools are missing from the list.
       complete: stages.length === PRODUCTION_STAGES.length,
     },
@@ -228,6 +238,9 @@ export function planText(p: Plan): string {
       ? `uploads (approving this plan approves these; credit steps are still priced one by one): ${p.uploadSteps.join("; ")}`
       : "uploads: none",
     `VN tools: ${p.permissions.tools.join(", ") || "none"}${p.permissions.complete ? "" : " (incomplete: fix the input problems and plan again)"}`,
+    p.permissions.programs.length
+      ? `programs in the pack: ${programsSummary(p.permissions.programs)}; vn-design never runs them, the skill has the agent ask you before it runs one`
+      : "programs in the pack: none",
   ];
   if (p.agentChecks.length) lines.push("check before starting:", ...p.agentChecks.map((c) => `- ${c}`));
   if (p.inputProblems.length) lines.push("input problems:", ...p.inputProblems.map((c) => `- ${c}`));

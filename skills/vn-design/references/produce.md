@@ -16,7 +16,9 @@ the SKILL.md one folder up says how to run them.
    user for an upright copy. A `warnings` entry saying a list input has no files
    yet means the step counts are only an estimate: get the files and plan again.
    Show the plan, including its `permissions` (the VN tools the production uses,
-   uploads, credits), and get the user's go-ahead.
+   uploads, credits, and the programs in the pack), and get the user's go-ahead.
+   The go-ahead does not cover running a pack's programs: each one needs its own
+   yes (see `vn-constraints.md`).
 5. Missing preset ids in the pack's `reusable/vn-presets.json` (the brief lists
    them as "Presets still to choose"):
    - A music preset is only needed when the user gave no music of their own

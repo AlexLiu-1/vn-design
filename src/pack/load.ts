@@ -2,6 +2,7 @@ import path from "node:path";
 import type { BuildRecipe } from "../recipe/types.js";
 import { readJson } from "./files.js";
 import { readManifest } from "./manifest.js";
+import { findPrograms } from "./programs.js";
 import { isObject, type Json } from "./types.js";
 
 export interface PackInput {
@@ -62,6 +63,8 @@ export interface LoadedPack {
   rules: ChecklistItem[];
   presets: Record<string, Preset>;
   build: BuildRecipe | null;
+  /** Files of the pack that run as programs (relative paths). vn-design never runs them. */
+  programs: string[];
   warnings: string[];
 }
 
@@ -103,6 +106,7 @@ export async function loadPack(dir: string): Promise<LoadedPack> {
     rules: list((await data("rules.json", true))?.items).map((r) => ({ id: String(r.id), text: String(r.text) })),
     presets: (isObject(presetsFile?.presets) ? presetsFile.presets : {}) as Record<string, Preset>,
     build: build as unknown as BuildRecipe | null,
+    programs: await findPrograms(dir),
     warnings,
   };
 }
