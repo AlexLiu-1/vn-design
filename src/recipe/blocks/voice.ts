@@ -1,7 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import type { BlockSpec } from "../types.js";
-import { exactlyOne, given, item, itemRefs } from "./shared.js";
+import { exactlyOne, given, itemRefs } from "./shared.js";
 
 /** generate_tts takes at most this many characters of text. */
 const MAX_TEXT = 20000;
@@ -66,7 +66,7 @@ export const voiceChangeBlock: BlockSpec = {
         `${ctx.where} voice_change.voice_id: none belongs to text_voice; use original to bring the sound back`,
       );
     }
-    const refs = itemRefs(ctx, "voice_change", a.items, MAX_VOICE_CHANGE).map((r) => item(r.ref, r.index));
+    const refs = itemRefs(ctx, "voice_change", a.items, MAX_VOICE_CHANGE);
     if (a.voice_id !== "original") ctx.notes.push(`voice_change: ${PRICE_NOTE}`);
     ctx.steps.add(
       "change_voice",
@@ -110,9 +110,7 @@ export const textVoiceBlock: BlockSpec = {
         `${ctx.where} text_voice.voice_id: original belongs to voice_change; use none to take the voice off`,
       );
     }
-    const refs = useItems
-      ? itemRefs(ctx, "text_voice", a.items, MAX_TEXT_VOICE).map((r) => item(r.ref, r.index))
-      : undefined;
+    const refs = useItems ? itemRefs(ctx, "text_voice", a.items, MAX_TEXT_VOICE) : undefined;
     if (voice !== undefined && voice !== "none") ctx.notes.push(`text_voice: ${PRICE_NOTE}`);
     ctx.steps.add(
       "set_text_voice",

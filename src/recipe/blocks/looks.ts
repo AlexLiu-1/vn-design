@@ -1,7 +1,17 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import type { ArgSpec, BlockSpec } from "../types.js";
-import { VN_COLORS, VN_MAGNIFIER_SHAPES, VN_MASK_SHAPES, VN_MOSAIC_SHAPES, VN_MOSAIC_STYLES } from "../vn.js";
+import {
+  VN_BORDERLESS_MAGNIFIERS,
+  VN_COLORS,
+  VN_MAGNIFIER_BORDER_WIDTH,
+  VN_MAGNIFIER_SHAPES,
+  VN_MAGNIFIER_ZOOM,
+  VN_MASK_SHAPES,
+  VN_MOSAIC_SHAPES,
+  VN_MOSAIC_STRENGTH,
+  VN_MOSAIC_STYLES,
+} from "../vn.js";
 import {
   ADJUST_FIELDS,
   checkFrame,
@@ -59,6 +69,73 @@ const LOOK_FIELDS = [
   ...Object.keys(ADJUST_SLIDERS),
 ];
 
+/** Check the arguments of clip_look against VN's rules (throws on the first problem; `at` names the block). */
+function checkLook(a: Record<string, unknown>, at: string): void {
+  if (a.filter_intensity !== undefined && a.filter_id === undefined) {
+    throw new UsageError(`${at}.filter_intensity: needs filter_id`);
+  }
+  for (const k of ["blur_strength", "blur_x", "blur_y"]) {
+    if (a[k] !== undefined && a.blur_type === undefined) throw new UsageError(`${at}.${k}: needs blur_type`);
+    if (a[k] !== undefined && a.blur_type === "none") throw new UsageError(`${at}.${k}: not used with blur_type none`);
+  }
+  for (const k of ["blur_x", "blur_y"]) {
+    if (a[k] !== undefined && a.blur_type !== "radial") throw new UsageError(`${at}.${k}: only for blur_type radial`);
+  }
+  for (const k of ["chroma_intensity", "chroma_spill"]) {
+    if (a[k] !== undefined && a.chroma_color === undefined) throw new UsageError(`${at}.${k}: needs chroma_color`);
+  }
+  if (a.chroma_color !== undefined && a.chroma_color !== "none" && !isHex(a.chroma_color)) {
+    throw new UsageError(`${at}.chroma_color: must be #RRGGBB or none`);
+  }
+  if (a.color !== undefined) {
+    const name = a.color as string;
+    if (!isHex(name) && !(name !== "clear" && VN_COLORS.includes(name))) {
+      throw new UsageError(
+        `${at}.color: must be a VN colour name (${VN_COLORS.filter((c) => c !== "clear").join(", ")}) or #RRGGBB`,
+      );
+    }
+  }
+  if (a.border_color !== undefined && !isHex(a.border_color, true)) {
+    throw new UsageError(`${at}.border_color: must be #RRGGBB or #RRGGBBAA`);
+  }
+  if (a.apply_to_all === true) {
+    if (a.color !== undefined) throw new UsageError(`${at}.color: not with apply_to_all`);
+    if (a.border_color === undefined && a.border_width === undefined && a.blend_mode === undefined) {
+      throw new UsageError(`${at}.apply_to_all: goes with border_color, border_width or blend_mode`);
+    }
+  }
+  // A null filter id means the filter preset is not chosen yet: the rest still applies.
+  if (!LOOK_FIELDS.some((k) => a[k] !== undefined && a[k] !== null)) {
+    throw new UsageError(`${at}: give at least one change`);
+  }
+}
+
+/** The set_clip_appearance fields for the arguments of clip_look; `at` names the block in messages. */
+function lookFields(a: Record<string, unknown>, at: string): Record<string, unknown> {
+  const hsl = a.hsl === undefined ? undefined : hslOf(a.hsl, `${at}.hsl`);
+  const filter = a.filter_id ? { id: a.filter_id, ...given(a, { filter_intensity: "intensity" }) } : {};
+  const chroma = given(a, { chroma_color: "color", chroma_intensity: "intensity", chroma_spill: "spill" });
+  return {
+    ...given(a, {
+      opacity: "opacity",
+      rotation: "rotation",
+      flip_horizontal: "flipHorizontal",
+      flip_vertical: "flipVertical",
+      blend_mode: "blendMode",
+      color: "color",
+    }),
+    ...(a.apply_to_all === true ? { applyToAll: true } : {}),
+    ...group("border", given(a, { border_color: "color", border_width: "width" })),
+    ...group("filter", filter),
+    ...group("adjust", {
+      ...given(a, ADJUST_SLIDERS),
+      ...(hsl ? { hsl } : {}),
+    }),
+    ...group("blur", given(a, { blur_type: "type", blur_strength: "strength", blur_x: "x", blur_y: "y" })),
+    ...group("chromaKey", chroma),
+  };
+}
+
 /**
  * How each clip looks: opacity, rotation, flips, border, a filter, the Adjust sliders and HSL, a blur, and for overlays
  * a blend mode and a chroma key. A colour block can change its colour.
@@ -106,66 +183,8 @@ export const clipLookBlock: BlockSpec = {
   },
   run(a, ctx) {
     const at = `${ctx.where} clip_look`;
-    if (a.filter_intensity !== undefined && a.filter_id === undefined) {
-      throw new UsageError(`${at}.filter_intensity: needs filter_id`);
-    }
-    for (const k of ["blur_strength", "blur_x", "blur_y"]) {
-      if (a[k] !== undefined && a.blur_type === undefined) throw new UsageError(`${at}.${k}: needs blur_type`);
-      if (a[k] !== undefined && a.blur_type === "none")
-        throw new UsageError(`${at}.${k}: not used with blur_type none`);
-    }
-    for (const k of ["blur_x", "blur_y"]) {
-      if (a[k] !== undefined && a.blur_type !== "radial") throw new UsageError(`${at}.${k}: only for blur_type radial`);
-    }
-    for (const k of ["chroma_intensity", "chroma_spill"]) {
-      if (a[k] !== undefined && a.chroma_color === undefined) throw new UsageError(`${at}.${k}: needs chroma_color`);
-    }
-    if (a.chroma_color !== undefined && a.chroma_color !== "none" && !isHex(a.chroma_color)) {
-      throw new UsageError(`${at}.chroma_color: must be #RRGGBB or none`);
-    }
-    if (a.color !== undefined) {
-      const name = a.color as string;
-      if (!isHex(name) && !(name !== "clear" && VN_COLORS.includes(name))) {
-        throw new UsageError(
-          `${at}.color: must be a VN colour name (${VN_COLORS.filter((c) => c !== "clear").join(", ")}) or #RRGGBB`,
-        );
-      }
-    }
-    if (a.border_color !== undefined && !isHex(a.border_color, true)) {
-      throw new UsageError(`${at}.border_color: must be #RRGGBB or #RRGGBBAA`);
-    }
-    if (a.apply_to_all === true) {
-      if (a.color !== undefined) throw new UsageError(`${at}.color: not with apply_to_all`);
-      if (a.border_color === undefined && a.border_width === undefined && a.blend_mode === undefined) {
-        throw new UsageError(`${at}.apply_to_all: goes with border_color, border_width or blend_mode`);
-      }
-    }
-    // A null filter id means the filter preset is not chosen yet: the rest still applies.
-    if (!LOOK_FIELDS.some((k) => a[k] !== undefined && a[k] !== null)) {
-      throw new UsageError(`${at}: give at least one change`);
-    }
-    const hsl = a.hsl === undefined ? undefined : hslOf(a.hsl, `${ctx.where} clip_look.hsl`);
-    const filter = a.filter_id ? { id: a.filter_id, ...given(a, { filter_intensity: "intensity" }) } : {};
-    const chroma = given(a, { chroma_color: "color", chroma_intensity: "intensity", chroma_spill: "spill" });
-    const fields: Record<string, unknown> = {
-      ...given(a, {
-        opacity: "opacity",
-        rotation: "rotation",
-        flip_horizontal: "flipHorizontal",
-        flip_vertical: "flipVertical",
-        blend_mode: "blendMode",
-        color: "color",
-      }),
-      ...(a.apply_to_all === true ? { applyToAll: true } : {}),
-      ...group("border", given(a, { border_color: "color", border_width: "width" })),
-      ...group("filter", filter),
-      ...group("adjust", {
-        ...given(a, Object.fromEntries(Object.entries(ADJUST_SLIDERS).map(([k, v]) => [k, v]))),
-        ...(hsl ? { hsl } : {}),
-      }),
-      ...group("blur", given(a, { blur_type: "type", blur_strength: "strength", blur_x: "x", blur_y: "y" })),
-      ...group("chromaKey", chroma),
-    };
+    checkLook(a, at);
+    const fields = lookFields(a, at);
     // apply_to_all gives the border and blend mode to every clip of the kind from one call: send it on the first clip
     // only, and give the others what is left.
     requireItems(ctx, a.ref as string, a.count as number);
@@ -302,7 +321,7 @@ export const mosaicBlock: BlockSpec = {
     frame: FRAME_ARG,
     style: { type: "string", enum: VN_MOSAIC_STYLES },
     shape: { type: "string", enum: VN_MOSAIC_SHAPES },
-    strength: { type: "integer", min: 0, max: 100 },
+    strength: { type: "integer", ...VN_MOSAIC_STRENGTH },
   },
   run(a, ctx) {
     ctx.steps.add(
@@ -327,8 +346,8 @@ export const magnifierBlock: BlockSpec = {
     duration: { type: "number", min: 0.1 },
     frame: FRAME_ARG,
     shape: { type: "string", enum: VN_MAGNIFIER_SHAPES },
-    zoom: { type: "number", min: 1, max: 5 },
-    border_width: { type: "number", min: 0, max: 200 },
+    zoom: { type: "number", ...VN_MAGNIFIER_ZOOM },
+    border_width: { type: "number", ...VN_MAGNIFIER_BORDER_WIDTH },
     border_color: { type: "string" },
   },
   run(a, ctx) {
@@ -337,7 +356,7 @@ export const magnifierBlock: BlockSpec = {
       throw new UsageError(`${at}.border_color: must be #RRGGBB`);
     }
     if (
-      (a.shape === "style-1" || a.shape === "style-2") &&
+      VN_BORDERLESS_MAGNIFIERS.includes(a.shape as string) &&
       (a.border_width !== undefined || a.border_color !== undefined)
     ) {
       throw new UsageError(`${at}.border: not for style-1 and style-2`);

@@ -1,7 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import type { BlockSpec } from "../types.js";
-import { eachItem, given, item, itemRefs, needAtLeastOne, requireIndex, TEXT_LOOK_ARGS, textLook } from "./shared.js";
+import { eachItem, given, item, itemRefs, needAtLeastOne, oneItem, TEXT_LOOK_ARGS, textLook } from "./shared.js";
 
 /** remove_items takes at most this many items per call. */
 const MAX_REMOVED = 100;
@@ -25,8 +25,7 @@ export const splitClipBlock: BlockSpec = {
         `${ctx.where} split_clip.as: must differ from ref (the original id is gone after the split)`,
       );
     }
-    const index = (a.index as number | undefined) ?? 0;
-    requireIndex(ctx, ref, index);
+    const { index } = oneItem(ctx, a);
     ctx.steps.add(
       "split_item",
       { projectId: PROJECT, itemId: item(ref, index), atSec: a.at },
@@ -45,9 +44,7 @@ export const moveClipBlock: BlockSpec = {
     to_index: { type: "integer", required: true, min: 0 },
   },
   run(a, ctx) {
-    const ref = a.ref as string;
-    const index = (a.index as number | undefined) ?? 0;
-    requireIndex(ctx, ref, index);
+    const { ref, index } = oneItem(ctx, a);
     ctx.steps.add(
       "move_clip",
       { projectId: PROJECT, itemId: item(ref, index), toIndex: a.to_index },
@@ -62,7 +59,7 @@ export const removeItemsBlock: BlockSpec = {
   kind: "output",
   args: { items: { type: "array", required: true } },
   run(a, ctx) {
-    const refs = itemRefs(ctx, "remove_items", a.items, MAX_REMOVED).map((r) => item(r.ref, r.index));
+    const refs = itemRefs(ctx, "remove_items", a.items, MAX_REMOVED);
     ctx.notes.push("remove_items removes items for good (one undo step): only what the user asked to delete.");
     ctx.steps.add("remove_items", { projectId: PROJECT, itemIds: refs }, { targets: refs, rebase: "bound" });
   },
@@ -75,11 +72,10 @@ export const duplicateClipsBlock: BlockSpec = {
   needsAs: true,
   args: { items: { type: "array", required: true } },
   run(a, ctx) {
-    const listed = itemRefs(ctx, "duplicate_clips", a.items, MAX_DUPLICATED);
-    if (listed.some((r) => r.ref === ctx.as)) {
+    const refs = itemRefs(ctx, "duplicate_clips", a.items, MAX_DUPLICATED);
+    if (refs.some((r) => r.$ref === ctx.as)) {
       throw new UsageError(`${ctx.where} duplicate_clips.as: must differ from the refs in items`);
     }
-    const refs = listed.map((r) => item(r.ref, r.index));
     ctx.steps.add(
       "duplicate_items",
       { projectId: PROJECT, itemIds: refs },
@@ -135,9 +131,7 @@ export const textEditBlock: BlockSpec = {
       { ...a, font: a.font ?? undefined, color: a.color ?? undefined },
       TEXT_EDIT_FIELDS,
     );
-    const ref = a.ref as string;
-    const index = (a.index as number | undefined) ?? 0;
-    requireIndex(ctx, ref, index);
+    const { ref, index } = oneItem(ctx, a);
     if (a.content === "") throw new UsageError(`${ctx.where} text_edit.content: must not be empty`);
     eachItem(ctx, "update_text", ref, [index], {
       ...given(a, {

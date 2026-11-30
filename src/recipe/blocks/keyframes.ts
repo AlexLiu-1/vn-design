@@ -1,13 +1,12 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
+import { KEYFRAME_SAME_TIME, movesPicture } from "../../sequence/invariants.js";
 import type { BlockSpec } from "../types.js";
-import { adjustOf, inRange, isHex, outline, requireIndex } from "./shared.js";
+import { adjustOf, inRange, isHex, item, MAX_SECONDS, oneItem, oneOf, outline } from "./shared.js";
 
 /** set_keyframes takes at most this many keyframes per call. */
 const MAX_FRAMES = 50;
-/** Two keyframe times this close (seconds) are one keyframe for VN. */
-const SAME_TIME = 0.04;
 /** Two keyframes of one call must be more than this far apart (seconds). */
 const MIN_GAP = 0.05;
 /** A custom curve has at most this many points, each at least this far (as a fraction of the stretch) from its neighbours. */
@@ -116,7 +115,7 @@ function borderOf(value: unknown, at: string): Record<string, unknown> {
     out.width = value.width;
   }
   if (value.color !== undefined) {
-    if (typeof value.color !== "string" || !isHex(value.color, true)) {
+    if (!isHex(value.color, true)) {
       throw new UsageError(`${at}.color: must be #RRGGBB or #RRGGBBAA`);
     }
     out.color = value.color;
@@ -184,13 +183,8 @@ interface Frame {
   uses: Set<string>;
 }
 
-function frameOf(raw: unknown, i: number, where: string): Frame {
-  const at = `${where} keyframes.frames[${i}]`;
-  if (!isObject(raw)) throw new UsageError(`${at}: must be an object`);
-  for (const k of Object.keys(raw)) if (!FRAME_KEYS.has(k)) throw new UsageError(`${at}.${k}: unknown field`);
-  if (!inRange(raw.at, 0, 360000)) throw new UsageError(`${at}.at: must be a number from 0 to 360000`);
-  const fields: Record<string, unknown> = {};
-  const uses = new Set<string>();
+/** The plain numbers of a keyframe, each in VN's range, added to `fields` (and what they need, to `uses`). */
+function valuesOf(raw: Record<string, unknown>, at: string, fields: Record<string, unknown>, uses: Set<string>): void {
   for (const [k, range] of Object.entries(VALUES)) {
     if (raw[k] === undefined) continue;
     if (!inRange(raw[k], range.min, range.max) || (range.whole && !Number.isInteger(raw[k]))) {
@@ -202,15 +196,45 @@ function frameOf(raw: unknown, i: number, where: string): Frame {
     if (TEXT_VALUES.includes(k)) uses.add("text");
     if (k === "filter_intensity") uses.add("filter");
   }
+}
+
+/** The text colours of a keyframe (#RRGGBB or #RRGGBBAA), added to `fields`. */
+function colorsOf(raw: Record<string, unknown>, at: string, fields: Record<string, unknown>, uses: Set<string>): void {
   for (const [k, field] of Object.entries(COLORS)) {
     if (raw[k] === undefined) continue;
-    if (typeof raw[k] !== "string" || !isHex(raw[k], true)) {
+    if (!isHex(raw[k], true)) {
       throw new UsageError(`${at}.${k}: must be #RRGGBB or #RRGGBBAA`);
     }
     fields[field] = raw[k];
     uses.add("text");
     if (k !== "color") uses.add("textColor");
   }
+}
+
+/** The easing of a keyframe: a preset, or custom with the curve it draws; added to `fields`. */
+function easingOf(raw: Record<string, unknown>, at: string, fields: Record<string, unknown>): void {
+  if (raw.easing !== undefined) {
+    oneOf(raw.easing, EASINGS, `${at}.easing`);
+    fields.easing = raw.easing;
+  }
+  if (raw.easing === "custom" && raw.curve === undefined) {
+    throw new UsageError(`${at}.curve: easing custom needs a curve`);
+  }
+  if (raw.curve !== undefined) {
+    if (raw.easing !== "custom") throw new UsageError(`${at}.curve: only with easing custom`);
+    fields.curve = curveOf(raw.curve, `${at}.curve`);
+  }
+}
+
+function frameOf(raw: unknown, i: number, where: string): Frame {
+  const at = `${where} keyframes.frames[${i}]`;
+  if (!isObject(raw)) throw new UsageError(`${at}: must be an object`);
+  for (const k of Object.keys(raw)) if (!FRAME_KEYS.has(k)) throw new UsageError(`${at}.${k}: unknown field`);
+  if (!inRange(raw.at, 0, MAX_SECONDS)) throw new UsageError(`${at}.at: must be a number from 0 to ${MAX_SECONDS}`);
+  const fields: Record<string, unknown> = {};
+  const uses = new Set<string>();
+  valuesOf(raw, at, fields, uses);
+  colorsOf(raw, at, fields, uses);
   if (raw.adjust !== undefined) fields.adjust = adjustOf(raw.adjust, `${at}.adjust`);
   if (raw.blur !== undefined) {
     fields.blur = blurOf(raw.blur, `${at}.blur`);
@@ -222,19 +246,7 @@ function frameOf(raw: unknown, i: number, where: string): Frame {
     uses.add("mask");
   }
   if (Object.keys(fields).length === 0) throw new UsageError(`${at}: give at least one value`);
-  if (raw.easing !== undefined) {
-    if (typeof raw.easing !== "string" || !EASINGS.includes(raw.easing)) {
-      throw new UsageError(`${at}.easing: must be one of ${EASINGS.join(", ")}`);
-    }
-    fields.easing = raw.easing;
-  }
-  if (raw.easing === "custom" && raw.curve === undefined) {
-    throw new UsageError(`${at}.curve: easing custom needs a curve`);
-  }
-  if (raw.curve !== undefined) {
-    if (raw.easing !== "custom") throw new UsageError(`${at}.curve: only with easing custom`);
-    fields.curve = curveOf(raw.curve, `${at}.curve`);
-  }
+  easingOf(raw, at, fields);
   return { atSec: raw.at as number, fields, uses };
 }
 
@@ -264,14 +276,14 @@ export const keyframesBlock: BlockSpec = {
     if (Array.isArray(a.remove) && a.remove.length > MAX_FRAMES) {
       throw new UsageError(`${ctx.where} keyframes.remove: at most ${MAX_FRAMES} times`);
     }
-    if (Array.isArray(a.remove) && !a.remove.every((t) => inRange(t, 0, 360000))) {
-      throw new UsageError(`${ctx.where} keyframes.remove: every time must be a number from 0 to 360000`);
+    if (Array.isArray(a.remove) && !a.remove.every((t) => inRange(t, 0, MAX_SECONDS))) {
+      throw new UsageError(`${ctx.where} keyframes.remove: every time must be a number from 0 to ${MAX_SECONDS}`);
     }
     const frames = list.map((raw, i) => frameOf(raw, i, ctx.where));
     // VN refuses a call that removes and writes the same keyframe (times within its tolerance).
     if (
       Array.isArray(a.remove) &&
-      frames.some((f) => (a.remove as number[]).some((r) => Math.abs(r - f.atSec) <= SAME_TIME))
+      frames.some((f) => (a.remove as number[]).some((r) => Math.abs(r - f.atSec) <= KEYFRAME_SAME_TIME))
     ) {
       throw new UsageError(`${ctx.where} keyframes.remove: a time cannot be both removed and written in one call`);
     }
@@ -287,7 +299,7 @@ export const keyframesBlock: BlockSpec = {
     const has = (test: (f: Frame) => boolean) => frames.some(test);
     const uses = (what: string) => has((f) => f.uses.has(what));
     // VN refuses a mask on a clip whose keyframes move or resize the picture (and the other way round).
-    if (uses("mask") && has((f) => "x" in f.fields || "y" in f.fields || "scale" in f.fields)) {
+    if (uses("mask") && has((f) => movesPicture(f.fields))) {
       throw new UsageError(`${ctx.where} keyframes: mask cannot go with x, y or scale keyframes on one clip`);
     }
     // VN allows the text look only on a text, and the picture effects never on a text.
@@ -296,13 +308,11 @@ export const keyframesBlock: BlockSpec = {
         `${ctx.where} keyframes: the text look cannot go with adjust, blur, border or filter_intensity`,
       );
     }
-    const ref = a.ref as string;
-    const index = (a.index as number | undefined) ?? 0;
-    requireIndex(ctx, ref, index);
+    const { ref, index } = oneItem(ctx, a);
     ctx.notes.push(
       "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur, adjust, filter), the volume and mute of set_clip_audio and set_mask, and with x, y or scale keyframes also set_crop; run those first.",
     );
-    if (has((f) => "x" in f.fields || "y" in f.fields || "scale" in f.fields)) {
+    if (has((f) => movesPicture(f.fields))) {
       ctx.notes.push("keyframes: a clip that has a mask refuses x, y and scale keyframes (remove the mask first).");
     }
     if (uses("blur")) {
@@ -329,17 +339,17 @@ export const keyframesBlock: BlockSpec = {
       );
     }
     // The times are seconds of the timeline: if the user moved clips before this one they no longer fit, so the stage is rebuilt.
-    const item = { $ref: ref, index };
+    const target = item(ref, index);
     ctx.steps.add(
       "set_keyframes",
       {
         projectId: PROJECT,
-        itemId: item,
+        itemId: target,
         ...(a.frames !== undefined ? { keyframes: frames.map((f) => ({ atSec: f.atSec, ...f.fields })) } : {}),
         ...(a.remove !== undefined ? { remove: a.remove } : {}),
         ...(a.replace !== undefined ? { replace: a.replace } : {}),
       },
-      { targets: [item], rebase: "bound" },
+      { targets: [target], rebase: "bound" },
     );
   },
 };

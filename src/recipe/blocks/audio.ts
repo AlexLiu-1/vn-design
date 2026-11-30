@@ -1,7 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import type { BlockSpec } from "../types.js";
-import { item, itemRefs, requireIndex } from "./shared.js";
+import { item, itemRefs, oneItem } from "./shared.js";
 
 /** set_beats takes at most this many beats per call. */
 const MAX_BEATS = 5000;
@@ -39,9 +39,7 @@ export const beatsBlock: BlockSpec = {
         throw new UsageError(`${at}: must be at least ${MIN_BEAT_GAP} s after the beat before`);
       }
     }
-    const ref = a.ref as string;
-    const index = (a.index as number | undefined) ?? 0;
-    requireIndex(ctx, ref, index);
+    const { ref, index } = oneItem(ctx, a);
     ctx.notes.push(
       "beats: the times are timeline seconds inside the used part of the music (at least 0.05 s from its ends); set_beats is not an undo step and takes no expectedRevision.",
     );
@@ -67,7 +65,7 @@ export const denoiseBlock: BlockSpec = {
     level: { type: "string", required: true, enum: DENOISE_LEVELS },
   },
   run(a, ctx) {
-    const refs = itemRefs(ctx, "denoise", a.items, MAX_DENOISED).map((r) => item(r.ref, r.index));
+    const refs = itemRefs(ctx, "denoise", a.items, MAX_DENOISED);
     ctx.notes.push(
       "denoise runs in the background: follow the call's job with get_job before the next stage; never repeat the call.",
     );

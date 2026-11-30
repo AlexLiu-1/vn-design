@@ -3,7 +3,7 @@ import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import type { BlockSpec } from "../types.js";
 import { VN_CANVAS_RATIOS } from "../vn.js";
-import { cropOf, everyClip, given, inRange, isHex, item, itemRefs, needAtLeastOne, requireIndex } from "./shared.js";
+import { cropOf, everyClip, given, inRange, isHex, item, itemRefs, needAtLeastOne, oneItem, oneOf } from "./shared.js";
 
 /** set_locked takes at most this many items per call. */
 const MAX_LOCKED = 100;
@@ -34,9 +34,7 @@ export const freezeFrameBlock: BlockSpec = {
     at: { type: "number", required: true, min: 0 },
   },
   run(a, ctx) {
-    const ref = a.ref as string;
-    const index = (a.index as number | undefined) ?? 0;
-    requireIndex(ctx, ref, index);
+    const { ref, index } = oneItem(ctx, a);
     ctx.notes.push(
       "freeze_frame splits the clip and puts a 1.5 s picture in: the clip's id is gone and later clips move; read get_items again for the new ids. It is not repeatable (every call adds another picture): never repeat the call. Photos are refused: it is for video clips.",
     );
@@ -80,8 +78,7 @@ export const moveToTrackBlock: BlockSpec = {
     if (ctx.as === ref) {
       throw new UsageError(`${ctx.where} move_to_track.as: must differ from ref (the original id may be gone)`);
     }
-    const index = (a.index as number | undefined) ?? 0;
-    requireIndex(ctx, ref, index);
+    const { index } = oneItem(ctx, a);
     ctx.notes.push(
       "move_to_track: the clip may get a new id (read newItemId and store it under the step's saveAs, not changedItemIds); moving to the overlay lanes drops its transition, and the clips after it on the main track close up unless the track keeps gaps. Keyframes that move or resize the picture travel with the clip but are relative to the track's base size: look at the result with preview_frames and adjust them with keyframes if the picture moved.",
     );
@@ -102,7 +99,7 @@ export const lockItemsBlock: BlockSpec = {
     locked: { type: "boolean", required: true },
   },
   run(a, ctx) {
-    const refs = itemRefs(ctx, "lock_items", a.items, MAX_LOCKED).map((r) => item(r.ref, r.index));
+    const refs = itemRefs(ctx, "lock_items", a.items, MAX_LOCKED);
     ctx.notes.push(
       a.locked === true
         ? "lock_items: audio items cannot be locked."
@@ -186,9 +183,7 @@ function strokeOf(value: unknown, where: string): Record<string, unknown> {
   for (const k of Object.keys(value)) {
     if (!STROKE_FIELDS.includes(k)) throw new UsageError(`${at}.${k}: unknown field`);
   }
-  if (typeof value.style !== "string" || !STROKE_STYLES.includes(value.style)) {
-    throw new UsageError(`${at}.style: must be one of ${STROKE_STYLES.join(", ")}`);
-  }
+  oneOf(value.style, STROKE_STYLES, `${at}.style`);
   if (value.color !== undefined && !isHex(value.color)) {
     throw new UsageError(`${at}.color: must be #RRGGBB`);
   }
@@ -196,7 +191,7 @@ function strokeOf(value: unknown, where: string): Record<string, unknown> {
     throw new UsageError(`${at}.opacity: must be a number from 0 to 100`);
   }
   // Size and distance exist only for some styles, each with its own range (the panel's units).
-  const ranges = STROKE_RANGES[value.style] ?? {};
+  const ranges = STROKE_RANGES[value.style as string] ?? {};
   for (const k of ["size", "distance"]) {
     if (value[k] === undefined) continue;
     const range = ranges[k];

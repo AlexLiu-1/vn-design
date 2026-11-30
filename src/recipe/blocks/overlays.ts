@@ -3,7 +3,16 @@ import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import { MAX_OVERLAYS_PER_CALL } from "../../sequence/invariants.js";
 import type { BlockSpec } from "../types.js";
-import { VN_COLORS, VN_MAGNIFIER_SHAPES, VN_MOSAIC_SHAPES, VN_MOSAIC_STYLES } from "../vn.js";
+import {
+  VN_BORDERLESS_MAGNIFIERS,
+  VN_COLORS,
+  VN_MAGNIFIER_BORDER_WIDTH,
+  VN_MAGNIFIER_SHAPES,
+  VN_MAGNIFIER_ZOOM,
+  VN_MOSAIC_SHAPES,
+  VN_MOSAIC_STRENGTH,
+  VN_MOSAIC_STYLES,
+} from "../vn.js";
 import {
   checkFrame,
   checkTrim,
@@ -13,16 +22,16 @@ import {
   inRange,
   isHex,
   item,
+  MAX_SECONDS,
   MIN_DURATION,
   needAtLeastOne,
-  requireIndex,
+  oneItem,
+  oneOf,
   round3,
 } from "./shared.js";
 
 /** update_overlay takes at most this many svgColors. */
 const MAX_SVG_COLORS = 64;
-/** The longest length or latest time VN takes (seconds). */
-const MAX_SECONDS = 360000;
 /** VN wants a crop's width and height above 0; this is the smallest we check for. */
 const TINY = 1e-6;
 const isSvg = (path: string) => path.toLowerCase().endsWith(".svg");
@@ -89,14 +98,14 @@ export const overlaysBlock: BlockSpec = {
     // One start time for all (spaced by gap), or one per overlay.
     let times: number[];
     if (Array.isArray(a.at)) {
-      if (!a.at.every((t) => inRange(t, 0, 360000))) {
+      if (!a.at.every((t) => inRange(t, 0, MAX_SECONDS))) {
         throw new UsageError(`${at}.at: every time must be 0 or more`);
       }
       if (a.at.length !== n) throw new UsageError(`${at}.at: needs ${n} times, got ${a.at.length}`);
       if (a.gap !== undefined) throw new UsageError(`${at}.gap: only with one start time`);
       times = a.at as number[];
     } else {
-      if (!inRange(a.at, 0, 360000)) throw new UsageError(`${at}.at: must be 0 or more`);
+      if (!inRange(a.at, 0, MAX_SECONDS)) throw new UsageError(`${at}.at: must be 0 or more`);
       const start = a.at as number;
       const gap = (a.gap as number | undefined) ?? 0;
       times = sources.map((_, k) => round3(start + k * gap));
@@ -114,18 +123,16 @@ export const overlaysBlock: BlockSpec = {
       if (a.frame === undefined) throw new UsageError(`${at}.fit: needs frame`);
       if (svg && a.fit === "fill") throw new UsageError(`${at}.fit: fill is not for an svg file (use fit)`);
     }
-    const look = {
-      ...given(a, {
-        duration: "durationSec",
-        trim_start: "trimStartSec",
-        trim_end: "trimEndSec",
-        opacity: "opacity",
-        rotation: "rotation",
-        frame: "frame",
-        fit: "fit",
-        crop: "crop",
-      }),
-    };
+    const look = given(a, {
+      duration: "durationSec",
+      trim_start: "trimStartSec",
+      trim_end: "trimEndSec",
+      opacity: "opacity",
+      rotation: "rotation",
+      frame: "frame",
+      fit: "fit",
+      crop: "crop",
+    });
     const list = sources.map((s, k) => ({ ...s, atSec: times[k], ...look }));
     ctx.notes.push(
       "overlays: without VN's Sub-Track Extension an overlay must start inside the main track, so add the main-track clips first.",
@@ -146,14 +153,15 @@ function mosaicOf(value: unknown, at: string): Record<string, unknown> {
   for (const k of Object.keys(value)) {
     if (!["style", "shape", "strength"].includes(k)) throw new UsageError(`${at}.${k}: unknown field`);
   }
-  if (value.style !== undefined && !VN_MOSAIC_STYLES.includes(value.style as string)) {
-    throw new UsageError(`${at}.style: must be one of ${VN_MOSAIC_STYLES.join(", ")}`);
-  }
-  if (value.shape !== undefined && !VN_MOSAIC_SHAPES.includes(value.shape as string)) {
-    throw new UsageError(`${at}.shape: must be one of ${VN_MOSAIC_SHAPES.join(", ")}`);
-  }
-  if (value.strength !== undefined && (!inRange(value.strength, 0, 100) || !Number.isInteger(value.strength))) {
-    throw new UsageError(`${at}.strength: must be an integer from 0 to 100`);
+  if (value.style !== undefined) oneOf(value.style, VN_MOSAIC_STYLES, `${at}.style`);
+  if (value.shape !== undefined) oneOf(value.shape, VN_MOSAIC_SHAPES, `${at}.shape`);
+  if (
+    value.strength !== undefined &&
+    (!inRange(value.strength, VN_MOSAIC_STRENGTH.min, VN_MOSAIC_STRENGTH.max) || !Number.isInteger(value.strength))
+  ) {
+    throw new UsageError(
+      `${at}.strength: must be an integer from ${VN_MOSAIC_STRENGTH.min} to ${VN_MOSAIC_STRENGTH.max}`,
+    );
   }
   if (Object.keys(value).length === 0) throw new UsageError(`${at}: give at least one of style, shape, strength`);
   return value;
@@ -165,11 +173,9 @@ function magnifierOf(value: unknown, at: string): Record<string, unknown> {
   for (const k of Object.keys(value)) {
     if (!["shape", "zoom", "border"].includes(k)) throw new UsageError(`${at}.${k}: unknown field`);
   }
-  if (value.shape !== undefined && !VN_MAGNIFIER_SHAPES.includes(value.shape as string)) {
-    throw new UsageError(`${at}.shape: must be one of ${VN_MAGNIFIER_SHAPES.join(", ")}`);
-  }
-  if (value.zoom !== undefined && !inRange(value.zoom, 1, 5)) {
-    throw new UsageError(`${at}.zoom: must be a number from 1 to 5`);
+  if (value.shape !== undefined) oneOf(value.shape, VN_MAGNIFIER_SHAPES, `${at}.shape`);
+  if (value.zoom !== undefined && !inRange(value.zoom, VN_MAGNIFIER_ZOOM.min, VN_MAGNIFIER_ZOOM.max)) {
+    throw new UsageError(`${at}.zoom: must be a number from ${VN_MAGNIFIER_ZOOM.min} to ${VN_MAGNIFIER_ZOOM.max}`);
   }
   if (value.border !== undefined) {
     const border = value.border;
@@ -178,13 +184,18 @@ function magnifierOf(value: unknown, at: string): Record<string, unknown> {
       if (k !== "width" && k !== "color") throw new UsageError(`${at}.border.${k}: unknown field`);
     }
     if (Object.keys(border).length === 0) throw new UsageError(`${at}.border: give at least one of width, color`);
-    if (border.width !== undefined && !inRange(border.width, 0, 200)) {
-      throw new UsageError(`${at}.border.width: must be a number from 0 to 200`);
+    if (
+      border.width !== undefined &&
+      !inRange(border.width, VN_MAGNIFIER_BORDER_WIDTH.min, VN_MAGNIFIER_BORDER_WIDTH.max)
+    ) {
+      throw new UsageError(
+        `${at}.border.width: must be a number from ${VN_MAGNIFIER_BORDER_WIDTH.min} to ${VN_MAGNIFIER_BORDER_WIDTH.max}`,
+      );
     }
     if (border.color !== undefined && !isHex(border.color)) {
       throw new UsageError(`${at}.border.color: must be #RRGGBB`);
     }
-    if (value.shape === "style-1" || value.shape === "style-2") {
+    if (VN_BORDERLESS_MAGNIFIERS.includes(value.shape as string)) {
       throw new UsageError(`${at}.border: not for style-1 and style-2`);
     }
   }
@@ -220,7 +231,7 @@ export const overlayEditBlock: BlockSpec = {
   args: {
     ref: { type: "string", required: true },
     index: { type: "integer", min: 0 },
-    at: { type: "number", min: 0, max: 360000 },
+    at: { type: "number", min: 0, max: MAX_SECONDS },
     frame: { type: "object" },
     fit: { type: "string", enum: ["fill", "fit"] },
     crop: { type: "object" },
@@ -247,9 +258,7 @@ export const overlayEditBlock: BlockSpec = {
     }
     const mosaic = a.mosaic === undefined ? undefined : mosaicOf(a.mosaic, `${at}.mosaic`);
     const magnifier = a.magnifier === undefined ? undefined : magnifierOf(a.magnifier, `${at}.magnifier`);
-    const ref = a.ref as string;
-    const index = (a.index as number | undefined) ?? 0;
-    requireIndex(ctx, ref, index);
+    const { ref, index } = oneItem(ctx, a);
     ctx.notes.push(
       "overlay_edit: a frame on an overlay with keyframes is refused (use keyframes); change its length with trim_clip and its look with clip_look.",
     );

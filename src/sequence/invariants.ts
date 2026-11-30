@@ -189,12 +189,9 @@ export function newSequenceState(): SequenceState {
   return { origin: new Map(), consumed: new Map(), locked: new Set(), keyframed: new Map(), reversed: new Set() };
 }
 
-/** The calls VN refuses on an item that has keyframes (set_clip_appearance only for the values that change over time). */
+/** What the keyframe rules refuse on the calls below (set_clip_appearance only for the values that change over time). */
 const KEYFRAMED_APPEARANCE = ["opacity", "rotation", "border", "blur", "adjust", "filter"];
-
-/** Two keyframe times this close (seconds) are the same keyframe for VN (its MCP tolerance). */
-const KEYFRAME_SAME_TIME = 0.04;
-/** What update_text, update_overlay and update_audio refuse on an item that has keyframes. */
+/** What update_text refuses on a text that has keyframes (its words are free). */
 const TEXT_KEYFRAMED = [
   "opacity",
   "atSec",
@@ -208,7 +205,14 @@ const TEXT_KEYFRAMED = [
   "strokeColor",
   "strokeWidth",
 ];
+/** What update_audio refuses on an audio item that has volume keyframes. */
 const AUDIO_KEYFRAMED = ["volume", "atSec", "trimStartSec", "trimEndSec", "durationSec"];
+
+/** Two keyframe times this close (seconds) are the same keyframe for VN (its MCP tolerance). */
+export const KEYFRAME_SAME_TIME = 0.04;
+
+/** Whether a keyframe (or the fields of one) moves or resizes the picture. */
+export const movesPicture = (f: object) => "x" in f || "y" in f || "scale" in f;
 
 /**
  * Forget what the rules know about items the agent has read again and recorded (facts.items.<name>): their ids and indexes
@@ -237,56 +241,141 @@ function staleReason(tool: string): string {
   return `was changed by ${tool} earlier: its id is gone, read the project for the new ids`;
 }
 
+/** The key of an item in the state, and how a message names it. */
+const keyOf = (r: RefArg) => `${r.$ref}#${r.index ?? 0}`;
+const label = (r: RefArg) => `${r.$ref}[${r.index ?? 0}]`;
+
+/** Whether VN refuses this step because its item has keyframes (the values would change over time). */
+function refusedOnKeyframed(s: Step, frames: { position: boolean }[]): boolean {
+  const given = (names: string[]) => names.some((k) => s.args[k] !== undefined);
+  return (
+    s.tool === "set_mask" ||
+    (s.tool === "set_clip_audio" && given(["volume", "muted"])) ||
+    (s.tool === "update_text" && given(TEXT_KEYFRAMED)) ||
+    (s.tool === "update_overlay" && given(["frame"])) ||
+    (s.tool === "update_audio" && given(AUDIO_KEYFRAMED)) ||
+    (s.tool === "set_clip_appearance" && given(KEYFRAMED_APPEARANCE)) ||
+    (s.tool === "set_crop" && frames.some((f) => f.position))
+  );
+}
+
 /**
- * Rules every generated sequence must satisfy: refs resolve, edits stay parametric, crops survive replacements,
- * credits and uploads are flagged, previews are small, and every stage stops at its checkpoint.
+ * The keyframes of an item after a set_keyframes call, as VN would hold them: a remove takes the nearest keyframe within
+ * the tolerance and every other within it of that one, a written frame changes the nearest within it or adds a keyframe.
+ * A time the rules cannot read stays until the item is cleared.
+ */
+function applyKeyframes(before: { at: number | null; position: boolean }[], args: Step["args"]) {
+  const known = before.map((f) => ({ ...f }));
+  const nearest = (t: number) => {
+    let best = -1;
+    for (const [i, k] of known.entries()) {
+      if (k.at === null || Math.abs(k.at - t) > KEYFRAME_SAME_TIME) continue;
+      if (best < 0 || Math.abs(k.at - t) < Math.abs((known[best]?.at ?? 0) - t)) best = i;
+    }
+    return best;
+  };
+  if (Array.isArray(args.remove)) {
+    for (const t of args.remove) {
+      if (typeof t !== "number") continue;
+      const anchor = known[nearest(t)]?.at;
+      if (anchor === null || anchor === undefined) continue;
+      for (let n = known.length - 1; n >= 0; n--) {
+        const k = known[n];
+        if (k && k.at !== null && Math.abs(k.at - anchor) <= KEYFRAME_SAME_TIME) known.splice(n, 1);
+      }
+    }
+  }
+  const written = Array.isArray(args.keyframes) ? args.keyframes : [];
+  for (const f of written) {
+    const fields = (typeof f === "object" && f !== null ? f : {}) as Record<string, unknown>;
+    const position = movesPicture(fields);
+    const at = typeof fields.atSec === "number" ? fields.atSec : null;
+    const same = at === null ? undefined : known[nearest(at)];
+    if (same) same.position = same.position || position;
+    else known.push({ at, position });
+  }
+  return known;
+}
+
+/** What a step did to the items, remembered for the steps after it (and for the next stage). */
+function recordStep(s: Step, target: RefArg | undefined, state: SequenceState): void {
+  const { origin, consumed, locked, keyframed, reversed } = state;
+  if (s.tool === "set_locked" && Array.isArray(s.args.itemIds)) {
+    for (const r of s.args.itemIds) {
+      if (!isRefArg(r)) continue;
+      if (s.args.locked === true) locked.add(keyOf(r));
+      else locked.delete(keyOf(r));
+    }
+  }
+  if ((s.tool === "split_item" || s.tool === "freeze_frame" || s.tool === "move_to_track") && target) {
+    consumed.set(keyOf(target), s.tool);
+  }
+  if (s.tool === "remove_items" && Array.isArray(s.args.itemIds)) {
+    for (const r of s.args.itemIds) if (isRefArg(r)) consumed.set(keyOf(r), "remove_items");
+  }
+  if (s.tool === "set_keyframes" && target) {
+    const key = keyOf(target);
+    if (s.args.replace === true) keyframed.delete(key);
+    const known = applyKeyframes(keyframed.get(key)?.frames ?? [], s.args);
+    if (known.length > 0) keyframed.set(key, { frames: known });
+    else keyframed.delete(key);
+  }
+  if (s.tool === "reverse_clip" && target) {
+    if (s.args.reversed === true) reversed.add(keyOf(target));
+    else reversed.delete(keyOf(target));
+  }
+  if (s.saveAs) origin.set(s.saveAs, s.tool);
+  if (s.tool === "move_to_track" && s.saveAs && target) {
+    // The clip is on the other track now and keeps its keyframes and its direction under the new id.
+    origin.set(s.saveAs, s.args.target === "overlay" ? "add_overlay" : "add_clips");
+    const from = keyOf(target);
+    const to = `${s.saveAs}#0`;
+    const frames = keyframed.get(from);
+    if (frames) keyframed.set(to, { frames: frames.frames.map((f) => ({ ...f })) });
+    if (reversed.has(from)) reversed.add(to);
+  }
+}
+
+/**
+ * Rules every generated sequence must satisfy: refs resolve and are not stale, locked or keyframed where VN refuses it,
+ * edits stay parametric, crops survive replacements, credits and uploads are flagged, previews are small, and every stage
+ * stops at its checkpoint. `state` carries what earlier stages did to the items; without it the sequence stands alone.
  */
 export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state?: SequenceState }): Violation[] {
   const out: Violation[] = [];
   const state = opts.state ?? newSequenceState();
   const { origin, consumed, locked, keyframed, reversed } = state;
   for (const k of opts.knownItems) if (!origin.has(k)) origin.set(k, "known");
-  const keyOf = (r: RefArg) => `${r.$ref}#${r.index ?? 0}`;
   let tts = 0;
 
   seq.steps.forEach((s, i) => {
     const v = (rule: string, message: string) => out.push({ rule, stepId: s.id, message });
     const later = seq.steps.slice(i + 1);
+    const refs = refsIn(s.args);
     const seen = new Set<string>();
-    for (const r of [...refsIn(s.args), ...s.targets]) {
+    for (const r of [...refs, ...s.targets]) {
       if (!origin.has(r.$ref) && !seen.has(r.$ref))
         v("seq.ref_undefined", `$ref ${r.$ref} is not defined before ${s.id}`);
       seen.add(r.$ref);
     }
-    for (const r of refsIn(s.args)) {
+    for (const r of refs) {
       const by = consumed.get(keyOf(r));
-      if (by) v("seq.stale_item", `${r.$ref}[${r.index ?? 0}] ${staleReason(by)}`);
+      if (by) v("seq.stale_item", `${label(r)} ${staleReason(by)}`);
     }
     if (s.tool !== "set_locked") {
-      for (const r of refsIn(s.args)) {
-        if (locked.has(keyOf(r))) {
-          v("seq.locked_item", `${r.$ref}[${r.index ?? 0}] was locked by an earlier step: unlock it before editing it`);
-        }
+      for (const r of refs) {
+        if (locked.has(keyOf(r)))
+          v("seq.locked_item", `${label(r)} was locked by an earlier step: unlock it before editing it`);
       }
     }
     const target = isRefArg(s.args.itemId) ? s.args.itemId : undefined;
     const targetOrigin = target ? origin.get(target.$ref) : undefined;
     const kf = target ? keyframed.get(keyOf(target)) : undefined;
-    if (target && kf) {
-      const refused =
-        s.tool === "set_mask" ||
-        (s.tool === "set_clip_audio" && (s.args.volume !== undefined || s.args.muted !== undefined)) ||
-        (s.tool === "update_text" && TEXT_KEYFRAMED.some((k) => s.args[k] !== undefined)) ||
-        (s.tool === "update_overlay" && s.args.frame !== undefined) ||
-        (s.tool === "update_audio" && AUDIO_KEYFRAMED.some((k) => s.args[k] !== undefined)) ||
-        (s.tool === "set_clip_appearance" && KEYFRAMED_APPEARANCE.some((k) => s.args[k] !== undefined)) ||
-        (kf.frames.some((f) => f.position) && s.tool === "set_crop");
-      if (refused) {
-        v(
-          "seq.keyframed_item",
-          `${target.$ref}[${target.index ?? 0}] has keyframes: ${s.tool} is refused (set the value first or clear the keyframes)`,
-        );
-      }
+    if (target && kf && refusedOnKeyframed(s, kf.frames)) {
+      v(
+        "seq.keyframed_item",
+        `${label(target)} has keyframes: ${s.tool} is refused (set the value first or clear the keyframes)`,
+      );
     }
     if (s.tool === "set_clip_extract_audio" && s.args.extracted === true && target && reversed.has(keyOf(target))) {
       v(
@@ -362,72 +451,7 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
     if (s.tool === "export_project" && seq.steps[i - 1]?.checkpoint !== "pre_export") {
       v("seq.checkpoint_missing", "the step before export_project must be the pre_export checkpoint");
     }
-    if (s.tool === "set_locked" && Array.isArray(s.args.itemIds)) {
-      for (const r of s.args.itemIds) {
-        if (!isRefArg(r)) continue;
-        if (s.args.locked === true) locked.add(keyOf(r));
-        else locked.delete(keyOf(r));
-      }
-    }
-    if ((s.tool === "split_item" || s.tool === "freeze_frame" || s.tool === "move_to_track") && target) {
-      consumed.set(keyOf(target), s.tool);
-    }
-    if (s.tool === "remove_items" && Array.isArray(s.args.itemIds)) {
-      for (const r of s.args.itemIds) if (isRefArg(r)) consumed.set(keyOf(r), "remove_items");
-    }
-    if (s.tool === "set_keyframes" && target) {
-      const key = keyOf(target);
-      if (s.args.replace === true) keyframed.delete(key);
-      // The keyframes the rules know of, as VN would hold them: a remove takes the nearest one within the tolerance and
-      // every other within it of that one, a written frame changes the nearest within it or adds a new keyframe.
-      const known = [...(keyframed.get(key)?.frames ?? [])];
-      const nearest = (t: number) => {
-        let best = -1;
-        for (const [i, k] of known.entries()) {
-          if (k.at === null || Math.abs(k.at - t) > KEYFRAME_SAME_TIME) continue;
-          if (best < 0 || Math.abs(k.at - t) < Math.abs((known[best]?.at ?? 0) - t)) best = i;
-        }
-        return best;
-      };
-      if (Array.isArray(s.args.remove)) {
-        for (const t of s.args.remove) {
-          if (typeof t !== "number") continue;
-          const at = nearest(t);
-          const anchor = known[at]?.at;
-          if (at < 0 || anchor === null || anchor === undefined) continue;
-          for (let i = known.length - 1; i >= 0; i--) {
-            const k = known[i];
-            if (k && k.at !== null && Math.abs(k.at - anchor) <= KEYFRAME_SAME_TIME) known.splice(i, 1);
-          }
-        }
-      }
-      const written = Array.isArray(s.args.keyframes) ? s.args.keyframes : [];
-      for (const f of written) {
-        const o = (typeof f === "object" && f !== null ? f : {}) as Record<string, unknown>;
-        const position = "x" in o || "y" in o || "scale" in o;
-        const t = typeof o.atSec === "number" ? o.atSec : null;
-        const at = t === null ? -1 : nearest(t);
-        const same = at >= 0 ? known[at] : undefined;
-        if (same) same.position = same.position || position;
-        else known.push({ at: t, position });
-      }
-      if (known.length > 0) keyframed.set(key, { frames: known });
-      else keyframed.delete(key);
-    }
-    if (s.tool === "reverse_clip" && target) {
-      if (s.args.reversed === true) reversed.add(keyOf(target));
-      else reversed.delete(keyOf(target));
-    }
-    if (s.saveAs) origin.set(s.saveAs, s.tool);
-    if (s.tool === "move_to_track" && s.saveAs && target) {
-      // The clip is on the other track now and keeps its keyframes and its direction under the new id.
-      origin.set(s.saveAs, s.args.target === "overlay" ? "add_overlay" : "add_clips");
-      const from = keyOf(target);
-      const to = `${s.saveAs}#0`;
-      const frames = keyframed.get(from);
-      if (frames) keyframed.set(to, { frames: frames.frames.map((f) => ({ ...f })) });
-      if (reversed.has(from)) reversed.add(to);
-    }
+    recordStep(s, target, state);
   });
 
   const end = STAGE_END_CHECKPOINT[seq.stage];

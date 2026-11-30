@@ -12,9 +12,10 @@ import {
   given,
   inRange,
   isHex,
+  MAX_SECONDS,
   needAtLeastOne,
+  oneItem,
   range,
-  requireIndex,
   requireItems,
 } from "./shared.js";
 
@@ -152,9 +153,7 @@ export const audioEditBlock: BlockSpec = {
   run(a, ctx) {
     needAtLeastOne(ctx, "audio_edit", a, AUDIO_EDIT_FIELDS);
     checkTrim(ctx, "audio_edit", a);
-    const ref = a.ref as string;
-    const index = (a.index as number | undefined) ?? 0;
-    requireIndex(ctx, ref, index);
+    const { ref, index } = oneItem(ctx, a);
     const fields = given(a, {
       volume: "volume",
       fade_in: "fadeInSec",
@@ -211,8 +210,8 @@ function stickerEntry(raw: unknown, at: string): Record<string, unknown> | null 
   }
   if (raw.id === null) return null;
   if (typeof raw.id !== "string" || raw.id === "") throw new UsageError(`${at}.id: must be text`);
-  if (!inRange(raw.at, 0, 360000)) throw new UsageError(`${at}.at: must be a number of at least 0`);
-  if (raw.duration !== undefined && !inRange(raw.duration, 0.05, 360000)) {
+  if (!inRange(raw.at, 0, MAX_SECONDS)) throw new UsageError(`${at}.at: must be a number of at least 0`);
+  if (raw.duration !== undefined && !inRange(raw.duration, 0.05, MAX_SECONDS)) {
     throw new UsageError(`${at}.duration: must be a number of at least 0.05`);
   }
   if (raw.opacity !== undefined && !inRange(raw.opacity, 0, 1)) {
@@ -271,9 +270,7 @@ export const trimClipBlock: BlockSpec = {
   run(a, ctx) {
     needAtLeastOne(ctx, "trim_clip", a, ["trim_start", "trim_end", "duration"]);
     checkTrim(ctx, "trim_clip", a);
-    const ref = a.ref as string;
-    const index = (a.index as number | undefined) ?? 0;
-    requireIndex(ctx, ref, index);
+    const { ref, index } = oneItem(ctx, a);
     eachItem(
       ctx,
       "trim_clip",

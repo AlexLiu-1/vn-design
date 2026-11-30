@@ -153,7 +153,7 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
       // Items the stage records are read again by the agent: their ids and indexes are new.
       const recorded = (recipe.stages[stage]?.record ?? [])
         .filter((p) => p.startsWith("items."))
-        .map((p) => p.slice(6));
+        .map((p) => p.slice("items.".length));
       forgetItems(state, recorded);
     } catch (e) {
       if (!(e instanceof UsageError)) throw e;

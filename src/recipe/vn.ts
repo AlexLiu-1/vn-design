@@ -88,3 +88,9 @@ export const VN_MASK_SHAPES = [
 export const VN_MOSAIC_STYLES = ["square", "triangle", "hexagon", "blur", "glass"];
 export const VN_MOSAIC_SHAPES = ["square", "circle", "ellipse", "triangle"];
 export const VN_MAGNIFIER_SHAPES = ["round", "square", "rounded-square", "style-1", "style-2"];
+/** The magnifier shapes that have no border (a border on them is refused). */
+export const VN_BORDERLESS_MAGNIFIERS = ["style-1", "style-2"];
+/** Ranges of the mosaic strength, the magnifier zoom and the magnifier border width. */
+export const VN_MOSAIC_STRENGTH = { min: 0, max: 100 };
+export const VN_MAGNIFIER_ZOOM = { min: 1, max: 5 };
+export const VN_MAGNIFIER_BORDER_WIDTH = { min: 0, max: 200 };

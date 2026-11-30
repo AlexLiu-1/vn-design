@@ -152,17 +152,11 @@ export function textLook(
   };
 }
 
-/** A saved item named in a recipe: `{ ref, index }`, index 0 when left out. */
-export interface ItemRef {
-  ref: string;
-  index: number;
-}
-
 /**
- * The entries of a list argument such as `items: [{ ref: "shots", index: 1 }]`, checked: no other keys, ids recorded in
- * the facts, between 1 and `max` entries.
+ * The entries of a list argument such as `items: [{ ref: "shots", index: 1 }]` as references to the saved items,
+ * checked: no other keys, ids recorded in the facts, between 1 and `max` entries.
  */
-export function itemRefs(ctx: BlockContext, block: string, value: unknown, max: number): ItemRef[] {
+export function itemRefs(ctx: BlockContext, block: string, value: unknown, max: number): ReturnType<typeof item>[] {
   const at = `${ctx.where} ${block}.items`;
   if (!Array.isArray(value) || value.length === 0) throw new UsageError(`${at}: needs at least one item`);
   if (value.length > max) throw new UsageError(`${at}: at most ${max} items`);
@@ -182,7 +176,7 @@ export function itemRefs(ctx: BlockContext, block: string, value: unknown, max: 
     const key = `${raw.ref}#${index}`;
     if (seen.has(key)) throw new UsageError(`${at}[${i}]: ${raw.ref}[${index}] is listed twice`);
     seen.add(key);
-    return { ref: raw.ref, index };
+    return item(raw.ref, index);
   });
 }
 
@@ -300,4 +294,20 @@ export function cropOf(
   const c = value as { x: number; y: number; width: number; height: number };
   if (c.x + c.width > 1 + 1e-9 || c.y + c.height > 1 + 1e-9) throw new UsageError(`${at}: must lie inside the picture`);
   return { x: c.x, y: c.y, width: c.width, height: c.height };
+}
+
+/** The longest length or latest time VN takes (seconds). */
+export const MAX_SECONDS = 360000;
+
+/** The one saved item a block names with `ref` and `index` (0 when left out); its id must be in the facts. */
+export function oneItem(ctx: BlockContext, a: Args): { ref: string; index: number } {
+  const ref = a.ref as string;
+  const index = (a.index as number | undefined) ?? 0;
+  requireIndex(ctx, ref, index);
+  return { ref, index };
+}
+
+/** v must be one of the listed texts; `at` names the argument in the message. */
+export function oneOf(v: unknown, list: readonly string[], at: string): void {
+  if (typeof v !== "string" || !list.includes(v)) throw new UsageError(`${at}: must be one of ${list.join(", ")}`);
 }
