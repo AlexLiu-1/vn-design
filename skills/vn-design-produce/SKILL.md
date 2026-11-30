@@ -156,7 +156,11 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   (it would charge again). Voice ids come from `search_resources` kind `tts_voice`
   (VN online and signed in). A project has one voice-over (`tts_exists`);
   `set_text_voice` cannot voice a plain imported caption on Windows.
-- `set_keyframes`: a clip with keyframes refuses `set_clip_appearance`,
+- `set_clip_appearance`: `blendMode` and `chromaKey` are for overlays only (a
+  main-track clip is `unsupported_clip`); `color` is for colour blocks only;
+  `applyToAll` goes with `border` / `blendMode` only.
+- `set_keyframes`: a clip with keyframes refuses most of `set_clip_appearance`
+  (opacity, rotation, border, blur, adjust, filter),
   `set_clip_audio`, `set_mask`, `set_crop` and `move_to_track` (`keyframed`), so
   set those first. Keyframes inside a clip are on the timeline's seconds.
 - `freeze_frame` splits the clip like `split_item` (its id is gone; read the project

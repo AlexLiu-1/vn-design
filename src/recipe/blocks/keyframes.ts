@@ -111,7 +111,7 @@ export const keyframesBlock: BlockSpec = {
     const index = (a.index as number | undefined) ?? 0;
     requireIndex(ctx, ref, index);
     ctx.notes.push(
-      "keyframes: a clip with keyframes refuses set_clip_appearance, set_clip_audio, set_mask, set_crop and move_to_track; run those first.",
+      "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur, adjust, filter), set_clip_audio, set_mask, set_crop and move_to_track; run those first.",
     );
     // The times are seconds of the timeline: if the user moved clips before this one they no longer fit, so the stage is rebuilt.
     const item = { $ref: ref, index };

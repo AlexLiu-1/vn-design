@@ -112,6 +112,18 @@ describe("checkSequence", () => {
     expect(rules(s)).toEqual(["seq.main_clip_animation"]);
   });
 
+  it("seq.overlay_only_look", () => {
+    const item = (ref: string) => ({ projectId: project, itemId: { $ref: ref, index: 0 } });
+    const bad = valid();
+    bad.steps.splice(3, 0, step("set_clip_appearance", { ...item("background"), blendMode: "screen" }));
+    bad.steps.splice(4, 0, step("set_clip_appearance", { ...item("background"), chromaKey: { color: "#00FF00" } }));
+    expect(rules(bad)).toEqual(["seq.overlay_only_look", "seq.overlay_only_look"]);
+    const good = valid();
+    good.steps.splice(3, 0, step("set_clip_appearance", { ...item("grid"), blendMode: "screen" }));
+    good.steps.splice(4, 0, step("set_clip_appearance", { ...item("background"), opacity: 0.5 }));
+    expect(rules(good)).toEqual([]);
+  });
+
   it("seq.tts_twice", () => {
     const s = valid();
     const tts = () => step("generate_tts", { projectId: project }, { quote: true, upload: true });

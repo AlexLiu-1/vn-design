@@ -212,6 +212,13 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Vi
     if (BURN_TOOLS.has(s.tool)) v("seq.burn_tool", `${s.tool} burns content into media; keep it as project parameters`);
     else if (!SUPPORTED_TOOLS.has(s.tool)) v("seq.unknown_tool", `${s.tool} is not a VN tool vn-design supports`);
 
+    if (
+      s.tool === "set_clip_appearance" &&
+      targetOrigin === "add_clips" &&
+      (s.args.blendMode !== undefined || s.args.chromaKey !== undefined)
+    ) {
+      v("seq.overlay_only_look", "blendMode and chromaKey are for overlays: a main-track clip refuses them");
+    }
     if (s.tool === "set_crop" && targetOrigin === "add_overlay") {
       v("seq.overlay_set_crop", "crop overlays with update_overlay frame and crop, not set_crop");
     }

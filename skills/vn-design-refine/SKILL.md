@@ -57,7 +57,8 @@ visual change.
 | a clip or item copied | `duplicate_items` |
 | something deleted | `remove_items` (only what they asked for; it cannot be undone from here once they edit on) |
 | a title or caption reworded or restyled | `update_text` |
-| a clip's opacity, rotation, flip, border, filter or colour adjustment | `set_clip_appearance` |
+| a clip's opacity, rotation, flip, border, filter, colour adjustment (sliders and HSL) or blur | `set_clip_appearance` (a clip with keyframes refuses most of it: `keyframed`) |
+| an overlay's blend mode or chroma key, or a colour block's colour | `set_clip_appearance` (`blendMode` and `chromaKey` are for overlays only; `color` for colour blocks only) |
 | a clip cut to a shape | `set_mask` (the `custom` outline needs VN Pro: check `get_workspace` first) |
 | a different cover | `set_cover` |
 | something hidden or enlarged | `add_mosaic`, `add_magnifier` |

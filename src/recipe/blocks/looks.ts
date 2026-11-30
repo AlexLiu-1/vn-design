@@ -2,12 +2,50 @@ import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import type { ArgSpec, BlockSpec } from "../types.js";
-import { VN_MAGNIFIER_SHAPES, VN_MASK_SHAPES, VN_MOSAIC_SHAPES, VN_MOSAIC_STYLES } from "../vn.js";
-import { checkFrame, everyClip, exactlyOne, given, group, inRange } from "./shared.js";
+import { VN_COLORS, VN_MAGNIFIER_SHAPES, VN_MASK_SHAPES, VN_MOSAIC_SHAPES, VN_MOSAIC_STYLES } from "../vn.js";
+import { checkFrame, eachItem, everyClip, exactlyOne, given, group, inRange, range, requireItems } from "./shared.js";
 
 const SLIDER = { type: "number", min: -100, max: 100 } as const satisfies ArgSpec;
-/** The Adjust panel sliders a recipe may set, with the name VN uses. */
-const ADJUST_SLIDERS = ["brightness", "contrast", "saturation", "exposure", "temperature", "vignette"] as const;
+const PERCENT = { type: "number", min: 0, max: 100 } as const satisfies ArgSpec;
+/** The Adjust panel sliders a recipe may set: the argument name and the name VN uses. */
+const ADJUST_SLIDERS: Record<string, string> = {
+  brightness: "brightness",
+  contrast: "contrast",
+  saturation: "saturation",
+  exposure: "exposure",
+  temperature: "temperature",
+  vignette: "vignette",
+  hue: "hue",
+  vibrance: "vibrance",
+  highlight: "highlight",
+  shadow: "shadow",
+  sharpness: "sharpness",
+  noise_reduction: "noiseReduction",
+};
+/** The hues of the HSL panel, and the three values each has. */
+const HSL_HUES = ["red", "orange", "yellow", "green", "cyan", "blue", "violet", "crimson"];
+const HSL_VALUES = ["hue", "saturation", "lightness"];
+const BLUR_TYPES = ["none", "gaussian", "horizontal", "vertical", "radial"];
+/** Blend modes of an overlay (none is normal). */
+const BLEND_MODES = [
+  "none",
+  "darken",
+  "multiply",
+  "color-burn",
+  "lighten",
+  "screen",
+  "color-dodge",
+  "overlay",
+  "soft-light",
+  "hard-light",
+  "difference",
+  "exclusion",
+  "hue",
+  "saturation",
+  "color",
+  "luminosity",
+];
+const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 const LOOK_FIELDS = [
   "opacity",
   "rotation",
@@ -16,10 +54,42 @@ const LOOK_FIELDS = [
   "border_color",
   "border_width",
   "filter_id",
-  ...ADJUST_SLIDERS,
+  "blur_type",
+  "blend_mode",
+  "chroma_color",
+  "color",
+  "hsl",
+  ...Object.keys(ADJUST_SLIDERS),
 ];
 
-/** How each clip looks: opacity, rotation, flips, border, a filter and the Adjust sliders. */
+/** The HSL values to change per hue, as VN takes them, checked. */
+function hslOf(value: unknown, where: string): Record<string, Record<string, number>> {
+  const at = `${where} clip_look.hsl`;
+  if (!isObject(value) || Object.keys(value).length === 0) throw new UsageError(`${at}: give at least one hue`);
+  const out: Record<string, Record<string, number>> = {};
+  for (const [hue, raw] of Object.entries(value)) {
+    if (!HSL_HUES.includes(hue)) throw new UsageError(`${at}.${hue}: unknown hue (${HSL_HUES.join(", ")})`);
+    if (!isObject(raw)) throw new UsageError(`${at}.${hue}: must be an object`);
+    for (const k of Object.keys(raw)) {
+      if (!HSL_VALUES.includes(k)) throw new UsageError(`${at}.${hue}.${k}: unknown field`);
+    }
+    if (Object.keys(raw).length === 0) {
+      throw new UsageError(`${at}.${hue}: give at least one of ${HSL_VALUES.join(", ")}`);
+    }
+    out[hue] = {};
+    for (const k of HSL_VALUES) {
+      if (raw[k] === undefined) continue;
+      if (!inRange(raw[k], -100, 100)) throw new UsageError(`${at}.${hue}.${k}: must be a number from -100 to 100`);
+      out[hue][k] = raw[k] as number;
+    }
+  }
+  return out;
+}
+
+/**
+ * How each clip looks: opacity, rotation, flips, border, a filter, the Adjust sliders and HSL, a blur, and for overlays
+ * a blend mode and a chroma key. A colour block can change its colour.
+ */
 export const clipLookBlock: BlockSpec = {
   name: "clip_look",
   kind: "output",
@@ -40,27 +110,97 @@ export const clipLookBlock: BlockSpec = {
     exposure: SLIDER,
     temperature: SLIDER,
     vignette: SLIDER,
+    hue: SLIDER,
+    vibrance: SLIDER,
+    highlight: PERCENT,
+    shadow: PERCENT,
+    sharpness: PERCENT,
+    noise_reduction: PERCENT,
+    hsl: { type: "object" },
+    blur_type: { type: "string", enum: BLUR_TYPES },
+    blur_strength: PERCENT,
+    blur_x: { type: "number", min: 0, max: 1 },
+    blur_y: { type: "number", min: 0, max: 1 },
+    // Overlays only.
+    blend_mode: { type: "string", enum: BLEND_MODES },
+    chroma_color: { type: "string" },
+    chroma_intensity: PERCENT,
+    chroma_spill: PERCENT,
+    // Gives this call's border and blend mode to every other clip of the same kind.
+    apply_to_all: { type: "boolean" },
+    // A colour block only: its new colour.
+    color: { type: "string" },
   },
   run(a, ctx) {
+    const at = `${ctx.where} clip_look`;
     if (a.filter_intensity !== undefined && a.filter_id === undefined) {
-      throw new UsageError(`${ctx.where} clip_look.filter_intensity: needs filter_id`);
+      throw new UsageError(`${at}.filter_intensity: needs filter_id`);
+    }
+    for (const k of ["blur_strength", "blur_x", "blur_y"]) {
+      if (a[k] !== undefined && a.blur_type === undefined) throw new UsageError(`${at}.${k}: needs blur_type`);
+      if (a[k] !== undefined && a.blur_type === "none")
+        throw new UsageError(`${at}.${k}: not used with blur_type none`);
+    }
+    for (const k of ["blur_x", "blur_y"]) {
+      if (a[k] !== undefined && a.blur_type !== "radial") throw new UsageError(`${at}.${k}: only for blur_type radial`);
+    }
+    for (const k of ["chroma_intensity", "chroma_spill"]) {
+      if (a[k] !== undefined && a.chroma_color === undefined) throw new UsageError(`${at}.${k}: needs chroma_color`);
+    }
+    if (a.chroma_color !== undefined && a.chroma_color !== "none" && !HEX_COLOR.test(a.chroma_color as string)) {
+      throw new UsageError(`${at}.chroma_color: must be #RRGGBB or none`);
+    }
+    if (a.color !== undefined) {
+      const name = a.color as string;
+      if (!HEX_COLOR.test(name) && !(name !== "clear" && VN_COLORS.includes(name))) {
+        throw new UsageError(
+          `${at}.color: must be a VN colour name (${VN_COLORS.filter((c) => c !== "clear").join(", ")}) or #RRGGBB`,
+        );
+      }
+    }
+    if (a.apply_to_all === true) {
+      if (a.color !== undefined) throw new UsageError(`${at}.color: not with apply_to_all`);
+      if (a.border_color === undefined && a.border_width === undefined && a.blend_mode === undefined) {
+        throw new UsageError(`${at}.apply_to_all: goes with border_color, border_width or blend_mode`);
+      }
     }
     // A null filter id means the filter preset is not chosen yet: the rest still applies.
     if (!LOOK_FIELDS.some((k) => a[k] !== undefined && a[k] !== null)) {
-      throw new UsageError(`${ctx.where} clip_look: give at least one change`);
+      throw new UsageError(`${at}: give at least one change`);
     }
+    const hsl = a.hsl === undefined ? undefined : hslOf(a.hsl, ctx.where);
     const filter = a.filter_id ? { id: a.filter_id, ...given(a, { filter_intensity: "intensity" }) } : {};
-    everyClip(ctx, "set_clip_appearance", a, {
+    const chroma = given(a, { chroma_color: "color", chroma_intensity: "intensity", chroma_spill: "spill" });
+    const fields: Record<string, unknown> = {
       ...given(a, {
         opacity: "opacity",
         rotation: "rotation",
         flip_horizontal: "flipHorizontal",
         flip_vertical: "flipVertical",
+        blend_mode: "blendMode",
+        color: "color",
       }),
+      ...(a.apply_to_all === true ? { applyToAll: true } : {}),
       ...group("border", given(a, { border_color: "color", border_width: "width" })),
       ...group("filter", filter),
-      ...group("adjust", given(a, Object.fromEntries(ADJUST_SLIDERS.map((k) => [k, k])))),
-    });
+      ...group("adjust", {
+        ...given(a, Object.fromEntries(Object.entries(ADJUST_SLIDERS).map(([k, v]) => [k, v]))),
+        ...(hsl ? { hsl } : {}),
+      }),
+      ...group("blur", given(a, { blur_type: "type", blur_strength: "strength", blur_x: "x", blur_y: "y" })),
+      ...group("chromaKey", chroma),
+    };
+    // apply_to_all gives the border and blend mode to every clip of the kind from one call: send it on the first clip
+    // only, and give the others what is left.
+    requireItems(ctx, a.ref as string, a.count as number);
+    for (const k of range(a.count as number)) {
+      if (k === 0 || a.apply_to_all !== true) {
+        eachItem(ctx, "set_clip_appearance", a.ref as string, [k], fields);
+        continue;
+      }
+      const { applyToAll: _all, border: _border, blendMode: _blend, ...rest } = fields;
+      if (Object.keys(rest).length > 0) eachItem(ctx, "set_clip_appearance", a.ref as string, [k], rest);
+    }
   },
 };
 
