@@ -110,6 +110,12 @@ example after a verification run. `spec_version` is the version of this spec.
 An input's `type` is `text`, or a file type: `image`, `video`, `audio` or `subtitles`
 (an `.srt` file). File inputs are checked for existence by `plan`.
 
+A pack without a `build` recipe (its own engine draws the video) is **script-driven**:
+`plan` then plans no VN calls, lists the credit and upload steps its `vn` block declares,
+and accepts `null` in `inputs.json` for an input the user does not use in this run (for
+example their own voice-over instead of the pack's TTS voice). A pack with a recipe needs
+every input it declares.
+
 ### 4.1 The `vn` block
 
 - `min_version`: the oldest VN version the pack is meant for. Required.
@@ -299,7 +305,8 @@ A style pack **describes**; it never **directs**.
   are reviewed; packs you or your team make are your own responsibility;
   downloaded packs should pass `vn-design pack check --public` before use.
 - `vn-design plan` lists, before anything starts, the VN tools a production will
-  use and whether it uploads media or spends credits.
+  use and whether it uploads media or spends credits. For a script-driven pack it
+  cannot know the tools: it shows what the manifest declares and says so.
 
 These measures reduce, but cannot remove, the risk of a pack written to mislead
 an agent.

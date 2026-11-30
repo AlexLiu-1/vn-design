@@ -10,6 +10,13 @@ the SKILL.md one folder up says how to run them.
    downloaded, first run `vn-design pack check <pack> --public` and report problems.
 3. Write `inputs.json` in the work folder: one key per input id in the brief
    (media as paths, text as text). Relative paths are read from the work folder.
+   A pack whose brief says **script-driven** has no build recipe: its own engine draws the
+   video and vn-design builds none of its VN calls (skip the stage commands below and follow
+   the pack's own flow). Write `null` in `inputs.json` for an input you do not use in this
+   run, for example the user's own voice-over instead of the pack's TTS voice. Its `plan`
+   only shows what the pack declares (credits, uploads): `ok: true` there means only that the
+   inputs are fine, `permissions.credits` and `uploads` are true when the pack declares any,
+   and `permissions.complete` is false. Show the declared steps and get the go-ahead as usual.
 4. Run `vn-design plan <pack> --inputs inputs.json`. Fix every `inputProblems`
    entry with the user. For each `agentChecks` entry, call `inspect_media` and
    check it; a photo whose `rotation` is not 0 cannot be cropped by VN, so ask the

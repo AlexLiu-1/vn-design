@@ -62,6 +62,8 @@ export interface LoadedPack {
   rules: ChecklistItem[];
   presets: Record<string, Preset>;
   build: BuildRecipe | null;
+  /** The manifest has a build block but it has the wrong shape (a pack without any build block is script-driven). */
+  buildInvalid?: boolean;
   warnings: string[];
 }
 
@@ -103,6 +105,7 @@ export async function loadPack(dir: string): Promise<LoadedPack> {
     rules: list((await data("rules.json", true))?.items).map((r) => ({ id: String(r.id), text: String(r.text) })),
     presets: (isObject(presetsFile?.presets) ? presetsFile.presets : {}) as Record<string, Preset>,
     build: build as unknown as BuildRecipe | null,
+    buildInvalid: b !== undefined && build === null,
     warnings,
   };
 }

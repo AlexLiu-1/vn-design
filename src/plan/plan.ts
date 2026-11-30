@@ -45,6 +45,12 @@ export interface Plan {
   inputProblems: string[];
   agentChecks: string[];
   warnings: string[];
+  /** The pack has no build recipe: its own engine decides the VN calls, so vn-design plans none of them. */
+  scriptDriven: boolean;
+  /** For a script-driven pack: the credit and upload steps its manifest declares (vn-design plans none). */
+  declared: { credits: string[]; uploads: string[] };
+  /** Inputs the user does not use in this run (null in inputs.json), only for a script-driven pack. */
+  unusedInputs: string[];
   /** What this pack will make the agent do in VN; shown to the user before starting (design 5.6). */
   permissions: { tools: string[]; uploads: boolean; credits: boolean; plugins: string[]; complete: boolean };
 }
@@ -134,14 +140,19 @@ async function checkInput(
 }
 
 /** Everything the user should know before a production starts: steps, stops, costs, uploads and input problems. */
-export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs }): Promise<Plan> {
+export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs; unused?: string[] }): Promise<Plan> {
   const { pack, inputs } = opts;
+  const scriptDriven = !pack.build && !pack.buildInvalid;
+  // An input the user brings their own material for (null in inputs.json). Only a pack whose own engine builds the
+  // video can do without one: a recipe needs every input it declares.
+  const unusedInputs = scriptDriven ? (opts.unused ?? []).filter((id) => pack.inputs.some((i) => i.id === id)) : [];
   const inputProblems: string[] = [];
   const agentChecks: string[] = [];
   // The dry run below uses placeholders for inputs that already have a problem, so it is reported once.
   const usable: Inputs = { ...inputs };
   const crops = cropsPhotos(pack);
   for (const input of pack.inputs) {
+    if (unusedInputs.includes(input.id)) continue;
     const r = await checkInput(input, inputs[input.id], crops);
     inputProblems.push(...r.problems);
     agentChecks.push(...r.checks);
@@ -150,6 +161,13 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
 
   // A list input without files makes the dry run use placeholders, so the step counts are only an estimate.
   const warnings = [CAPABILITY_WARNING];
+  for (const id of opts.unused ?? []) {
+    if (!pack.inputs.some((i) => i.id === id)) warnings.push(`${id}: not an input of this pack`);
+    else if (!scriptDriven) {
+      warnings.push(`${id}: null is only for a pack that its own engine builds; it is treated as not given`);
+    }
+  }
+  if (pack.buildInvalid) inputProblems.push(`pack ${pack.name} has an invalid build block (run pack check)`);
   for (const input of pack.inputs) {
     if (isListInput(input) && !input.optional && usable[input.id] === undefined && inputs[input.id] === undefined) {
       const noun = isMediaInput(input) ? "files" : "values";
@@ -163,8 +181,9 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
   // Steps that use a VN Pro feature: a free account is refused (pro_required).
   const proUses = new Set<string>();
   let readsBeats = false;
-  if (!pack.build) inputProblems.push(`pack ${pack.name} has no build block`);
-  else {
+  const vn = isObject(pack.vn) ? pack.vn : {};
+  const declared = { credits: declaredSteps(vn.credit_steps), uploads: declaredSteps(vn.uploads_user_media) };
+  if (!scriptDriven) {
     let facts = placeholderFacts();
     for (const stage of PRODUCTION_STAGES) {
       try {
@@ -208,20 +227,25 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
     ok: inputProblems.length === 0,
     pack: pack.name,
     flow: pack.build?.name ?? null,
+    scriptDriven,
+    declared: scriptDriven ? declared : { credits: [], uploads: [] },
+    unusedInputs,
     stages,
     totalSteps: { min, max: min + (readsBeats ? CONDITIONAL_BEAT_STEPS : 0) },
     readCalls: readCalls(pack, inputs, stages.length, checkpoints.length),
     checkpoints,
     quoteSteps,
     uploadSteps,
-    projectsToCreate: 1,
+    // A script-driven pack plans nothing: the pack's own flow creates its project.
+    projectsToCreate: scriptDriven ? 0 : 1,
     inputProblems,
     agentChecks,
     warnings,
     permissions: {
       tools: [...new Set(stages.flatMap((s) => Object.keys(s.tools)))].sort(),
-      uploads: uploadSteps.length > 0,
-      credits: quoteSteps.length > 0,
+      // A script-driven pack plans none, so what it declares counts: an agent that reads only this is not told it is free.
+      uploads: scriptDriven ? declared.uploads.length > 0 : uploadSteps.length > 0,
+      credits: scriptDriven ? declared.credits.length > 0 : quoteSteps.length > 0,
       plugins: [],
       // false when a stage could not be planned: its tools are missing from the list.
       complete: stages.length === PRODUCTION_STAGES.length,
@@ -240,8 +264,32 @@ function readCalls(pack: LoadedPack, inputs: Inputs, stages: number, stops: numb
   return stages === 0 ? 0 : files + stops + 2;
 }
 
+/** The steps a manifest declares (credit_steps, uploads_user_media), as text. */
+function declaredSteps(v: unknown): string[] {
+  return Array.isArray(v) ? v.map((x) => (isObject(x) ? JSON.stringify(x) : String(x))) : [];
+}
+
+/** Text rendering of a plan for a pack whose own engine builds the video. */
+function scriptDrivenText(p: Plan): string {
+  const lines = [
+    `pack ${p.pack} (script-driven): vn-design does not plan its VN calls; follow the pack's own flow and engine`,
+    p.declared.credits.length
+      ? `credits declared by the pack (vn-design does not plan them; quote before any, skip the ones for an input not used): ${p.declared.credits.join("; ")}`
+      : "credits: none declared by the pack",
+    p.declared.uploads.length
+      ? `uploads declared by the pack (approving this plan approves these; credit steps are still priced one by one; skip the ones for an input not used): ${p.declared.uploads.join("; ")}`
+      : "uploads: none declared by the pack",
+  ];
+  if (p.unusedInputs.length) lines.push(`inputs not used in this run: ${p.unusedInputs.join(", ")}`);
+  if (p.agentChecks.length) lines.push("check before starting:", ...p.agentChecks.map((c) => `- ${c}`));
+  if (p.inputProblems.length) lines.push("input problems:", ...p.inputProblems.map((c) => `- ${c}`));
+  lines.push(...p.warnings.map((w) => `warning: ${w}`));
+  return lines.join("\n");
+}
+
 /** Text rendering of a plan for people. */
 export function planText(p: Plan): string {
+  if (p.scriptDriven) return scriptDrivenText(p);
   const lines = [
     `pack ${p.pack} (${p.flow ?? "no flow"}): ${p.totalSteps.min}-${p.totalSteps.max} VN calls, ${p.projectsToCreate} new project`,
     `about ${p.readCalls} more calls to read and check (inspect_media on each file, get_project_changes after each stop, get_workspace, the export check)`,

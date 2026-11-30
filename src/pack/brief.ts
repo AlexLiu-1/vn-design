@@ -79,6 +79,13 @@ export function packBrief(pack: LoadedPack): string {
   if (pack.build) {
     out.push("", "## Build", `- name: ${pack.build.name}`);
     for (const [k, v] of Object.entries(pack.build.params)) out.push(`- ${k}: ${String(v)}`);
+  } else {
+    out.push(
+      "",
+      "## Build",
+      "- script-driven: no build recipe, so vn-design does not build or plan this pack's VN calls; follow the pack's own flow and engine.",
+      "- In inputs.json write null for an input you do not use in this run (for example the user's own voice-over instead of the pack's voice); `plan` then does not ask for it.",
+    );
   }
   return `${out.map(cap).join("\n")}\n`;
 }

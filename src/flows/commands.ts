@@ -28,6 +28,11 @@ async function loadJson(file: string, label: string): Promise<unknown> {
 
 /** Read inputs.json; media inputs given as relative paths are resolved against the file's folder (VN needs absolute paths). */
 export async function readInputs(file: string, pack: LoadedPack): Promise<Inputs> {
+  return (await readInputsFile(file, pack)).inputs;
+}
+
+/** The inputs of inputs.json, and the ids written as null: inputs the user does not use in this run (own material instead). */
+export async function readInputsFile(file: string, pack: LoadedPack): Promise<{ inputs: Inputs; unused: string[] }> {
   const raw = await loadJson(file, "inputs");
   if (!isObject(raw)) throw new UsageError(`inputs file must contain a JSON object: ${file}`);
   const media = new Set(pack.inputs.filter(isMediaInput).map((i) => i.id));
@@ -37,7 +42,10 @@ export async function readInputs(file: string, pack: LoadedPack): Promise<Inputs
     if (typeof v === "string") out[k] = resolve(k, v);
     else if (Array.isArray(v) && v.every((x) => typeof x === "string")) out[k] = v.map((x) => resolve(k, x));
   }
-  return out;
+  const unused = Object.entries(raw)
+    .filter(([, v]) => v === null)
+    .map(([k]) => k);
+  return { inputs: out, unused };
 }
 
 export async function readFacts(file: string | undefined): Promise<Facts> {
