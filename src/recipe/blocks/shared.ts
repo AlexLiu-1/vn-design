@@ -132,10 +132,8 @@ export function textLook(
   block: string,
   opts: { existingText?: boolean } = {},
 ): Record<string, unknown> {
-  if (a.color && !isHex(a.color, true)) throw new UsageError(`${where} ${block}.color: must be #RRGGBB or #RRGGBBAA`);
-  if (a.stroke_color && a.stroke_color !== "none" && !isHex(a.stroke_color, true)) {
-    throw new UsageError(`${where} ${block}.stroke_color: must be #RRGGBB, #RRGGBBAA or none`);
-  }
+  if (a.color) colorOf(a.color, `${where} ${block}.color`, { alpha: true });
+  if (a.stroke_color) colorOf(a.stroke_color, `${where} ${block}.stroke_color`, { alpha: true, none: true });
   // A text that already has a stroke may get a new width alone; a new text needs the colour too.
   if (a.stroke_width !== undefined && (!a.stroke_color || a.stroke_color === "none") && !opts.existingText) {
     throw new UsageError(`${where} ${block}.stroke_width: needs stroke_color`);
@@ -266,7 +264,7 @@ const HEX6 = /^#[0-9A-Fa-f]{6}$/;
 const HEX8 = /^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/;
 
 /** Whether v is a colour as VN takes it: #RRGGBB, or with `alpha` also #RRGGBBAA. */
-export const isHex = (v: unknown, alpha = false): v is string => typeof v === "string" && (alpha ? HEX8 : HEX6).test(v);
+const isHex = (v: unknown, alpha = false): v is string => typeof v === "string" && (alpha ? HEX8 : HEX6).test(v);
 
 const CROP_FIELDS = ["x", "y", "width", "height"];
 
@@ -310,4 +308,28 @@ export function oneItem(ctx: BlockContext, a: Args): { ref: string; index: numbe
 /** v must be one of the listed texts; `at` names the argument in the message. */
 export function oneOf(v: unknown, list: readonly string[], at: string): void {
   if (typeof v !== "string" || !list.includes(v)) throw new UsageError(`${at}: must be one of ${list.join(", ")}`);
+}
+
+/**
+ * v must be a colour: #RRGGBB, and as asked #RRGGBBAA (`alpha`), the word none (`none`) or one of VN's colour `names`.
+ * The message lists what is taken; `at` names the argument.
+ */
+export function colorOf(
+  v: unknown,
+  at: string,
+  opts: { alpha?: boolean; none?: boolean; names?: readonly string[] } = {},
+): void {
+  const ok =
+    isHex(v, opts.alpha) ||
+    (opts.none === true && v === "none") ||
+    (typeof v === "string" && (opts.names?.includes(v) ?? false));
+  if (ok) return;
+  const parts = [
+    ...(opts.names ? [`a VN colour name (${opts.names.join(", ")})`] : []),
+    "#RRGGBB",
+    ...(opts.alpha ? ["#RRGGBBAA"] : []),
+    ...(opts.none ? ["none"] : []),
+  ];
+  const last = parts.pop();
+  throw new UsageError(`${at}: must be ${parts.length > 0 ? `${parts.join(", ")} or ${last}` : last}`);
 }

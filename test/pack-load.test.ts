@@ -60,7 +60,8 @@ const buildCases: BuildCase[] = [
     params: { min_gap_sec: 0.05 },
   },
   {
-    message: "build.stages.setup[1] color_clip.color: must be a VN color name or #RRGGBB",
+    message:
+      "build.stages.setup[1] color_clip.color: must be a VN colour name (clear, white, black, green, red, navy, sky-blue, purple, yellow, sage-green) or #RRGGBB",
     params: { background: "pink" },
   },
   {

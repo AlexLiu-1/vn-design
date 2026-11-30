@@ -6,12 +6,12 @@ import { VN_BACKGROUND_TYPES, VN_SPEED_CURVES, VN_ZOOMS } from "../vn.js";
 import {
   checkFrame,
   checkTrim,
+  colorOf,
   eachItem,
   everyClip,
   exactlyOne,
   given,
   inRange,
-  isHex,
   MAX_SECONDS,
   needAtLeastOne,
   oneItem,
@@ -118,9 +118,7 @@ export const backgroundBlock: BlockSpec = {
     }
     if (type === "color") {
       if (a.color === undefined) throw new UsageError(`${ctx.where} background.color: needed for type color`);
-      if (!isHex(a.color, true)) {
-        throw new UsageError(`${ctx.where} background.color: must be #RRGGBB or #RRGGBBAA`);
-      }
+      colorOf(a.color, `${ctx.where} background.color`, { alpha: true });
       ctx.steps.add("set_background", { projectId: PROJECT, type, color: a.color });
     } else if (type === "gradient") {
       if (a.gradient_preset === undefined) {

@@ -11,7 +11,7 @@ import {
   VN_MOSAIC_STRENGTH,
   VN_MOSAIC_STYLES,
 } from "../vn.js";
-import { checkFrame, given, group, inRange, isHex, oneOf } from "./shared.js";
+import { checkFrame, colorOf, given, group, inRange, oneOf } from "./shared.js";
 
 // Patches over the picture: VN's mosaic and magnifier. The blocks add them (add_mosaic, add_magnifier); overlay_edit
 // changes their look later (update_overlay), with the same ranges and rules, checked by mosaicOf and magnifierOf.
@@ -61,9 +61,7 @@ export function magnifierOf(value: unknown, at: string): Record<string, unknown>
         `${at}.border.width: must be a number from ${VN_MAGNIFIER_BORDER_WIDTH.min} to ${VN_MAGNIFIER_BORDER_WIDTH.max}`,
       );
     }
-    if (border.color !== undefined && !isHex(border.color)) {
-      throw new UsageError(`${at}.border.color: must be #RRGGBB`);
-    }
+    if (border.color !== undefined) colorOf(border.color, `${at}.border.color`);
     if (VN_BORDERLESS_MAGNIFIERS.includes(value.shape as string)) {
       throw new UsageError(`${at}.border: not for style-1 and style-2`);
     }
@@ -126,9 +124,7 @@ export const magnifierBlock: BlockSpec = {
   },
   run(a, ctx) {
     const at = `${ctx.where} magnifier`;
-    if (a.border_color !== undefined && !isHex(a.border_color)) {
-      throw new UsageError(`${at}.border_color: must be #RRGGBB`);
-    }
+    if (a.border_color !== undefined) colorOf(a.border_color, `${at}.border_color`);
     if (
       VN_BORDERLESS_MAGNIFIERS.includes(a.shape as string) &&
       (a.border_width !== undefined || a.border_color !== undefined)

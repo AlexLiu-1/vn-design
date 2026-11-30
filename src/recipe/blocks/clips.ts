@@ -3,7 +3,7 @@ import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import type { BlockSpec } from "../types.js";
 import { VN_CANVAS_RATIOS } from "../vn.js";
-import { cropOf, everyClip, given, inRange, isHex, itemRefs, needAtLeastOne, oneItem, oneOf } from "./shared.js";
+import { colorOf, cropOf, everyClip, given, inRange, itemRefs, needAtLeastOne, oneItem, oneOf } from "./shared.js";
 
 /** set_locked takes at most this many items per call. */
 const MAX_LOCKED = 100;
@@ -184,9 +184,7 @@ function strokeOf(value: unknown, where: string): Record<string, unknown> {
     if (!STROKE_FIELDS.includes(k)) throw new UsageError(`${at}.${k}: unknown field`);
   }
   oneOf(value.style, STROKE_STYLES, `${at}.style`);
-  if (value.color !== undefined && !isHex(value.color)) {
-    throw new UsageError(`${at}.color: must be #RRGGBB`);
-  }
+  if (value.color !== undefined) colorOf(value.color, `${at}.color`);
   if (value.opacity !== undefined && !inRange(value.opacity, 0, 100)) {
     throw new UsageError(`${at}.opacity: must be a number from 0 to 100`);
   }

@@ -4,13 +4,13 @@ import type { ArgSpec, BlockSpec } from "../types.js";
 import { VN_COLORS, VN_MASK_SHAPES } from "../vn.js";
 import {
   ADJUST_FIELDS,
+  colorOf,
   eachItem,
   everyClip,
   exactlyOne,
   given,
   group,
   hslOf,
-  isHex,
   outline,
   range,
   requireItems,
@@ -73,20 +73,11 @@ function checkLook(a: Record<string, unknown>, at: string): void {
   for (const k of ["chroma_intensity", "chroma_spill"]) {
     if (a[k] !== undefined && a.chroma_color === undefined) throw new UsageError(`${at}.${k}: needs chroma_color`);
   }
-  if (a.chroma_color !== undefined && a.chroma_color !== "none" && !isHex(a.chroma_color)) {
-    throw new UsageError(`${at}.chroma_color: must be #RRGGBB or none`);
-  }
+  if (a.chroma_color !== undefined) colorOf(a.chroma_color, `${at}.chroma_color`, { none: true });
   if (a.color !== undefined) {
-    const name = a.color as string;
-    if (!isHex(name) && !(name !== "clear" && VN_COLORS.includes(name))) {
-      throw new UsageError(
-        `${at}.color: must be a VN colour name (${VN_COLORS.filter((c) => c !== "clear").join(", ")}) or #RRGGBB`,
-      );
-    }
+    colorOf(a.color, `${at}.color`, { names: VN_COLORS.filter((c) => c !== "clear") });
   }
-  if (a.border_color !== undefined && !isHex(a.border_color, true)) {
-    throw new UsageError(`${at}.border_color: must be #RRGGBB or #RRGGBBAA`);
-  }
+  if (a.border_color !== undefined) colorOf(a.border_color, `${at}.border_color`, { alpha: true });
   if (a.apply_to_all === true) {
     if (a.color !== undefined) throw new UsageError(`${at}.color: not with apply_to_all`);
     if (a.border_color === undefined && a.border_width === undefined && a.blend_mode === undefined) {

@@ -3,7 +3,7 @@ import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import { KEYFRAME_SAME_TIME, movesPicture } from "../../sequence/invariants.js";
 import type { BlockSpec } from "../types.js";
-import { adjustOf, inRange, isHex, MAX_SECONDS, oneItem, oneOf, outline } from "./shared.js";
+import { adjustOf, colorOf, inRange, MAX_SECONDS, oneItem, oneOf, outline } from "./shared.js";
 
 /** set_keyframes takes at most this many keyframes per call. */
 const MAX_FRAMES = 50;
@@ -115,9 +115,7 @@ function borderOf(value: unknown, at: string): Record<string, unknown> {
     out.width = value.width;
   }
   if (value.color !== undefined) {
-    if (!isHex(value.color, true)) {
-      throw new UsageError(`${at}.color: must be #RRGGBB or #RRGGBBAA`);
-    }
+    colorOf(value.color, `${at}.color`, { alpha: true });
     out.color = value.color;
   }
   if (Object.keys(out).length === 0) throw new UsageError(`${at}: give at least one of width, color`);
@@ -202,9 +200,7 @@ function valuesOf(raw: Record<string, unknown>, at: string, fields: Record<strin
 function colorsOf(raw: Record<string, unknown>, at: string, fields: Record<string, unknown>, uses: Set<string>): void {
   for (const [k, field] of Object.entries(COLORS)) {
     if (raw[k] === undefined) continue;
-    if (!isHex(raw[k], true)) {
-      throw new UsageError(`${at}.${k}: must be #RRGGBB or #RRGGBBAA`);
-    }
+    colorOf(raw[k], `${at}.${k}`, { alpha: true });
     fields[field] = raw[k];
     uses.add("text");
     if (k !== "color") uses.add("textColor");

@@ -6,8 +6,8 @@ import type { BlockSpec } from "../types.js";
 import { VN_ASPECT_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
 import {
   checkTrim,
+  colorOf,
   given,
-  isHex,
   item,
   MIN_DURATION,
   requireItems,
@@ -44,9 +44,7 @@ export const colorClipBlock: BlockSpec = {
   },
   run(a, ctx) {
     const color = a.color as string;
-    if (!(VN_COLORS.includes(color) || isHex(color))) {
-      throw new UsageError(`${ctx.where} color_clip.color: must be a VN color name or #RRGGBB`);
-    }
+    colorOf(color, `${ctx.where} color_clip.color`, { names: VN_COLORS });
     ctx.steps.add(
       "add_clips",
       { projectId: PROJECT, clips: [{ color: a.color, durationSec: a.duration }] },

@@ -8,11 +8,10 @@ import { magnifierOf, mosaicOf } from "./patches.js";
 import {
   checkFrame,
   checkTrim,
+  colorOf,
   cropOf,
   exactlyOne,
   given,
-  inRange,
-  isHex,
   MAX_SECONDS,
   MIN_DURATION,
   needAtLeastOne,
@@ -25,6 +24,14 @@ const MAX_SVG_COLORS = 64;
 /** VN wants a crop's width and height above 0; this is the smallest we check for. */
 const TINY = 1e-6;
 const isSvg = (path: string) => path.toLowerCase().endsWith(".svg");
+
+/** What is wrong with a start time (a number of seconds from 0 to the longest VN takes), if anything. */
+function timeProblem(t: unknown): string | undefined {
+  if (typeof t !== "number" || !Number.isFinite(t)) return "must be a number";
+  if (t < 0) return "must be 0 or more";
+  if (t > MAX_SECONDS) return `must be at most ${MAX_SECONDS}`;
+  return undefined;
+}
 
 /** Files or colour blocks on the overlay lanes (picture in picture), from a start time, all with one look. */
 export const overlaysBlock: BlockSpec = {
@@ -72,9 +79,7 @@ export const overlaysBlock: BlockSpec = {
       sources = paths.map((path) => ({ path }));
     } else {
       const color = a.color as string;
-      if (!(VN_COLORS.includes(color) || isHex(color))) {
-        throw new UsageError(`${at}.color: must be a VN colour name (${VN_COLORS.join(", ")}) or #RRGGBB`);
-      }
+      colorOf(color, `${at}.color`, { names: VN_COLORS });
       if (a.duration === undefined) throw new UsageError(`${at}.duration: needed with color`);
       for (const k of ["trim_start", "trim_end"]) {
         if (a[k] !== undefined) throw new UsageError(`${at}.${k}: not with color`);
@@ -88,14 +93,17 @@ export const overlaysBlock: BlockSpec = {
     // One start time for all (spaced by gap), or one per overlay.
     let times: number[];
     if (Array.isArray(a.at)) {
-      if (!a.at.every((t) => inRange(t, 0, MAX_SECONDS))) {
-        throw new UsageError(`${at}.at: every time must be 0 or more`);
+      for (const [i, t] of a.at.entries()) {
+        const problem = timeProblem(t);
+        if (problem) throw new UsageError(`${at}.at[${i}]: ${problem}`);
       }
       if (a.at.length !== n) throw new UsageError(`${at}.at: needs ${n} times, got ${a.at.length}`);
       if (a.gap !== undefined) throw new UsageError(`${at}.gap: only with one start time`);
       times = a.at as number[];
     } else {
-      if (!inRange(a.at, 0, MAX_SECONDS)) throw new UsageError(`${at}.at: must be 0 or more`);
+      if (typeof a.at !== "number") throw new UsageError(`${at}.at: must be a number or a list of numbers`);
+      const problem = timeProblem(a.at);
+      if (problem) throw new UsageError(`${at}.at: ${problem}`);
       const start = a.at as number;
       const gap = (a.gap as number | undefined) ?? 0;
       times = sources.map((_, k) => round3(start + k * gap));
@@ -150,7 +158,7 @@ function svgColorsOf(value: unknown, at: string): { original: string; color: str
     }
     for (const k of ["original", "color"] as const) {
       const v = raw[k];
-      if (!isHex(v)) throw new UsageError(`${here}.${k}: must be #RRGGBB`);
+      colorOf(v, `${here}.${k}`);
     }
     return { original: raw.original as string, color: raw.color as string };
   });
