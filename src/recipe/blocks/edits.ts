@@ -132,6 +132,25 @@ export const clipZoomBlock: BlockSpec = {
   },
 };
 
+/** A custom speed curve as VN takes it: 2 to 20 points, from x 0 to x 1, x rising, speed 0.1 to 10. */
+function curvePoints(raw: unknown, at: string): { x: number; speed: number }[] {
+  if (!Array.isArray(raw) || raw.length < 2 || raw.length > 20) throw new UsageError(`${at}: needs 2 to 20 points`);
+  const points = raw.map((p, n) => {
+    if (!isObject(p)) throw new UsageError(`${at}[${n}]: must be an object with x and speed`);
+    for (const k of Object.keys(p)) {
+      if (k !== "x" && k !== "speed") throw new UsageError(`${at}[${n}].${k}: unknown field`);
+    }
+    if (!inRange(p.x, 0, 1)) throw new UsageError(`${at}[${n}].x: must be a number from 0 to 1`);
+    if (!inRange(p.speed, 0.1, 10)) throw new UsageError(`${at}[${n}].speed: must be a number from 0.1 to 10`);
+    return { x: p.x as number, speed: p.speed as number };
+  });
+  if (points[0]?.x !== 0 || points[points.length - 1]?.x !== 1) {
+    throw new UsageError(`${at}: must start at x 0 and end at x 1`);
+  }
+  if (points.some((p, n) => n > 0 && p.x <= (points[n - 1]?.x ?? 0))) throw new UsageError(`${at}: x must rise`);
+  return points;
+}
+
 /** A constant speed or one of VN's preset speed curves on each video clip. */
 export const clipSpeedBlock: BlockSpec = {
   name: "clip_speed",
@@ -141,13 +160,19 @@ export const clipSpeedBlock: BlockSpec = {
     count: { type: "integer", required: true, min: 1 },
     speed: { type: "number", min: 0.1, max: 100 },
     curve: { type: "string", enum: VN_SPEED_CURVES },
+    curve_points: { type: "array", ownLimit: true },
   },
   run(a, ctx) {
-    exactlyOne(ctx, "clip_speed", a, "speed", "curve");
+    exactlyOne(ctx, "clip_speed", a, "speed", "curve", "curve_points");
     ctx.notes.push(
       "clip_speed changes clip lengths and later clips move: run it before blocks that use timeline times.",
     );
-    everyClip(ctx, "set_clip_speed", a, given(a, { speed: "speed", curve: "curve" }));
+    const points =
+      a.curve_points === undefined ? [] : [curvePoints(a.curve_points, `${ctx.where} clip_speed.curve_points`)];
+    everyClip(ctx, "set_clip_speed", a, {
+      ...given(a, { speed: "speed", curve: "curve" }),
+      ...(points[0] ? { curvePoints: points[0] } : {}),
+    });
   },
 };
 
@@ -161,13 +186,28 @@ export const clipFxBlock: BlockSpec = {
     fx_id: { type: "string", required: true, nullable: true },
     start: { type: "number", min: 0 },
     duration: { type: "number", positive: true },
+    params: { type: "object" },
   },
   run(a, ctx) {
     if (!a.fx_id) {
       ctx.notes.push("No effect preset: effects skipped.");
       return;
     }
-    everyClip(ctx, "set_clip_fx", a, { fxId: a.fx_id, ...given(a, { start: "startSec", duration: "durationSec" }) });
+    if (a.params !== undefined) {
+      if (a.fx_id === "none") throw new UsageError(`${ctx.where} clip_fx.params: not with fx_id none`);
+      for (const [k, v] of Object.entries(a.params as Record<string, unknown>)) {
+        if (typeof v !== "number" || !Number.isFinite(v)) {
+          throw new UsageError(`${ctx.where} clip_fx.params.${k}: must be a number`);
+        }
+      }
+      ctx.notes.push(
+        "clip_fx params are for body effects only (a basic effect refuses them); the keys and ranges come from get_resource (kind fx) for the effect id.",
+      );
+    }
+    everyClip(ctx, "set_clip_fx", a, {
+      fxId: a.fx_id,
+      ...given(a, { start: "startSec", duration: "durationSec", params: "params" }),
+    });
   },
 };
 
@@ -179,25 +219,74 @@ export const backgroundBlock: BlockSpec = {
     type: { type: "string", required: true, enum: VN_BACKGROUND_TYPES },
     color: { type: "string" },
     gradient_preset: { type: "integer", min: 1, max: 28 },
+    gradient_colors: { type: "string[]" },
+    gradient_angle: { type: "number" },
+    gradient_stops: { type: "number[]" },
+    image_path: { type: "string", fromInput: true },
     blur: { type: "number", min: 0, max: 100 },
   },
   run(a, ctx) {
     const type = a.type as string;
-    const used: Record<string, string[]> = { color: ["color"], gradient: ["gradient_preset"], blur: ["blur"] };
-    for (const arg of ["color", "gradient_preset", "blur"]) {
+    const used: Record<string, string[]> = {
+      color: ["color"],
+      gradient: ["gradient_preset", "gradient_colors", "gradient_angle", "gradient_stops"],
+      blur: ["blur"],
+      image: ["image_path", "blur"],
+    };
+    for (const arg of Object.values(used).flat()) {
       if (a[arg] !== undefined && !used[type]?.includes(arg)) {
         throw new UsageError(`${ctx.where} background.${arg}: not used by type ${type}`);
       }
     }
+    const at = `${ctx.where} background`;
     if (type === "color") {
-      if (a.color === undefined) throw new UsageError(`${ctx.where} background.color: needed for type color`);
-      colorOf(a.color, `${ctx.where} background.color`, { alpha: true });
+      if (a.color === undefined) throw new UsageError(`${at}.color: needed for type color`);
+      colorOf(a.color, `${at}.color`, { alpha: true });
       ctx.steps.add("set_background", { projectId: PROJECT, type, color: a.color });
     } else if (type === "gradient") {
-      if (a.gradient_preset === undefined) {
-        throw new UsageError(`${ctx.where} background.gradient_preset: needed for type gradient`);
+      const custom = a.gradient_colors !== undefined;
+      if (a.gradient_preset === undefined && !custom) {
+        throw new UsageError(`${at}: give gradient_preset or gradient_colors`);
       }
-      ctx.steps.add("set_background", { projectId: PROJECT, type, gradientPreset: a.gradient_preset });
+      if (a.gradient_preset !== undefined && custom) {
+        throw new UsageError(`${at}: give gradient_preset or gradient_colors, not both`);
+      }
+      if (!custom) {
+        for (const k of ["gradient_angle", "gradient_stops"]) {
+          if (a[k] !== undefined) throw new UsageError(`${at}.${k}: needs gradient_colors`);
+        }
+        ctx.steps.add("set_background", { projectId: PROJECT, type, gradientPreset: a.gradient_preset });
+      } else {
+        const colors = a.gradient_colors as string[];
+        if (colors.length < 2 || colors.length > 16) {
+          throw new UsageError(`${at}.gradient_colors: needs 2 to 16 colours`);
+        }
+        for (const [n, c] of colors.entries()) colorOf(c, `${at}.gradient_colors[${n}]`);
+        const stops = a.gradient_stops as number[] | undefined;
+        if (stops !== undefined) {
+          if (stops.length !== colors.length) throw new UsageError(`${at}.gradient_stops: needs one stop per colour`);
+          if (stops.some((s, n) => s < 0 || s > 1 || (n > 0 && s < (stops[n - 1] ?? 0)))) {
+            throw new UsageError(`${at}.gradient_stops: must be from 0 to 1 and not go back`);
+          }
+        }
+        ctx.steps.add("set_background", {
+          projectId: PROJECT,
+          type,
+          gradient: {
+            colors,
+            ...(a.gradient_angle !== undefined ? { angle: a.gradient_angle } : {}),
+            ...(stops !== undefined ? { stops } : {}),
+          },
+        });
+      }
+    } else if (type === "image") {
+      if (a.image_path === undefined) throw new UsageError(`${at}.image_path: needed for type image`);
+      ctx.steps.add("set_background", {
+        projectId: PROJECT,
+        type,
+        imagePath: a.image_path,
+        ...(a.blur !== undefined ? { blur: a.blur } : {}),
+      });
     } else {
       ctx.steps.add("set_background", { projectId: PROJECT, type, ...(a.blur !== undefined ? { blur: a.blur } : {}) });
     }
@@ -271,7 +360,7 @@ export const clipAudioBlock: BlockSpec = {
 
 /** add_sticker takes at most this many elements per call. */
 const MAX_STICKERS_PER_CALL = 30;
-const STICKER_FIELDS = new Set(["id", "at", "duration", "frame", "opacity", "rotation"]);
+const STICKER_FIELDS = new Set(["id", "at", "duration", "frame", "opacity", "rotation", "media_path"]);
 
 /** One sticker entry of the recipe as VN's add_sticker takes it; null when its preset id is not chosen yet. */
 function stickerEntry(raw: unknown, at: string): Record<string, unknown> | null {
@@ -293,8 +382,14 @@ function stickerEntry(raw: unknown, at: string): Record<string, unknown> | null 
   }
   const f = raw.frame;
   if (f !== undefined) checkFrame(f, at);
+  if ("media_path" in raw && (typeof raw.media_path !== "string" || raw.media_path === "")) {
+    throw new UsageError(
+      `${at}.media_path: ${Array.isArray(raw.media_path) ? "the input is a list: one file only" : "the input has no file"}`,
+    );
+  }
   return {
     id: raw.id,
+    ...(raw.media_path !== undefined ? { mediaPath: raw.media_path } : {}),
     atSec: raw.at,
     ...(raw.duration !== undefined ? { durationSec: raw.duration } : {}),
     ...(f !== undefined ? { frame: f } : {}),
@@ -308,9 +403,12 @@ export const stickersBlock: BlockSpec = {
   name: "stickers",
   kind: "output",
   needsAs: true,
-  args: { stickers: { type: "array", required: true } },
+  args: { stickers: { type: "array", required: true, itemInputs: ["media_path"] } },
   run(a, ctx) {
     const list = a.stickers as unknown[];
+    if (list.some((s) => isObject(s) && "media_path" in s)) {
+      ctx.notes.push("sticker media_path is for shape frames and device frames only: a sticker or a shape refuses it.");
+    }
     const entries = list.map((raw, i) => stickerEntry(raw, `${ctx.where} stickers[${i}]`));
     const chosen = entries.filter((e): e is Record<string, unknown> => e !== null);
     const skipped = entries.length - chosen.length;

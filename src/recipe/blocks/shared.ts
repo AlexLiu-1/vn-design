@@ -91,10 +91,17 @@ export function needAtLeastOne(ctx: BlockContext, block: string, a: Args, keys: 
 }
 
 /** Exactly one of two arguments must be given. */
-export function exactlyOne(ctx: BlockContext, block: string, a: Args, first: string, second: string): void {
-  const n = [a[first], a[second]].filter((v) => v !== undefined).length;
-  if (n === 0) throw new UsageError(`${ctx.where} ${block}: give ${first} or ${second}`);
-  if (n === 2) throw new UsageError(`${ctx.where} ${block}: give ${first} or ${second}, not both`);
+export function exactlyOne(ctx: BlockContext, block: string, a: Args, ...names: string[]): void {
+  const n = names.filter((k) => a[k] !== undefined).length;
+  const list = names.length === 2 ? names.join(" or ") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`;
+  if (n === 0) throw new UsageError(`${ctx.where} ${block}: give ${list}`);
+  if (n > 1) {
+    throw new UsageError(
+      names.length === 2
+        ? `${ctx.where} ${block}: give ${list}, not both`
+        : `${ctx.where} ${block}: give only one of ${names.join(", ")}`,
+    );
+  }
 }
 
 /** The rules every trim shares: a length or in/out points but not both, and an out point after the in point. */

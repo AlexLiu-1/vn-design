@@ -199,6 +199,8 @@ export interface SequenceState {
   voiced: boolean;
   /** Whether an AI transition was made: it added a clip and pushed the later clips back by the length VN generated. */
   aiTransition: boolean;
+  /** Whether a step has placed something at a time of the timeline: a later insert on the main track moves the clips under it. */
+  timedPlaced: boolean;
 }
 
 /** A copy of the state, to try steps without remembering them. */
@@ -223,6 +225,7 @@ export function newSequenceState(): SequenceState {
     imported: false,
     voiced: false,
     aiTransition: false,
+    timedPlaced: false,
   };
 }
 
@@ -405,6 +408,7 @@ function recordStep(s: Step, target: RefArg | undefined, state: SequenceState): 
     state.imported = true;
   }
   if (s.tool === "set_transition" && isAiTransition(s.args)) state.aiTransition = true;
+  if (TIMED_TOOLS.has(s.tool) && dependsOnPosition(s)) state.timedPlaced = true;
   if (s.tool === "generate_tts" || (s.tool === "set_text_voice" && isRealVoice(s.tool, s.args.voiceId))) {
     state.voiced = true;
   }
@@ -413,6 +417,21 @@ function recordStep(s: Step, target: RefArg | undefined, state: SequenceState): 
     else reversed.delete(keyOf(target));
   }
   if (s.saveAs) origin.set(s.saveAs, s.tool);
+  if (s.tool === "duplicate_items" && s.saveAs && Array.isArray(s.args.itemIds)) {
+    // A copy has the origin, the keyframes and the reversal of its original (the n-th copy is of the n-th item);
+    // copies of mixed originals stay unknown.
+    s.args.itemIds.forEach((r, n) => {
+      if (!isRefArg(r)) return;
+      const from = keyOf(r);
+      const to = `${s.saveAs}#${n}`;
+      const frames = keyframed.get(from);
+      if (frames) keyframed.set(to, { frames: frames.frames.map((f) => ({ ...f })) });
+      if (reversed.has(from)) reversed.add(to);
+    });
+    const kinds = new Set(s.args.itemIds.map((r) => (isRefArg(r) ? origin.get(r.$ref) : undefined)));
+    const [only] = kinds;
+    if (kinds.size === 1 && only) origin.set(s.saveAs, only);
+  }
   if (s.tool === "move_to_track" && s.saveAs && target) {
     // The clip is on the other track now and keeps its keyframes and its direction under the new id.
     origin.set(s.saveAs, s.args.target === "overlay" ? "add_overlay" : "add_clips");
@@ -463,6 +482,17 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
       v(
         "seq.keyframed_item",
         `${label(target)} has keyframes: ${s.tool} is refused (set the value first or clear the keyframes)`,
+      );
+    }
+    const duplicatesMain =
+      s.tool === "duplicate_items" &&
+      Array.isArray(s.args.itemIds) &&
+      s.args.itemIds.length > 0 &&
+      s.args.itemIds.every((r) => isRefArg(r) && origin.get(r.$ref) === "add_clips");
+    if (state.timedPlaced && ((s.tool === "add_clips" && s.args.insertAt !== undefined) || duplicatesMain)) {
+      v(
+        "seq.insert_shift",
+        `${s.tool} puts a clip into the main track after something was placed at a time: the later clips move back under it, so insert first`,
       );
     }
     if (state.aiTransition && dependsOnPosition(s)) {

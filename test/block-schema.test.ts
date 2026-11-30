@@ -222,6 +222,26 @@ describe("every block sends VN only what its tool takes", () => {
   const VARIANTS: [string, Json][] = [
     ["animate_items", { ref: "title", count: 1, text_animation: "typewriter-cursor", text_duration: 1.5 }],
     ["text_edit", { ref: "title", active_word_color: "#FFD400" }],
+    [
+      "background",
+      { type: "gradient", gradient_colors: ["#FF0000", "#0000FF"], gradient_angle: 45, gradient_stops: [0, 0.8] },
+    ],
+    [
+      "clip_speed",
+      {
+        ref: "shots",
+        count: 3,
+        curve_points: [
+          { x: 0, speed: 1 },
+          { x: 0.5, speed: 4 },
+          { x: 1, speed: 1 },
+        ],
+      },
+    ],
+    ["clip_fx", { ref: "shots", count: 3, fx_id: "glitch", params: { amount: 0.5 } }],
+    ["background", { type: "image", image_path: "/w/a.png", blur: 40 }],
+    ["media_clips", { as: "mc", paths: ["/w/a.png"], insert_at: 1 }],
+    ["stickers", { as: "st", stickers: [{ id: "device-1", at: 0, media_path: "/w/a.mp4" }] }],
   ];
   const cases: [string, string, Json][] = [
     ...Object.entries(SAMPLES).map(([name, sample]): [string, string, Json] => [name, name, sample]),

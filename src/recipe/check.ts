@@ -83,6 +83,26 @@ function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
         if (!arg) out.push(`${where} ${spec.name}: unknown argument ${k}`);
         else if (arg.fromInput && !isInputRef(v)) {
           out.push(`${where} ${spec.name}.${k}: must be an $input reference (a pack cannot point at files)`);
+        } else if (arg.itemInputs && !Array.isArray(v)) {
+          out.push(
+            `${where} ${spec.name}.${k}: must be a list written out in the recipe (a pack cannot point at files)`,
+          );
+        } else if (arg.itemInputs && Array.isArray(v)) {
+          v.forEach((item, n) => {
+            if (!isObject(item) || Object.keys(item).some((key) => key.startsWith("$"))) {
+              out.push(
+                `${where} ${spec.name}.${k}[${n}]: must be an object written out in the recipe (a pack cannot point at files)`,
+              );
+              return;
+            }
+            for (const f of arg.itemInputs ?? []) {
+              if (Object.hasOwn(item, f) && !isInputRef(item[f])) {
+                out.push(
+                  `${where} ${spec.name}.${k}[${n}].${f}: must be an $input reference (a pack cannot point at files)`,
+                );
+              }
+            }
+          });
         }
       }
       const known = {

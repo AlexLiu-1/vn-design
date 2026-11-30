@@ -49,6 +49,8 @@ export interface ArgSpec {
   ownLimit?: boolean;
   /** The value must be an $input reference: packs cannot point at files themselves. */
   fromInput?: boolean;
+  /** For a list of objects: fields of each object that must be $input references. */
+  itemInputs?: readonly string[];
 }
 
 /** What a block sees while it runs. */

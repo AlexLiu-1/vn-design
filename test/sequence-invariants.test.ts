@@ -140,6 +140,107 @@ describe("checkSequence", () => {
     expect(rules(s)).toEqual([]);
   });
 
+  it("seq.text_animation_target: other targets", () => {
+    const anim = (ref: string) =>
+      step("set_animation", {
+        projectId: project,
+        itemId: { $ref: ref, index: 0 },
+        textAnimation: { id: "word-by-word" },
+      });
+    const add = (tool: string, saveAs: string, args: Record<string, unknown> = {}) =>
+      step(tool, { projectId: project, ...args }, { saveAs });
+    const flagged = (steps: Step[]) => {
+      const s = valid();
+      s.steps.splice(3, 0, ...steps);
+      return rules(s);
+    };
+    for (const tool of ["add_sticker", "add_mosaic", "add_magnifier"]) {
+      expect(flagged([add(tool, "x"), anim("x")]), tool).toEqual(["seq.text_animation_target"]);
+    }
+    // Captions are texts: a wildcard ref to them is fine.
+    expect(flagged([add("import_srt", "caps", { path: "a.srt" }), anim("caps")])).toEqual([]);
+    expect(flagged([add("generate_captions_in_project", "caps"), anim("caps")])).toEqual([]);
+    // A clip moved to an overlay lane is an overlay.
+    expect(
+      flagged([
+        step(
+          "move_to_track",
+          { projectId: project, itemId: { $ref: "background", index: 0 }, target: "overlay" },
+          { saveAs: "lifted" },
+        ),
+        anim("lifted"),
+      ]),
+    ).toEqual(["seq.text_animation_target"]);
+    // A copy keeps what its original is.
+    expect(
+      flagged([
+        step("duplicate_items", { projectId: project, itemIds: [{ $ref: "grid", index: 0 }] }, { saveAs: "copy" }),
+        anim("copy"),
+      ]),
+    ).toEqual(["seq.text_animation_target"]);
+  });
+
+  it("seq.insert_shift", () => {
+    const insert = step("add_clips", { projectId: project, clips: [{ color: "red", durationSec: 1 }], insertAt: 0 });
+    const timed = step("add_text", { projectId: project, content: "Hi", atSec: 2, durationSec: 1 }, { saveAs: "t" });
+    const rulesOf = (steps: Step[]) => {
+      const s = valid();
+      s.steps.splice(3, 0, ...steps);
+      return rules(s);
+    };
+    // Something placed at a time first, then the main track shifts under it.
+    expect(rulesOf([timed, insert])).toEqual(["seq.insert_shift"]);
+    // A copy of a main-track clip goes right after it and moves the later clips too.
+    expect(
+      rulesOf([
+        timed,
+        step("duplicate_items", { projectId: project, itemIds: [{ $ref: "background", index: 0 }] }, { saveAs: "dup" }),
+      ]),
+    ).toEqual(["seq.insert_shift"]);
+    // Inserting before anything is placed at a time is fine (this base has no timed step).
+    const bare = (steps: Step[]) =>
+      rules(
+        seq("rough", [
+          step("create_project", { title: "t" }, { saveAs: "project" }),
+          step(
+            "add_clips",
+            { projectId: project, clips: [{ color: "black", durationSec: 12 }] },
+            { saveAs: "background" },
+          ),
+          ...steps,
+          step("preview_frames", { projectId: project, timesSec: [1], maxSize: 480 }, { checkpoint: "rough_cut" }),
+        ]),
+      );
+    expect(bare([insert, timed])).toEqual([]);
+    // A copy of an overlay goes on the overlay lanes: the main track does not move.
+    expect(
+      rulesOf([
+        timed,
+        step("duplicate_items", { projectId: project, itemIds: [{ $ref: "grid", index: 0 }] }, { saveAs: "dup" }),
+      ]),
+    ).toEqual([]);
+  });
+
+  it("a copy keeps the keyframes and the reversal of its original", () => {
+    const s = valid();
+    s.steps.splice(
+      3,
+      0,
+      step(
+        "set_keyframes",
+        { projectId: project, itemId: { $ref: "grid", index: 0 }, keyframes: [{ atSec: 1, opacity: 1 }] },
+        { targets: [{ $ref: "grid", index: 0 }] },
+      ),
+      step("duplicate_items", { projectId: project, itemIds: [{ $ref: "grid", index: 0 }] }, { saveAs: "dup" }),
+      step(
+        "set_mask",
+        { projectId: project, itemId: { $ref: "dup", index: 0 }, shape: "circle" },
+        { targets: [{ $ref: "dup", index: 0 }] },
+      ),
+    );
+    expect(rules(s)).toContain("seq.keyframed_item");
+  });
+
   it("seq.overlay_only_look", () => {
     const item = (ref: string) => ({ projectId: project, itemId: { $ref: ref, index: 0 } });
     const bad = valid();

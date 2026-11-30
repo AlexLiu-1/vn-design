@@ -81,6 +81,7 @@ export const mediaClipsBlock: BlockSpec = {
     trim_start: { type: "number", min: 0 },
     trim_end: { type: "number", positive: true },
     scale: { type: "string", enum: ["fill", "fit"] },
+    insert_at: { type: "integer", min: 0 },
   },
   run(a, ctx) {
     // One path (a single file input) or a list of paths (a list input).
@@ -98,6 +99,11 @@ export const mediaClipsBlock: BlockSpec = {
     }
     const how = given(a, { duration: "durationSec", trim_start: "trimStartSec", trim_end: "trimEndSec" });
     const clips = paths.map((path) => ({ path, ...how }));
+    if (a.insert_at !== undefined) {
+      ctx.notes.push(
+        "media_clips insert_at puts the clips before the one at that position: later clips move back, so use it before blocks that use timeline times. A list of more than 30 files goes in several calls, each placed after the last on the assumption that every file imports.",
+      );
+    }
     for (let i = 0; i < clips.length; i += MAX_CLIPS_PER_CALL) {
       ctx.steps.add(
         "add_clips",
@@ -105,6 +111,8 @@ export const mediaClipsBlock: BlockSpec = {
           projectId: PROJECT,
           clips: clips.slice(i, i + MAX_CLIPS_PER_CALL),
           ...(a.scale ? { scaleMode: a.scale } : {}),
+          // The next call goes after the clips this one put in.
+          ...(a.insert_at !== undefined ? { insertAt: (a.insert_at as number) + i } : {}),
         },
         { saveAs: ctx.as ?? null, rebase: "bound" },
       );

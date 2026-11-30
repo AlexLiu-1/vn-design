@@ -54,8 +54,8 @@ export const VN_CAPTION_STYLES = [
 export const VN_ZOOMS = ["none", "zoom-out", "zoom-in", "move-right", "move-left", "move-down", "move-up"];
 /** Preset speed curves of set_clip_speed. */
 export const VN_SPEED_CURVES = ["montage", "hero-time", "bullet-time", "jump-cut", "fast-in", "fast-out"];
-/** Background kinds of set_background that need no file (an image background needs one). */
-export const VN_BACKGROUND_TYPES = ["color", "gradient", "blur"];
+/** Background kinds of set_background (an image background takes a picture file). */
+export const VN_BACKGROUND_TYPES = ["color", "gradient", "blur", "image"];
 /** Mask shapes of set_mask (none removes the mask; custom draws an outline and needs VN Pro). */
 export const VN_MASK_SHAPES = [
   "none",

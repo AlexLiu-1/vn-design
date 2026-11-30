@@ -78,9 +78,9 @@ describe("clip_speed", () => {
   });
 
   it("needs exactly one of speed and curve", () => {
-    expect(() => one({ block: "clip_speed" })).toThrow("clip_speed: give speed or curve");
+    expect(() => one({ block: "clip_speed" })).toThrow("clip_speed: give speed, curve or curve_points");
     expect(() => one({ block: "clip_speed", speed: 2, curve: "montage" })).toThrow(
-      "clip_speed: give speed or curve, not both",
+      "clip_speed: give only one of speed, curve, curve_points",
     );
   });
 
@@ -135,8 +135,8 @@ describe("background", () => {
 
   it("needs the field of its type", () => {
     expect(() => bg({ type: "color" })).toThrow("background.color: needed for type color");
-    expect(() => bg({ type: "gradient" })).toThrow("background.gradient_preset: needed for type gradient");
-    expect(() => bg({ type: "image" })).toThrow("background.type: must be one of color, gradient, blur");
+    expect(() => bg({ type: "gradient" })).toThrow("background: give gradient_preset or gradient_colors");
+    expect(() => bg({ type: "pattern" })).toThrow("background.type: must be one of color, gradient, blur, image");
   });
 });
 
