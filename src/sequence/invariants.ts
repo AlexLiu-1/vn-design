@@ -197,6 +197,20 @@ export interface SequenceState {
   imported: boolean;
   /** Whether it has voiced texts (a voice-over, a voice on a text): generate_captions_in_project counts them too. */
   voiced: boolean;
+  /** Whether an AI transition was made: it added a clip and pushed the later clips back by the length VN generated. */
+  aiTransition: boolean;
+}
+
+/** A copy of the state, to try steps without remembering them. */
+export function cloneState(state: SequenceState): SequenceState {
+  return {
+    ...state,
+    origin: new Map(state.origin),
+    consumed: new Map(state.consumed),
+    locked: new Set(state.locked),
+    keyframed: new Map([...state.keyframed].map(([k, v]) => [k, { frames: v.frames.map((f) => ({ ...f })) }])),
+    reversed: new Set(state.reversed),
+  };
 }
 
 export function newSequenceState(): SequenceState {
@@ -208,6 +222,7 @@ export function newSequenceState(): SequenceState {
     reversed: new Set(),
     imported: false,
     voiced: false,
+    aiTransition: false,
   };
 }
 
@@ -251,6 +266,43 @@ export function forgetItems(state: SequenceState, names: string[]): void {
     for (const k of [...state.keyframed.keys()]) if (k.startsWith(prefix)) state.keyframed.delete(k);
     for (const k of [...state.reversed]) if (k.startsWith(prefix)) state.reversed.delete(k);
   }
+}
+
+/** The tools that place something at a time of the timeline (seconds from its start). */
+const TIMED_TOOLS = new Set([
+  "add_overlay",
+  "add_text",
+  "add_audio",
+  "add_mosaic",
+  "add_magnifier",
+  "add_sticker",
+  "update_overlay",
+  "update_text",
+  "update_audio",
+  "split_item",
+  "freeze_frame",
+  "set_keyframes",
+  "set_cover",
+  "generate_tts",
+]);
+
+/**
+ * Whether a step depends on where the clips of the main track are: it places something at a time after the start (atSec,
+ * or a list of overlays, stickers or keyframes: a time of 0 comes before any transition), imports an SRT (its own times
+ * are timeline times), or names a position of the main track (move_clip, add_clips with insertAt).
+ */
+function dependsOnPosition(s: Step): boolean {
+  const a = s.args;
+  if (s.tool === "import_srt" || s.tool === "move_clip") return true;
+  if (s.tool === "add_clips") return a.insertAt !== undefined;
+  if (!TIMED_TOOLS.has(s.tool)) return false;
+  const lists = [a.overlays, a.stickers, a.keyframes].flatMap((l) => (Array.isArray(l) ? l : []));
+  const times = [
+    a.atSec,
+    ...lists.map((x) => (typeof x === "object" && x !== null ? (x as { atSec?: unknown }).atSec : undefined)),
+  ];
+  // A time that is not a plain number (a reference) is taken as after the start.
+  return times.some((t) => t !== undefined && (typeof t !== "number" || t > 0));
 }
 
 /** What a tool did to an id: why a later use of it is stale. */
@@ -352,6 +404,7 @@ function recordStep(s: Step, target: RefArg | undefined, state: SequenceState): 
     }
     state.imported = true;
   }
+  if (s.tool === "set_transition" && isAiTransition(s.args)) state.aiTransition = true;
   if (s.tool === "generate_tts" || (s.tool === "set_text_voice" && isRealVoice(s.tool, s.args.voiceId))) {
     state.voiced = true;
   }
@@ -410,6 +463,12 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
       v(
         "seq.keyframed_item",
         `${label(target)} has keyframes: ${s.tool} is refused (set the value first or clear the keyframes)`,
+      );
+    }
+    if (state.aiTransition && dependsOnPosition(s)) {
+      v(
+        "seq.ai_transition_shift",
+        `${s.tool} depends on a time or a position of the main track after an AI transition, which adds a clip and pushes the later clips back: do the AI transitions last`,
       );
     }
     // VN's import_srt counts imported and recognised captions; generate_captions_in_project counts the voiced ones too.

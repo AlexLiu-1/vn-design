@@ -166,7 +166,8 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   `maxCredits` for the price, and run them as jobs with `get_job`; never repeat one. An
   AI cutout of a photo VN already has the AI result of is not charged again. An AI
   transition adds a generated clip to the main track and pushes the later clips back:
-  read the project afterwards and rebuild the stages that use timeline times.
+  read the project afterwards and rebuild the stages that use timeline times; a pack
+  puts its AI transitions last (`seq.ai_transition_shift` flags a timed step after one).
   `generate_captions_in_project` refuses a project that has captions (`captions_exist`)
   unless `replaceExisting` is true, and the first whisper run downloads a model.
 - `set_keyframes`: a clip with keyframes refuses most of `set_clip_appearance`

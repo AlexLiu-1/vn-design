@@ -305,3 +305,64 @@ describe("review of round 3", () => {
     expect(() => checkSpec({ durationSec: 5, hasAudio: true })).not.toThrow();
   });
 });
+
+describe("an AI transition in an earlier stage", () => {
+  const vn = { credit_steps: ["AI transition"], uploads_user_media: ["frames of the transition"] };
+  const ai: Block = { block: "transitions", ref: "shots", count: 2, type: "ai:glow", only: [0] };
+  const title: Block = { block: "title_text", as: "title", content: "Hi", at: 1, duration: 2 };
+  const run = (setup: Block[], rough: Block[], style: Block[]) =>
+    messages(basePack({ vn }), {
+      stages: {
+        setup: { requires: [], record: [], blocks: setup },
+        rough: {
+          requires: [],
+          record: [],
+          blocks: [...rough, { block: "preview", times: [0.5], checkpoint: "rough_cut" }],
+        },
+        style: {
+          requires: [],
+          record: [],
+          blocks: [...style, { block: "preview", times: [0.5], checkpoint: "styled" }],
+        },
+      },
+    }).join("\n");
+
+  it("flags a title placed at a time in a later stage", () => {
+    expect(run([media], [ai], [title])).toContain("seq.ai_transition_shift");
+  });
+
+  it("is fine when the AI transition comes last", () => {
+    expect(run([media], [title], [ai])).not.toContain("seq.ai_transition_shift");
+  });
+});
+
+describe("an AI transition and a step behind an empty preset", () => {
+  it("a voice-over at a fixed time behind an empty preset is checked once the preset is chosen", () => {
+    const vn = {
+      credit_steps: ["AI transition, voice"],
+      uploads_user_media: ["frames of the transition, the script, voice"],
+    };
+    const out = messages(basePack({ vn, presets: { voice: { id: null } } }), {
+      stages: {
+        setup: { requires: [], record: [], blocks: [media] },
+        rough: {
+          requires: [],
+          record: [],
+          blocks: [
+            { block: "transitions", ref: "shots", count: 2, type: "ai:glow", only: [0] },
+            { block: "preview", times: [0.5], checkpoint: "rough_cut" },
+          ],
+        },
+        style: {
+          requires: [],
+          record: [],
+          blocks: [
+            { block: "voice_over", as: "spoken", text: "Hello", voice_id: { $preset: "voice" }, at: 4 },
+            { block: "preview", times: [0.5], checkpoint: "styled" },
+          ],
+        },
+      },
+    }).join("\n");
+    expect(out).toContain("seq.ai_transition_shift");
+  });
+});

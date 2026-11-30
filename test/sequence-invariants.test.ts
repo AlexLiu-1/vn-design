@@ -455,3 +455,84 @@ describe("captions: imported and voiced are counted as VN counts them", () => {
     expect(seqOf(textVoice("none"), caps())).toEqual([]);
   });
 });
+
+describe("seq.ai_transition_shift: an AI transition pushes later clips back", () => {
+  const ai = () =>
+    step(
+      "set_transition",
+      { projectId: project, itemId: { $ref: "background", index: 0 }, type: "ai:glow" },
+      { quote: true, upload: true },
+    );
+  const free = () =>
+    step("set_transition", { projectId: project, itemId: { $ref: "background", index: 0 }, type: "dissolve" });
+  const seqOf = (...steps: Step[]) => {
+    const s = valid();
+    s.steps.splice(3, 0, ...steps);
+    return rules(s);
+  };
+  const at = (tool: string, extra: Record<string, unknown>) => step(tool, { projectId: project, ...extra });
+
+  it("flags what is placed at a time of the timeline after it", () => {
+    expect(seqOf(ai(), at("add_text", { text: "Hi", atSec: 1 }))).toEqual(["seq.ai_transition_shift"]);
+    expect(seqOf(ai(), at("add_overlay", { overlays: [{ path: "a.png", atSec: 2 }] }))).toEqual([
+      "seq.ai_transition_shift",
+    ]);
+    expect(seqOf(ai(), at("add_audio", { path: "a.mp3", atSec: 3 }))).toEqual(["seq.ai_transition_shift"]);
+    expect(seqOf(ai(), at("split_item", { itemId: { $ref: "grid", index: 0 }, atSec: 1 }))).toEqual([
+      "seq.ai_transition_shift",
+    ]);
+    expect(
+      seqOf(ai(), at("set_keyframes", { itemId: { $ref: "grid", index: 0 }, keyframes: [{ atSec: 1, opacity: 0 }] })),
+    ).toEqual(["seq.ai_transition_shift"]);
+  });
+
+  it("does not flag what has no time, what came before, or a free transition", () => {
+    expect(seqOf(at("add_text", { text: "Hi", atSec: 1 }), ai())).toEqual([]);
+    expect(
+      seqOf(
+        ai(),
+        at("update_overlay", { itemId: { $ref: "grid", index: 0 }, frame: { x: 0, y: 0, width: 1, height: 1 } }),
+      ),
+    ).toEqual([]);
+    expect(seqOf(ai(), at("set_clip_zoom", { itemId: { $ref: "background", index: 0 }, zoom: "zoom-in" }))).toEqual([]);
+    expect(seqOf(free(), at("add_text", { text: "Hi", atSec: 1 }))).toEqual([]);
+  });
+});
+
+describe("seq.ai_transition_shift: more steps that depend on time or position", () => {
+  const ai = () =>
+    step(
+      "set_transition",
+      { projectId: project, itemId: { $ref: "background", index: 0 }, type: "ai:glow" },
+      { quote: true, upload: true },
+    );
+  const seqOf = (...steps: Step[]) => {
+    const s = valid();
+    s.steps.splice(3, 0, ...steps);
+    return rules(s);
+  };
+  const call = (tool: string, extra: Record<string, unknown>) => step(tool, { projectId: project, ...extra });
+
+  it("flags a cover frame, a voice-over time, an SRT import and a main-track position", () => {
+    for (const later of [
+      call("set_cover", { atSec: 8 }),
+      call("generate_tts", { atSec: 4 }),
+      call("import_srt", { path: "a.srt" }),
+      call("move_clip", { itemId: { $ref: "background", index: 0 }, toIndex: 1 }),
+      call("add_clips", { clips: [{ color: "black", durationSec: 1 }], insertAt: 1 }),
+    ]) {
+      const flagged = rules(
+        Object.assign(valid(), { steps: [...valid().steps.slice(0, 3), ai(), later, ...valid().steps.slice(3)] }),
+      );
+      expect(flagged.filter((r) => r === "seq.ai_transition_shift")).toEqual(["seq.ai_transition_shift"]);
+    }
+  });
+
+  it("does not flag what starts at 0, beats of an unlinked music item, or clips added at the end", () => {
+    expect(seqOf(ai(), call("add_audio", { path: "a.mp3", atSec: 0 }))).toEqual([]);
+    expect(seqOf(ai(), call("add_audio", { path: "a.mp3", atSec: 3 }))).toEqual(["seq.ai_transition_shift"]);
+    expect(seqOf(ai(), call("set_beats", { itemId: { $ref: "grid", index: 0 }, beatsSec: [1, 2] }))).toEqual([]);
+    expect(seqOf(ai(), call("add_clips", { clips: [{ color: "black", durationSec: 1 }] }))).toEqual([]);
+    expect(seqOf(ai(), call("add_overlay", { overlays: [{ path: "a.png", atSec: 0 }] }))).toEqual([]);
+  });
+});

@@ -174,6 +174,12 @@ the stages remember what earlier stages did to it in a dry run (`pack check`);
   recognised captions, and `generate_captions_in_project` also when it has voiced texts
   (a voice-over, a voice on a text), unless `replaceExisting` is true; replacing uses up
   the ids of the captions saved before.
+- `seq.ai_transition_shift`: an AI transition adds a clip and pushes the later clips
+  back by the length VN generates, so a step that depends on a time after the start or
+  on a position of the main track (`atSec` above 0, overlays, stickers, keyframes, a
+  split, a cover frame, a voice-over time, an SRT import, `move_clip`, `add_clips` with
+  `insertAt`) after it is flagged, in the same stage or a later one: put the AI
+  transitions last. Steps behind a preset still empty are checked as if it were chosen.
 - `seq.aspect_without_crop_reset`: `set_aspect_ratio` clears the crops of the clips
   added before it, so they are cropped again afterwards.
 

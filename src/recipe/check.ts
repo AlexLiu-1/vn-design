@@ -2,7 +2,7 @@ import { UsageError } from "../cli/errors.js";
 import type { Inputs, LoadedPack, PackInput } from "../pack/load.js";
 import { isListInput, isMediaInput } from "../pack/load.js";
 import { isObject, type Json, type Problem } from "../pack/types.js";
-import { forgetItems, newSequenceState } from "../sequence/invariants.js";
+import { cloneState, forgetItems, newSequenceState } from "../sequence/invariants.js";
 import { STAGES, type Stage, type Step } from "../sequence/types.js";
 import { expectOf, expectProblems } from "../verify/expect.js";
 import { blockSpec, callArgs, evaluateStage, placeholderFacts, sequenceProblems, simulateFacts } from "./engine.js";
@@ -224,6 +224,7 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
     if (!recipe.stages[stage]) continue;
     try {
       const steps = evaluateStage({ pack, recipe, inputs, facts }, stage).steps;
+      const before = cloneState(state);
       out.push(...sequenceProblems(stage, steps, facts, state));
       // A Pro-only feature must be declared with its free fallback, so the user knows before the stage runs.
       if (steps.some((s) => s.tool === "set_mask" && s.args.shape === "custom") && !declaresPro(pack, "mask")) {
@@ -236,7 +237,10 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
       const declarable = [...steps];
       for (const filled of placeholderPacks(pack)) {
         try {
-          declarable.push(...evaluateStage({ pack: filled, recipe, inputs, facts }, stage).steps);
+          const extra = evaluateStage({ pack: filled, recipe, inputs, facts }, stage).steps;
+          declarable.push(...extra);
+          // The sequence rules apply to those steps too, once the preset is chosen.
+          for (const m of sequenceProblems(stage, extra, facts, cloneState(before))) if (!out.includes(m)) out.push(m);
         } catch {
           // A placeholder may fail another block's checks: that is no problem of the recipe.
         }
