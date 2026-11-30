@@ -366,3 +366,22 @@ describe("an AI transition and a step behind an empty preset", () => {
     expect(out).toContain("seq.ai_transition_shift");
   });
 });
+
+describe("a declaration may also name the VN tool", () => {
+  it("the tool id declares the step whatever else the entry says", () => {
+    const ai: Block[] = [{ block: "transitions", ref: "shots", count: 2, type: "ai:glow", only: [0] }];
+    const vn = {
+      credit_steps: ["set_transition with an ai: style"],
+      uploads_user_media: ["set_transition: the first and last frame"],
+    };
+    expect(messages(basePack({ vn }), { stages: stages([media], ai) })).toEqual([]);
+  });
+
+  it("an entry that names another tool does not declare it", () => {
+    const ai: Block[] = [{ block: "transitions", ref: "shots", count: 2, type: "ai:glow", only: [0] }];
+    const vn = { credit_steps: ["generate_tts"], uploads_user_media: ["generate_tts"] };
+    expect(messages(basePack({ vn }), { stages: stages([media], ai) }).join("\n")).toContain(
+      "set_transition spends credits",
+    );
+  });
+});

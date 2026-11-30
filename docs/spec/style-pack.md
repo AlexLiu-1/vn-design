@@ -127,6 +127,10 @@ An input's `type` is `text`, or a file type: `image`, `video`, `audio` or `subti
 All three lists are required; write an empty list when a pack has none. Never
 leave them out: they are the pack's cost and privacy declaration.
 
+`pack check` reads each entry on its own: an entry declares a step when it names the
+kind of step (an AI transition, a voice, an AI cutout, cloud captions) or the VN tool
+the step calls (for example `set_transition`).
+
 ### 4.2 Inputs
 
 `inputs` lists what the user must replace to make a new work. Each input has an

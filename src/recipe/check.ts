@@ -169,7 +169,7 @@ function declarationProblems(pack: LoadedPack, stage: Stage, steps: Step[]): str
   const say = (tool: string, what: string, key: string, list: unknown, pattern: RegExp | undefined, label: string) => {
     // Each entry is read on its own: one that names the kind declares it; with no kind known any entry does.
     const entries = entriesOf(list);
-    if (entries.some((e) => pattern === undefined || pattern.test(e))) return;
+    if (entries.some((e) => e.includes(tool) || pattern === undefined || pattern.test(e))) return;
     const hint = pattern === undefined ? "" : ` (name the kind, for example "${label}")`;
     const message = `build.stages.${stage}: ${tool} ${what}: declare it in vn.${key}${hint}`;
     if (!said.has(message)) out.push(message);

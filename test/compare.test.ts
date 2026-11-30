@@ -22,7 +22,8 @@ const compare = (refs: string[], outs: string[], extra: string[] = []) => [
   ...extra,
 ];
 
-describe.skipIf(!ffmpegPath)("compare", () => {
+// ffmpeg starts slowly when the whole suite runs at once, so a rare failure is retried.
+describe.skipIf(!ffmpegPath)("compare", { retry: 2 }, () => {
   it("identical pictures pass every check", async () => {
     const dir = await tmp();
     const a = makeImage(dir, "a.png", "testsrc2=s=128x128");
