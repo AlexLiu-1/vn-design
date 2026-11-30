@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,11 +87,37 @@ describe("checkSkill", () => {
     expect(checkSkill("vn-design-pack-making", text)).toEqual([]);
   });
 
-  it("the repository's skills are valid", async () => {
-    for (const name of ["vn-design", "vn-design-produce", "vn-design-refine", "vn-design-pack-making"]) {
-      const text = await readFile(path.join(root, "skills", name, "SKILL.md"), "utf8");
-      expect(checkSkill(name, text), name).toEqual([]);
+  it("tools the references use must be listed too, and every reference must be linked", () => {
+    const refs = [
+      { name: "produce.md", text: "Call `set_animation` for each cell." },
+      { name: "extra.md", text: "Nothing to see." },
+    ];
+    const skill = good.replace("# Body", "# Body\n\nSee references/produce.md.");
+    expect(checkSkill("vn-design-produce", skill, refs)).toEqual([
+      "vn.tools: set_animation is used in references/produce.md but not listed",
+      "references/extra.md is not mentioned in SKILL.md",
+    ]);
+    // Without the tool call in the first file, and without the unlinked one, nothing is left to report.
+    expect(checkSkill("vn-design-produce", skill, [{ name: "produce.md", text: "No tools here." }])).toEqual([]);
+  });
+
+  it("the repository has one skill: the entry, with a reference file for each mode", async () => {
+    expect((await readdir(path.join(root, "skills"))).sort()).toEqual(["vn-design"]);
+    const dir = path.join(root, "skills", "vn-design");
+    const text = await readFile(path.join(dir, "SKILL.md"), "utf8");
+    const names = (await readdir(path.join(dir, "references"))).filter((n) => n.endsWith(".md")).sort();
+    expect(names).toEqual(["craft.md", "make-pack.md", "produce.md", "refine.md", "vn-constraints.md"]);
+    const refs = await Promise.all(
+      names.map(async (name) => ({ name, text: await readFile(path.join(dir, "references", name), "utf8") })),
+    );
+    expect(checkSkill("vn-design", text, refs)).toEqual([]);
+    // One description covers the three things a user asks for.
+    const description = String(parseFrontmatter(text)?.description);
+    for (const phrase of ["style pack", "existing project", "reference video", "like this video"]) {
+      expect(description).toContain(phrase);
     }
+    // The repository's own frontmatter reader gives the description back as written, with no escapes in it.
+    expect(description).not.toContain("\\");
   });
 });
 

@@ -1,18 +1,7 @@
----
-name: vn-design-produce
-description: Build a new VN project from a style pack and the user's media, stage by stage, with the user reviewing at three checkpoints, then export and verify it. Use after vn-design has picked the pack. For changes to an existing project use vn-design-refine.
-vn:
-  kinds: [video-style]
-  tools: [create_project, add_clips, add_audio, analyze_music, detect_beats, add_overlay, set_animation, add_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, set_keyframes, generate_tts, change_voice, set_text_voice, split_item, move_clip, remove_items, duplicate_items, update_text, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, freeze_frame, reverse_clip, move_to_track, set_locked, set_crop, set_aspect_ratio, set_beats, set_audio_denoise, set_clip_extract_audio, set_video_quality, set_cutout_video, set_cutout_image, generate_captions_in_project, preview_frames, export_project, inspect_media, get_project_changes, get_items, get_job, get_project, get_workspace, update_overlay, search_resources]
-  may_spend_credits: true
-  may_upload_media: true
-  needs: [node]
----
-
 # Produce a video from a style pack
 
-Read `../vn-design/references/vn-constraints.md` first. Commands below are
-`vn-design ...`; see the vn-design skill for how to run them.
+Read `vn-constraints.md` (in this folder) first. Commands below are `vn-design ...`;
+the SKILL.md one folder up says how to run them.
 
 ## 1. Prepare
 

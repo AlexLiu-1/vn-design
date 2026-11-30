@@ -74,7 +74,7 @@ export function parseFrontmatter(text: string): Frontmatter | null {
 const list = (v: Value | undefined): string[] => (Array.isArray(v) ? v : []);
 
 /** Problems with a skill's frontmatter: standard fields plus the `vn:` block vn-design reads. */
-export function checkSkill(folder: string, text: string): string[] {
+export function checkSkill(folder: string, text: string, references: { name: string; text: string }[] = []): string[] {
   const fm = parseFrontmatter(text);
   if (!fm) return ["SKILL.md has no frontmatter block"];
   const problems: string[] = [];
@@ -101,12 +101,22 @@ export function checkSkill(folder: string, text: string): string[] {
   }
   // A tool the text tells the agent to call must be in the list, or the skill's own rules cannot be checked against it.
   const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---/, "");
-  for (const m of body.matchAll(/`([a-z][a-z0-9_]*)`/g)) {
-    const t = m[1] as string;
-    if ((SUPPORTED_TOOLS.has(t) || AGENT_TOOLS.has(t)) && !listed.has(t)) {
-      const msg = `vn.tools: ${t} is used in the text but not listed`;
-      if (!problems.includes(msg)) problems.push(msg);
+  const texts = [
+    { where: "the text", text: body },
+    ...references.map((r) => ({ where: `references/${r.name}`, text: r.text })),
+  ];
+  for (const { where, text: t } of texts) {
+    for (const m of t.matchAll(/`([a-z][a-z0-9_]*)`/g)) {
+      const tool = m[1] as string;
+      if ((SUPPORTED_TOOLS.has(tool) || AGENT_TOOLS.has(tool)) && !listed.has(tool)) {
+        const msg = `vn.tools: ${tool} is used in ${where} but not listed`;
+        if (!problems.includes(msg)) problems.push(msg);
+      }
     }
+  }
+  // A reference nobody points to is never read.
+  for (const r of references) {
+    if (!body.includes(`references/${r.name}`)) problems.push(`references/${r.name} is not mentioned in SKILL.md`);
   }
   for (const k of ["may_spend_credits", "may_upload_media"]) {
     if (typeof vn[k] !== "boolean") problems.push(`vn.${k} must be true or false`);

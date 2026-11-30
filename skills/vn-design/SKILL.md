@@ -1,11 +1,11 @@
 ---
 name: vn-design
-description: Entry point for making VN video projects from style packs through the VN MCP server. Use when the user wants a video "in the style of" a pack, asks which packs exist, or wants to check their setup. To build a video from a pack, continue with vn-design-produce; to change a project that already exists, use vn-design-refine; to make a new style pack from a reference video, use vn-design-pack-making.
+description: Make and edit VN video projects through the VN MCP server using style packs. Use when the user wants a video "in the style of" a style pack, asks which packs exist, wants to change an existing project (swap the photo, retime, restyle, re-export) without overwriting their own edits, wants a new style pack from a reference video ("a style like this video, saved for reuse"), or wants to check their setup.
 vn:
   kinds: [video-style, courseware, clip-slicing]
-  tools: [get_project, get_workspace, get_guide]
-  may_spend_credits: false
-  may_upload_media: false
+  tools: [add_audio, add_clips, add_magnifier, add_mosaic, add_overlay, add_sticker, add_text, analyze_audio, analyze_music, cancel_job, change_voice, create_project, detect_beats, detect_scenes, duplicate_items, duplicate_project, export_project, extract_frame, freeze_frame, generate_captions_in_project, generate_tts, get_guide, get_items, get_job, get_project, get_project_changes, get_resource, get_workspace, import_fonts, import_srt, inspect_media, list_projects, move_clip, move_to_track, preview_frames, remove_items, rename_project, replace_media, restore_project, reverse_clip, search_resources, set_animation, set_aspect_ratio, set_audio_denoise, set_background, set_beats, set_caption_style, set_clip_appearance, set_clip_audio, set_clip_extract_audio, set_clip_fx, set_clip_speed, set_clip_zoom, set_cover, set_crop, set_cutout_image, set_cutout_video, set_keyframes, set_locked, set_mask, set_text_voice, set_transition, set_video_quality, split_item, transcribe_media, trash_project, trim_clip, undo, update_audio, update_overlay, update_text]
+  may_spend_credits: true
+  may_upload_media: true
   needs: [node]
 ---
 
@@ -47,8 +47,16 @@ Before any production: collect the inputs, run `vn-design plan <pack> --inputs
 <file>`, and show the user the number of VN calls, where you will stop for them,
 what costs credits and what uploads their media. Start only after they agree.
 
-## Where to go next
+## What the user wants
 
-- Make a new video from a pack: **vn-design-produce**.
-- Change, re-export or swap media in an existing project: **vn-design-refine**.
-- Make a new style pack from a reference video the user has: **vn-design-pack-making**.
+Pick one, read its file in full, and follow it. Read `references/vn-constraints.md`
+first in every mode.
+
+| The user wants | Read | Cost and uploads |
+|---|---|---|
+| A new video from a style pack and their own media | `references/produce.md` | May spend credits or upload media (voice, AI transitions, AI cutout, cloud captions): `plan` lists them and you ask first |
+| To change a project that exists: swap the photo, retime, restyle, re-export | `references/refine.md` | Free by default; never spend credits without asking |
+| A new style pack from a reference video ("a style like this video, saved for reuse") | `references/make-pack.md` (also read `references/craft.md`) | Transcribing speech may upload audio or spend credits: ask first. Needs ffmpeg for pixel, motion and contact-sheet measurements (`vn-design doctor --path make`) |
+
+If the request does not say which, ask one question: a new video, a change to a
+project that exists, or a new style pack.

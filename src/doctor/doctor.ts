@@ -90,7 +90,11 @@ export async function runDoctor(
   checks.push(
     (await exists(skill))
       ? { id: "skills", status: "ok", detail: path.dirname(skill) }
-      : { id: "skills", status: "warn", detail: `vn-design skills not found in ${path.dirname(path.dirname(skill))}` },
+      : {
+          id: "skills",
+          status: "warn",
+          detail: `the vn-design skill was not found in ${path.dirname(path.dirname(skill))}`,
+        },
   );
 
   checks.push(await checkVnd(io));

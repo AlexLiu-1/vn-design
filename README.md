@@ -13,7 +13,7 @@ watch and adjust every step in VN Desktop.
 - **A command-line tool** (`vn-design`, alias `vnd`): local, deterministic helpers that
   check packs, plan a production and generate the sequence of VN MCP calls. It never
   calls VN itself; the agent does, one step at a time.
-- **Agent skills** that tell the agent when to run which command and how to work
+- **An agent skill** that tells the agent when to run which command and how to work
   with you inside a shared VN project.
 
 The output is always an editable VN project, never a burned-in video.
@@ -31,16 +31,18 @@ npm ci
 npm run bundle          # writes skills/vn-design/scripts/vn-design.mjs
 ```
 
-Copy the four folders under `skills/` into your agent's skills folder (for
-Claude Code: `~/.claude/skills/`), turn on the MCP server in VN Desktop, and ask
-the agent for a video in the style of `packs/city-grid-beat`.
+Copy the folder `skills/vn-design` into your agent's skills folder (for Claude
+Code: `~/.claude/skills/`), turn on the MCP server in VN Desktop, and ask the agent
+for a video in the style of `packs/city-grid-beat`.
 
-| Skill | For |
+The one skill covers three things; its `SKILL.md` sends the agent to the file for
+what you asked:
+
+| You ask for | The agent reads |
 |---|---|
-| `vn-design` | the entry point: how to run the commands, VN's constraints, craft notes |
-| `vn-design-produce` | building a new VN project from a style pack and your media |
-| `vn-design-refine` | changing a project that exists, tool by tool |
-| `vn-design-pack-making` | making a style pack from a reference video |
+| a new video from a style pack and your media | `references/produce.md` |
+| a change to a project that exists | `references/refine.md` |
+| a new style pack from a reference video | `references/make-pack.md` |
 
 ## Commands
 

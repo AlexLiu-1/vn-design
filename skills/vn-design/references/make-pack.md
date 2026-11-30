@@ -1,23 +1,11 @@
----
-name: vn-design-pack-making
-description: Make a new style pack from a reference video the user has (measure it, write the pack's data files, check the result). Use when the user wants a style "like this video" saved for reuse. To make a video from an existing pack use vn-design-produce; to change a project use vn-design-refine.
-vn:
-  kinds: [video-style]
-  tools: [inspect_media, extract_frame, detect_scenes, analyze_audio, transcribe_media, search_resources, get_resource, get_guide]
-  may_spend_credits: true
-  may_upload_media: true
-  needs: [node, ffmpeg]
----
-
 # Make a style pack from a reference
 
 A style pack describes a style so that new work in the same style can be made from
 the user's own media. It is not a copy of the reference: it keeps measurements and a
 description, never the reference's picture, text, sound or creator's name.
 
-Read `../vn-design/references/vn-constraints.md` and `../vn-design/references/craft.md`
-first. Commands below are `vn-design ...`; see the vn-design skill for how to run
-them. The measuring is done with VN's tools; `vn-design` only does the calculations
+Read `vn-constraints.md` and `craft.md` (in this folder) first. Commands below are
+`vn-design ...`; the SKILL.md one folder up says how to run them. The measuring is done with VN's tools; `vn-design` only does the calculations
 VN cannot do.
 
 ## 0. Agree on what you are making

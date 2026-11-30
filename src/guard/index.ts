@@ -80,7 +80,18 @@ async function scanSkills(root: string, files: string[]): Promise<Finding[]> {
     if (!m) continue;
     const text = await readFile(path.join(root, ...file.split("/")), "utf8").catch(() => undefined);
     if (text === undefined) continue;
-    for (const message of checkSkill(m[1] as string, text)) findings.push({ rule: "skill.frontmatter", file, message });
+    const prefix = `skills/${m[1]}/references/`;
+    const references = await Promise.all(
+      files
+        .filter((f) => f.startsWith(prefix) && f.endsWith(".md") && !f.slice(prefix.length).includes("/"))
+        .map(async (f) => ({
+          name: f.slice(prefix.length),
+          text: await readFile(path.join(root, ...f.split("/")), "utf8").catch(() => ""),
+        })),
+    );
+    for (const message of checkSkill(m[1] as string, text, references)) {
+      findings.push({ rule: "skill.frontmatter", file, message });
+    }
   }
   return findings;
 }

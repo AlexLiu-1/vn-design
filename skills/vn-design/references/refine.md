@@ -1,18 +1,7 @@
----
-name: vn-design-refine
-description: Change a VN project that vn-design built or the user already has open - swap the photo, adjust a cell, re-check and re-export - without overwriting the user's own edits. Use vn-design-produce to build a new video from a pack.
-vn:
-  kinds: [video-style]
-  tools: [get_project, get_items, get_project_changes, replace_media, update_overlay, update_text, add_text, add_audio, add_clips, add_overlay, set_keyframes, set_animation, undo, list_projects, cancel_job, import_fonts, duplicate_project, rename_project, trash_project, restore_project, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, split_item, move_clip, remove_items, duplicate_items, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, freeze_frame, reverse_clip, move_to_track, set_locked, set_crop, set_aspect_ratio, set_beats, set_audio_denoise, set_clip_extract_audio, set_video_quality, set_cutout_video, preview_frames, export_project, inspect_media, get_job, get_workspace, search_resources]
-  may_spend_credits: false
-  may_upload_media: false
-  needs: [node]
----
-
 # Refine an existing project
 
-Read `../vn-design/references/vn-constraints.md` first. Sequences from
-`vn-design build` are run exactly as in vn-design-produce (placeholders,
+Read `vn-constraints.md` (in this folder) first. Sequences from
+`vn-design build` are run exactly as in `produce.md` (placeholders,
 `revision` flags, `saveAs`, jobs, checkpoints).
 
 ## Before any change
@@ -46,7 +35,7 @@ visual change.
 | a different title text, size or place | `update_text` |
 | new captions from a file | `import_srt` (`replaceExisting: true` only after they agree) |
 | a different caption style | `set_caption_style` (replaces the style and size of every caption) |
-| a different transition, zoom, speed or effect | `set_transition` (never an `ai:` style: it spends credits, so ask for vn-design-produce's credit rules first), `set_clip_zoom`, `set_clip_speed`, `set_clip_fx` |
+| a different transition, zoom, speed or effect | `set_transition` (never an `ai:` style: it spends credits, so ask for the credit rules in `produce.md` first), `set_clip_zoom`, `set_clip_speed`, `set_clip_fx` |
 | another background behind clips that do not fill the canvas | `set_background` |
 | louder, quieter, faded or trimmed music | `update_audio` |
 | a video clip's own sound changed or muted | `set_clip_audio` |
@@ -95,4 +84,4 @@ the credit rules in the constraints reference (price first, then the user's yes)
 
 `vn-design build <pack> --stage export ...`, run it (the first step is the
 pre-export checkpoint), then `verify-export` and `metrics add` as in
-vn-design-produce.
+`produce.md`.

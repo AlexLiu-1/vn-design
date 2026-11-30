@@ -76,6 +76,65 @@ describe("runGuard", () => {
     ]);
   });
 
+  it("checks the tools a skill's reference files use against its frontmatter", async () => {
+    const skill = [
+      "---",
+      "name: demo",
+      "description: Demo.",
+      "vn:",
+      "  kinds: [video-style]",
+      "  tools: [get_project]",
+      "  may_spend_credits: false",
+      "  may_upload_media: false",
+      "  needs: [node]",
+      "---",
+      "# Demo",
+      "See references/a.md.",
+    ].join("\n");
+    const r = await runGuard(
+      await repo({ "skills/demo/SKILL.md": skill, "skills/demo/references/a.md": "Call `set_animation`.\n" }),
+      memoryIo(),
+    );
+    expect(r.findings).toEqual([
+      {
+        rule: "skill.frontmatter",
+        file: "skills/demo/SKILL.md",
+        message: "vn.tools: set_animation is used in references/a.md but not listed",
+      },
+    ]);
+  });
+
+  it("flags a reference file the skill never mentions, and ignores nested folders", async () => {
+    const skill = [
+      "---",
+      "name: demo",
+      "description: Demo.",
+      "vn:",
+      "  kinds: [video-style]",
+      "  tools: [get_project]",
+      "  may_spend_credits: false",
+      "  may_upload_media: false",
+      "  needs: [node]",
+      "---",
+      "# Demo",
+    ].join("\n");
+    const r = await runGuard(
+      await repo({
+        "skills/demo/SKILL.md": skill,
+        "skills/demo/references/lonely.md": "Nothing.\n",
+        "skills/demo/references/sub/deep.md": "Call `set_animation`.\n",
+      }),
+      memoryIo(),
+    );
+    expect(r.findings).toEqual([
+      {
+        rule: "skill.frontmatter",
+        file: "skills/demo/SKILL.md",
+        message: "references/lonely.md is not mentioned in SKILL.md",
+      },
+    ]);
+  });
+
   it("checks the evals file", async () => {
     const r = await runGuard(await repo({ "evals/evals.json": '{"format":"x","evals":[]}' }), memoryIo());
     expect(r.findings.map((f) => [f.rule, f.file, f.message])).toEqual([
