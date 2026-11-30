@@ -94,3 +94,23 @@ export const VN_BORDERLESS_MAGNIFIERS = ["style-1", "style-2"];
 export const VN_MOSAIC_STRENGTH = { min: 0, max: 100 };
 export const VN_MAGNIFIER_ZOOM = { min: 1, max: 5 };
 export const VN_MAGNIFIER_BORDER_WIDTH = { min: 0, max: 200 };
+
+/** VN's blend modes of an overlay or a text (none is normal). */
+export const VN_BLEND_MODES = [
+  "none",
+  "darken",
+  "multiply",
+  "color-burn",
+  "lighten",
+  "screen",
+  "color-dodge",
+  "overlay",
+  "soft-light",
+  "hard-light",
+  "difference",
+  "exclusion",
+  "hue",
+  "saturation",
+  "color",
+  "luminosity",
+];

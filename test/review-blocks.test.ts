@@ -126,9 +126,8 @@ describe("text_edit", () => {
     expect(() => run({ block: "text_edit", ref: "title", text_index: 1, y: 0.2 })).toThrow(
       "text_edit.y: a text template's look cannot be changed; give content with text_index",
     );
-    expect(() => run({ block: "text_edit", ref: "title", text_index: 1, opacity: 0.5 })).toThrow(
-      "text_edit.opacity: a text template's look cannot be changed; give content with text_index",
-    );
+    // Opacity is not part of the look: VN takes it for a template's text.
+    expect(run({ block: "text_edit", ref: "title", text_index: 1, content: "x", opacity: 0.5 }).steps).toHaveLength(1);
     expect(() => run({ block: "text_edit", ref: "title", text_index: 1 })).toThrow(
       "text_edit.text_index: needs content",
     );

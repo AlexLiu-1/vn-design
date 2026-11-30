@@ -66,6 +66,15 @@ const frame = { x: 0.1, y: 0.1, width: 0.5, height: 0.5 };
 const crop = { x: 0, y: 0, width: 0.5, height: 0.5 };
 const cell = (i: number) => ({ index: i, row: 0, col: i, frame, crop });
 const photos = { $input: "photos" };
+/** The text look fields beyond the basic ones: spacing, case, shadow and background. */
+const TEXT_EXTRAS = {
+  letter_spacing: 4,
+  line_spacing: 20,
+  text_case: "upper",
+  shadow_color: "#000000AA",
+  shadow_blur: 10,
+  background_color: "#00000080",
+};
 
 /** One typical call per output block. */
 const SAMPLES: Record<string, Json> = {
@@ -90,8 +99,26 @@ const SAMPLES: Record<string, Json> = {
     out_animation: "fade-out",
     out_duration: 0.5,
   },
-  title_text: { as: "t", content: "Hello", at: 1, duration: 3, font_size: 40, color: "#FFFFFF", x: 0.5, y: 0.4 },
-  captions_srt: { as: "cs", srt_paths: { $input: "srt" }, at: 0, caption_style: "default", replace_existing: true },
+  title_text: {
+    as: "t",
+    content: "Hello",
+    at: 1,
+    duration: 3,
+    font_size: 40,
+    color: "#FFFFFF",
+    x: 0.5,
+    y: 0.4,
+    blend_mode: "screen",
+    ...TEXT_EXTRAS,
+  },
+  captions_srt: {
+    as: "cs",
+    srt_paths: { $input: "srt" },
+    at: 0,
+    caption_style: "default",
+    replace_existing: true,
+    ...TEXT_EXTRAS,
+  },
   caption_style: { style: "default" },
   preview: { times: [1, 2], checkpoint: "rough_cut" },
   export_video: { resolution: 1080, fps: 30, bitrate_kbps: 8000 },
@@ -124,7 +151,7 @@ const SAMPLES: Record<string, Json> = {
   move_clip: { ref: "shots", index: 1, to_index: 0 },
   remove_items: { items: [{ ref: "pips", index: 2 }] },
   duplicate_clips: { as: "copies", items: [{ ref: "shots", index: 0 }] },
-  text_edit: { ref: "title", content: "New", at: 1, duration: 2, opacity: 0.8 },
+  text_edit: { ref: "title", content: "New", at: 1, duration: 2, opacity: 0.8, blend_mode: "multiply", ...TEXT_EXTRAS },
   keyframes: {
     ref: "shots",
     frames: [
@@ -164,6 +191,7 @@ const SAMPLES: Record<string, Json> = {
     replace_existing: true,
     caption_style: "default",
     font_size: 40,
+    ...TEXT_EXTRAS,
   },
 };
 

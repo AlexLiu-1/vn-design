@@ -84,7 +84,7 @@ export const autoCaptionsBlock: BlockSpec = {
       throw new UsageError(`${at}.keep_original: needs translate_language`);
     }
     const itemIds = a.items === undefined ? undefined : itemRefs(ctx, "auto_captions", a.items, MAX_CAPTION_ITEMS);
-    const look = textLook(a, ctx.where, "auto_captions");
+    const look = textLook(a, ctx.where, "auto_captions", { existingText: Boolean(a.caption_style) });
     ctx.notes.push(
       "auto_captions runs as a job: follow it with get_job and never repeat the call. The first use of a whisper model downloads it (whisper_turbo about 1.5 GB), which can take minutes. A project that already has captions refuses it (captions_exist) unless replace_existing is true.",
     );

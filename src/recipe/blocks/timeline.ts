@@ -1,6 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import type { BlockSpec } from "../types.js";
+import { VN_BLEND_MODES } from "../vn.js";
 import { eachItem, given, itemRefs, needAtLeastOne, oneItem, TEXT_LOOK_ARGS, textLook } from "./shared.js";
 
 /** remove_items takes at most this many items per call. */
@@ -89,6 +90,7 @@ const TEXT_EDIT_FIELDS = [
   "at",
   "duration",
   "opacity",
+  "blend_mode",
   "font",
   "color",
   "x",
@@ -97,6 +99,12 @@ const TEXT_EDIT_FIELDS = [
   "alignment",
   "stroke_color",
   "stroke_width",
+  "letter_spacing",
+  "line_spacing",
+  "text_case",
+  "shadow_color",
+  "shadow_blur",
+  "background_color",
 ];
 
 /** Change a text item saved earlier: its words, time, opacity and look. */
@@ -111,12 +119,13 @@ export const textEditBlock: BlockSpec = {
     at: { type: "number", min: 0 },
     duration: { type: "number", min: 0.05 },
     opacity: { type: "number", min: 0, max: 1 },
+    blend_mode: { type: "string", enum: VN_BLEND_MODES },
     ...TEXT_LOOK_ARGS,
   },
   run(a, ctx) {
     if (a.text_index !== undefined) {
       // One text of a text template: VN changes its words, never its look.
-      for (const k of ["opacity", ...Object.keys(TEXT_LOOK_ARGS)]) {
+      for (const k of Object.keys(TEXT_LOOK_ARGS)) {
         if (a[k] !== undefined && a[k] !== null) {
           throw new UsageError(
             `${ctx.where} text_edit.${k}: a text template's look cannot be changed; give content with text_index`,
@@ -139,6 +148,7 @@ export const textEditBlock: BlockSpec = {
         at: "atSec",
         duration: "durationSec",
         opacity: "opacity",
+        blend_mode: "blendMode",
         text_index: "textIndex",
       }),
       ...textLook(a, ctx.where, "text_edit", { existingText: true }),

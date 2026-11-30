@@ -124,6 +124,12 @@ export const TEXT_LOOK_ARGS = {
   alignment: { type: "string", enum: ["left", "center", "right"] },
   stroke_color: { type: "string" },
   stroke_width: { type: "number", min: 0, max: 20 },
+  letter_spacing: { type: "integer", min: -10, max: 100 },
+  line_spacing: { type: "integer", min: -50, max: 200 },
+  text_case: { type: "string", enum: ["original", "upper", "lower", "title"] },
+  shadow_color: { type: "string" },
+  shadow_blur: { type: "integer", min: 0, max: 100 },
+  background_color: { type: "string" },
 } as const satisfies Record<string, ArgSpec>;
 
 /** The text look arguments the block was given, as VN's field names. */
@@ -135,6 +141,13 @@ export function textLook(
 ): Record<string, unknown> {
   if (a.color) colorOf(a.color, `${where} ${block}.color`, { alpha: true });
   if (a.stroke_color) colorOf(a.stroke_color, `${where} ${block}.stroke_color`, { alpha: true, none: true });
+  for (const k of ["shadow_color", "background_color"]) {
+    if (a[k]) colorOf(a[k], `${where} ${block}.${k}`, { alpha: true, none: true });
+  }
+  // A text that already has a stroke or a shadow may get a new width or blur alone; a new text needs the colour too.
+  if (a.shadow_blur !== undefined && (!a.shadow_color || a.shadow_color === "none") && !opts.existingText) {
+    throw new UsageError(`${where} ${block}.shadow_blur: needs shadow_color`);
+  }
   // A text that already has a stroke may get a new width alone; a new text needs the colour too.
   if (a.stroke_width !== undefined && (!a.stroke_color || a.stroke_color === "none") && !opts.existingText) {
     throw new UsageError(`${where} ${block}.stroke_width: needs stroke_color`);
@@ -148,6 +161,14 @@ export function textLook(
     ...(a.alignment ? { alignment: a.alignment } : {}),
     ...(a.stroke_color ? { strokeColor: a.stroke_color } : {}),
     ...(a.stroke_width !== undefined ? { strokeWidth: a.stroke_width } : {}),
+    ...given(a, {
+      letter_spacing: "letterSpacing",
+      line_spacing: "lineSpacing",
+      text_case: "textCase",
+      shadow_blur: "shadowBlur",
+    }),
+    ...(a.shadow_color ? { shadowColor: a.shadow_color } : {}),
+    ...(a.background_color ? { backgroundColor: a.background_color } : {}),
   };
 }
 

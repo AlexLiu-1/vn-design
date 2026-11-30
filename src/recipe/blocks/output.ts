@@ -3,7 +3,7 @@ import type { Cell } from "../../flows/geometry.js";
 import { PROJECT } from "../../flows/steps.js";
 import { MAX_OVERLAYS_PER_CALL, PREVIEW_MAX_SIZE } from "../../sequence/invariants.js";
 import type { BlockSpec } from "../types.js";
-import { VN_CANVAS_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
+import { VN_BLEND_MODES, VN_CANVAS_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
 import {
   checkTrim,
   colorOf,
@@ -267,6 +267,7 @@ export const titleTextBlock: BlockSpec = {
     // A text template of VN's Text panel (an id from search_resources): it brings its own words and look.
     template_id: { type: "string", nullable: true },
     opacity: { type: "number", min: 0, max: 1 },
+    blend_mode: { type: "string", enum: VN_BLEND_MODES },
     // VN's defaults put a title small at the bottom: give y and font_size.
     ...TEXT_LOOK_ARGS,
   },
@@ -297,7 +298,7 @@ export const titleTextBlock: BlockSpec = {
         ...(template ? { templateId: template } : { content: a.content }),
         atSec: a.at,
         durationSec: a.duration,
-        ...given(a, { opacity: "opacity" }),
+        ...given(a, { opacity: "opacity", blend_mode: "blendMode" }),
         ...look,
       },
       { saveAs: ctx.as ?? null },
@@ -328,7 +329,7 @@ export const captionsSrtBlock: BlockSpec = {
         ...(a.at !== undefined ? { atSec: a.at } : {}),
         ...(a.caption_style ? { captionStyle: a.caption_style } : {}),
         ...(a.replace_existing !== undefined ? { replaceExisting: a.replace_existing } : {}),
-        ...textLook(a, ctx.where, "captions_srt"),
+        ...textLook(a, ctx.where, "captions_srt", { existingText: Boolean(a.caption_style) }),
       },
       { saveAs: ctx.as ?? null },
     );

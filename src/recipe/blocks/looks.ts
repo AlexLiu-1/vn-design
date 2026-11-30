@@ -1,7 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import type { ArgSpec, BlockSpec } from "../types.js";
-import { VN_COLORS, VN_MASK_SHAPES } from "../vn.js";
+import { VN_BLEND_MODES, VN_COLORS, VN_MASK_SHAPES } from "../vn.js";
 import {
   ADJUST_FIELDS,
   colorOf,
@@ -23,25 +23,6 @@ const ADJUST_SLIDERS: Record<string, string> = Object.fromEntries(
   Object.entries(ADJUST_FIELDS).map(([k, v]) => [k, v.field]),
 );
 const BLUR_TYPES = ["none", "gaussian", "horizontal", "vertical", "radial"];
-/** Blend modes of an overlay (none is normal). */
-const BLEND_MODES = [
-  "none",
-  "darken",
-  "multiply",
-  "color-burn",
-  "lighten",
-  "screen",
-  "color-dodge",
-  "overlay",
-  "soft-light",
-  "hard-light",
-  "difference",
-  "exclusion",
-  "hue",
-  "saturation",
-  "color",
-  "luminosity",
-];
 const LOOK_FIELDS = [
   "opacity",
   "rotation",
@@ -152,7 +133,7 @@ export const clipLookBlock: BlockSpec = {
     blur_x: { type: "number", min: 0, max: 1 },
     blur_y: { type: "number", min: 0, max: 1 },
     // Overlays only.
-    blend_mode: { type: "string", enum: BLEND_MODES },
+    blend_mode: { type: "string", enum: VN_BLEND_MODES },
     chroma_color: { type: "string" },
     chroma_intensity: PERCENT,
     chroma_spill: PERCENT,
