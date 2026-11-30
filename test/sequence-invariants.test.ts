@@ -206,3 +206,144 @@ describe("checkSequence", () => {
     ]);
   });
 });
+
+describe("review round 2 rules", () => {
+  const onItem = (tool: string, ref: string, extra: Record<string, unknown> = {}) =>
+    step(tool, { projectId: project, itemId: { $ref: ref, index: 0 }, ...extra });
+  const msgs = (s: Sequence) => checkSequence(s, { knownItems: [] }).map((v) => `${v.rule}: ${v.message}`);
+
+  it("the stale message names what happened", () => {
+    const split = valid();
+    split.steps.splice(3, 0, onItem("split_item", "background"), onItem("set_clip_zoom", "background"));
+    expect(msgs(split).join("\n")).toContain("saved halves");
+    const frozen = valid();
+    frozen.steps.splice(3, 0, onItem("freeze_frame", "background"), onItem("set_clip_zoom", "background"));
+    const text = msgs(frozen).join("\n");
+    expect(text).toContain("seq.stale_item");
+    expect(text).toContain("freeze_frame");
+    expect(text).not.toContain("saved halves");
+  });
+
+  it("seq.keyframed_item: later calls the keyframes make VN refuse", () => {
+    const kf = (frames: Record<string, unknown>[]) => onItem("set_keyframes", "background", { keyframes: frames });
+    const runAfter = (first: Step, then: Step) => {
+      const s = valid();
+      s.steps.splice(3, 0, first, then);
+      return rules(s);
+    };
+    const moving = kf([{ atSec: 0, x: 0.2 }]);
+    expect(runAfter(moving, onItem("set_crop", "background"))).toEqual(["seq.keyframed_item"]);
+    expect(runAfter(moving, onItem("move_to_track", "background", { target: "overlay" }))).toEqual([
+      "seq.keyframed_item",
+    ]);
+    expect(runAfter(kf([{ atSec: 0, opacity: 0 }]), onItem("set_crop", "background"))).toEqual([]);
+    expect(runAfter(kf([{ atSec: 0, opacity: 0 }]), onItem("set_mask", "background", { shape: "circle" }))).toEqual([
+      "seq.keyframed_item",
+    ]);
+    expect(runAfter(kf([{ atSec: 0, opacity: 0 }]), onItem("set_clip_audio", "background", { volume: 1 }))).toEqual([
+      "seq.keyframed_item",
+    ]);
+    expect(
+      runAfter(kf([{ atSec: 0, opacity: 0 }]), onItem("set_clip_appearance", "background", { opacity: 1 })),
+    ).toEqual(["seq.keyframed_item"]);
+    expect(
+      runAfter(kf([{ atSec: 0, opacity: 0 }]), onItem("set_clip_appearance", "background", { flipHorizontal: true })),
+    ).toEqual([]);
+    // Clearing the keyframes lifts the refusal.
+    const cleared = valid();
+    cleared.steps.splice(
+      3,
+      0,
+      moving,
+      onItem("set_keyframes", "background", { keyframes: [], replace: true }),
+      onItem("set_crop", "background"),
+    );
+    expect(rules(cleared)).toEqual([]);
+  });
+
+  it("seq.keyframed_item: only what VN refuses on each kind of item", () => {
+    const kf = (target: string, frames: Record<string, unknown>[]) =>
+      onItem("set_keyframes", target, { keyframes: frames });
+    const seqOf = (...steps: Step[]) => {
+      const s = valid();
+      s.steps.splice(3, 0, ...steps);
+      return rules(s);
+    };
+    // Fades and voice effects of a keyframed clip are fine; volume and mute are not.
+    const opacity = kf("background", [{ atSec: 0, opacity: 0 }]);
+    expect(seqOf(opacity, onItem("set_clip_audio", "background", { fadeInSec: 1 }))).toEqual([]);
+    expect(seqOf(opacity, onItem("set_clip_audio", "background", { voiceEffect: "robot" }))).toEqual([]);
+    expect(seqOf(opacity, onItem("set_clip_audio", "background", { volume: 0.5 }))).toEqual(["seq.keyframed_item"]);
+    expect(seqOf(opacity, onItem("set_clip_audio", "background", { muted: true }))).toEqual(["seq.keyframed_item"]);
+    // A text refuses opacity, moves and look changes; its words are free.
+    const text = kf("grid", [{ atSec: 0, opacity: 0 }]);
+    expect(seqOf(text, onItem("update_text", "grid", { opacity: 0.5 }))).toEqual(["seq.keyframed_item"]);
+    expect(seqOf(text, onItem("update_text", "grid", { atSec: 1 }))).toEqual(["seq.keyframed_item"]);
+    expect(seqOf(text, onItem("update_text", "grid", { fontSize: 40 }))).toEqual(["seq.keyframed_item"]);
+    expect(seqOf(text, onItem("update_text", "grid", { content: "new" }))).toEqual([]);
+    // An overlay with keyframes refuses a frame; a move is fine.
+    expect(seqOf(text, onItem("update_overlay", "grid", { frame: { x: 0, y: 0, width: 1, height: 1 } }))).toEqual([
+      "seq.keyframed_item",
+    ]);
+    expect(seqOf(text, onItem("update_overlay", "grid", { atSec: 2 }))).toEqual([]);
+    // Volume keyframes of an audio item refuse volume, moves and trims.
+    expect(seqOf(text, onItem("update_audio", "grid", { volume: 0.5 }))).toEqual(["seq.keyframed_item"]);
+    expect(seqOf(text, onItem("update_audio", "grid", { trimEndSec: 2 }))).toEqual(["seq.keyframed_item"]);
+    expect(seqOf(text, onItem("update_audio", "grid", { fadeInSec: 1 }))).toEqual([]);
+  });
+
+  it("a moved clip keeps its keyframes, and its origin follows the track", () => {
+    const keyframes = onItem("set_keyframes", "background", { keyframes: [{ atSec: 0, opacity: 0 }] });
+    const move = (target: string) =>
+      step(
+        "move_to_track",
+        { projectId: project, itemId: { $ref: "background", index: 0 }, target },
+        { saveAs: "moved" },
+      );
+    const seqOf = (...steps: Step[]) => {
+      const s = valid();
+      s.steps.splice(3, 0, ...steps);
+      return rules(s);
+    };
+    expect(seqOf(keyframes, move("overlay"), onItem("set_mask", "moved", { shape: "circle" }))).toEqual([
+      "seq.keyframed_item",
+    ]);
+    expect(seqOf(move("overlay"), onItem("freeze_frame", "moved", { atSec: 1 }))).toEqual(["seq.main_track_only"]);
+    expect(seqOf(move("overlay"), onItem("update_overlay", "moved", { atSec: 1 }))).toEqual([]);
+    expect(seqOf(move("main"), onItem("update_overlay", "moved", { atSec: 1 }))).toEqual(["seq.update_overlay_target"]);
+  });
+
+  it("seq.extract_reversed: a reversed clip cannot give its sound", () => {
+    const s = valid();
+    s.steps.splice(
+      3,
+      0,
+      onItem("reverse_clip", "background", { reversed: true }),
+      onItem("set_clip_extract_audio", "background", { extracted: true }),
+    );
+    expect(rules(s)).toEqual(["seq.extract_reversed"]);
+    const forward = valid();
+    forward.steps.splice(
+      3,
+      0,
+      onItem("reverse_clip", "background", { reversed: true }),
+      onItem("reverse_clip", "background", { reversed: false }),
+      onItem("set_clip_extract_audio", "background", { extracted: true }),
+    );
+    expect(rules(forward)).toEqual([]);
+  });
+
+  it("seq.main_track_only: freeze_frame and reverse_clip are for main-track clips", () => {
+    for (const bad of [
+      onItem("freeze_frame", "grid", { atSec: 1 }),
+      onItem("reverse_clip", "grid", { reversed: true }),
+    ]) {
+      const s = valid();
+      s.steps.splice(3, 0, bad);
+      expect(rules(s)).toEqual(["seq.main_track_only"]);
+    }
+    const ok = valid();
+    ok.steps.splice(3, 0, onItem("freeze_frame", "background", { atSec: 1 }));
+    expect(rules(ok)).toEqual([]);
+  });
+});

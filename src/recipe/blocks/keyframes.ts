@@ -2,7 +2,7 @@ import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import type { BlockSpec } from "../types.js";
-import { adjustOf, inRange, outline, requireIndex } from "./shared.js";
+import { adjustOf, inRange, isHex, outline, requireIndex } from "./shared.js";
 
 /** set_keyframes takes at most this many keyframes per call. */
 const MAX_FRAMES = 50;
@@ -36,7 +36,6 @@ const COLORS: Record<string, string> = {
   background_color: "backgroundColor",
   shadow_color: "shadowColor",
 };
-const COLOR = /^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/;
 const OBJECTS = ["adjust", "blur", "border", "mask"];
 const FRAME_KEYS = new Set(["at", "easing", "curve", ...Object.keys(VALUES), ...Object.keys(COLORS), ...OBJECTS]);
 /** VN's curve presets (set_keyframes easing); custom draws a curve of its own. */
@@ -115,7 +114,7 @@ function borderOf(value: unknown, at: string): Record<string, unknown> {
     out.width = value.width;
   }
   if (value.color !== undefined) {
-    if (typeof value.color !== "string" || !COLOR.test(value.color)) {
+    if (typeof value.color !== "string" || !isHex(value.color, true)) {
       throw new UsageError(`${at}.color: must be #RRGGBB or #RRGGBBAA`);
     }
     out.color = value.color;
@@ -203,7 +202,7 @@ function frameOf(raw: unknown, i: number, where: string): Frame {
   }
   for (const [k, field] of Object.entries(COLORS)) {
     if (raw[k] === undefined) continue;
-    if (typeof raw[k] !== "string" || !COLOR.test(raw[k])) {
+    if (typeof raw[k] !== "string" || !isHex(raw[k], true)) {
       throw new UsageError(`${at}.${k}: must be #RRGGBB or #RRGGBBAA`);
     }
     fields[field] = raw[k];
@@ -292,7 +291,7 @@ export const keyframesBlock: BlockSpec = {
     const index = (a.index as number | undefined) ?? 0;
     requireIndex(ctx, ref, index);
     ctx.notes.push(
-      "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur, adjust, filter), set_clip_audio, set_mask, set_crop and move_to_track; run those first.",
+      "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur, adjust, filter), the volume and mute of set_clip_audio and set_mask, and with x, y or scale keyframes also set_crop and move_to_track; run those first.",
     );
     if (has((f) => "x" in f.fields || "y" in f.fields || "scale" in f.fields)) {
       ctx.notes.push("keyframes: a clip that has a mask refuses x, y and scale keyframes (remove the mask first).");

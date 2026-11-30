@@ -2,7 +2,7 @@ import { UsageError } from "../cli/errors.js";
 import { StepList } from "../flows/steps.js";
 import type { Inputs, LoadedPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
-import { checkSequence } from "../sequence/invariants.js";
+import { checkSequence, type SequenceState } from "../sequence/invariants.js";
 import { type Facts, SEQUENCE_FORMAT, type Sequence, type Stage, type Step } from "../sequence/types.js";
 import { validateArgs } from "./args.js";
 import { BLOCKS } from "./blocks/index.js";
@@ -30,7 +30,7 @@ export function blockSpec(name: string): BlockSpec | undefined {
 }
 
 /** Sequence rules broken by a stage's steps, as messages naming the stage (empty when it follows them). */
-export function sequenceProblems(stage: Stage, steps: Step[], facts: Facts): string[] {
+export function sequenceProblems(stage: Stage, steps: Step[], facts: Facts, state?: SequenceState): string[] {
   const seq: Sequence = {
     format: SEQUENCE_FORMAT,
     pack: "",
@@ -42,7 +42,7 @@ export function sequenceProblems(stage: Stage, steps: Step[], facts: Facts): str
     notes: [],
   };
   const known = [...(facts.projectId ? ["project"] : []), ...Object.keys(facts.items ?? {})];
-  return checkSequence(seq, { knownItems: known }).map(
+  return checkSequence(seq, { knownItems: known, state }).map(
     (v) => `build.stages.${stage}: the generated steps break a sequence rule: ${v.stepId} ${v.rule} (${v.message})`,
   );
 }

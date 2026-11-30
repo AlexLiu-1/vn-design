@@ -6,9 +6,11 @@ import { VN_COLORS, VN_MAGNIFIER_SHAPES, VN_MOSAIC_SHAPES, VN_MOSAIC_STYLES } fr
 import {
   checkFrame,
   checkTrim,
+  cropOf,
   exactlyOne,
   given,
   inRange,
+  isHex,
   item,
   MIN_DURATION,
   needAtLeastOne,
@@ -21,21 +23,10 @@ const MAX_OVERLAYS_PER_CALL = 30;
 const MAX_SVG_COLORS = 64;
 /** The longest length or latest time VN takes (seconds). */
 const MAX_SECONDS = 360000;
-const HEX = /^#[0-9A-Fa-f]{6}$/;
+/** VN wants a crop's width and height above 0; this is the smallest we check for. */
+const TINY = 1e-6;
 const isSvg = (path: string) => path.toLowerCase().endsWith(".svg");
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
-
-/** A crop {x, y, width, height} as fractions of the picture; anything else is a usage error at `at`. */
-function checkCrop(c: unknown, at: string): void {
-  const ok =
-    isObject(c) &&
-    Object.keys(c).every((k) => ["x", "y", "width", "height"].includes(k)) &&
-    inRange(c.x, 0, 1) &&
-    inRange(c.y, 0, 1) &&
-    inRange(c.width, 1e-6, 1) &&
-    inRange(c.height, 1e-6, 1);
-  if (!ok) throw new UsageError(`${at}: needs x, y, width and height`);
-}
 
 /** Files or colour blocks on the overlay lanes (picture in picture), from a start time, all with one look. */
 export const overlaysBlock: BlockSpec = {
@@ -83,7 +74,7 @@ export const overlaysBlock: BlockSpec = {
       sources = paths.map((path) => ({ path }));
     } else {
       const color = a.color as string;
-      if (!(VN_COLORS.includes(color) || HEX.test(color))) {
+      if (!(VN_COLORS.includes(color) || isHex(color))) {
         throw new UsageError(`${at}.color: must be a VN colour name (${VN_COLORS.join(", ")}) or #RRGGBB`);
       }
       if (a.duration === undefined) throw new UsageError(`${at}.duration: needed with color`);
@@ -117,7 +108,7 @@ export const overlaysBlock: BlockSpec = {
     if (a.frame !== undefined) checkFrame(a.frame, at);
     if (a.crop !== undefined) {
       if (a.frame === undefined) throw new UsageError(`${at}.crop: needs frame`);
-      checkCrop(a.crop, `${at}.crop`);
+      cropOf(a.crop, `${at}.crop`, TINY);
       if (svg) throw new UsageError(`${at}.crop: not for an svg file`);
     }
     if (a.fit !== undefined) {
@@ -191,7 +182,7 @@ function magnifierOf(value: unknown, at: string): Record<string, unknown> {
     if (border.width !== undefined && !inRange(border.width, 0, 200)) {
       throw new UsageError(`${at}.border.width: must be a number from 0 to 200`);
     }
-    if (border.color !== undefined && (typeof border.color !== "string" || !HEX.test(border.color))) {
+    if (border.color !== undefined && !isHex(border.color)) {
       throw new UsageError(`${at}.border.color: must be #RRGGBB`);
     }
     if (value.shape === "style-1" || value.shape === "style-2") {
@@ -215,7 +206,7 @@ function svgColorsOf(value: unknown, at: string): { original: string; color: str
     }
     for (const k of ["original", "color"] as const) {
       const v = raw[k];
-      if (typeof v !== "string" || !HEX.test(v)) throw new UsageError(`${here}.${k}: must be #RRGGBB`);
+      if (!isHex(v)) throw new UsageError(`${here}.${k}: must be #RRGGBB`);
     }
     return { original: raw.original as string, color: raw.color as string };
   });
@@ -249,7 +240,7 @@ export const overlayEditBlock: BlockSpec = {
       }
     }
     if (a.frame !== undefined) checkFrame(a.frame, at);
-    if (a.crop !== undefined) checkCrop(a.crop, `${at}.crop`);
+    if (a.crop !== undefined) cropOf(a.crop, `${at}.crop`, TINY);
     const svgColors = a.svg_colors === undefined ? undefined : svgColorsOf(a.svg_colors, `${at}.svg_colors`);
     if (svgColors) {
       if (a.crop !== undefined) throw new UsageError(`${at}.crop: not with svg_colors (an svg keeps its shape)`);

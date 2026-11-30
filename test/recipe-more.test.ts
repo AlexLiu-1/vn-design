@@ -97,16 +97,18 @@ describe("reverse_clip", () => {
 
 describe("move_to_track", () => {
   it("moves a clip to the overlay lanes or back to the main track", () => {
-    expect(first({ block: "move_to_track", ref: "shots", index: 2, target: "overlay" })).toMatchObject({
+    expect(first({ block: "move_to_track", as: "moved", ref: "shots", index: 2, target: "overlay" })).toMatchObject({
       tool: "move_to_track",
       args: { itemId: ref("shots", 2), target: "overlay" },
       rebase: "bound",
     });
-    expect(first({ block: "move_to_track", ref: "shots", target: "main" })?.args).toMatchObject({ target: "main" });
+    expect(first({ block: "move_to_track", as: "moved", ref: "shots", target: "main" })?.args).toMatchObject({
+      target: "main",
+    });
   });
 
   it("needs a target VN has", () => {
-    expect(() => run({ block: "move_to_track", ref: "shots", target: "side" })).toThrow(
+    expect(() => run({ block: "move_to_track", as: "moved", ref: "shots", target: "side" })).toThrow(
       "move_to_track.target: must be one of overlay, main",
     );
   });
@@ -359,7 +361,9 @@ describe("review fixes", () => {
       "revision",
     );
     expect(run({ block: "extract_audio", ref: "shots", count: 3, extracted: true }).notes.join(" ")).toContain("muted");
-    expect(run({ block: "move_to_track", ref: "shots", target: "overlay" }).notes.join(" ")).not.toContain("move up");
+    expect(run({ block: "move_to_track", as: "moved", ref: "shots", target: "overlay" }).notes.join(" ")).not.toContain(
+      "move up",
+    );
   });
 
   it("an item that is locked cannot be edited until it is unlocked", () => {

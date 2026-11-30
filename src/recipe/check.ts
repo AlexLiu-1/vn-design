@@ -2,6 +2,7 @@ import { UsageError } from "../cli/errors.js";
 import type { Inputs, LoadedPack, PackInput } from "../pack/load.js";
 import { isListInput, isMediaInput } from "../pack/load.js";
 import { isObject, type Json, type Problem } from "../pack/types.js";
+import { forgetItems, newSequenceState } from "../sequence/invariants.js";
 import { STAGES, type Stage } from "../sequence/types.js";
 import { blockSpec, callArgs, evaluateStage, placeholderFacts, sequenceProblems, simulateFacts } from "./engine.js";
 import { MAX_DEPTH } from "./refs.js";
@@ -134,12 +135,14 @@ function declaresPro(pack: LoadedPack, kind: string): boolean {
 function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
   const inputs = placeholderInputs(pack);
   let facts = placeholderFacts();
+  // The rules remember what earlier stages did to the items (used-up ids, locks, keyframes).
+  const state = newSequenceState();
   const out: string[] = [];
   for (const stage of STAGES as readonly Stage[]) {
     if (!recipe.stages[stage]) continue;
     try {
       const steps = evaluateStage({ pack, recipe, inputs, facts }, stage).steps;
-      out.push(...sequenceProblems(stage, steps, facts));
+      out.push(...sequenceProblems(stage, steps, facts, state));
       // A Pro-only feature must be declared with its free fallback, so the user knows before the stage runs.
       if (steps.some((s) => s.tool === "set_mask" && s.args.shape === "custom") && !declaresPro(pack, "mask")) {
         out.push(
@@ -147,6 +150,11 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
         );
       }
       facts = simulateFacts(steps, facts);
+      // Items the stage records are read again by the agent: their ids and indexes are new.
+      const recorded = (recipe.stages[stage]?.record ?? [])
+        .filter((p) => p.startsWith("items."))
+        .map((p) => p.slice(6));
+      forgetItems(state, recorded);
     } catch (e) {
       if (!(e instanceof UsageError)) throw e;
       out.push(e.message.startsWith("build.") ? e.message : `build.stages.${stage}: ${e.message}`);

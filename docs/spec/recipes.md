@@ -107,9 +107,9 @@ accepts.
 | `text_voice` | `items` (at most 100) or `all_captions`, `voice_id` (a voice or `none`), `speed` (0.5-2); give a voice or a speed | `set_text_voice` on texts and captions that already have a voice; a new voice spends credits and sends the text; `none` and a speed alone are free |
 | `freeze_frame` | `ref`, `index`, `at` (a time of the timeline inside the clip) | `freeze_frame`: splits the clip and inserts a 1.5 s picture; the clip's id is gone and later clips move, so the step is bound to its stage and a later use of the id is flagged (`seq.stale_item`) |
 | `reverse_clip` | `ref`, `count`, `reversed` (true or false) | `reverse_clip` on each clip; a reversed clip is muted, and VN may change the revision once more when it has baked the reversed copy |
-| `move_to_track` | `ref`, `index`, `target` (`overlay` or `main`) | `move_to_track`; the clip may get a new id, so the original is treated as used up (`seq.stale_item`) and the new id (`newItemId`) is saved under `as` when given; moving to the overlay lanes drops the clip's transition; a clip with `x`, `y` or `scale` keyframes refuses it |
+| `move_to_track` | `ref`, `index`, `target` (`overlay` or `main`) | `move_to_track`; the clip may get a new id, so the original is treated as used up (`seq.stale_item`) and the new id (`newItemId`) is saved under `as` (required); moving to the overlay lanes drops the clip's transition; a clip with `x`, `y` or `scale` keyframes refuses it |
 | `lock_items` | `items`: a list of `{ ref, index }`, at most 100, `locked` | `set_locked`; audio items cannot be locked; unlock only what the user asked; VN refuses every edit of a locked item, so a later step that uses it is flagged (`seq.locked_item`) until it is unlocked |
-| `clip_crop` | `ref`, `count`, `crop`: `{ x, y, width, height }` as fractions of the picture (width and height at least 0.05, inside the picture); without `crop` the whole picture shows again | `set_crop` on each clip |
+| `clip_crop` | `ref`, `count`, `crop`: `{ x, y, width, height }` as fractions of the picture (width and height at least 0.05, inside the picture); without `crop` the whole picture shows again | `set_crop` on each main-track clip; an overlay is cropped with `overlay_edit` (frame and crop), and a `set_crop` on an overlay is flagged `seq.overlay_set_crop` |
 | `aspect_ratio` | `aspect` (`original` or a ratio of VN's menu) | `set_aspect_ratio`; it clears the crops of main-track clips, so crop again afterwards (a sequence that does not is flagged `seq.aspect_without_crop_reset`) |
 | `beats` | `ref`, `index`, `beats` (timeline seconds inside the used part of the music, at least 0.05 s from its ends; at most 5000; `replace` needs them increasing and at least 0.05 s apart), `mode` (`replace`, `add`, `remove`) | `set_beats`: takes no `expectedRevision` and is not an undo step; bound to its stage because the times are on the timeline |
 | `denoise` | `items`: a list of `{ ref, index }`, at most 30, `level` (`off`, `low`, `moderate`, `high`, `veryHigh`) | `set_audio_denoise`: runs as a job, free |
@@ -139,7 +139,32 @@ accepts.
 
 Every generated sequence also passes vn-design's sequence rules (for example:
 overlays are cropped with frame and crop, previews are small, each stage stops at
-its checkpoint), whatever the recipe says.
+its checkpoint), whatever the recipe says. The rules that follow an item through
+the stages remember what earlier stages did to it in a dry run (`pack check`);
+`build` checks the stage it builds on its own:
+
+- `seq.stale_item`: an id that `split_item`, `freeze_frame`, `move_to_track` or
+  `remove_items` used up is not used again: use the ids saved under `as` (split,
+  move) or read again and recorded in `record` (`items.<name>`, which makes the
+  name usable again in the dry run).
+- `seq.locked_item`: a locked item is not edited until it is unlocked.
+- `seq.keyframed_item`: after `set_keyframes`, VN refuses `set_mask`, the volume and
+  mute of `set_clip_audio` (fades and voice effects are fine), the opacity, rotation,
+  border, blur, adjust and filter values of `set_clip_appearance`, a text's opacity,
+  start, length and look (`update_text`; its words are free), an overlay's frame
+  (`update_overlay`), an audio item's volume, start and trims (`update_audio`), and
+  `set_crop` and `move_to_track` when a keyframe moves or resizes the picture; a moved
+  clip keeps its keyframes under its new id; clearing the keyframes (`replace` with
+  no frames) lifts it.
+- `seq.extract_reversed`: a reversed clip does not give its sound.
+- `seq.main_track_only`: `freeze_frame` and `reverse_clip` take main-track video
+  clips, not overlays or texts.
+- `seq.overlay_only_look`, `seq.update_overlay_target`, `seq.overlay_set_crop`: what
+  VN takes only on overlays (blend mode, chroma key), only on overlays and not on
+  main-track clips or texts (`update_overlay`), and what is cropped with
+  `update_overlay` instead of `set_crop`.
+- `seq.aspect_without_crop_reset`: `set_aspect_ratio` clears the crops of the clips
+  added before it, so they are cropped again afterwards.
 
 ## Adding a block
 

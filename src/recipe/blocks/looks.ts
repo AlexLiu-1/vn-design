@@ -11,6 +11,7 @@ import {
   given,
   group,
   hslOf,
+  isHex,
   outline,
   range,
   requireItems,
@@ -42,7 +43,6 @@ const BLEND_MODES = [
   "color",
   "luminosity",
 ];
-const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 const LOOK_FIELDS = [
   "opacity",
   "rotation",
@@ -120,16 +120,19 @@ export const clipLookBlock: BlockSpec = {
     for (const k of ["chroma_intensity", "chroma_spill"]) {
       if (a[k] !== undefined && a.chroma_color === undefined) throw new UsageError(`${at}.${k}: needs chroma_color`);
     }
-    if (a.chroma_color !== undefined && a.chroma_color !== "none" && !HEX_COLOR.test(a.chroma_color as string)) {
+    if (a.chroma_color !== undefined && a.chroma_color !== "none" && !isHex(a.chroma_color)) {
       throw new UsageError(`${at}.chroma_color: must be #RRGGBB or none`);
     }
     if (a.color !== undefined) {
       const name = a.color as string;
-      if (!HEX_COLOR.test(name) && !(name !== "clear" && VN_COLORS.includes(name))) {
+      if (!isHex(name) && !(name !== "clear" && VN_COLORS.includes(name))) {
         throw new UsageError(
           `${at}.color: must be a VN colour name (${VN_COLORS.filter((c) => c !== "clear").join(", ")}) or #RRGGBB`,
         );
       }
+    }
+    if (a.border_color !== undefined && !isHex(a.border_color, true)) {
+      throw new UsageError(`${at}.border_color: must be #RRGGBB or #RRGGBBAA`);
     }
     if (a.apply_to_all === true) {
       if (a.color !== undefined) throw new UsageError(`${at}.color: not with apply_to_all`);
@@ -329,6 +332,16 @@ export const magnifierBlock: BlockSpec = {
     border_color: { type: "string" },
   },
   run(a, ctx) {
+    const at = `${ctx.where} magnifier`;
+    if (a.border_color !== undefined && !isHex(a.border_color)) {
+      throw new UsageError(`${at}.border_color: must be #RRGGBB`);
+    }
+    if (
+      (a.shape === "style-1" || a.shape === "style-2") &&
+      (a.border_width !== undefined || a.border_color !== undefined)
+    ) {
+      throw new UsageError(`${at}.border: not for style-1 and style-2`);
+    }
     ctx.steps.add(
       "add_magnifier",
       {

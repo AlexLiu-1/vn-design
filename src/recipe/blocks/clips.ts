@@ -3,12 +3,10 @@ import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import type { BlockSpec } from "../types.js";
 import { VN_CANVAS_RATIOS } from "../vn.js";
-import { everyClip, given, inRange, item, itemRefs, needAtLeastOne, requireIndex } from "./shared.js";
+import { cropOf, everyClip, given, inRange, isHex, item, itemRefs, needAtLeastOne, requireIndex } from "./shared.js";
 
 /** set_locked takes at most this many items per call. */
 const MAX_LOCKED = 100;
-/** The crop VN takes: the part of the picture to keep, in fractions of the picture. */
-const CROP_FIELDS = ["x", "y", "width", "height"];
 /** A crop is never narrower or lower than this fraction of the picture. */
 const MIN_CROP = 0.05;
 const STABILIZATION = ["off", "min-crop", "recommended", "max-stable"];
@@ -40,7 +38,7 @@ export const freezeFrameBlock: BlockSpec = {
     const index = (a.index as number | undefined) ?? 0;
     requireIndex(ctx, ref, index);
     ctx.notes.push(
-      "freeze_frame splits the clip and puts a 1.5 s picture in: the clip's id is gone and later clips move; read get_items again for the new ids.",
+      "freeze_frame splits the clip and puts a 1.5 s picture in: the clip's id is gone and later clips move; read get_items again for the new ids. It is not repeatable (every call adds another picture): never repeat the call. Photos are refused: it is for video clips.",
     );
     ctx.steps.add(
       "freeze_frame",
@@ -67,10 +65,11 @@ export const reverseClipBlock: BlockSpec = {
   },
 };
 
-/** Move a clip between the main track and the overlay lanes; the clip may get a new id, saved under `as` if given. */
+/** Move a clip between the main track and the overlay lanes; the clip may get a new id, saved under `as`. */
 export const moveToTrackBlock: BlockSpec = {
   name: "move_to_track",
   kind: "output",
+  needsAs: true,
   args: {
     ref: { type: "string", required: true },
     index: { type: "integer", min: 0 },
@@ -113,27 +112,6 @@ export const lockItemsBlock: BlockSpec = {
   },
 };
 
-/** The crop as VN takes it, checked; every field is a fraction of the picture. */
-function cropOf(value: unknown, where: string): Record<string, number> {
-  const at = `${where} clip_crop.crop`;
-  if (!isObject(value)) throw new UsageError(`${at}: must be { x, y, width, height }`);
-  for (const k of Object.keys(value)) {
-    if (!CROP_FIELDS.includes(k)) throw new UsageError(`${at}.${k}: unknown field`);
-  }
-  if (CROP_FIELDS.some((k) => value[k] === undefined)) {
-    throw new UsageError(`${at}: needs x, y, width and height`);
-  }
-  for (const k of CROP_FIELDS) {
-    const min = k === "width" || k === "height" ? MIN_CROP : 0;
-    if (!inRange(value[k], min, 1)) throw new UsageError(`${at}.${k}: must be a number from ${min} to 1`);
-  }
-  const c = value as { x: number; y: number; width: number; height: number };
-  if (c.x + c.width > 1 + 1e-9 || c.y + c.height > 1 + 1e-9) {
-    throw new UsageError(`${at}: must lie inside the picture`);
-  }
-  return { x: c.x, y: c.y, width: c.width, height: c.height };
-}
-
 /** Show only a part of each clip's picture; without `crop` the whole picture shows again. */
 export const clipCropBlock: BlockSpec = {
   name: "clip_crop",
@@ -144,8 +122,10 @@ export const clipCropBlock: BlockSpec = {
     crop: { type: "object" },
   },
   run(a, ctx) {
-    const crop = a.crop === undefined ? undefined : cropOf(a.crop, ctx.where);
-    ctx.notes.push("clip_crop: a clip with x, y or scale keyframes refuses a crop; crop it first.");
+    const crop = a.crop === undefined ? undefined : cropOf(a.crop, `${ctx.where} clip_crop.crop`, MIN_CROP);
+    ctx.notes.push(
+      "clip_crop is for main-track clips (crop an overlay with overlay_edit: frame and crop); a clip with x, y or scale keyframes refuses a crop, so crop it first.",
+    );
     everyClip(ctx, "set_crop", a, crop ? { crop } : {});
   },
 };
@@ -209,7 +189,7 @@ function strokeOf(value: unknown, where: string): Record<string, unknown> {
   if (typeof value.style !== "string" || !STROKE_STYLES.includes(value.style)) {
     throw new UsageError(`${at}.style: must be one of ${STROKE_STYLES.join(", ")}`);
   }
-  if (value.color !== undefined && (typeof value.color !== "string" || !/^#[0-9A-Fa-f]{6}$/.test(value.color))) {
+  if (value.color !== undefined && !isHex(value.color)) {
     throw new UsageError(`${at}.color: must be #RRGGBB`);
   }
   if (value.opacity !== undefined && !inRange(value.opacity, 0, 100)) {

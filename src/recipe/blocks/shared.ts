@@ -129,8 +129,12 @@ export function textLook(
   block: string,
   opts: { existingText?: boolean } = {},
 ): Record<string, unknown> {
+  if (a.color && !isHex(a.color, true)) throw new UsageError(`${where} ${block}.color: must be #RRGGBB or #RRGGBBAA`);
+  if (a.stroke_color && a.stroke_color !== "none" && !isHex(a.stroke_color, true)) {
+    throw new UsageError(`${where} ${block}.stroke_color: must be #RRGGBB, #RRGGBBAA or none`);
+  }
   // A text that already has a stroke may get a new width alone; a new text needs the colour too.
-  if (a.stroke_width !== undefined && !a.stroke_color && !opts.existingText) {
+  if (a.stroke_width !== undefined && (!a.stroke_color || a.stroke_color === "none") && !opts.existingText) {
     throw new UsageError(`${where} ${block}.stroke_width: needs stroke_color`);
   }
   return {
@@ -259,4 +263,38 @@ export function outline(value: unknown, at: string): { x: number; y: number }[] 
     }
     return { x: raw.x as number, y: raw.y as number };
   });
+}
+
+const HEX6 = /^#[0-9A-Fa-f]{6}$/;
+const HEX8 = /^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/;
+
+/** Whether v is a colour as VN takes it: #RRGGBB, or with `alpha` also #RRGGBBAA. */
+export const isHex = (v: unknown, alpha = false): v is string => typeof v === "string" && (alpha ? HEX8 : HEX6).test(v);
+
+const CROP_FIELDS = ["x", "y", "width", "height"];
+
+/**
+ * A crop {x, y, width, height} as fractions of the picture, checked: only those fields, all given, inside the picture, and
+ * the width and height at least `min` (0.05 for set_crop; a tiny value where VN only wants them above 0). `at` names it.
+ */
+export function cropOf(
+  value: unknown,
+  at: string,
+  min: number,
+): { x: number; y: number; width: number; height: number } {
+  if (!isObject(value)) throw new UsageError(`${at}: must be { x, y, width, height }`);
+  for (const k of Object.keys(value)) {
+    if (!CROP_FIELDS.includes(k)) throw new UsageError(`${at}.${k}: unknown field`);
+  }
+  if (CROP_FIELDS.some((k) => value[k] === undefined)) throw new UsageError(`${at}: needs x, y, width and height`);
+  for (const k of CROP_FIELDS) {
+    const size = k === "width" || k === "height";
+    if (!inRange(value[k], size ? min : 0, 1)) {
+      const range = size && min < 0.01 ? "above 0 and at most 1" : `from ${size ? min : 0} to 1`;
+      throw new UsageError(`${at}.${k}: must be a number ${range}`);
+    }
+  }
+  const c = value as { x: number; y: number; width: number; height: number };
+  if (c.x + c.width > 1 + 1e-9 || c.y + c.height > 1 + 1e-9) throw new UsageError(`${at}: must lie inside the picture`);
+  return { x: c.x, y: c.y, width: c.width, height: c.height };
 }

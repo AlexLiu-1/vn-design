@@ -107,7 +107,7 @@ describe("overlays", () => {
     );
     expect(sent({ paths: { $input: "logo" }, at: 0, frame, fit: "fit" })).toHaveLength(1);
     expect(() => overlays({ paths: photos, at: 0, frame, crop: { x: 0, y: 0, width: 0, height: 1 } })).toThrow(
-      "overlays.crop: needs x, y, width and height",
+      "overlays.crop.width: must be a number above 0 and at most 1",
     );
     expect(() => overlays({ paths: photos, at: 0, frame: { x: 0 } })).toThrow(
       "overlays.frame: needs x, y, width and height",

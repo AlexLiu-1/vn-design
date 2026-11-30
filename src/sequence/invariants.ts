@@ -169,16 +169,80 @@ const sameRef = (a: unknown, b: RefArg) => isRefArg(a) && a.$ref === b.$ref && (
 const hasCrop = (s: Step) => s.args.crop !== undefined || s.tool === "set_crop";
 
 /**
+ * What the rules remember about items between stages: where each saved name came from, which ids a step used up, which
+ * items are locked or keyframed, and which clips are reversed. A pack's stages run one after the other on the same
+ * project, so a dry run passes one state through all of them.
+ */
+export interface SequenceState {
+  /** The tool that saved each name (`known` for a name that was only in the facts). */
+  origin: Map<string, string>;
+  /** Items (`ref#index`) whose id is gone, with the tool that used it up. */
+  consumed: Map<string, string>;
+  locked: Set<string>;
+  /** Items with keyframes; `position` when some keyframe moves or resizes the picture. */
+  keyframed: Map<string, { position: boolean }>;
+  reversed: Set<string>;
+}
+
+export function newSequenceState(): SequenceState {
+  return { origin: new Map(), consumed: new Map(), locked: new Set(), keyframed: new Map(), reversed: new Set() };
+}
+
+/** The calls VN refuses on an item that has keyframes (set_clip_appearance only for the values that change over time). */
+const KEYFRAMED_APPEARANCE = ["opacity", "rotation", "border", "blur", "adjust", "filter"];
+
+/** What update_text, update_overlay and update_audio refuse on an item that has keyframes. */
+const TEXT_KEYFRAMED = [
+  "opacity",
+  "atSec",
+  "durationSec",
+  "font",
+  "color",
+  "x",
+  "y",
+  "fontSize",
+  "alignment",
+  "strokeColor",
+  "strokeWidth",
+];
+const AUDIO_KEYFRAMED = ["volume", "atSec", "trimStartSec", "trimEndSec", "durationSec"];
+
+/**
+ * Forget what the rules know about items the agent has read again and recorded (facts.items.<name>): their ids and indexes
+ * are new. The used-up ids go; locks, keyframes and reversals of the name go with them only when ids were used up, since
+ * only then the indexes moved.
+ */
+export function forgetItems(state: SequenceState, names: string[]): void {
+  for (const name of names) {
+    const prefix = `${name}#`;
+    const used = [...state.consumed.keys()].filter((k) => k.startsWith(prefix));
+    if (used.length === 0) continue;
+    for (const k of used) state.consumed.delete(k);
+    for (const k of [...state.locked]) if (k.startsWith(prefix)) state.locked.delete(k);
+    for (const k of [...state.keyframed.keys()]) if (k.startsWith(prefix)) state.keyframed.delete(k);
+    for (const k of [...state.reversed]) if (k.startsWith(prefix)) state.reversed.delete(k);
+  }
+}
+
+/** What a tool did to an id: why a later use of it is stale. */
+function staleReason(tool: string): string {
+  if (tool === "split_item") return "was split by an earlier step: its id is gone, use the saved halves";
+  if (tool === "remove_items") return "was removed by an earlier step: its id is gone";
+  if (tool === "move_to_track") {
+    return "was moved by move_to_track: its id may be gone, use the new id saved under the step's as";
+  }
+  return `was changed by ${tool} earlier: its id is gone, read the project for the new ids`;
+}
+
+/**
  * Rules every generated sequence must satisfy: refs resolve, edits stay parametric, crops survive replacements,
  * credits and uploads are flagged, previews are small, and every stage stops at its checkpoint.
  */
-export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Violation[] {
+export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state?: SequenceState }): Violation[] {
   const out: Violation[] = [];
-  const origin = new Map<string, string>(opts.knownItems.map((k) => [k, "known"]));
-  // Items a split or a removal has already used up: their ids are gone in VN.
-  const consumed = new Set<string>();
-  // Items set_locked has locked: VN refuses every edit of them until they are unlocked.
-  const locked = new Set<string>();
+  const state = opts.state ?? newSequenceState();
+  const { origin, consumed, locked, keyframed, reversed } = state;
+  for (const k of opts.knownItems) if (!origin.has(k)) origin.set(k, "known");
   const keyOf = (r: RefArg) => `${r.$ref}#${r.index ?? 0}`;
   let tts = 0;
 
@@ -192,12 +256,8 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Vi
       seen.add(r.$ref);
     }
     for (const r of refsIn(s.args)) {
-      if (consumed.has(keyOf(r))) {
-        v(
-          "seq.stale_item",
-          `${r.$ref}[${r.index ?? 0}] was split or removed by an earlier step: its id is gone, use the saved halves`,
-        );
-      }
+      const by = consumed.get(keyOf(r));
+      if (by) v("seq.stale_item", `${r.$ref}[${r.index ?? 0}] ${staleReason(by)}`);
     }
     if (s.tool !== "set_locked") {
       for (const r of refsIn(s.args)) {
@@ -208,6 +268,35 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Vi
     }
     const target = isRefArg(s.args.itemId) ? s.args.itemId : undefined;
     const targetOrigin = target ? origin.get(target.$ref) : undefined;
+    const kf = target ? keyframed.get(keyOf(target)) : undefined;
+    if (target && kf) {
+      const refused =
+        s.tool === "set_mask" ||
+        (s.tool === "set_clip_audio" && (s.args.volume !== undefined || s.args.muted !== undefined)) ||
+        (s.tool === "update_text" && TEXT_KEYFRAMED.some((k) => s.args[k] !== undefined)) ||
+        (s.tool === "update_overlay" && s.args.frame !== undefined) ||
+        (s.tool === "update_audio" && AUDIO_KEYFRAMED.some((k) => s.args[k] !== undefined)) ||
+        (s.tool === "set_clip_appearance" && KEYFRAMED_APPEARANCE.some((k) => s.args[k] !== undefined)) ||
+        (kf.position && (s.tool === "set_crop" || s.tool === "move_to_track"));
+      if (refused) {
+        v(
+          "seq.keyframed_item",
+          `${target.$ref}[${target.index ?? 0}] has keyframes: ${s.tool} is refused (set the value first or clear the keyframes)`,
+        );
+      }
+    }
+    if (s.tool === "set_clip_extract_audio" && s.args.extracted === true && target && reversed.has(keyOf(target))) {
+      v(
+        "seq.extract_reversed",
+        "a reversed clip cannot give its sound: extract it before reversing, or play it forward first",
+      );
+    }
+    if (
+      (s.tool === "freeze_frame" || s.tool === "reverse_clip") &&
+      (targetOrigin === "add_overlay" || targetOrigin === "add_text")
+    ) {
+      v("seq.main_track_only", `${s.tool} is for main-track video clips, not overlays or texts`);
+    }
 
     if (BURN_TOOLS.has(s.tool)) v("seq.burn_tool", `${s.tool} burns content into media; keep it as project parameters`);
     else if (!SUPPORTED_TOOLS.has(s.tool)) v("seq.unknown_tool", `${s.tool} is not a VN tool vn-design supports`);
@@ -233,7 +322,8 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Vi
     }
     if (
       s.tool === "set_aspect_ratio" &&
-      seq.steps.slice(0, i).some((p) => p.tool === "add_clips" || p.tool === "add_overlay") &&
+      ([...origin.values()].some((o) => o === "add_clips" || o === "add_overlay") ||
+        seq.steps.slice(0, i).some((p) => p.tool === "add_clips" || p.tool === "add_overlay")) &&
       !later.some(hasCrop)
     ) {
       v("seq.aspect_without_crop_reset", "set_aspect_ratio clears crops; reset them afterwards");
@@ -276,12 +366,34 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Vi
         else locked.delete(keyOf(r));
       }
     }
-    if ((s.tool === "split_item" || s.tool === "freeze_frame" || s.tool === "move_to_track") && isRefArg(s.args.itemId))
-      consumed.add(keyOf(s.args.itemId));
+    if ((s.tool === "split_item" || s.tool === "freeze_frame" || s.tool === "move_to_track") && target) {
+      consumed.set(keyOf(target), s.tool);
+    }
     if (s.tool === "remove_items" && Array.isArray(s.args.itemIds)) {
-      for (const r of s.args.itemIds) if (isRefArg(r)) consumed.add(keyOf(r));
+      for (const r of s.args.itemIds) if (isRefArg(r)) consumed.set(keyOf(r), "remove_items");
+    }
+    if (s.tool === "set_keyframes" && target) {
+      const frames = Array.isArray(s.args.keyframes) ? s.args.keyframes : [];
+      const moves = frames.some((f) => typeof f === "object" && f !== null && ("x" in f || "y" in f || "scale" in f));
+      if (s.args.replace === true) keyframed.delete(keyOf(target));
+      if (frames.length > 0) {
+        keyframed.set(keyOf(target), { position: moves || (keyframed.get(keyOf(target))?.position ?? false) });
+      }
+    }
+    if (s.tool === "reverse_clip" && target) {
+      if (s.args.reversed === true) reversed.add(keyOf(target));
+      else reversed.delete(keyOf(target));
     }
     if (s.saveAs) origin.set(s.saveAs, s.tool);
+    if (s.tool === "move_to_track" && s.saveAs && target) {
+      // The clip is on the other track now and keeps its keyframes and its direction under the new id.
+      origin.set(s.saveAs, s.args.target === "overlay" ? "add_overlay" : "add_clips");
+      const from = keyOf(target);
+      const to = `${s.saveAs}#0`;
+      const frames = keyframed.get(from);
+      if (frames) keyframed.set(to, frames);
+      if (reversed.has(from)) reversed.add(to);
+    }
   });
 
   const end = STAGE_END_CHECKPOINT[seq.stage];

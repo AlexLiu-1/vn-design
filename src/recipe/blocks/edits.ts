@@ -11,6 +11,7 @@ import {
   exactlyOne,
   given,
   inRange,
+  isHex,
   needAtLeastOne,
   range,
   requireIndex,
@@ -116,7 +117,7 @@ export const backgroundBlock: BlockSpec = {
     }
     if (type === "color") {
       if (a.color === undefined) throw new UsageError(`${ctx.where} background.color: needed for type color`);
-      if (!/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/.test(a.color as string)) {
+      if (!isHex(a.color, true)) {
         throw new UsageError(`${ctx.where} background.color: must be #RRGGBB or #RRGGBBAA`);
       }
       ctx.steps.add("set_background", { projectId: PROJECT, type, color: a.color });

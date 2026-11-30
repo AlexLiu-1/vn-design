@@ -90,6 +90,15 @@ export function checkSkill(folder: string, text: string): string[] {
     if (!SUPPORTED_TOOLS.has(t) && !AGENT_TOOLS.has(t))
       problems.push(`vn.tools: ${t} is not a VN tool vn-design supports`);
   }
+  // A tool the text tells the agent to call must be in the list, or the skill's own rules cannot be checked against it.
+  const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---/, "");
+  for (const m of body.matchAll(/`([a-z][a-z0-9_]*)`/g)) {
+    const t = m[1] as string;
+    if ((SUPPORTED_TOOLS.has(t) || AGENT_TOOLS.has(t)) && !listed.has(t)) {
+      const msg = `vn.tools: ${t} is used in the text but not listed`;
+      if (!problems.includes(msg)) problems.push(msg);
+    }
+  }
   for (const k of ["may_spend_credits", "may_upload_media"]) {
     if (typeof vn[k] !== "boolean") problems.push(`vn.${k} must be true or false`);
   }

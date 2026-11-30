@@ -4,7 +4,7 @@ import { PROJECT } from "../../flows/steps.js";
 import { PREVIEW_MAX_SIZE } from "../../sequence/invariants.js";
 import type { BlockSpec } from "../types.js";
 import { VN_ASPECT_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
-import { checkTrim, given, item, MIN_DURATION, requireItems, TEXT_LOOK_ARGS, textLook } from "./shared.js";
+import { checkTrim, given, isHex, item, MIN_DURATION, requireItems, TEXT_LOOK_ARGS, textLook } from "./shared.js";
 
 /** add_overlay takes at most this many overlays per call. */
 const MAX_OVERLAYS_PER_CALL = 30;
@@ -37,7 +37,7 @@ export const colorClipBlock: BlockSpec = {
   },
   run(a, ctx) {
     const color = a.color as string;
-    if (!(VN_COLORS.includes(color) || /^#[0-9A-Fa-f]{6}$/.test(color))) {
+    if (!(VN_COLORS.includes(color) || isHex(color))) {
       throw new UsageError(`${ctx.where} color_clip.color: must be a VN color name or #RRGGBB`);
     }
     ctx.steps.add(
