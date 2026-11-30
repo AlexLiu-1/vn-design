@@ -2,6 +2,7 @@ import type { BlockSpec } from "../types.js";
 import { AUDIO_BLOCKS } from "./audio.js";
 import { CLIP_BLOCKS } from "./clips.js";
 import { COMPUTE_BLOCKS } from "./compute.js";
+import { CREDIT_BLOCKS } from "./credits.js";
 import { EDIT_BLOCKS } from "./edits.js";
 import { KEYFRAME_BLOCKS } from "./keyframes.js";
 import { LOOK_BLOCKS } from "./looks.js";
@@ -25,5 +26,6 @@ export const BLOCKS: Record<string, BlockSpec> = Object.fromEntries(
     ...AUDIO_BLOCKS,
     ...OVERLAY_BLOCKS,
     ...PATCH_BLOCKS,
+    ...CREDIT_BLOCKS,
   ].map((b) => [b.name, b]),
 );

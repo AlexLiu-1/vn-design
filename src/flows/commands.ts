@@ -51,13 +51,14 @@ export async function packAt(arg: string, io: Io): Promise<LoadedPack> {
   return loadPack(dir);
 }
 
-function sequenceText(seq: Sequence): string {
+export function sequenceText(seq: Sequence): string {
   const lines = [`stage ${seq.stage} (${seq.steps.length} steps)`];
   for (const s of seq.steps) {
     const flags = [
       s.saveAs ? `-> ${s.saveAs}` : "",
       s.checkpoint ? `[stop: ${s.checkpoint}]` : "",
       s.quote ? "[quote]" : "",
+      s.upload ? "[upload]" : "",
     ];
     lines.push(`${s.id} ${s.tool} ${flags.filter(Boolean).join(" ")}`.trimEnd());
   }

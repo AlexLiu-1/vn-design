@@ -81,7 +81,7 @@ accepts.
 | `title_text` | `content`, `template_id` (a text template of VN's Text panel; it brings its own words and look, so `content` and the look arguments are not used with it), `opacity`, `at`, `duration` (0 skips), `font`, `color`, `x`, `y` (0-1, the box's place in the picture), `font_size` (1-400), `alignment`, `stroke_color`, `stroke_width` (needs `stroke_color`) | `add_text`; without `y` and `font_size` VN shows small text at the bottom |
 | `captions_srt` | `srt_paths` (a list input of `subtitles`), `at`, `caption_style`, `replace_existing`, and the text look (`font`, `color`, `x`, `y`, `font_size`, `alignment`, `stroke_color`, `stroke_width`) | `import_srt`: captions on VN's subtitle track, never `add_text` |
 | `caption_style` | `style` (one of VN's caption styles: `default`, `shadow`, `classic`, `black_fill`, `yellow_fill`, `purple_fill`, `active_word`, `active_word_zoom`, `word_by_word`, `popping_words`, `popping_lines`, `expanding_lines`, `typewriter_classic`, `yellow_bg_reveal`) | `set_caption_style` on every caption; put it after the captions exist, or VN answers `no_captions`; it replaces the style and font size that `captions_srt` set, so use one or the other |
-| `transitions` | `ref`, `count` (at least 2), `type` (a free VN transition name such as `dissolve`; `ai:*` styles spend credits and are refused), `duration` (0.2-5) | `set_transition` on every clip but the last |
+| `transitions` | `ref`, `count` (at least 2), `type` (a VN transition name such as `dissolve`, or an AI style `ai:custom` / `ai:<name>`), `duration` (0.2-5; not for AI styles), `only` (the clips, 0 is the first, whose leaving transition is set; all but the last when left out; **required for AI styles**, which cost credits for each clip; `ai:custom` may also name the last clip, to end the video, without an end image), and for AI styles `prompt` (needed with `ai:custom`, refused for the others), `end_image` (`next` or `none`) or `end_picture` (a picture input) | `set_transition`; an AI style is generated on VN's server: the step is flagged `quote` and `upload` (it spends credits and sends frames of the clips); an AI transition adds a generated clip to the main track and pushes the later clips back, so the project gets longer and its steps are bound to the stage |
 | `clip_zoom` | `ref`, `count`, `zoom` (`zoom-in`, `zoom-out`, `move-left`, ...; `none` removes it) | `set_clip_zoom` on every clip |
 | `clip_speed` | `ref`, `count`, `speed` (0.1-100) or `curve` (`montage`, `hero-time`, `bullet-time`, `jump-cut`, `fast-in`, `fast-out`) | `set_clip_speed` on every video clip; it changes clip lengths and later clips move, so run it before blocks that use timeline times |
 | `clip_fx` | `ref`, `count`, `fx_id` (an effect id from `search_resources`, or `null` to skip), `start`, `duration` | `set_clip_fx` on every clip; a body effect needs a clearly visible person |
@@ -118,6 +118,8 @@ accepts.
 | `cutout_video` | `ref`, `count`, `enabled`, `expand` (-20 to 20), `feather` (0 to 100), `stroke` (`{ style, color, opacity, size, distance }`; with `enabled` true only; size and distance exist only for some styles, each with its own range) | `set_cutout_video`: removes the background of a video, local and free, runs as a job |
 | `overlays` | `paths` (a file input or a list; videos, pictures, svg) or `color` (a VN colour name or `#RRGGBB`, with `count` and a required `duration`), `at` (one start time or one per overlay), `gap` (spacing for one start time), `duration`, `trim_start` / `trim_end` (one file only), `opacity`, `rotation`, `frame` (`{ x, y, width, height }` as fractions of the canvas), `fit` (`fill` or `fit`, needs `frame`; not with `color`; an svg takes `fit` only, never `fill`), `crop` (fractions of the picture, needs `frame`; not for svg or colour); `.svgz` is refused | `add_overlay`, at most 30 per call; the ids are saved under `as`; without VN's Sub-Track Extension an overlay must start inside the main track; bound to its stage |
 | `overlay_edit` | `ref`, `index`, `at`, `frame`, `fit`, `crop` (`fit` needs `frame`), `svg_colors` (`[{ original, color }]`, at most 64, recolours an svg; not with `crop` or `fit` `fill`), `layer` (0 is the lowest), or `mosaic` (`{ style, shape, strength }`) or `magnifier` (`{ shape, zoom, border }`) on their own | `update_overlay` on an overlay (a main-track clip or a text is flagged `seq.update_overlay_target`); an overlay with keyframes refuses a frame; length is `trim_clip`, look is `clip_look` |
+| `cutout_image` | `ref`, `count`, `enabled`, `method` (`quick`, local and free, or `ai`), `invert`, `stroke` (as `cutout_video`); `method`, `invert` and `stroke` are not used with `enabled` false | `set_cutout_image`; `method` `ai` spends credits and sends the photo to VN's server: the step is flagged `quote` and `upload`, runs as a job |
+| `auto_captions` | `engine` (`whisper_turbo` by default, `whisper_medium`, `whisper_base`, `whisper_tiny`, or `cloud`), `language` (`auto` or a code), `replace_existing`, `caption_style` (one of VN's caption styles; `null` skips it), `language` takes a code such as `en` or `zh-Hans`, `items` (the videos, `{ ref, index }` list; all videos when left out), the text look fields of `title_text` (a stroke width needs a stroke colour), and for `cloud` only `translate_language` and `keep_original` (needs `translate_language`) | `generate_captions_in_project`: captions saved under `as` when given; the whisper engines are local and free (the first use downloads a model, about 1.5 GB for `whisper_turbo`); `cloud` spends credits and uploads the audio: the step is flagged `quote` and `upload`; runs as a job; a project that has captions refuses it unless `replace_existing` is true |
 | `preview` | `times`, `checkpoint` (`rough_cut`, `styled`, `pre_export`) | `preview_frames` at 480 px |
 | `export_video` | `resolution` (720 or 1080) | `export_project` |
 | `replace_cells` | `ref`, `path`, `cells`, `order` | `replace_media` and a new crop (`update_overlay`) per cell |
@@ -135,7 +137,9 @@ accepts.
    after the end), are reported with the stage and block position, for example
    `build.stages.rough[0] grid_cells.rows: must be an integer from 1 to 6`. The
    dry run also applies the sequence rules below, so a pack that passes the check
-   builds.
+   builds. A step that spends credits or sends the user's media to VN (an AI cutout,
+   cloud captions, an AI transition, a voice) must be declared in the pack's
+   `vn.credit_steps` and `vn.uploads_user_media`, which the brief shows to the user.
 
 Every generated sequence also passes vn-design's sequence rules (for example:
 overlays are cropped with frame and crop, previews are small, each stage stops at
@@ -164,6 +168,9 @@ the stages remember what earlier stages did to it in a dry run (`pack check`);
   VN takes only on overlays (blend mode, chroma key), only on overlays and not on
   main-track clips or texts (`update_overlay`), and what is cropped with
   `update_overlay` instead of `set_crop`.
+- `seq.captions_exist`: `import_srt` or `generate_captions_in_project` is refused when
+  the project already has captions (imported, recognised or voiced) unless
+  `replaceExisting` is true; replacing uses up the ids of the captions saved before.
 - `seq.aspect_without_crop_reset`: `set_aspect_ratio` clears the crops of the clips
   added before it, so they are cropped again afterwards.
 

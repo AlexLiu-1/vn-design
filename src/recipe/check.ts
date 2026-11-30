@@ -3,7 +3,7 @@ import type { Inputs, LoadedPack, PackInput } from "../pack/load.js";
 import { isListInput, isMediaInput } from "../pack/load.js";
 import { isObject, type Json, type Problem } from "../pack/types.js";
 import { forgetItems, newSequenceState } from "../sequence/invariants.js";
-import { STAGES, type Stage } from "../sequence/types.js";
+import { STAGES, type Stage, type Step } from "../sequence/types.js";
 import { blockSpec, callArgs, evaluateStage, placeholderFacts, sequenceProblems, simulateFacts } from "./engine.js";
 import { MAX_DEPTH } from "./refs.js";
 import type { BuildRecipe } from "./types.js";
@@ -132,6 +132,27 @@ function declaresPro(pack: LoadedPack, kind: string): boolean {
   return list.some((e) => isObject(e) && e.kind === kind);
 }
 
+/** Steps that spend credits or upload media while the pack's vn.credit_steps / vn.uploads_user_media is empty. */
+function declarationProblems(pack: LoadedPack, stage: Stage, steps: Step[]): string[] {
+  const filled = (key: "credit_steps" | "uploads_user_media") => {
+    const list = pack.vn?.[key];
+    return Array.isArray(list) && list.length > 0;
+  };
+  const out: string[] = [];
+  const said = new Set<string>();
+  const say = (tool: string, what: string, key: string) => {
+    const message = `build.stages.${stage}: ${tool} ${what}: declare it in vn.${key}`;
+    if (!said.has(message)) out.push(message);
+    said.add(message);
+  };
+  for (const s of steps) {
+    if (s.quote && !filled("credit_steps")) say(s.tool, "spends credits", "credit_steps");
+    if (s.upload && !filled("uploads_user_media"))
+      say(s.tool, "sends the user's media to VN's server", "uploads_user_media");
+  }
+  return out;
+}
+
 function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
   const inputs = placeholderInputs(pack);
   let facts = placeholderFacts();
@@ -149,6 +170,8 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
           `build.stages.${stage}: set_mask with the custom shape needs VN Pro: declare it in vn.pro_required (kind mask) with a free fallback`,
         );
       }
+      // What spends credits or sends the user's media to VN must be declared, so the user knows before the stage runs.
+      out.push(...declarationProblems(pack, stage, steps));
       facts = simulateFacts(steps, facts);
       // Items the stage records are read again by the agent: their ids and indexes are new.
       const recorded = (recipe.stages[stage]?.record ?? [])

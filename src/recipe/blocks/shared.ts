@@ -37,9 +37,10 @@ export function eachItem(
   ref: string,
   indexes: number[],
   fields: Record<string, unknown>,
+  extra: { rebase?: "safe" | "bound" } = {},
 ): void {
   for (const k of indexes) {
-    ctx.steps.add(tool, { projectId: PROJECT, itemId: item(ref, k), ...fields }, { targets: [item(ref, k)] });
+    ctx.steps.add(tool, { projectId: PROJECT, itemId: item(ref, k), ...fields }, { targets: [item(ref, k)], ...extra });
   }
 }
 
@@ -333,3 +334,44 @@ export function colorOf(
   const last = parts.pop();
   throw new UsageError(`${at}: must be ${parts.length > 0 ? `${parts.join(", ")} or ${last}` : last}`);
 }
+
+/** Outline styles of the cut-out tools (paper and dotted are not in VN). */
+const STROKE_STYLES = ["none", "outline", "solid", "offset", "glow", "solid-glow", "outline-glow", "shadow"];
+/** The size and distance each outline style takes, with VN's ranges. */
+const STROKE_RANGES: Record<string, Record<string, [number, number]>> = {
+  outline: { size: [0, 100] },
+  solid: { size: [0, 100], distance: [0, 100] },
+  "solid-glow": { size: [0, 100], distance: [0, 100] },
+  "outline-glow": { size: [0, 100] },
+  glow: { size: [0, 60] },
+  offset: { size: [-50, 50], distance: [-50, 50] },
+};
+const STROKE_FIELDS = ["color", "distance", "opacity", "size", "style"];
+
+/** The outline around a cut-out subject (set_cutout_video, set_cutout_image) as VN takes it, checked; `at` names it. */
+export function strokeOf(value: unknown, at: string): Record<string, unknown> {
+  if (!isObject(value)) throw new UsageError(`${at}: must be an object with a style`);
+  for (const k of Object.keys(value)) {
+    if (!STROKE_FIELDS.includes(k)) throw new UsageError(`${at}.${k}: unknown field`);
+  }
+  oneOf(value.style, STROKE_STYLES, `${at}.style`);
+  if (value.color !== undefined) colorOf(value.color, `${at}.color`);
+  if (value.opacity !== undefined && !inRange(value.opacity, 0, 100)) {
+    throw new UsageError(`${at}.opacity: must be a number from 0 to 100`);
+  }
+  // Size and distance exist only for some styles, each with its own range (the panel's units).
+  const ranges = STROKE_RANGES[value.style as string] ?? {};
+  for (const k of ["size", "distance"]) {
+    if (value[k] === undefined) continue;
+    const range = ranges[k];
+    if (!range) throw new UsageError(`${at}.${k}: not used with the style ${value.style}`);
+    if (!inRange(value[k], range[0], range[1])) {
+      throw new UsageError(`${at}.${k}: must be a number from ${range[0]} to ${range[1]}`);
+    }
+  }
+  return value;
+}
+
+/** How an agent runs a step that spends credits: ask first, quote without maxCredits, then follow the job. */
+export const CREDIT_RULES =
+  "Ask the user first: call without maxCredits to get the price (credits_confirmation_required: requiredCredit and remainCredit), tell them the numbers, and call again with maxCredits at least requiredCredit only after they agree. It runs as a job: follow it with get_job and never repeat the call (it would charge again).";

@@ -48,7 +48,7 @@ describe("transitions", () => {
       "transitions.type: must be a transition name like dissolve",
     );
     expect(() => one({ block: "transitions", type: "ai:custom" })).toThrow(
-      "transitions.type: AI transitions spend credits",
+      "transitions.only: AI transitions cost credits for each clip",
     );
   });
 

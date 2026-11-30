@@ -49,6 +49,7 @@ export const SUPPORTED_TOOLS = new Set([
   "set_clip_extract_audio",
   "set_video_quality",
   "set_cutout_video",
+  "set_cutout_image",
   "preview_frames",
   "export_project",
   "get_project",
@@ -117,6 +118,7 @@ export const REVISION_TOOLS = new Set([
   "set_clip_extract_audio",
   "set_video_quality",
   "set_cutout_video",
+  "set_cutout_image",
 ]);
 
 /**
@@ -128,19 +130,27 @@ function isRealVoice(tool: string, v: unknown): boolean {
   return v !== (tool === "change_voice" ? "original" : "none");
 }
 
+/** Whether a set_transition call asks for one of VN's AI styles (ai:custom, ...), which VN generates on its server. */
+const isAiTransition = (args: Record<string, unknown>) => typeof args.type === "string" && args.type.startsWith("ai:");
+
 /**
  * Whether a call spends credits: the credit tools, except a transition unless its style is an AI one, and a voice change
  * unless it puts a real voice on (taking a voice off, restoring the original sound and a speed change are free).
  */
 export function spendsCredits(tool: string, args: Record<string, unknown>): boolean {
-  if (tool === "set_transition") return typeof args.type === "string" && args.type.startsWith("ai:");
+  if (tool === "set_transition") return isAiTransition(args);
+  if (tool === "set_cutout_image") return args.method === "ai";
+  if (tool === "generate_captions_in_project") return args.engine === "cloud";
   if (tool === "change_voice" || tool === "set_text_voice") return isRealVoice(tool, args.voiceId);
   return CREDIT_TOOLS.has(tool);
 }
 
-/** Whether a call sends the user's text or sound to VN's server: a new voice, never a free change. */
+/** Whether a call sends the user's text, sound or pictures to VN's server: a new voice, an AI cutout, cloud speech recognition or an AI transition; never a free local change. */
 export function uploadsMedia(tool: string, args: Record<string, unknown>): boolean {
   if (tool === "generate_tts") return true;
+  if (tool === "set_transition") return isAiTransition(args);
+  if (tool === "set_cutout_image") return args.method === "ai";
+  if (tool === "generate_captions_in_project") return args.engine === "cloud";
   if (tool === "change_voice" || tool === "set_text_voice") return isRealVoice(tool, args.voiceId);
   return false;
 }
@@ -183,10 +193,19 @@ export interface SequenceState {
   /** Items with keyframes; `position` when some keyframe moves or resizes the picture. */
   keyframed: Map<string, { frames: { at: number | null; position: boolean }[] }>;
   reversed: Set<string>;
+  /** Whether the project has captions (imported, recognised or voiced): a new set needs replaceExisting. */
+  captions: boolean;
 }
 
 export function newSequenceState(): SequenceState {
-  return { origin: new Map(), consumed: new Map(), locked: new Set(), keyframed: new Map(), reversed: new Set() };
+  return {
+    origin: new Map(),
+    consumed: new Map(),
+    locked: new Set(),
+    keyframed: new Map(),
+    reversed: new Set(),
+    captions: false,
+  };
 }
 
 /** What the keyframe rules refuse on the calls below (set_clip_appearance only for the values that change over time). */
@@ -320,6 +339,17 @@ function recordStep(s: Step, target: RefArg | undefined, state: SequenceState): 
     if (known.length > 0) keyframed.set(key, { frames: known });
     else keyframed.delete(key);
   }
+  if (s.tool === "import_srt" || s.tool === "generate_captions_in_project") {
+    // Replacing removes the captions saved before: their ids are gone.
+    if (s.args.replaceExisting === true) {
+      for (const [name, tool] of origin) {
+        if (name !== s.saveAs && (tool === "import_srt" || tool === "generate_captions_in_project"))
+          consumed.set(`${name}#*`, "replaced captions");
+      }
+    }
+    state.captions = true;
+  }
+  if (s.tool === "generate_tts") state.captions = true;
   if (s.tool === "reverse_clip" && target) {
     if (s.args.reversed === true) reversed.add(keyOf(target));
     else reversed.delete(keyOf(target));
@@ -359,7 +389,7 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
       seen.add(r.$ref);
     }
     for (const r of refs) {
-      const by = consumed.get(keyOf(r));
+      const by = consumed.get(keyOf(r)) ?? consumed.get(`${r.$ref}#*`);
       if (by) v("seq.stale_item", `${label(r)} ${staleReason(by)}`);
     }
     if (s.tool !== "set_locked") {
@@ -375,6 +405,16 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
       v(
         "seq.keyframed_item",
         `${label(target)} has keyframes: ${s.tool} is refused (set the value first or clear the keyframes)`,
+      );
+    }
+    if (
+      (s.tool === "import_srt" || s.tool === "generate_captions_in_project") &&
+      state.captions &&
+      s.args.replaceExisting !== true
+    ) {
+      v(
+        "seq.captions_exist",
+        `${s.tool} is refused when the project already has captions: give replaceExisting or leave it out`,
       );
     }
     if (s.tool === "set_clip_extract_audio" && s.args.extracted === true && target && reversed.has(keyOf(target))) {

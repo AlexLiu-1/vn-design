@@ -144,7 +144,7 @@ describe("checkSequence", () => {
 
   it("seq.quote_flag", () => {
     const s = valid();
-    s.steps.splice(3, 0, step("set_transition", { projectId: project, type: "ai:custom" }));
+    s.steps.splice(3, 0, step("set_transition", { projectId: project, type: "ai:custom" }, { upload: true }));
     expect(rules(s)).toEqual(["seq.quote_flag"]);
   });
 
@@ -399,5 +399,35 @@ describe("review round 2 rules", () => {
     const ok = valid();
     ok.steps.splice(3, 0, onItem("freeze_frame", "background", { atSec: 1 }));
     expect(rules(ok)).toEqual([]);
+  });
+});
+
+describe("captions that already exist", () => {
+  const caps = (extra: Record<string, unknown> = {}, saveAs: string | null = null) =>
+    step("generate_captions_in_project", { projectId: project, ...extra }, { saveAs });
+  const srt = (extra: Record<string, unknown> = {}, saveAs: string | null = null) =>
+    step("import_srt", { projectId: project, path: "a.srt", ...extra }, { saveAs });
+  const seqOf = (...steps: Step[]) => {
+    const s = valid();
+    s.steps.splice(3, 0, ...steps);
+    return rules(s);
+  };
+
+  it("seq.captions_exist: a second set of captions needs replaceExisting", () => {
+    expect(seqOf(caps(), caps())).toEqual(["seq.captions_exist"]);
+    expect(seqOf(srt(), caps())).toEqual(["seq.captions_exist"]);
+    expect(seqOf(caps(), srt())).toEqual(["seq.captions_exist"]);
+    expect(seqOf(step("generate_tts", { projectId: project }, { quote: true, upload: true }), caps())).toEqual([
+      "seq.captions_exist",
+    ]);
+    expect(seqOf(caps(), caps({ replaceExisting: true }))).toEqual([]);
+    expect(seqOf(srt(), srt({ replaceExisting: true }))).toEqual([]);
+    expect(seqOf(caps())).toEqual([]);
+  });
+
+  it("replacing captions uses up the captions saved before", () => {
+    const edit = step("update_text", { projectId: project, itemId: { $ref: "first", index: 0 }, content: "x" });
+    expect(seqOf(srt({}, "first"), caps({ replaceExisting: true }, "second"), edit)).toEqual(["seq.stale_item"]);
+    expect(seqOf(srt({}, "first"), edit)).toEqual([]);
   });
 });

@@ -278,7 +278,12 @@ describe("pack check", () => {
         },
       },
     } as unknown as BuildRecipe;
-    expect(checkRecipe(pack, r).map((p) => p.message)).toEqual([]);
+    // A voice-over spends credits and uploads the text: the pack declares both.
+    const declared = {
+      ...pack,
+      vn: { credit_steps: ["voice-over"], uploads_user_media: ["the script"] },
+    } as LoadedPack;
+    expect(checkRecipe(declared, r).map((p) => p.message)).toEqual([]);
   });
 });
 

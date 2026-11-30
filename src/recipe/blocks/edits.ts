@@ -4,6 +4,7 @@ import { isObject } from "../../pack/types.js";
 import type { BlockSpec } from "../types.js";
 import { VN_BACKGROUND_TYPES, VN_SPEED_CURVES, VN_ZOOMS } from "../vn.js";
 import {
+  CREDIT_RULES,
   checkFrame,
   checkTrim,
   colorOf,
@@ -19,7 +20,47 @@ import {
   requireItems,
 } from "./shared.js";
 
-/** The transition that leaves each main-track clip but the last (a free VN transition; AI styles spend credits). */
+/** What an AI transition style looks like: ai:custom, ai:<name>. */
+const AI_STYLE = /^ai:[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** The arguments that go with the style: an AI style takes a prompt (ai:custom) and an end; a free one takes neither. */
+function checkStyleArgs(a: Record<string, unknown>, at: string, type: string): void {
+  if (type.startsWith("ai:")) {
+    if (type === "ai:custom" && a.prompt === undefined) throw new UsageError(`${at}.prompt: needed with ai:custom`);
+    if (type !== "ai:custom" && a.prompt !== undefined) throw new UsageError(`${at}.prompt: only for ai:custom`);
+    if (a.end_image !== undefined && a.end_picture !== undefined) {
+      throw new UsageError(`${at}.end_picture: give end_image or end_picture, not both`);
+    }
+  } else {
+    for (const k of ["prompt", "end_image", "end_picture"]) {
+      if (a[k] !== undefined) throw new UsageError(`${at}.${k}: only for AI styles`);
+    }
+  }
+}
+
+/** The clips named in `only`: at least one, each once, from the first to the last that can take the style. */
+function checkOnly(a: Record<string, unknown>, only: number[], at: string, type: string, count: number): void {
+  if (only.length === 0) throw new UsageError(`${at}.only: needs at least one clip`);
+  // ai:custom may also end the video: after the last clip, with no picture to end on.
+  const last = type === "ai:custom" ? count - 1 : count - 2;
+  for (const [i, k] of only.entries()) {
+    if (!Number.isInteger(k) || k < 0 || k > last) {
+      throw new UsageError(`${at}.only: each must be a clip from 0 to ${last}`);
+    }
+    if (only.indexOf(k) !== i) throw new UsageError(`${at}.only: ${k} is listed twice`);
+    if (k === count - 1) {
+      for (const key of ["end_image", "end_picture"]) {
+        if (a[key] !== undefined) throw new UsageError(`${at}.${key}: not after the last clip`);
+      }
+    }
+  }
+}
+
+/**
+ * The transition that leaves each main-track clip but the last, or only the clips named in `only`. A free VN transition
+ * by default; an AI style (ai:custom with a prompt, ai:<name>) is generated on VN's server: it spends credits and sends
+ * frames of the clips, for each clip, so the clips must be named.
+ */
 export const transitionsBlock: BlockSpec = {
   name: "transitions",
   kind: "output",
@@ -28,20 +69,47 @@ export const transitionsBlock: BlockSpec = {
     count: { type: "integer", required: true, min: 1 },
     type: { type: "string", required: true },
     duration: { type: "number", min: 0.2, max: 5 },
+    // Clips (0 is the first) whose leaving transition is set; all but the last when left out. AI styles need it.
+    only: { type: "number[]" },
+    // AI styles only: ai:custom takes a prompt; the end of the transition is the next clip, nothing, or a picture.
+    prompt: { type: "string" },
+    end_image: { type: "string", enum: ["next", "none"] },
+    end_picture: { type: "string", fromInput: true },
   },
   run(a, ctx) {
+    const at = `${ctx.where} transitions`;
     const type = a.type as string;
-    if (type.startsWith("ai:")) {
-      throw new UsageError(`${ctx.where} transitions.type: AI transitions spend credits and are not supported here`);
-    }
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(type)) {
-      throw new UsageError(`${ctx.where} transitions.type: must be a transition name like dissolve`);
-    }
+    const ai = type.startsWith("ai:");
     const count = a.count as number;
-    if (count < 2) throw new UsageError(`${ctx.where} transitions.count: needs at least 2 clips`);
+    if (ai) {
+      if (!AI_STYLE.test(type)) throw new UsageError(`${at}.type: an AI style looks like ai:custom`);
+      if (a.duration !== undefined) throw new UsageError(`${at}.duration: not for AI styles`);
+      if (a.only === undefined) {
+        throw new UsageError(`${at}.only: AI transitions cost credits for each clip: name the clips`);
+      }
+    } else if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(type)) {
+      throw new UsageError(`${at}.type: must be a transition name like dissolve`);
+    }
+    if (count < 2) throw new UsageError(`${at}.count: needs at least 2 clips`);
     requireItems(ctx, a.ref as string, count);
-    const duration = a.duration === undefined ? {} : { durationSec: a.duration };
-    eachItem(ctx, "set_transition", a.ref as string, range(count - 1), { type, ...duration });
+    checkStyleArgs(a, at, type);
+    const only = a.only as number[] | undefined;
+    if (only) checkOnly(a, only, at, type, count);
+    if (ai) {
+      ctx.notes.push(
+        `transitions ${type} spends credits and sends frames of the clips to VN's server, for each clip named. It adds a generated clip to the main track and pushes the later clips back, so the project gets longer: read the project and rebuild the later stages that use timeline times. ${CREDIT_RULES}`,
+      );
+    }
+    const fields = ai
+      ? {
+          type,
+          ...given(a, { prompt: "prompt", end_image: "endImage", end_picture: "endImage" }),
+        }
+      : { type, ...(a.duration === undefined ? {} : { durationSec: a.duration }) };
+    // An AI transition is a new clip: later times move, so its steps are bound to the stage.
+    eachItem(ctx, "set_transition", a.ref as string, only ?? range(count - 1), fields, {
+      rebase: ai ? "bound" : "safe",
+    });
   },
 };
 

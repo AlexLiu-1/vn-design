@@ -3,7 +3,7 @@ name: vn-design-produce
 description: Build a new VN project from a style pack and the user's media, stage by stage, with the user reviewing at three checkpoints, then export and verify it. Use after vn-design has picked the pack. For changes to an existing project use vn-design-refine.
 vn:
   kinds: [video-style]
-  tools: [create_project, add_clips, add_audio, analyze_music, detect_beats, add_overlay, set_animation, add_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, set_keyframes, generate_tts, change_voice, set_text_voice, split_item, move_clip, remove_items, duplicate_items, update_text, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, freeze_frame, reverse_clip, move_to_track, set_locked, set_crop, set_aspect_ratio, set_beats, set_audio_denoise, set_clip_extract_audio, set_video_quality, set_cutout_video, preview_frames, export_project, inspect_media, get_project_changes, get_items, get_job, get_project, get_workspace, update_overlay, search_resources]
+  tools: [create_project, add_clips, add_audio, analyze_music, detect_beats, add_overlay, set_animation, add_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, set_keyframes, generate_tts, change_voice, set_text_voice, split_item, move_clip, remove_items, duplicate_items, update_text, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, freeze_frame, reverse_clip, move_to_track, set_locked, set_crop, set_aspect_ratio, set_beats, set_audio_denoise, set_clip_extract_audio, set_video_quality, set_cutout_video, set_cutout_image, generate_captions_in_project, preview_frames, export_project, inspect_media, get_project_changes, get_items, get_job, get_project, get_workspace, update_overlay, search_resources]
   may_spend_credits: true
   may_upload_media: true
   needs: [node]
@@ -159,6 +159,16 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
 - `set_clip_appearance`: `blendMode` and `chromaKey` are for overlays only (a
   main-track clip is `unsupported_clip`); `color` is for colour blocks only;
   `applyToAll` goes with `border` / `blendMode` only.
+- AI and cloud steps follow the same credit rules as voice: `set_transition` with an
+  `ai:` style, `set_cutout_image` with `method` `ai` and `generate_captions_in_project`
+  with `engine` `cloud` are flagged `quote` and `upload` (the quick cutout and the
+  whisper engines are free and local: nothing to ask). Ask first, call without
+  `maxCredits` for the price, and run them as jobs with `get_job`; never repeat one. An
+  AI cutout of a photo VN already has the AI result of is not charged again. An AI
+  transition adds a generated clip to the main track and pushes the later clips back:
+  read the project afterwards and rebuild the stages that use timeline times.
+  `generate_captions_in_project` refuses a project that has captions (`captions_exist`)
+  unless `replaceExisting` is true, and the first whisper run downloads a model.
 - `set_keyframes`: a clip with keyframes refuses most of `set_clip_appearance`
   (opacity, rotation, border, blur, adjust, filter),
   the volume and mute of `set_clip_audio`, and `set_mask` (`keyframed`), and with `x`,

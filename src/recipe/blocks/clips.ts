@@ -1,9 +1,8 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
-import { isObject } from "../../pack/types.js";
 import type { BlockSpec } from "../types.js";
 import { VN_CANVAS_RATIOS } from "../vn.js";
-import { colorOf, cropOf, everyClip, given, inRange, itemRefs, needAtLeastOne, oneItem, oneOf } from "./shared.js";
+import { cropOf, everyClip, given, itemRefs, needAtLeastOne, oneItem, strokeOf } from "./shared.js";
 
 /** set_locked takes at most this many items per call. */
 const MAX_LOCKED = 100;
@@ -11,18 +10,6 @@ const MAX_LOCKED = 100;
 const MIN_CROP = 0.05;
 const STABILIZATION = ["off", "min-crop", "recommended", "max-stable"];
 const FRAME_RATES = ["original", 30, 50, 60];
-/** Outline styles of set_cutout_video (paper and dotted are not in VN). */
-const STROKE_STYLES = ["none", "outline", "solid", "offset", "glow", "solid-glow", "outline-glow", "shadow"];
-/** The size and distance each outline style takes, with VN's ranges. */
-const STROKE_RANGES: Record<string, Record<string, [number, number]>> = {
-  outline: { size: [0, 100] },
-  solid: { size: [0, 100], distance: [0, 100] },
-  "solid-glow": { size: [0, 100], distance: [0, 100] },
-  "outline-glow": { size: [0, 100] },
-  glow: { size: [0, 60] },
-  offset: { size: [-50, 50], distance: [-50, 50] },
-};
-const STROKE_FIELDS = ["color", "distance", "opacity", "size", "style"];
 
 /** Freeze one frame of a main-track clip: the clip is split at the time and a 1.5 s picture of that frame goes between. */
 export const freezeFrameBlock: BlockSpec = {
@@ -176,31 +163,6 @@ export const videoQualityBlock: BlockSpec = {
   },
 };
 
-/** The outline around a cut-out subject as VN takes it, checked. */
-function strokeOf(value: unknown, where: string): Record<string, unknown> {
-  const at = `${where} cutout_video.stroke`;
-  if (!isObject(value)) throw new UsageError(`${at}: must be an object with a style`);
-  for (const k of Object.keys(value)) {
-    if (!STROKE_FIELDS.includes(k)) throw new UsageError(`${at}.${k}: unknown field`);
-  }
-  oneOf(value.style, STROKE_STYLES, `${at}.style`);
-  if (value.color !== undefined) colorOf(value.color, `${at}.color`);
-  if (value.opacity !== undefined && !inRange(value.opacity, 0, 100)) {
-    throw new UsageError(`${at}.opacity: must be a number from 0 to 100`);
-  }
-  // Size and distance exist only for some styles, each with its own range (the panel's units).
-  const ranges = STROKE_RANGES[value.style as string] ?? {};
-  for (const k of ["size", "distance"]) {
-    if (value[k] === undefined) continue;
-    const range = ranges[k];
-    if (!range) throw new UsageError(`${at}.${k}: not used with the style ${value.style}`);
-    if (!inRange(value[k], range[0], range[1])) {
-      throw new UsageError(`${at}.${k}: must be a number from ${range[0]} to ${range[1]}`);
-    }
-  }
-  return value;
-}
-
 /** Remove the background of each video clip (enabled true) or bring it back (false); local and free. */
 export const cutoutVideoBlock: BlockSpec = {
   name: "cutout_video",
@@ -219,7 +181,7 @@ export const cutoutVideoBlock: BlockSpec = {
         if (a[k] !== undefined) throw new UsageError(`${ctx.where} cutout_video.${k}: not used when enabled is false`);
       }
     }
-    const stroke = a.stroke === undefined ? undefined : strokeOf(a.stroke, ctx.where);
+    const stroke = a.stroke === undefined ? undefined : strokeOf(a.stroke, `${ctx.where} cutout_video.stroke`);
     ctx.notes.push(
       "cutout_video makes the masks in the background: follow each call's job with get_job; it is free and local.",
     );
