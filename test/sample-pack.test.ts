@@ -25,6 +25,15 @@ describe("the sample pack's record of real runs", () => {
     }
   });
 
+  it("a question the record says was checked is no longer open", async () => {
+    const { runs } = await readJson("verification.json");
+    const { items } = await readJson("unrecovered.json");
+    const checked: string[] = runs.flatMap((run: { checked: string[] }) => run.checked);
+    if (checked.some((item) => /reopened/i.test(item))) {
+      expect(items.map((i: { question: string }) => i.question).join("\n")).not.toMatch(/reopened/i);
+    }
+  });
+
   it("the pack's README does not say it has no runs, and names the manifest's version", async () => {
     const readme = await readText("README.md");
     expect(readme).not.toMatch(/no runs|not yet verified/i);
