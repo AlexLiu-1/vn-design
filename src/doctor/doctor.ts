@@ -45,6 +45,23 @@ async function isVnDesign(file: string): Promise<boolean | null> {
   }
 }
 
+/** The skills run the bundled script, so a vnd on PATH is a convenience; one that is not ours would confuse the commands. */
+async function checkVnd(io: Pick<Io, "env" | "platform">): Promise<DoctorCheck> {
+  const vnd = await findTool("vnd", io);
+  if (!vnd) {
+    return {
+      id: "vnd",
+      status: "info",
+      detail: "vnd is not on PATH; the skills run the bundled script, so this is optional",
+    };
+  }
+  const ours = await isVnDesign(vnd);
+  if (ours === null) return { id: "vnd", status: "info", detail: `${vnd} is on PATH but could not be read` };
+  return ours
+    ? { id: "vnd", status: "ok", detail: vnd }
+    : { id: "vnd", status: "warn", detail: `${vnd} is on PATH but does not look like vn-design` };
+}
+
 /**
  * Local readiness for one of the two paths: "produce" (make videos from packs: Node and VN only) or "make"
  * (build packs: ffmpeg recommended). VN itself is checked by the agent with get_workspace.
@@ -76,24 +93,7 @@ export async function runDoctor(
       : { id: "skills", status: "warn", detail: `vn-design skills not found in ${path.dirname(path.dirname(skill))}` },
   );
 
-  // The skills run the bundled script, so a vnd on PATH is a convenience; one that is not ours would confuse the commands.
-  const vnd = await findTool("vnd", io);
-  if (!vnd) {
-    checks.push({
-      id: "vnd",
-      status: "info",
-      detail: "vnd is not on PATH; the skills run the bundled script, so this is optional",
-    });
-  } else {
-    const ours = await isVnDesign(vnd);
-    checks.push(
-      ours === null
-        ? { id: "vnd", status: "info", detail: `${vnd} is on PATH but could not be read` }
-        : ours
-          ? { id: "vnd", status: "ok", detail: vnd }
-          : { id: "vnd", status: "warn", detail: `${vnd} is on PATH but does not look like vn-design` },
-    );
-  }
+  checks.push(await checkVnd(io));
 
   if (opts.path === "make") {
     const ffmpeg = await findTool("ffmpeg", io);

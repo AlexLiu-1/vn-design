@@ -2,7 +2,7 @@ import { UsageError } from "../../cli/errors.js";
 import type { Cell } from "../../flows/geometry.js";
 import { PROJECT } from "../../flows/steps.js";
 import { MAX_OVERLAYS_PER_CALL, PREVIEW_MAX_SIZE } from "../../sequence/invariants.js";
-import type { BlockSpec } from "../types.js";
+import type { BlockContext, BlockSpec } from "../types.js";
 import { VN_BLEND_MODES, VN_CANVAS_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
 import {
   checkTrim,
@@ -213,6 +213,23 @@ export const overlayCellsBlock: BlockSpec = {
   },
 };
 
+/** VN refuses a text animation together with a non-none entrance, exit or loop, and a length for `none`. */
+function checkTextAnimation(a: Record<string, unknown>, ctx: BlockContext): void {
+  const text = a.text_animation;
+  if (text === "none" && a.text_duration !== undefined) {
+    throw new UsageError(`${ctx.where} animate_items.text_duration: not with text_animation none`);
+  }
+  if (!text || text === "none") return;
+  if ([a.animation, a.out_animation, a.loop_animation].some((o) => o && o !== "none")) {
+    throw new UsageError(
+      `${ctx.where} animate_items.text_animation: not with animation, out_animation or loop_animation`,
+    );
+  }
+  ctx.notes.push(
+    "animate_items text_animation is for texts only; only some animations take a length (typewriter-cursor, shake, zoom, line-by-line, ...): the others follow the text's length and refuse text_duration.",
+  );
+}
+
 /** The same entrance animation on every item saved under `ref`. */
 export const animateItemsBlock: BlockSpec = {
   name: "animate_items",
@@ -254,22 +271,7 @@ export const animateItemsBlock: BlockSpec = {
       combo: page(a.loop_animation, a.loop_duration),
       textAnimation: page(a.text_animation, a.text_duration),
     };
-    // VN refuses a text animation with a non-none entrance, exit or loop in the same call.
-    const text = a.text_animation;
-    if (text === "none" && a.text_duration !== undefined) {
-      throw new UsageError(`${ctx.where} animate_items.text_duration: not with text_animation none`);
-    }
-    if (text && text !== "none") {
-      const others = [a.animation, a.out_animation, a.loop_animation];
-      if (others.some((o) => o && o !== "none")) {
-        throw new UsageError(
-          `${ctx.where} animate_items.text_animation: not with animation, out_animation or loop_animation`,
-        );
-      }
-      ctx.notes.push(
-        "animate_items text_animation is for texts only; only some animations take a length (typewriter-cursor, shake, zoom, line-by-line, ...): the others follow the text's length and refuse text_duration.",
-      );
-    }
+    checkTextAnimation(a, ctx);
     const given = Object.entries(pages).filter(([, v]) => v !== undefined);
     if (given.length === 0) {
       ctx.notes.push("No animation preset: animations skipped.");

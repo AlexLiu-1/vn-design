@@ -64,6 +64,20 @@ const AS_NAME = /^[a-z][a-z0-9_]*$/;
 
 const isInputRef = (v: unknown) => isObject(v) && Object.keys(v).length === 1 && Object.hasOwn(v, "$input");
 
+/** A list whose entries may carry file paths: it and its entries must be written out, and each path an $input reference. */
+function itemInputProblems(at: string, fields: readonly string[], list: unknown): string[] {
+  const note = "(a pack cannot point at files)";
+  if (!Array.isArray(list)) return [`${at}: must be a list written out in the recipe ${note}`];
+  return list.flatMap((item, n) => {
+    if (!isObject(item) || Object.keys(item).some((key) => key.startsWith("$"))) {
+      return [`${at}[${n}]: must be an object written out in the recipe ${note}`];
+    }
+    return fields
+      .filter((f) => Object.hasOwn(item, f) && !isInputRef(item[f]))
+      .map((f) => `${at}[${n}].${f}: must be an $input reference ${note}`);
+  });
+}
+
 function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
   const out: string[] = [];
   for (const stage of STAGES) {
@@ -83,26 +97,8 @@ function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
         if (!arg) out.push(`${where} ${spec.name}: unknown argument ${k}`);
         else if (arg.fromInput && !isInputRef(v)) {
           out.push(`${where} ${spec.name}.${k}: must be an $input reference (a pack cannot point at files)`);
-        } else if (arg.itemInputs && !Array.isArray(v)) {
-          out.push(
-            `${where} ${spec.name}.${k}: must be a list written out in the recipe (a pack cannot point at files)`,
-          );
-        } else if (arg.itemInputs && Array.isArray(v)) {
-          v.forEach((item, n) => {
-            if (!isObject(item) || Object.keys(item).some((key) => key.startsWith("$"))) {
-              out.push(
-                `${where} ${spec.name}.${k}[${n}]: must be an object written out in the recipe (a pack cannot point at files)`,
-              );
-              return;
-            }
-            for (const f of arg.itemInputs ?? []) {
-              if (Object.hasOwn(item, f) && !isInputRef(item[f])) {
-                out.push(
-                  `${where} ${spec.name}.${k}[${n}].${f}: must be an $input reference (a pack cannot point at files)`,
-                );
-              }
-            }
-          });
+        } else if (arg.itemInputs) {
+          out.push(...itemInputProblems(`${where} ${spec.name}.${k}`, arg.itemInputs, v));
         }
       }
       const known = {

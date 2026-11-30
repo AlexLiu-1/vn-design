@@ -1,7 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
-import type { BlockSpec } from "../types.js";
+import type { BlockContext, BlockSpec } from "../types.js";
 import { VN_BACKGROUND_TYPES, VN_SPEED_CURVES, VN_ZOOMS } from "../vn.js";
 import {
   CREDIT_RULES,
@@ -167,14 +167,26 @@ export const clipSpeedBlock: BlockSpec = {
     ctx.notes.push(
       "clip_speed changes clip lengths and later clips move: run it before blocks that use timeline times.",
     );
-    const points =
-      a.curve_points === undefined ? [] : [curvePoints(a.curve_points, `${ctx.where} clip_speed.curve_points`)];
-    everyClip(ctx, "set_clip_speed", a, {
-      ...given(a, { speed: "speed", curve: "curve" }),
-      ...(points[0] ? { curvePoints: points[0] } : {}),
-    });
+    const custom =
+      a.curve_points === undefined
+        ? {}
+        : { curvePoints: curvePoints(a.curve_points, `${ctx.where} clip_speed.curve_points`) };
+    everyClip(ctx, "set_clip_speed", a, { ...given(a, { speed: "speed", curve: "curve" }), ...custom });
   },
 };
+
+/** The control values of a body effect: numbers by key, never with `none`. */
+function checkFxParams(a: Record<string, unknown>, ctx: BlockContext): void {
+  if (a.fx_id === "none") throw new UsageError(`${ctx.where} clip_fx.params: not with fx_id none`);
+  for (const [k, v] of Object.entries(a.params as Record<string, unknown>)) {
+    if (typeof v !== "number" || !Number.isFinite(v)) {
+      throw new UsageError(`${ctx.where} clip_fx.params.${k}: must be a number`);
+    }
+  }
+  ctx.notes.push(
+    "clip_fx params are for body effects only (a basic effect refuses them); the keys and ranges come from get_resource (kind fx) for the effect id.",
+  );
+}
 
 /** One VN effect (an id from search_resources kind fx) on each clip; null skips until the preset is chosen. */
 export const clipFxBlock: BlockSpec = {
@@ -193,23 +205,55 @@ export const clipFxBlock: BlockSpec = {
       ctx.notes.push("No effect preset: effects skipped.");
       return;
     }
-    if (a.params !== undefined) {
-      if (a.fx_id === "none") throw new UsageError(`${ctx.where} clip_fx.params: not with fx_id none`);
-      for (const [k, v] of Object.entries(a.params as Record<string, unknown>)) {
-        if (typeof v !== "number" || !Number.isFinite(v)) {
-          throw new UsageError(`${ctx.where} clip_fx.params.${k}: must be a number`);
-        }
-      }
-      ctx.notes.push(
-        "clip_fx params are for body effects only (a basic effect refuses them); the keys and ranges come from get_resource (kind fx) for the effect id.",
-      );
-    }
+    if (a.params !== undefined) checkFxParams(a, ctx);
     everyClip(ctx, "set_clip_fx", a, {
       fxId: a.fx_id,
       ...given(a, { start: "startSec", duration: "durationSec", params: "params" }),
     });
   },
 };
+
+/** The colours, stops and angle of a custom gradient: 2 to 16 colours, one stop each from 0 to 1 and not going back. */
+function customGradient(a: Record<string, unknown>, at: string): Record<string, unknown> {
+  const colors = a.gradient_colors as string[];
+  if (colors.length < 2 || colors.length > 16) throw new UsageError(`${at}.gradient_colors: needs 2 to 16 colours`);
+  for (const [n, c] of colors.entries()) colorOf(c, `${at}.gradient_colors[${n}]`);
+  const stops = a.gradient_stops as number[] | undefined;
+  if (stops !== undefined) {
+    if (stops.length !== colors.length) throw new UsageError(`${at}.gradient_stops: needs one stop per colour`);
+    if (stops.some((v, n) => v < 0 || v > 1 || (n > 0 && v < (stops[n - 1] ?? 0)))) {
+      throw new UsageError(`${at}.gradient_stops: must be from 0 to 1 and not go back`);
+    }
+  }
+  return { colors, ...given(a, { gradient_angle: "angle" }), ...(stops !== undefined ? { stops } : {}) };
+}
+
+/** What set_background gets besides the project and the type, checked for the chosen type. */
+function backgroundFill(a: Record<string, unknown>, type: string, at: string): Record<string, unknown> {
+  if (type === "color") {
+    if (a.color === undefined) throw new UsageError(`${at}.color: needed for type color`);
+    colorOf(a.color, `${at}.color`, { alpha: true });
+    return { color: a.color };
+  }
+  if (type === "gradient") {
+    const custom = a.gradient_colors !== undefined;
+    if (a.gradient_preset === undefined && !custom)
+      throw new UsageError(`${at}: give gradient_preset or gradient_colors`);
+    if (a.gradient_preset !== undefined && custom) {
+      throw new UsageError(`${at}: give gradient_preset or gradient_colors, not both`);
+    }
+    if (custom) return { gradient: customGradient(a, at) };
+    for (const k of ["gradient_angle", "gradient_stops"]) {
+      if (a[k] !== undefined) throw new UsageError(`${at}.${k}: needs gradient_colors`);
+    }
+    return { gradientPreset: a.gradient_preset };
+  }
+  if (type === "image") {
+    if (a.image_path === undefined) throw new UsageError(`${at}.image_path: needed for type image`);
+    return { imagePath: a.image_path, ...given(a, { blur: "blur" }) };
+  }
+  return given(a, { blur: "blur" });
+}
 
 /** The fill behind main-track clips that do not cover the canvas: a colour, a preset gradient or a blurred copy. */
 export const backgroundBlock: BlockSpec = {
@@ -238,58 +282,11 @@ export const backgroundBlock: BlockSpec = {
         throw new UsageError(`${ctx.where} background.${arg}: not used by type ${type}`);
       }
     }
-    const at = `${ctx.where} background`;
-    if (type === "color") {
-      if (a.color === undefined) throw new UsageError(`${at}.color: needed for type color`);
-      colorOf(a.color, `${at}.color`, { alpha: true });
-      ctx.steps.add("set_background", { projectId: PROJECT, type, color: a.color });
-    } else if (type === "gradient") {
-      const custom = a.gradient_colors !== undefined;
-      if (a.gradient_preset === undefined && !custom) {
-        throw new UsageError(`${at}: give gradient_preset or gradient_colors`);
-      }
-      if (a.gradient_preset !== undefined && custom) {
-        throw new UsageError(`${at}: give gradient_preset or gradient_colors, not both`);
-      }
-      if (!custom) {
-        for (const k of ["gradient_angle", "gradient_stops"]) {
-          if (a[k] !== undefined) throw new UsageError(`${at}.${k}: needs gradient_colors`);
-        }
-        ctx.steps.add("set_background", { projectId: PROJECT, type, gradientPreset: a.gradient_preset });
-      } else {
-        const colors = a.gradient_colors as string[];
-        if (colors.length < 2 || colors.length > 16) {
-          throw new UsageError(`${at}.gradient_colors: needs 2 to 16 colours`);
-        }
-        for (const [n, c] of colors.entries()) colorOf(c, `${at}.gradient_colors[${n}]`);
-        const stops = a.gradient_stops as number[] | undefined;
-        if (stops !== undefined) {
-          if (stops.length !== colors.length) throw new UsageError(`${at}.gradient_stops: needs one stop per colour`);
-          if (stops.some((s, n) => s < 0 || s > 1 || (n > 0 && s < (stops[n - 1] ?? 0)))) {
-            throw new UsageError(`${at}.gradient_stops: must be from 0 to 1 and not go back`);
-          }
-        }
-        ctx.steps.add("set_background", {
-          projectId: PROJECT,
-          type,
-          gradient: {
-            colors,
-            ...(a.gradient_angle !== undefined ? { angle: a.gradient_angle } : {}),
-            ...(stops !== undefined ? { stops } : {}),
-          },
-        });
-      }
-    } else if (type === "image") {
-      if (a.image_path === undefined) throw new UsageError(`${at}.image_path: needed for type image`);
-      ctx.steps.add("set_background", {
-        projectId: PROJECT,
-        type,
-        imagePath: a.image_path,
-        ...(a.blur !== undefined ? { blur: a.blur } : {}),
-      });
-    } else {
-      ctx.steps.add("set_background", { projectId: PROJECT, type, ...(a.blur !== undefined ? { blur: a.blur } : {}) });
-    }
+    ctx.steps.add("set_background", {
+      projectId: PROJECT,
+      type,
+      ...backgroundFill(a, type, `${ctx.where} background`),
+    });
   },
 };
 

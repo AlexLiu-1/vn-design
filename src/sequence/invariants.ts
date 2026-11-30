@@ -308,6 +308,32 @@ function dependsOnPosition(s: Step): boolean {
   return times.some((t) => t !== undefined && (typeof t !== "number" || t > 0));
 }
 
+/** The tools whose items live on the overlay lanes: a text animation is not for them. */
+const OVERLAY_LANE_ORIGINS = new Set(["add_overlay", "add_sticker", "add_mosaic", "add_magnifier"]);
+
+/** The items a duplicate_items step copies, in order (undefined for an entry that is not a reference). */
+const duplicatedItems = (s: Step): (RefArg | undefined)[] =>
+  Array.isArray(s.args.itemIds) ? s.args.itemIds.map((r) => (isRefArg(r) ? r : undefined)) : [];
+
+/**
+ * The copies saved under `name` have the origin, the keyframes and the reversal of their originals (the n-th copy is of
+ * the n-th item); copies of mixed originals stay unknown.
+ */
+function recordCopies(name: string, originals: (RefArg | undefined)[], state: SequenceState): void {
+  const { origin, keyframed, reversed } = state;
+  originals.forEach((r, n) => {
+    if (!r) return;
+    const from = keyOf(r);
+    const to = `${name}#${n}`;
+    const frames = keyframed.get(from);
+    if (frames) keyframed.set(to, { frames: frames.frames.map((f) => ({ ...f })) });
+    if (reversed.has(from)) reversed.add(to);
+  });
+  const kinds = new Set(originals.map((r) => (r ? origin.get(r.$ref) : undefined)));
+  const [only] = kinds;
+  if (kinds.size === 1 && only) origin.set(name, only);
+}
+
 /** What a tool did to an id: why a later use of it is stale. */
 function staleReason(tool: string): string {
   if (tool === "split_item") return "was split by an earlier step: its id is gone, use the saved halves";
@@ -417,21 +443,7 @@ function recordStep(s: Step, target: RefArg | undefined, state: SequenceState): 
     else reversed.delete(keyOf(target));
   }
   if (s.saveAs) origin.set(s.saveAs, s.tool);
-  if (s.tool === "duplicate_items" && s.saveAs && Array.isArray(s.args.itemIds)) {
-    // A copy has the origin, the keyframes and the reversal of its original (the n-th copy is of the n-th item);
-    // copies of mixed originals stay unknown.
-    s.args.itemIds.forEach((r, n) => {
-      if (!isRefArg(r)) return;
-      const from = keyOf(r);
-      const to = `${s.saveAs}#${n}`;
-      const frames = keyframed.get(from);
-      if (frames) keyframed.set(to, { frames: frames.frames.map((f) => ({ ...f })) });
-      if (reversed.has(from)) reversed.add(to);
-    });
-    const kinds = new Set(s.args.itemIds.map((r) => (isRefArg(r) ? origin.get(r.$ref) : undefined)));
-    const [only] = kinds;
-    if (kinds.size === 1 && only) origin.set(s.saveAs, only);
-  }
+  if (s.tool === "duplicate_items" && s.saveAs) recordCopies(s.saveAs, duplicatedItems(s), state);
   if (s.tool === "move_to_track" && s.saveAs && target) {
     // The clip is on the other track now and keeps its keyframes and its direction under the new id.
     origin.set(s.saveAs, s.args.target === "overlay" ? "add_overlay" : "add_clips");
@@ -484,12 +496,11 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
         `${label(target)} has keyframes: ${s.tool} is refused (set the value first or clear the keyframes)`,
       );
     }
-    const duplicatesMain =
+    const copiesMain =
       s.tool === "duplicate_items" &&
-      Array.isArray(s.args.itemIds) &&
-      s.args.itemIds.length > 0 &&
-      s.args.itemIds.every((r) => isRefArg(r) && origin.get(r.$ref) === "add_clips");
-    if (state.timedPlaced && ((s.tool === "add_clips" && s.args.insertAt !== undefined) || duplicatesMain)) {
+      duplicatedItems(s).length > 0 &&
+      duplicatedItems(s).every((r) => r !== undefined && origin.get(r.$ref) === "add_clips");
+    if (state.timedPlaced && ((s.tool === "add_clips" && s.args.insertAt !== undefined) || copiesMain)) {
       v(
         "seq.insert_shift",
         `${s.tool} puts a clip into the main track after something was placed at a time: the later clips move back under it, so insert first`,
@@ -566,7 +577,7 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
     if (
       s.tool === "set_animation" &&
       s.args.textAnimation !== undefined &&
-      ["add_overlay", "add_sticker", "add_mosaic", "add_magnifier"].includes(targetOrigin ?? "")
+      OVERLAY_LANE_ORIGINS.has(targetOrigin ?? "")
     ) {
       v(
         "seq.text_animation_target",

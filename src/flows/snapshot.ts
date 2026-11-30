@@ -9,13 +9,14 @@ import { buildSequence } from "./index.js";
 /** Stages a sample pack always keeps snapshots for. */
 export const SNAPSHOT_STAGES: Stage[] = ["setup", "rough", "style", "export"];
 
+/** Media inputs in snapshots are written under this placeholder instead of a machine-specific absolute path. */
+export const PACK_PLACEHOLDER = "<pack>";
+
 /** The stages with a snapshot: the four above, and `replace` when the pack's recipe has that stage. */
 const snapshotStages = (pack: LoadedPack): Stage[] => [
   ...SNAPSHOT_STAGES,
   ...(pack.build?.stages.replace ? (["replace"] as Stage[]) : []),
 ];
-/** Media inputs in snapshots are written under this placeholder instead of a machine-specific absolute path. */
-export const PACK_PLACEHOLDER = "<pack>";
 
 const exampleFile = (pack: LoadedPack, name: string) => path.join(pack.dir, "example", name);
 const serialize = (seq: Sequence) => `${JSON.stringify(seq, null, 2)}\n`;
