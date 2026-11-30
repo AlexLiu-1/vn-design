@@ -3,7 +3,7 @@ import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import type { BlockSpec } from "../types.js";
 import { VN_CANVAS_RATIOS } from "../vn.js";
-import { cropOf, everyClip, given, inRange, isHex, item, itemRefs, needAtLeastOne, oneItem, oneOf } from "./shared.js";
+import { cropOf, everyClip, given, inRange, isHex, itemRefs, needAtLeastOne, oneItem, oneOf } from "./shared.js";
 
 /** set_locked takes at most this many items per call. */
 const MAX_LOCKED = 100;
@@ -34,14 +34,14 @@ export const freezeFrameBlock: BlockSpec = {
     at: { type: "number", required: true, min: 0 },
   },
   run(a, ctx) {
-    const { ref, index } = oneItem(ctx, a);
+    const { target } = oneItem(ctx, a);
     ctx.notes.push(
       "freeze_frame splits the clip and puts a 1.5 s picture in: the clip's id is gone and later clips move; read get_items again for the new ids. It is not repeatable (every call adds another picture): never repeat the call. Photos are refused: it is for video clips.",
     );
     ctx.steps.add(
       "freeze_frame",
-      { projectId: PROJECT, itemId: item(ref, index), atSec: a.at },
-      { targets: [item(ref, index)], rebase: "bound" },
+      { projectId: PROJECT, itemId: target, atSec: a.at },
+      { targets: [target], rebase: "bound" },
     );
   },
 };
@@ -78,14 +78,14 @@ export const moveToTrackBlock: BlockSpec = {
     if (ctx.as === ref) {
       throw new UsageError(`${ctx.where} move_to_track.as: must differ from ref (the original id may be gone)`);
     }
-    const { index } = oneItem(ctx, a);
+    const { target } = oneItem(ctx, a);
     ctx.notes.push(
       "move_to_track: the clip may get a new id (read newItemId and store it under the step's saveAs, not changedItemIds); moving to the overlay lanes drops its transition, and the clips after it on the main track close up unless the track keeps gaps. Keyframes that move or resize the picture travel with the clip but are relative to the track's base size: look at the result with preview_frames and adjust them with keyframes if the picture moved.",
     );
     ctx.steps.add(
       "move_to_track",
-      { projectId: PROJECT, itemId: item(ref, index), target: a.target },
-      { saveAs: ctx.as ?? null, targets: [item(ref, index)], rebase: "bound" },
+      { projectId: PROJECT, itemId: target, target: a.target },
+      { saveAs: ctx.as ?? null, targets: [target], rebase: "bound" },
     );
   },
 };

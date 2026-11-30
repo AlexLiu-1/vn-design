@@ -1,7 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import type { BlockSpec } from "../types.js";
-import { eachItem, given, item, itemRefs, needAtLeastOne, oneItem, TEXT_LOOK_ARGS, textLook } from "./shared.js";
+import { eachItem, given, itemRefs, needAtLeastOne, oneItem, TEXT_LOOK_ARGS, textLook } from "./shared.js";
 
 /** remove_items takes at most this many items per call. */
 const MAX_REMOVED = 100;
@@ -25,11 +25,11 @@ export const splitClipBlock: BlockSpec = {
         `${ctx.where} split_clip.as: must differ from ref (the original id is gone after the split)`,
       );
     }
-    const { index } = oneItem(ctx, a);
+    const { target } = oneItem(ctx, a);
     ctx.steps.add(
       "split_item",
-      { projectId: PROJECT, itemId: item(ref, index), atSec: a.at },
-      { saveAs: ctx.as ?? null, targets: [item(ref, index)], rebase: "bound" },
+      { projectId: PROJECT, itemId: target, atSec: a.at },
+      { saveAs: ctx.as ?? null, targets: [target], rebase: "bound" },
     );
   },
 };
@@ -44,11 +44,11 @@ export const moveClipBlock: BlockSpec = {
     to_index: { type: "integer", required: true, min: 0 },
   },
   run(a, ctx) {
-    const { ref, index } = oneItem(ctx, a);
+    const { target } = oneItem(ctx, a);
     ctx.steps.add(
       "move_clip",
-      { projectId: PROJECT, itemId: item(ref, index), toIndex: a.to_index },
-      { targets: [item(ref, index)], rebase: "bound" },
+      { projectId: PROJECT, itemId: target, toIndex: a.to_index },
+      { targets: [target], rebase: "bound" },
     );
   },
 };

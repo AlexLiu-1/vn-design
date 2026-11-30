@@ -3,7 +3,7 @@ import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import { KEYFRAME_SAME_TIME, movesPicture } from "../../sequence/invariants.js";
 import type { BlockSpec } from "../types.js";
-import { adjustOf, inRange, isHex, item, MAX_SECONDS, oneItem, oneOf, outline } from "./shared.js";
+import { adjustOf, inRange, isHex, MAX_SECONDS, oneItem, oneOf, outline } from "./shared.js";
 
 /** set_keyframes takes at most this many keyframes per call. */
 const MAX_FRAMES = 50;
@@ -308,7 +308,7 @@ export const keyframesBlock: BlockSpec = {
         `${ctx.where} keyframes: the text look cannot go with adjust, blur, border or filter_intensity`,
       );
     }
-    const { ref, index } = oneItem(ctx, a);
+    const { target } = oneItem(ctx, a);
     ctx.notes.push(
       "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur, adjust, filter), the volume and mute of set_clip_audio and set_mask, and with x, y or scale keyframes also set_crop; run those first.",
     );
@@ -339,7 +339,6 @@ export const keyframesBlock: BlockSpec = {
       );
     }
     // The times are seconds of the timeline: if the user moved clips before this one they no longer fit, so the stage is rebuilt.
-    const target = item(ref, index);
     ctx.steps.add(
       "set_keyframes",
       {

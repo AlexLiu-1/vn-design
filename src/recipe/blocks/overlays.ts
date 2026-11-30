@@ -3,16 +3,8 @@ import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import { MAX_OVERLAYS_PER_CALL } from "../../sequence/invariants.js";
 import type { BlockSpec } from "../types.js";
-import {
-  VN_BORDERLESS_MAGNIFIERS,
-  VN_COLORS,
-  VN_MAGNIFIER_BORDER_WIDTH,
-  VN_MAGNIFIER_SHAPES,
-  VN_MAGNIFIER_ZOOM,
-  VN_MOSAIC_SHAPES,
-  VN_MOSAIC_STRENGTH,
-  VN_MOSAIC_STYLES,
-} from "../vn.js";
+import { VN_COLORS } from "../vn.js";
+import { magnifierOf, mosaicOf } from "./patches.js";
 import {
   checkFrame,
   checkTrim,
@@ -21,12 +13,10 @@ import {
   given,
   inRange,
   isHex,
-  item,
   MAX_SECONDS,
   MIN_DURATION,
   needAtLeastOne,
   oneItem,
-  oneOf,
   round3,
 } from "./shared.js";
 
@@ -147,62 +137,6 @@ export const overlaysBlock: BlockSpec = {
   },
 };
 
-/** The look of a mosaic overlay, checked. */
-function mosaicOf(value: unknown, at: string): Record<string, unknown> {
-  if (!isObject(value)) throw new UsageError(`${at}: must be an object`);
-  for (const k of Object.keys(value)) {
-    if (!["style", "shape", "strength"].includes(k)) throw new UsageError(`${at}.${k}: unknown field`);
-  }
-  if (value.style !== undefined) oneOf(value.style, VN_MOSAIC_STYLES, `${at}.style`);
-  if (value.shape !== undefined) oneOf(value.shape, VN_MOSAIC_SHAPES, `${at}.shape`);
-  if (
-    value.strength !== undefined &&
-    (!inRange(value.strength, VN_MOSAIC_STRENGTH.min, VN_MOSAIC_STRENGTH.max) || !Number.isInteger(value.strength))
-  ) {
-    throw new UsageError(
-      `${at}.strength: must be an integer from ${VN_MOSAIC_STRENGTH.min} to ${VN_MOSAIC_STRENGTH.max}`,
-    );
-  }
-  if (Object.keys(value).length === 0) throw new UsageError(`${at}: give at least one of style, shape, strength`);
-  return value;
-}
-
-/** The look of a magnifier overlay, checked. */
-function magnifierOf(value: unknown, at: string): Record<string, unknown> {
-  if (!isObject(value)) throw new UsageError(`${at}: must be an object`);
-  for (const k of Object.keys(value)) {
-    if (!["shape", "zoom", "border"].includes(k)) throw new UsageError(`${at}.${k}: unknown field`);
-  }
-  if (value.shape !== undefined) oneOf(value.shape, VN_MAGNIFIER_SHAPES, `${at}.shape`);
-  if (value.zoom !== undefined && !inRange(value.zoom, VN_MAGNIFIER_ZOOM.min, VN_MAGNIFIER_ZOOM.max)) {
-    throw new UsageError(`${at}.zoom: must be a number from ${VN_MAGNIFIER_ZOOM.min} to ${VN_MAGNIFIER_ZOOM.max}`);
-  }
-  if (value.border !== undefined) {
-    const border = value.border;
-    if (!isObject(border)) throw new UsageError(`${at}.border: must be an object`);
-    for (const k of Object.keys(border)) {
-      if (k !== "width" && k !== "color") throw new UsageError(`${at}.border.${k}: unknown field`);
-    }
-    if (Object.keys(border).length === 0) throw new UsageError(`${at}.border: give at least one of width, color`);
-    if (
-      border.width !== undefined &&
-      !inRange(border.width, VN_MAGNIFIER_BORDER_WIDTH.min, VN_MAGNIFIER_BORDER_WIDTH.max)
-    ) {
-      throw new UsageError(
-        `${at}.border.width: must be a number from ${VN_MAGNIFIER_BORDER_WIDTH.min} to ${VN_MAGNIFIER_BORDER_WIDTH.max}`,
-      );
-    }
-    if (border.color !== undefined && !isHex(border.color)) {
-      throw new UsageError(`${at}.border.color: must be #RRGGBB`);
-    }
-    if (VN_BORDERLESS_MAGNIFIERS.includes(value.shape as string)) {
-      throw new UsageError(`${at}.border: not for style-1 and style-2`);
-    }
-  }
-  if (Object.keys(value).length === 0) throw new UsageError(`${at}: give at least one of shape, zoom, border`);
-  return value;
-}
-
 /** The colours of an svg overlay to show as other colours, checked. */
 function svgColorsOf(value: unknown, at: string): { original: string; color: string }[] {
   if (!Array.isArray(value) || value.length < 1 || value.length > MAX_SVG_COLORS) {
@@ -258,7 +192,7 @@ export const overlayEditBlock: BlockSpec = {
     }
     const mosaic = a.mosaic === undefined ? undefined : mosaicOf(a.mosaic, `${at}.mosaic`);
     const magnifier = a.magnifier === undefined ? undefined : magnifierOf(a.magnifier, `${at}.magnifier`);
-    const { ref, index } = oneItem(ctx, a);
+    const { target } = oneItem(ctx, a);
     ctx.notes.push(
       "overlay_edit: a frame on an overlay with keyframes is refused (use keyframes); change its length with trim_clip and its look with clip_look.",
     );
@@ -266,14 +200,14 @@ export const overlayEditBlock: BlockSpec = {
       "update_overlay",
       {
         projectId: PROJECT,
-        itemId: item(ref, index),
+        itemId: target,
         ...given(a, { at: "atSec", frame: "frame", fit: "fit", crop: "crop", layer: "layer" }),
         ...(svgColors ? { svgColors } : {}),
         ...(mosaic ? { mosaic } : {}),
         ...(magnifier ? { magnifier } : {}),
       },
       // A new start is a time of the timeline: the step is bound to its stage.
-      { targets: [item(ref, index)], rebase: a.at !== undefined ? "bound" : "safe" },
+      { targets: [target], rebase: a.at !== undefined ? "bound" : "safe" },
     );
   },
 };

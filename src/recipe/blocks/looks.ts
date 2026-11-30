@@ -1,20 +1,9 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import type { ArgSpec, BlockSpec } from "../types.js";
-import {
-  VN_BORDERLESS_MAGNIFIERS,
-  VN_COLORS,
-  VN_MAGNIFIER_BORDER_WIDTH,
-  VN_MAGNIFIER_SHAPES,
-  VN_MAGNIFIER_ZOOM,
-  VN_MASK_SHAPES,
-  VN_MOSAIC_SHAPES,
-  VN_MOSAIC_STRENGTH,
-  VN_MOSAIC_STYLES,
-} from "../vn.js";
+import { VN_COLORS, VN_MASK_SHAPES } from "../vn.js";
 import {
   ADJUST_FIELDS,
-  checkFrame,
   eachItem,
   everyClip,
   exactlyOne,
@@ -298,80 +287,4 @@ export const coverBlock: BlockSpec = {
   },
 };
 
-const FRAME_ARG = { type: "object" } as const satisfies ArgSpec;
-
-/** The arguments shared by the patches that sit over the picture: when, how long and where. */
-function patchArgs(a: Record<string, unknown>, where: string, block: string): Record<string, unknown> {
-  if (a.frame !== undefined) checkFrame(a.frame, `${where} ${block}`);
-  return {
-    atSec: a.at,
-    ...(a.duration !== undefined ? { durationSec: a.duration } : {}),
-    ...(a.frame !== undefined ? { frame: a.frame } : {}),
-  };
-}
-
-/** VN's mosaic: a patch over the picture that pixelates, blurs or frosts what is under it. */
-export const mosaicBlock: BlockSpec = {
-  name: "mosaic",
-  kind: "output",
-  needsAs: true,
-  args: {
-    at: { type: "number", required: true, min: 0 },
-    duration: { type: "number", min: 0.1 },
-    frame: FRAME_ARG,
-    style: { type: "string", enum: VN_MOSAIC_STYLES },
-    shape: { type: "string", enum: VN_MOSAIC_SHAPES },
-    strength: { type: "integer", ...VN_MOSAIC_STRENGTH },
-  },
-  run(a, ctx) {
-    ctx.steps.add(
-      "add_mosaic",
-      {
-        projectId: PROJECT,
-        ...patchArgs(a, ctx.where, "mosaic"),
-        ...given(a, { style: "style", shape: "shape", strength: "strength" }),
-      },
-      { saveAs: ctx.as ?? null, rebase: "bound" },
-    );
-  },
-};
-
-/** VN's magnifier: a lens over the picture that enlarges what is under it. */
-export const magnifierBlock: BlockSpec = {
-  name: "magnifier",
-  kind: "output",
-  needsAs: true,
-  args: {
-    at: { type: "number", required: true, min: 0 },
-    duration: { type: "number", min: 0.1 },
-    frame: FRAME_ARG,
-    shape: { type: "string", enum: VN_MAGNIFIER_SHAPES },
-    zoom: { type: "number", ...VN_MAGNIFIER_ZOOM },
-    border_width: { type: "number", ...VN_MAGNIFIER_BORDER_WIDTH },
-    border_color: { type: "string" },
-  },
-  run(a, ctx) {
-    const at = `${ctx.where} magnifier`;
-    if (a.border_color !== undefined && !isHex(a.border_color)) {
-      throw new UsageError(`${at}.border_color: must be #RRGGBB`);
-    }
-    if (
-      VN_BORDERLESS_MAGNIFIERS.includes(a.shape as string) &&
-      (a.border_width !== undefined || a.border_color !== undefined)
-    ) {
-      throw new UsageError(`${at}.border: not for style-1 and style-2`);
-    }
-    ctx.steps.add(
-      "add_magnifier",
-      {
-        projectId: PROJECT,
-        ...patchArgs(a, ctx.where, "magnifier"),
-        ...given(a, { shape: "shape", zoom: "zoom" }),
-        ...group("border", given(a, { border_width: "width", border_color: "color" })),
-      },
-      { saveAs: ctx.as ?? null, rebase: "bound" },
-    );
-  },
-};
-
-export const LOOK_BLOCKS: BlockSpec[] = [clipLookBlock, clipMaskBlock, coverBlock, mosaicBlock, magnifierBlock];
+export const LOOK_BLOCKS: BlockSpec[] = [clipLookBlock, clipMaskBlock, coverBlock];

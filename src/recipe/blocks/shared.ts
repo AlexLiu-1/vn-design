@@ -299,12 +299,12 @@ export function cropOf(
 /** The longest length or latest time VN takes (seconds). */
 export const MAX_SECONDS = 360000;
 
-/** The one saved item a block names with `ref` and `index` (0 when left out); its id must be in the facts. */
-export function oneItem(ctx: BlockContext, a: Args): { ref: string; index: number } {
+/** The one saved item a block names with `ref` and `index` (0 when left out), as a reference too; its id must be in the facts. */
+export function oneItem(ctx: BlockContext, a: Args): { ref: string; index: number; target: ReturnType<typeof item> } {
   const ref = a.ref as string;
   const index = (a.index as number | undefined) ?? 0;
   requireIndex(ctx, ref, index);
-  return { ref, index };
+  return { ref, index, target: item(ref, index) };
 }
 
 /** v must be one of the listed texts; `at` names the argument in the message. */

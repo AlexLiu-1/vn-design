@@ -1,7 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import type { BlockSpec } from "../types.js";
-import { item, itemRefs, oneItem } from "./shared.js";
+import { itemRefs, oneItem } from "./shared.js";
 
 /** set_beats takes at most this many beats per call. */
 const MAX_BEATS = 5000;
@@ -39,7 +39,7 @@ export const beatsBlock: BlockSpec = {
         throw new UsageError(`${at}: must be at least ${MIN_BEAT_GAP} s after the beat before`);
       }
     }
-    const { ref, index } = oneItem(ctx, a);
+    const { target } = oneItem(ctx, a);
     ctx.notes.push(
       "beats: the times are timeline seconds inside the used part of the music (at least 0.05 s from its ends); set_beats is not an undo step and takes no expectedRevision.",
     );
@@ -47,11 +47,11 @@ export const beatsBlock: BlockSpec = {
       "set_beats",
       {
         projectId: PROJECT,
-        itemId: item(ref, index),
+        itemId: target,
         beatsSec: beats,
         ...(a.mode !== undefined ? { mode: a.mode } : {}),
       },
-      { targets: [item(ref, index)], rebase: "bound" },
+      { targets: [target], rebase: "bound" },
     );
   },
 };
