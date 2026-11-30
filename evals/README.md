@@ -9,8 +9,8 @@ MCP server? The file format is described in
 
 | Group | What the agent has | Prompt |
 |---|---|---|
-| A, without | the VN MCP server (with its `get_guide`), none of the vn-design skills, no `vn-design` command | `promptWithout` |
-| B, with | the same, plus the three vn-design skills and the `vn-design` command | `promptWith` |
+| A, without | the VN MCP server (with its `get_guide`), no vn-design skill, no `vn-design` command | `promptWithout` |
+| B, with | the same, plus the vn-design skill and the `vn-design` command | `promptWith` |
 
 Everything else is the same: the agent, the model, the computer, the VN version and
 the input files. Use the prompts word for word, and replace `{name}` with the

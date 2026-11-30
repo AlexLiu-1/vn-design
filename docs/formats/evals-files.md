@@ -29,7 +29,7 @@ compares the numbers. These are the files it uses.
 - `id`: `E` and a number, unique in the file.
 - `promptWithout`: given to group A, which has only the VN MCP server. It describes
   the style and the media in words and never mentions vn-design.
-- `promptWith`: given to group B, which also has the vn-design skills and command.
+- `promptWith`: given to group B, which also has the vn-design skill and command.
   It names the pack. **The facts in both prompts must be the same** (picture,
   length, title, music, stops): otherwise the comparison is not fair.
 - `{name}` in a prompt stands for the input of that name; the person running the

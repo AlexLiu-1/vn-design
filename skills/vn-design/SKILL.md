@@ -58,5 +58,7 @@ first in every mode.
 | To change a project that exists: swap the photo, retime, restyle, re-export | `references/refine.md` | Free by default; never spend credits without asking |
 | A new style pack from a reference video ("a style like this video, saved for reuse") | `references/make-pack.md` (also read `references/craft.md`) | Transcribing speech may upload audio or spend credits: ask first. Needs ffmpeg for pixel, motion and contact-sheet measurements (`vn-design doctor --path make`) |
 
-If the request does not say which, ask one question: a new video, a change to a
-project that exists, or a new style pack.
+Asking which packs exist, or checking the setup, needs no mode file: use "Finding
+packs" and "First time in a session" above. If the request is about a video or a
+project but does not say which of the three, ask one question: a new video, a change
+to a project that exists, or a new style pack.
