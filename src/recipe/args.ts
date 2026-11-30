@@ -65,7 +65,7 @@ export function validateArgs(spec: BlockSpec, args: Record<string, unknown>, whe
     }
     if (v === null && arg.nullable) continue;
     if (!fits(arg, v)) throw new UsageError(`${at}: ${describe(arg)}`);
-    if (Array.isArray(v) && v.length > MAX_LIST)
+    if (!arg.ownLimit && Array.isArray(v) && v.length > MAX_LIST)
       throw new UsageError(`${at}: must be a list of at most ${MAX_LIST} items`);
   }
 }

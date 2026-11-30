@@ -41,6 +41,14 @@ export const SUPPORTED_TOOLS = new Set([
   "change_voice",
   "set_text_voice",
   "set_keyframes",
+  "freeze_frame",
+  "reverse_clip",
+  "move_to_track",
+  "set_locked",
+  "set_audio_denoise",
+  "set_clip_extract_audio",
+  "set_video_quality",
+  "set_cutout_video",
   "preview_frames",
   "export_project",
   "get_project",
@@ -101,6 +109,14 @@ export const REVISION_TOOLS = new Set([
   "change_voice",
   "set_text_voice",
   "set_keyframes",
+  "freeze_frame",
+  "reverse_clip",
+  "move_to_track",
+  "set_locked",
+  "set_audio_denoise",
+  "set_clip_extract_audio",
+  "set_video_quality",
+  "set_cutout_video",
 ]);
 
 /**
@@ -161,6 +177,8 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Vi
   const origin = new Map<string, string>(opts.knownItems.map((k) => [k, "known"]));
   // Items a split or a removal has already used up: their ids are gone in VN.
   const consumed = new Set<string>();
+  // Items set_locked has locked: VN refuses every edit of them until they are unlocked.
+  const locked = new Set<string>();
   const keyOf = (r: RefArg) => `${r.$ref}#${r.index ?? 0}`;
   let tts = 0;
 
@@ -179,6 +197,13 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Vi
           "seq.stale_item",
           `${r.$ref}[${r.index ?? 0}] was split or removed by an earlier step: its id is gone, use the saved halves`,
         );
+      }
+    }
+    if (s.tool !== "set_locked") {
+      for (const r of refsIn(s.args)) {
+        if (locked.has(keyOf(r))) {
+          v("seq.locked_item", `${r.$ref}[${r.index ?? 0}] was locked by an earlier step: unlock it before editing it`);
+        }
       }
     }
     const target = isRefArg(s.args.itemId) ? s.args.itemId : undefined;
@@ -231,7 +256,15 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Vi
     if (s.tool === "export_project" && seq.steps[i - 1]?.checkpoint !== "pre_export") {
       v("seq.checkpoint_missing", "the step before export_project must be the pre_export checkpoint");
     }
-    if (s.tool === "split_item" && isRefArg(s.args.itemId)) consumed.add(keyOf(s.args.itemId));
+    if (s.tool === "set_locked" && Array.isArray(s.args.itemIds)) {
+      for (const r of s.args.itemIds) {
+        if (!isRefArg(r)) continue;
+        if (s.args.locked === true) locked.add(keyOf(r));
+        else locked.delete(keyOf(r));
+      }
+    }
+    if ((s.tool === "split_item" || s.tool === "freeze_frame" || s.tool === "move_to_track") && isRefArg(s.args.itemId))
+      consumed.add(keyOf(s.args.itemId));
     if (s.tool === "remove_items" && Array.isArray(s.args.itemIds)) {
       for (const r of s.args.itemIds) if (isRefArg(r)) consumed.add(keyOf(r));
     }

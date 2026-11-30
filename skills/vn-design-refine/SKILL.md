@@ -3,7 +3,7 @@ name: vn-design-refine
 description: Change a VN project that vn-design built or the user already has open - swap the photo, adjust a cell, re-check and re-export - without overwriting the user's own edits. Use vn-design-produce to build a new video from a pack.
 vn:
   kinds: [video-style]
-  tools: [get_project, get_items, get_project_changes, replace_media, update_overlay, update_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, split_item, move_clip, remove_items, duplicate_items, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, preview_frames, export_project, inspect_media, get_job]
+  tools: [get_project, get_items, get_project_changes, replace_media, update_overlay, update_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, split_item, move_clip, remove_items, duplicate_items, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, freeze_frame, reverse_clip, move_to_track, set_locked, set_crop, set_aspect_ratio, set_beats, set_audio_denoise, set_clip_extract_audio, set_video_quality, set_cutout_video, preview_frames, export_project, inspect_media, get_job]
   may_spend_credits: false
   may_upload_media: false
   needs: [node]
@@ -61,6 +61,17 @@ visual change.
 | a clip cut to a shape | `set_mask` (the `custom` outline needs VN Pro: check `get_workspace` first) |
 | a different cover | `set_cover` |
 | something hidden or enlarged | `add_mosaic`, `add_magnifier` |
+| a still frame held in a clip | `freeze_frame` (the clip's id is gone: read `get_items` again) |
+| a clip played backwards | `reverse_clip` (it mutes the clip; the revision can change once more after it, so read it again) |
+| a clip moved to the overlay lanes or back | `move_to_track` (to overlay drops its transition; the clip may get a new id: read `newItemId`) |
+| items locked so they are not moved by accident | `set_locked` (unlock only what they asked) |
+| only a part of the picture shown | `set_crop` (leave `crop` out to show it all again) |
+| another picture shape for the project | `set_aspect_ratio` (it clears main-track crops: crop again) |
+| music beats marked by hand | `set_beats` (no `expectedRevision`; not an undo step) |
+| background noise removed from sound | `set_audio_denoise` (a job: follow it with `get_job`) |
+| a video's sound split into its own item | `set_clip_extract_audio` |
+| smoother or steadier video | `set_video_quality` (a job: follow it with `get_job`) |
+| a video's background removed | `set_cutout_video` (local and free; a job: follow it with `get_job`) |
 
 Read the tool's own description for its limits (for example a transition cannot be
 longer than its clips). Use free options; for anything that costs credits, follow

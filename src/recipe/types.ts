@@ -45,6 +45,8 @@ export interface ArgSpec {
   max?: number;
   positive?: boolean;
   enum?: readonly (string | number)[];
+  /** The block checks the length of this list itself (it may be longer than the usual list limit). */
+  ownLimit?: boolean;
   /** The value must be an $input reference: packs cannot point at files themselves. */
   fromInput?: boolean;
 }

@@ -3,7 +3,7 @@ name: vn-design-produce
 description: Build a new VN project from a style pack and the user's media, stage by stage, with the user reviewing at three checkpoints, then export and verify it. Use after vn-design has picked the pack. For changes to an existing project use vn-design-refine.
 vn:
   kinds: [video-style]
-  tools: [create_project, add_clips, add_audio, analyze_music, detect_beats, add_overlay, set_animation, add_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, set_keyframes, generate_tts, change_voice, set_text_voice, split_item, move_clip, remove_items, duplicate_items, update_text, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, preview_frames, export_project, inspect_media, get_project_changes, get_items, get_job, search_resources]
+  tools: [create_project, add_clips, add_audio, analyze_music, detect_beats, add_overlay, set_animation, add_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, set_keyframes, generate_tts, change_voice, set_text_voice, split_item, move_clip, remove_items, duplicate_items, update_text, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, freeze_frame, reverse_clip, move_to_track, set_locked, set_crop, set_aspect_ratio, set_beats, set_audio_denoise, set_clip_extract_audio, set_video_quality, set_cutout_video, preview_frames, export_project, inspect_media, get_project_changes, get_items, get_job, search_resources]
   may_spend_credits: true
   may_upload_media: true
   needs: [node]
@@ -159,6 +159,16 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
 - `set_keyframes`: a clip with keyframes refuses `set_clip_appearance`,
   `set_clip_audio`, `set_mask`, `set_crop` and `move_to_track` (`keyframed`), so
   set those first. Keyframes inside a clip are on the timeline's seconds.
+- `freeze_frame` splits the clip like `split_item` (its id is gone; read the project
+  again for the new ids) and inserts a 1.5 s picture. `reverse_clip` mutes the clip.
+  `move_to_track` to the overlay lanes drops the clip's transition, and the clip may
+  get a new id (read `newItemId`; store it under the step's `saveAs`). After
+  `reverse_clip` read the project's revision again: it can change once more.
+  `set_locked` items refuse every edit until unlocked.
+- `set_aspect_ratio` clears the crops of main-track clips: change the shape first,
+  then crop with `set_crop`. `set_beats` takes no `expectedRevision` and is not an
+  undo step. `set_audio_denoise`, `set_video_quality` and `set_cutout_video` run as
+  jobs: follow them with `get_job` and never repeat the call; they are free.
 - `add_clips` with large files can return `running` with a `jobId`: follow it with
   `get_job` and do not add the files again.
 

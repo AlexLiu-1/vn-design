@@ -18,6 +18,8 @@ export const VN_ASPECT_RATIOS = [
   "1:2",
   "18:39",
 ];
+/** The ratios set_aspect_ratio takes: the menu plus `original` (the first clip's own ratio). */
+export const VN_CANVAS_RATIOS = ["original", ...VN_ASPECT_RATIOS];
 /** VN's named colors for color blocks. */
 export const VN_COLORS = [
   "clear",
