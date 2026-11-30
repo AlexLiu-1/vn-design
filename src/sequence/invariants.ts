@@ -533,6 +533,16 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
     if (REVISION_TOOLS.has(s.tool) !== s.revision) {
       v("seq.revision_flag", `revision must be ${REVISION_TOOLS.has(s.tool)} for ${s.tool}`);
     }
+    if (
+      s.tool === "set_animation" &&
+      s.args.textAnimation !== undefined &&
+      ["add_overlay", "add_sticker", "add_mosaic", "add_magnifier"].includes(targetOrigin ?? "")
+    ) {
+      v(
+        "seq.text_animation_target",
+        "textAnimation is for texts only: an overlay or a sticker takes an entrance, an exit or a loop",
+      );
+    }
     if (s.tool === "set_animation" && targetOrigin === "add_clips") {
       v("seq.main_clip_animation", "main-track clips have no animations in VN");
     }

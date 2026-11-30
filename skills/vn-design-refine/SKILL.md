@@ -3,7 +3,7 @@ name: vn-design-refine
 description: Change a VN project that vn-design built or the user already has open - swap the photo, adjust a cell, re-check and re-export - without overwriting the user's own edits. Use vn-design-produce to build a new video from a pack.
 vn:
   kinds: [video-style]
-  tools: [get_project, get_items, get_project_changes, replace_media, update_overlay, update_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, split_item, move_clip, remove_items, duplicate_items, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, freeze_frame, reverse_clip, move_to_track, set_locked, set_crop, set_aspect_ratio, set_beats, set_audio_denoise, set_clip_extract_audio, set_video_quality, set_cutout_video, preview_frames, export_project, inspect_media, get_job, get_workspace, search_resources]
+  tools: [get_project, get_items, get_project_changes, replace_media, update_overlay, update_text, set_animation, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, split_item, move_clip, remove_items, duplicate_items, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, freeze_frame, reverse_clip, move_to_track, set_locked, set_crop, set_aspect_ratio, set_beats, set_audio_denoise, set_clip_extract_audio, set_video_quality, set_cutout_video, preview_frames, export_project, inspect_media, get_job, get_workspace, search_resources]
   may_spend_credits: false
   may_upload_media: false
   needs: [node]
@@ -63,6 +63,7 @@ visual change.
 | a different cover | `set_cover` |
 | something hidden or enlarged | `add_mosaic`, `add_magnifier` (their look: `update_overlay` with `mosaic` / `magnifier`, on its own) |
 | an overlay moved, placed in a rectangle, cropped, lifted to another layer or an svg recoloured | `update_overlay` (`atSec`, `frame` with `fit`, `crop`, `layer`, `svgColors`; a frame is refused on an overlay with keyframes) |
+| a text revealed word by word or typed out | `set_animation` with `textAnimation` (not with `in` / `out` / `combo`; main-track clips take no animation); the current word's colour is `activeWordColor` of `update_text`, set after the animation |
 | a still frame held in a clip | `freeze_frame` (the clip's id is gone: read `get_items` again) |
 | a clip played backwards | `reverse_clip` (it mutes the clip; the revision can change once more after it, so read it again) |
 | a clip moved to the overlay lanes or back | `move_to_track` (to overlay drops its transition; the clip may get a new id: read `newItemId`) |

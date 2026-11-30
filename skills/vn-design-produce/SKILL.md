@@ -196,6 +196,7 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   then crop with `set_crop`. `set_beats` takes no `expectedRevision` and is not an
   undo step. `set_audio_denoise`, `set_video_quality` and `set_cutout_video` run as
   jobs: follow them with `get_job` and never repeat the call; they are free.
+- `set_animation` is refused for main-track clips. A text takes `textAnimation` (`id`, and `durationSec` only for the tunable ones: frame, fade-in-fade-out, line-by-line, expanding-lines, shake, zoom, shuffle-letters, typewriter-cursor, widen-letter-spacing, typewriter-background), never with `in`, `out` or `combo` in the same call. The colour of the current word (`activeWordColor` of `update_text`) shows only with an animation that paints it (active-word, active-word-zoom, active-line-pop, active-word-pop, active-word-background, typewriter-background): set the animation first.
 - `add_clips` with large files can return `running` with a `jobId`: follow it with
   `get_job` and do not add the files again.
 

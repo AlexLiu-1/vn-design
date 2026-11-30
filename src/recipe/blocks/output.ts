@@ -219,6 +219,10 @@ export const animateItemsBlock: BlockSpec = {
     out_duration: { type: "number", positive: true },
     loop_animation: { type: "string", nullable: true },
     loop_duration: { type: "number", positive: true },
+    // A text's own reveal (typewriter-cursor, word-by-word, ...): texts only, instead of an entrance, an exit or a loop.
+    text_animation: { type: "string", nullable: true },
+    // VN: a tunable text animation takes 0.1 s up to the length of the text.
+    text_duration: { type: "number", min: 0.1 },
   },
   run(a, ctx) {
     const ref = a.ref as string;
@@ -228,6 +232,7 @@ export const animateItemsBlock: BlockSpec = {
       ["animation", "duration"],
       ["out_animation", "out_duration"],
       ["loop_animation", "loop_duration"],
+      ["text_animation", "text_duration"],
     ] as const) {
       if (a[length] !== undefined && a[animation] === undefined) {
         throw new UsageError(`${ctx.where} animate_items.${length}: needs ${animation}`);
@@ -239,7 +244,24 @@ export const animateItemsBlock: BlockSpec = {
       in: page(a.animation, a.duration),
       out: page(a.out_animation, a.out_duration),
       combo: page(a.loop_animation, a.loop_duration),
+      textAnimation: page(a.text_animation, a.text_duration),
     };
+    // VN refuses a text animation with a non-none entrance, exit or loop in the same call.
+    const text = a.text_animation;
+    if (text === "none" && a.text_duration !== undefined) {
+      throw new UsageError(`${ctx.where} animate_items.text_duration: not with text_animation none`);
+    }
+    if (text && text !== "none") {
+      const others = [a.animation, a.out_animation, a.loop_animation];
+      if (others.some((o) => o && o !== "none")) {
+        throw new UsageError(
+          `${ctx.where} animate_items.text_animation: not with animation, out_animation or loop_animation`,
+        );
+      }
+      ctx.notes.push(
+        "animate_items text_animation is for texts only; only some animations take a length (typewriter-cursor, shake, zoom, line-by-line, ...): the others follow the text's length and refuse text_duration.",
+      );
+    }
     const given = Object.entries(pages).filter(([, v]) => v !== undefined);
     if (given.length === 0) {
       ctx.notes.push("No animation preset: animations skipped.");

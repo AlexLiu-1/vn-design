@@ -112,6 +112,34 @@ describe("checkSequence", () => {
     expect(rules(s)).toEqual(["seq.main_clip_animation"]);
   });
 
+  it("seq.text_animation_target", () => {
+    const anim = (ref: string, extra: Record<string, unknown>) =>
+      step("set_animation", { projectId: project, itemId: { $ref: ref, index: 0 }, ...extra });
+    const withStep = (st: Step) => {
+      const s = valid();
+      s.steps.splice(3, 0, st);
+      return s;
+    };
+    // An overlay takes an entrance, but not a text animation.
+    expect(rules(withStep(anim("grid", { textAnimation: { id: "word-by-word" } })))).toEqual([
+      "seq.text_animation_target",
+    ]);
+    expect(rules(withStep(anim("grid", { in: { id: "fade" } })))).toEqual([]);
+    // A main-track clip takes no animation at all: one report, not two.
+    expect(rules(withStep(anim("background", { textAnimation: { id: "word-by-word" } })))).toEqual([
+      "seq.main_clip_animation",
+    ]);
+    // A text may take it.
+    const s = valid();
+    s.steps.splice(
+      3,
+      0,
+      step("add_text", { projectId: project, content: "Hi", atSec: 0, durationSec: 2 }, { saveAs: "title" }),
+      anim("title", { textAnimation: { id: "word-by-word" } }),
+    );
+    expect(rules(s)).toEqual([]);
+  });
+
   it("seq.overlay_only_look", () => {
     const item = (ref: string) => ({ projectId: project, itemId: { $ref: ref, index: 0 } });
     const bad = valid();

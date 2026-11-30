@@ -218,8 +218,17 @@ describe("every block sends VN only what its tool takes", () => {
     expect(Object.keys(SAMPLES).filter((n) => !outputs.some((b) => b.name === n))).toEqual([]);
   });
 
-  for (const [name, sample] of Object.entries(SAMPLES)) {
-    it(`${name} conforms to its tool's schema`, () => {
+  // A second sample for a block whose arguments change the tool call (not in the coverage list above).
+  const VARIANTS: [string, Json][] = [
+    ["animate_items", { ref: "title", count: 1, text_animation: "typewriter-cursor", text_duration: 1.5 }],
+    ["text_edit", { ref: "title", active_word_color: "#FFD400" }],
+  ];
+  const cases: [string, string, Json][] = [
+    ...Object.entries(SAMPLES).map(([name, sample]): [string, string, Json] => [name, name, sample]),
+    ...VARIANTS.map(([name, sample]): [string, string, Json] => [`${name} (variant)`, name, sample]),
+  ];
+  for (const [label, name, sample] of cases) {
+    it(`${label} conforms to its tool's schema`, () => {
       const steps = run({ block: name, ...sample }).steps;
       expect(steps.length).toBeGreaterThan(0);
       for (const s of steps) {
