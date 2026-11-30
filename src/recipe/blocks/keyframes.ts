@@ -2,24 +2,44 @@ import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import type { BlockSpec } from "../types.js";
-import { inRange, requireIndex } from "./shared.js";
+import { adjustOf, inRange, outline, requireIndex } from "./shared.js";
 
 /** set_keyframes takes at most this many keyframes per call. */
 const MAX_FRAMES = 50;
 /** Two keyframes of one call must be more than this far apart (seconds). */
 const MIN_GAP = 0.05;
+/** A custom curve has at most this many points, each at least this far (as a fraction of the stretch) from its neighbours. */
+const MAX_CURVE_POINTS = 5;
+const MIN_CURVE_GAP = 0.01;
 
-/** The values a keyframe may set, with VN's ranges. */
-const VALUES: Record<string, { min: number; max: number }> = {
-  opacity: { min: 0, max: 1 },
-  rotation: { min: -3600, max: 3600 },
-  scale: { min: 0.05, max: 20 },
-  x: { min: -2, max: 3 },
-  y: { min: -2, max: 3 },
-  volume: { min: 0, max: 1 },
+/** The plain numbers a keyframe may set, with VN's ranges and the name VN uses. */
+const VALUES: Record<string, { field: string; min: number; max: number; whole?: boolean }> = {
+  opacity: { field: "opacity", min: 0, max: 1 },
+  rotation: { field: "rotation", min: -3600, max: 3600 },
+  scale: { field: "scale", min: 0.05, max: 20 },
+  x: { field: "x", min: -2, max: 3 },
+  y: { field: "y", min: -2, max: 3 },
+  volume: { field: "volume", min: 0, max: 1 },
+  filter_intensity: { field: "filterIntensity", min: 0, max: 1 },
+  // Texts only.
+  stroke_width: { field: "strokeWidth", min: 0, max: 20 },
+  shadow_blur: { field: "shadowBlur", min: 0, max: 100, whole: true },
+  letter_spacing: { field: "letterSpacing", min: -10, max: 100, whole: true },
+  line_spacing: { field: "lineSpacing", min: -50, max: 200, whole: true },
 };
-const FRAME_KEYS = new Set(["at", "easing", ...Object.keys(VALUES)]);
-/** VN's curve presets (set_keyframes easing, without `custom`, which needs a drawn curve). */
+/** The values only a text has. */
+const TEXT_VALUES = ["stroke_width", "shadow_blur", "letter_spacing", "line_spacing"];
+/** Colours of a text at a keyframe: #RRGGBB or #RRGGBBAA. */
+const COLORS: Record<string, string> = {
+  color: "color",
+  stroke_color: "strokeColor",
+  background_color: "backgroundColor",
+  shadow_color: "shadowColor",
+};
+const COLOR = /^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/;
+const OBJECTS = ["adjust", "blur", "border", "mask"];
+const FRAME_KEYS = new Set(["at", "easing", "curve", ...Object.keys(VALUES), ...Object.keys(COLORS), ...OBJECTS]);
+/** VN's curve presets (set_keyframes easing); custom draws a curve of its own. */
 const EASINGS = [
   "linear",
   "ease",
@@ -46,20 +66,159 @@ const EASINGS = [
   "damp-4",
   "damp-5",
   "damp-6",
+  "custom",
 ];
 
-function frameOf(raw: unknown, i: number, where: string): { atSec: number; fields: Record<string, unknown> } {
+type Range = { field: string; min: number; max: number };
+
+/** An object of numbers at a keyframe (blur, mask): only the listed keys, each in its range. */
+function numbersOf(value: unknown, at: string, ranges: Record<string, Range>): Record<string, number> {
+  if (!isObject(value)) throw new UsageError(`${at}: must be an object`);
+  for (const k of Object.keys(value)) if (!ranges[k]) throw new UsageError(`${at}.${k}: unknown field`);
+  const out: Record<string, number> = {};
+  for (const [k, range] of Object.entries(ranges)) {
+    if (value[k] === undefined) continue;
+    if (!inRange(value[k], range.min, range.max)) {
+      throw new UsageError(`${at}.${k}: must be a number from ${range.min} to ${range.max}`);
+    }
+    out[range.field] = value[k] as number;
+  }
+  return out;
+}
+
+const BLUR: Record<string, Range> = {
+  strength: { field: "strength", min: 0, max: 100 },
+  x: { field: "x", min: 0, max: 1 },
+  y: { field: "y", min: 0, max: 1 },
+};
+const MASK: Record<string, Range> = {
+  x: { field: "x", min: -0.5, max: 1.5 },
+  y: { field: "y", min: -0.5, max: 1.5 },
+  size: { field: "size", min: 0, max: 2 },
+  width: { field: "width", min: 0, max: 2 },
+  height: { field: "height", min: 0, max: 2 },
+  corner_radius: { field: "cornerRadius", min: 0, max: 100 },
+  rotation: { field: "rotation", min: -3600, max: 3600 },
+  feather: { field: "feather", min: 0, max: 100 },
+};
+/** What a custom mask outline does not use: it moves with its points. */
+const MASK_PLACE = ["x", "y", "size", "width", "height", "corner_radius"];
+
+function borderOf(value: unknown, at: string): Record<string, unknown> {
+  if (!isObject(value)) throw new UsageError(`${at}: must be an object`);
+  for (const k of Object.keys(value)) {
+    if (k !== "width" && k !== "color") throw new UsageError(`${at}.${k}: unknown field`);
+  }
+  const out: Record<string, unknown> = {};
+  if (value.width !== undefined) {
+    if (!inRange(value.width, 0, 50)) throw new UsageError(`${at}.width: must be a number from 0 to 50`);
+    out.width = value.width;
+  }
+  if (value.color !== undefined) {
+    if (typeof value.color !== "string" || !COLOR.test(value.color)) {
+      throw new UsageError(`${at}.color: must be #RRGGBB or #RRGGBBAA`);
+    }
+    out.color = value.color;
+  }
+  if (Object.keys(out).length === 0) throw new UsageError(`${at}: give at least one of width, color`);
+  return out;
+}
+
+function maskOf(value: unknown, at: string): Record<string, unknown> {
+  if (isObject(value) && value.points !== undefined) {
+    for (const k of MASK_PLACE) {
+      if (value[k] !== undefined) throw new UsageError(`${at}.${k}: not used with points`);
+    }
+    const { points, ...rest } = value;
+    return {
+      points: outline(points, `${at}.points`),
+      ...numbersOf(rest, at, { rotation: MASK.rotation as Range, feather: MASK.feather as Range }),
+    };
+  }
+  const out = numbersOf(value, at, MASK);
+  if (Object.keys(out).length === 0) throw new UsageError(`${at}: give at least one value`);
+  return out;
+}
+
+function blurOf(value: unknown, at: string): Record<string, number> {
+  const out = numbersOf(value, at, BLUR);
+  if (Object.keys(out).length === 0) throw new UsageError(`${at}: give at least one of strength, x, y`);
+  return out;
+}
+
+/** The curve of an easing custom: the progress from (0, 0) to (1, 1) through at most 5 points. */
+function curveOf(value: unknown, at: string): { points: { x: number; y: number }[] } {
+  if (!isObject(value) || !Array.isArray(value.points)) {
+    throw new UsageError(`${at}: must be { "points": [{ x, y }] }`);
+  }
+  for (const k of Object.keys(value)) if (k !== "points") throw new UsageError(`${at}.${k}: unknown field`);
+  if (value.points.length > MAX_CURVE_POINTS) throw new UsageError(`${at}.points: at most ${MAX_CURVE_POINTS} points`);
+  const points = value.points.map((p, i) => {
+    const here = `${at}.points[${i}]`;
+    if (!isObject(p) || typeof p.x !== "number" || typeof p.y !== "number") {
+      throw new UsageError(`${here}: must be { x, y }`);
+    }
+    for (const k of Object.keys(p)) if (k !== "x" && k !== "y") throw new UsageError(`${here}.${k}: unknown field`);
+    if (!inRange(p.x, MIN_CURVE_GAP, 1 - MIN_CURVE_GAP)) {
+      throw new UsageError(`${here}.x: must be from ${MIN_CURVE_GAP} to ${1 - MIN_CURVE_GAP}`);
+    }
+    if (!inRange(p.y, -0.25, 1.25)) throw new UsageError(`${here}.y: must be a number from -0.25 to 1.25`);
+    return { x: p.x, y: p.y };
+  });
+  for (const [i, p] of points.entries()) {
+    const before = points[i - 1];
+    if (!before) continue;
+    if (p.x <= before.x) throw new UsageError(`${at}.points[${i}].x: must be later than the point before`);
+    if (p.x - before.x < MIN_CURVE_GAP - 1e-9) {
+      throw new UsageError(`${at}.points[${i}].x: must be at least ${MIN_CURVE_GAP} after the point before`);
+    }
+  }
+  return { points };
+}
+
+interface Frame {
+  atSec: number;
+  fields: Record<string, unknown>;
+  /** What the frame uses that needs something on the item already, for the notes. */
+  uses: Set<string>;
+}
+
+function frameOf(raw: unknown, i: number, where: string): Frame {
   const at = `${where} keyframes.frames[${i}]`;
   if (!isObject(raw)) throw new UsageError(`${at}: must be an object`);
   for (const k of Object.keys(raw)) if (!FRAME_KEYS.has(k)) throw new UsageError(`${at}.${k}: unknown field`);
   if (!inRange(raw.at, 0, 360000)) throw new UsageError(`${at}.at: must be a number from 0 to 360000`);
   const fields: Record<string, unknown> = {};
+  const uses = new Set<string>();
   for (const [k, range] of Object.entries(VALUES)) {
     if (raw[k] === undefined) continue;
-    if (!inRange(raw[k], range.min, range.max)) {
-      throw new UsageError(`${at}.${k}: must be a number from ${range.min} to ${range.max}`);
+    if (!inRange(raw[k], range.min, range.max) || (range.whole && !Number.isInteger(raw[k]))) {
+      throw new UsageError(
+        `${at}.${k}: must be a ${range.whole ? "whole number" : "number"} from ${range.min} to ${range.max}`,
+      );
     }
-    fields[k] = raw[k];
+    fields[range.field] = raw[k];
+    if (TEXT_VALUES.includes(k)) uses.add("text");
+    if (k === "filter_intensity") uses.add("filter");
+  }
+  for (const [k, field] of Object.entries(COLORS)) {
+    if (raw[k] === undefined) continue;
+    if (typeof raw[k] !== "string" || !COLOR.test(raw[k])) {
+      throw new UsageError(`${at}.${k}: must be #RRGGBB or #RRGGBBAA`);
+    }
+    fields[field] = raw[k];
+    uses.add("text");
+    if (k !== "color") uses.add("textColor");
+  }
+  if (raw.adjust !== undefined) fields.adjust = adjustOf(raw.adjust, `${at}.adjust`);
+  if (raw.blur !== undefined) {
+    fields.blur = blurOf(raw.blur, `${at}.blur`);
+    uses.add("blur");
+  }
+  if (raw.border !== undefined) fields.border = borderOf(raw.border, `${at}.border`);
+  if (raw.mask !== undefined) {
+    fields.mask = maskOf(raw.mask, `${at}.mask`);
+    uses.add("mask");
   }
   if (Object.keys(fields).length === 0) throw new UsageError(`${at}: give at least one value`);
   if (raw.easing !== undefined) {
@@ -68,10 +227,20 @@ function frameOf(raw: unknown, i: number, where: string): { atSec: number; field
     }
     fields.easing = raw.easing;
   }
-  return { atSec: raw.at as number, fields };
+  if (raw.easing === "custom" && raw.curve === undefined) {
+    throw new UsageError(`${at}.curve: easing custom needs a curve`);
+  }
+  if (raw.curve !== undefined) {
+    if (raw.easing !== "custom") throw new UsageError(`${at}.curve: only with easing custom`);
+    fields.curve = curveOf(raw.curve, `${at}.curve`);
+  }
+  return { atSec: raw.at as number, fields, uses };
 }
 
-/** Keyframes of a saved clip, overlay, text or audio item: opacity, rotation, size, place and volume over time, with easing. */
+/**
+ * Keyframes of a saved clip, overlay, text or audio item: opacity, rotation, size, place, volume, adjust, blur, border,
+ * filter intensity, mask and the look of a text over time, with easing (a preset or a drawn curve).
+ */
 export const keyframesBlock: BlockSpec = {
   name: "keyframes",
   kind: "output",
@@ -107,12 +276,50 @@ export const keyframesBlock: BlockSpec = {
         throw new UsageError(`${at}: must be more than ${MIN_GAP} s after the frame before`);
       }
     }
+    const has = (test: (f: Frame) => boolean) => frames.some(test);
+    const uses = (what: string) => has((f) => f.uses.has(what));
+    // VN refuses a mask on a clip whose keyframes move or resize the picture (and the other way round).
+    if (uses("mask") && has((f) => "x" in f.fields || "y" in f.fields || "scale" in f.fields)) {
+      throw new UsageError(`${ctx.where} keyframes: mask cannot go with x, y or scale keyframes on one clip`);
+    }
+    // VN allows the text look only on a text, and the picture effects never on a text.
+    if (uses("text") && has((f) => ["adjust", "blur", "border", "filterIntensity"].some((k) => k in f.fields))) {
+      throw new UsageError(
+        `${ctx.where} keyframes: the text look cannot go with adjust, blur, border or filter_intensity`,
+      );
+    }
     const ref = a.ref as string;
     const index = (a.index as number | undefined) ?? 0;
     requireIndex(ctx, ref, index);
     ctx.notes.push(
       "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur, adjust, filter), set_clip_audio, set_mask, set_crop and move_to_track; run those first.",
     );
+    if (has((f) => "x" in f.fields || "y" in f.fields || "scale" in f.fields)) {
+      ctx.notes.push("keyframes: a clip that has a mask refuses x, y and scale keyframes (remove the mask first).");
+    }
+    if (uses("blur")) {
+      ctx.notes.push(
+        "keyframes: blur keyframes need a clip that already has a blur (add it with set_clip_appearance first).",
+      );
+    }
+    if (uses("mask")) {
+      ctx.notes.push(
+        "keyframes: mask keyframes need an item that already has a mask (add it with set_mask first); only an outline made from points can be keyframed, not a custom svg shape.",
+      );
+    }
+    if (uses("filter")) {
+      ctx.notes.push(
+        "keyframes: filter_intensity needs a clip that already has a filter (add it with set_clip_appearance first).",
+      );
+    }
+    if (uses("text")) {
+      ctx.notes.push("keyframes: the text look fields are for texts only (not for a text template's texts).");
+    }
+    if (uses("textColor")) {
+      ctx.notes.push(
+        "keyframes: a stroke, shadow or background colour turns it on for the whole text: give it in every keyframe.",
+      );
+    }
     // The times are seconds of the timeline: if the user moved clips before this one they no longer fit, so the stage is rebuilt.
     const item = { $ref: ref, index };
     ctx.steps.add(

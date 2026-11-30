@@ -163,6 +163,10 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   (opacity, rotation, border, blur, adjust, filter),
   `set_clip_audio`, `set_mask`, `set_crop` and `move_to_track` (`keyframed`), so
   set those first. Keyframes inside a clip are on the timeline's seconds.
+- `set_keyframes` can also animate adjust, blur, border, filter intensity, a mask the item
+  already has and a text's look. Blur, mask and filter need that effect on the item
+  first. A clip that has a mask refuses `x`, `y` and `scale` keyframes, and a clip with
+  those keyframes refuses a mask keyframe; a custom svg mask cannot be keyframed.
 - `freeze_frame` splits the clip like `split_item` (its id is gone; read the project
   again for the new ids) and inserts a 1.5 s picture. `reverse_clip` mutes the clip.
   `move_to_track` to the overlay lanes drops the clip's transition, and the clip may

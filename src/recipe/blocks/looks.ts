@@ -1,30 +1,27 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
-import { isObject } from "../../pack/types.js";
 import type { ArgSpec, BlockSpec } from "../types.js";
 import { VN_COLORS, VN_MAGNIFIER_SHAPES, VN_MASK_SHAPES, VN_MOSAIC_SHAPES, VN_MOSAIC_STYLES } from "../vn.js";
-import { checkFrame, eachItem, everyClip, exactlyOne, given, group, inRange, range, requireItems } from "./shared.js";
+import {
+  ADJUST_FIELDS,
+  checkFrame,
+  eachItem,
+  everyClip,
+  exactlyOne,
+  given,
+  group,
+  hslOf,
+  outline,
+  range,
+  requireItems,
+} from "./shared.js";
 
 const SLIDER = { type: "number", min: -100, max: 100 } as const satisfies ArgSpec;
 const PERCENT = { type: "number", min: 0, max: 100 } as const satisfies ArgSpec;
-/** The Adjust panel sliders a recipe may set: the argument name and the name VN uses. */
-const ADJUST_SLIDERS: Record<string, string> = {
-  brightness: "brightness",
-  contrast: "contrast",
-  saturation: "saturation",
-  exposure: "exposure",
-  temperature: "temperature",
-  vignette: "vignette",
-  hue: "hue",
-  vibrance: "vibrance",
-  highlight: "highlight",
-  shadow: "shadow",
-  sharpness: "sharpness",
-  noise_reduction: "noiseReduction",
-};
-/** The hues of the HSL panel, and the three values each has. */
-const HSL_HUES = ["red", "orange", "yellow", "green", "cyan", "blue", "violet", "crimson"];
-const HSL_VALUES = ["hue", "saturation", "lightness"];
+/** The adjust sliders a recipe may set: the argument name and the name VN uses. */
+const ADJUST_SLIDERS: Record<string, string> = Object.fromEntries(
+  Object.entries(ADJUST_FIELDS).map(([k, v]) => [k, v.field]),
+);
 const BLUR_TYPES = ["none", "gaussian", "horizontal", "vertical", "radial"];
 /** Blend modes of an overlay (none is normal). */
 const BLEND_MODES = [
@@ -61,30 +58,6 @@ const LOOK_FIELDS = [
   "hsl",
   ...Object.keys(ADJUST_SLIDERS),
 ];
-
-/** The HSL values to change per hue, as VN takes them, checked. */
-function hslOf(value: unknown, where: string): Record<string, Record<string, number>> {
-  const at = `${where} clip_look.hsl`;
-  if (!isObject(value) || Object.keys(value).length === 0) throw new UsageError(`${at}: give at least one hue`);
-  const out: Record<string, Record<string, number>> = {};
-  for (const [hue, raw] of Object.entries(value)) {
-    if (!HSL_HUES.includes(hue)) throw new UsageError(`${at}.${hue}: unknown hue (${HSL_HUES.join(", ")})`);
-    if (!isObject(raw)) throw new UsageError(`${at}.${hue}: must be an object`);
-    for (const k of Object.keys(raw)) {
-      if (!HSL_VALUES.includes(k)) throw new UsageError(`${at}.${hue}.${k}: unknown field`);
-    }
-    if (Object.keys(raw).length === 0) {
-      throw new UsageError(`${at}.${hue}: give at least one of ${HSL_VALUES.join(", ")}`);
-    }
-    out[hue] = {};
-    for (const k of HSL_VALUES) {
-      if (raw[k] === undefined) continue;
-      if (!inRange(raw[k], -100, 100)) throw new UsageError(`${at}.${hue}.${k}: must be a number from -100 to 100`);
-      out[hue][k] = raw[k] as number;
-    }
-  }
-  return out;
-}
 
 /**
  * How each clip looks: opacity, rotation, flips, border, a filter, the Adjust sliders and HSL, a blur, and for overlays
@@ -168,7 +141,7 @@ export const clipLookBlock: BlockSpec = {
     if (!LOOK_FIELDS.some((k) => a[k] !== undefined && a[k] !== null)) {
       throw new UsageError(`${at}: give at least one change`);
     }
-    const hsl = a.hsl === undefined ? undefined : hslOf(a.hsl, ctx.where);
+    const hsl = a.hsl === undefined ? undefined : hslOf(a.hsl, `${ctx.where} clip_look.hsl`);
     const filter = a.filter_id ? { id: a.filter_id, ...given(a, { filter_intensity: "intensity" }) } : {};
     const chroma = given(a, { chroma_color: "color", chroma_intensity: "intensity", chroma_spill: "spill" });
     const fields: Record<string, unknown> = {
@@ -206,27 +179,10 @@ export const clipLookBlock: BlockSpec = {
 
 const MASK_SHAPE_FIELDS = ["x", "y", "size", "width", "height", "corner_radius", "feather", "invert", "rotation"];
 
-/** The most corners VN takes in a custom outline, and the longest svg. */
-const MAX_POINTS = 64;
+/** The longest svg VN takes in a custom outline. */
 const MAX_SVG = 100000;
 /** What a custom shape does not use: its place and size come from the outline itself. */
 const CUSTOM_UNUSED = ["x", "y", "size", "width", "height", "corner_radius"];
-
-/** The corners of a custom outline, as VN takes them ({ x, y } in -0.5 to 1.5 of the picture). */
-function outline(value: unknown, where: string): { x: number; y: number }[] {
-  if (!Array.isArray(value) || value.length < 3 || value.length > MAX_POINTS) {
-    throw new UsageError(`${where} clip_mask.points: needs 3 to ${MAX_POINTS} points`);
-  }
-  return value.map((raw, i) => {
-    const at = `${where} clip_mask.points[${i}]`;
-    if (!isObject(raw)) throw new UsageError(`${at}: must be { "x": number, "y": number }`);
-    for (const k of Object.keys(raw)) if (k !== "x" && k !== "y") throw new UsageError(`${at}.${k}: unknown field`);
-    for (const k of ["x", "y"] as const) {
-      if (!inRange(raw[k], -0.5, 1.5)) throw new UsageError(`${at}.${k}: must be a number from -0.5 to 1.5`);
-    }
-    return { x: raw.x as number, y: raw.y as number };
-  });
-}
 
 /**
  * A shape mask on each clip (only the picture inside the shape shows); none removes it. The custom shape draws an
@@ -272,7 +228,7 @@ export const clipMaskBlock: BlockSpec = {
       if (a.svg !== undefined && (typeof a.svg !== "string" || a.svg === "" || a.svg.length > MAX_SVG)) {
         throw new UsageError(`${ctx.where} clip_mask.svg: must be text of 1 to ${MAX_SVG} characters`);
       }
-      custom = a.points !== undefined ? { points: outline(a.points, ctx.where) } : { svg: a.svg };
+      custom = a.points !== undefined ? { points: outline(a.points, `${ctx.where} clip_mask.points`) } : { svg: a.svg };
       ctx.notes.push(
         "clip_mask custom needs VN Pro: a free account gets pro_required. Declare it in vn.pro_required with a free fallback.",
       );

@@ -222,9 +222,9 @@ describe("keyframes", () => {
     expect(bad({ at: 0, rotation: 5000 })).toThrow("keyframes.frames[0].rotation: must be a number from -3600 to 3600");
     expect(bad({ at: 0, x: 4 })).toThrow("keyframes.frames[0].x: must be a number from -2 to 3");
     expect(bad({ at: 0, opacity: 1, easing: "custom" })).toThrow(
-      "keyframes.frames[0].easing: must be one of linear, ease",
+      "keyframes.frames[0].curve: easing custom needs a curve",
     );
-    expect(bad({ at: 0, opacity: 1, mask: {} })).toThrow("keyframes.frames[0].mask: unknown field");
+    expect(bad({ at: 0, opacity: 1, shape: "circle" })).toThrow("keyframes.frames[0].shape: unknown field");
   });
 
   it("frames are increasing and more than 0.05 s apart, at most 50", () => {
@@ -328,7 +328,7 @@ describe("review fixes: keyframes", () => {
     expect(frame("damp-3").steps).toHaveLength(1);
     expect(frame("cubic-in").steps).toHaveLength(1);
     expect(() => frame("ease-in-out")).toThrow("keyframes.frames[1].easing: must be one of linear, ease");
-    expect(() => frame("custom")).toThrow("keyframes.frames[1].easing: must be one of linear, ease");
+    expect(() => frame("custom")).toThrow("keyframes.frames[1].curve: easing custom needs a curve");
   });
 
   it("the step is bound to the stage, because the times are on the timeline", () => {

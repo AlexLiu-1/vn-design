@@ -178,3 +178,85 @@ export function itemRefs(ctx: BlockContext, block: string, value: unknown, max: 
     return { ref: raw.ref, index };
   });
 }
+
+/** The Adjust panel sliders a recipe may set: the argument name, the name VN uses and VN's range. */
+export const ADJUST_FIELDS: Record<string, { field: string; min: number; max: number }> = {
+  brightness: { field: "brightness", min: -100, max: 100 },
+  contrast: { field: "contrast", min: -100, max: 100 },
+  saturation: { field: "saturation", min: -100, max: 100 },
+  exposure: { field: "exposure", min: -100, max: 100 },
+  temperature: { field: "temperature", min: -100, max: 100 },
+  vignette: { field: "vignette", min: -100, max: 100 },
+  hue: { field: "hue", min: -100, max: 100 },
+  vibrance: { field: "vibrance", min: -100, max: 100 },
+  highlight: { field: "highlight", min: 0, max: 100 },
+  shadow: { field: "shadow", min: 0, max: 100 },
+  sharpness: { field: "sharpness", min: 0, max: 100 },
+  noise_reduction: { field: "noiseReduction", min: 0, max: 100 },
+};
+/** The hues of the HSL panel, and the three values each has. */
+export const HSL_HUES = ["red", "orange", "yellow", "green", "cyan", "blue", "violet", "crimson"];
+export const HSL_VALUES = ["hue", "saturation", "lightness"];
+
+/** The HSL values to change per hue, as VN takes them, checked; `at` names the argument in messages. */
+export function hslOf(value: unknown, at: string): Record<string, Record<string, number>> {
+  if (!isObject(value) || Object.keys(value).length === 0) throw new UsageError(`${at}: give at least one hue`);
+  const out: Record<string, Record<string, number>> = {};
+  for (const [hue, raw] of Object.entries(value)) {
+    if (!HSL_HUES.includes(hue)) throw new UsageError(`${at}.${hue}: unknown hue (${HSL_HUES.join(", ")})`);
+    if (!isObject(raw)) throw new UsageError(`${at}.${hue}: must be an object`);
+    for (const k of Object.keys(raw)) {
+      if (!HSL_VALUES.includes(k)) throw new UsageError(`${at}.${hue}.${k}: unknown field`);
+    }
+    if (Object.keys(raw).length === 0) {
+      throw new UsageError(`${at}.${hue}: give at least one of ${HSL_VALUES.join(", ")}`);
+    }
+    const values: Record<string, number> = {};
+    for (const k of HSL_VALUES) {
+      if (raw[k] === undefined) continue;
+      if (!inRange(raw[k], -100, 100)) throw new UsageError(`${at}.${hue}.${k}: must be a number from -100 to 100`);
+      values[k] = raw[k] as number;
+    }
+    out[hue] = values;
+  }
+  return out;
+}
+
+/** An adjust object (sliders and hsl) as VN takes it, checked; `at` names the argument in messages. */
+export function adjustOf(value: unknown, at: string): Record<string, unknown> {
+  if (!isObject(value)) throw new UsageError(`${at}: must be an object`);
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value)) {
+    if (k === "hsl") {
+      out.hsl = hslOf(v, `${at}.hsl`);
+      continue;
+    }
+    const spec = ADJUST_FIELDS[k];
+    if (!spec) throw new UsageError(`${at}.${k}: unknown field`);
+    if (!inRange(v, spec.min, spec.max)) {
+      throw new UsageError(`${at}.${k}: must be a number from ${spec.min} to ${spec.max}`);
+    }
+    out[spec.field] = v;
+  }
+  if (Object.keys(out).length === 0) throw new UsageError(`${at}: give at least one slider`);
+  return out;
+}
+
+/** The most corners VN takes in a custom mask outline. */
+export const MAX_MASK_POINTS = 64;
+
+/** The corners of a custom mask outline, as VN takes them ({ x, y } in -0.5 to 1.5 of the picture); `at` names the argument. */
+export function outline(value: unknown, at: string): { x: number; y: number }[] {
+  if (!Array.isArray(value) || value.length < 3 || value.length > MAX_MASK_POINTS) {
+    throw new UsageError(`${at}: needs 3 to ${MAX_MASK_POINTS} points`);
+  }
+  return value.map((raw, i) => {
+    const here = `${at}[${i}]`;
+    if (!isObject(raw)) throw new UsageError(`${here}: must be { "x": number, "y": number }`);
+    for (const k of Object.keys(raw)) if (k !== "x" && k !== "y") throw new UsageError(`${here}.${k}: unknown field`);
+    for (const k of ["x", "y"] as const) {
+      if (!inRange(raw[k], -0.5, 1.5)) throw new UsageError(`${here}.${k}: must be a number from -0.5 to 1.5`);
+    }
+    return { x: raw.x as number, y: raw.y as number };
+  });
+}
