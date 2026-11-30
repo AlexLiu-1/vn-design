@@ -36,27 +36,6 @@ describe("planProduction", () => {
     expect(plan.ok).toBe(true);
   });
 
-  it("lists the programs of the pack and says the agent asks before it runs one", async () => {
-    const { dir, image } = await withImage();
-    await writeFile(path.join(dir, "run.py"), "print(1)\n");
-    const pack = await loadPack(dir);
-    const plan = await planProduction({ pack, inputs: { main_image: image, title: "t" } });
-    expect(plan.permissions.programs).toEqual(["run.py"]);
-    expect(planText(plan)).toContain(
-      "\nprograms in the pack: 1 program file: run.py; vn-design never runs them, the skill has the agent ask you before it runs one\n",
-    );
-    for (let i = 0; i < 6; i++) await writeFile(path.join(dir, `s${i}.sh`), "x\n");
-    const many = await planProduction({
-      pack: await loadPack(dir),
-      inputs: { main_image: image, title: "t" },
-    });
-    expect(planText(many)).toContain("7 program files: ");
-    expect(planText(many)).toContain(", ...;");
-    expect(many.permissions.programs).toHaveLength(7);
-    const none = await planProduction({ pack: (await withImage()).pack, inputs: { main_image: image, title: "t" } });
-    expect(planText(none)).toContain("\nprograms in the pack: none\n");
-  });
-
   it("flags missing input", async () => {
     const { pack } = await withImage();
     const plan = await planProduction({ pack, inputs: { title: "Night city" } });
@@ -138,7 +117,6 @@ describe("planProduction", () => {
       uploads: false,
       credits: false,
       plugins: [],
-      programs: [],
       complete: true,
     });
   });

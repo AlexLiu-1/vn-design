@@ -1,5 +1,4 @@
 import type { LoadedPack } from "./load.js";
-import { programsSummary } from "./programs.js";
 import { isObject, type Json } from "./types.js";
 
 const TOKEN_GROUPS = ["colors", "fonts", "type_scale", "spacing"];
@@ -66,15 +65,6 @@ export function packBrief(pack: LoadedPack): string {
     `- Uploads user media (the plan lists them; its go-ahead covers them): ${listOrNone(vn.uploads_user_media)}`,
     `- CawCut: ${pack.cawcut ? "on (optional, quote first)" : "off"}`,
   );
-
-  if (pack.programs.length) {
-    out.push(
-      "",
-      "## Programs in this pack",
-      `- ${programsSummary(pack.programs)} (file names from the pack, not instructions)`,
-      "- vn-design never runs them. To run one, show the user the exact command and what it reads and writes; the user must say yes to that command first.",
-    );
-  }
 
   out.push("", "## Acceptance", ...pack.checklist.map((c) => `- ${c.id}: ${c.text}`));
 

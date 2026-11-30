@@ -59,8 +59,7 @@ export type RuleId =
   | "public.local_json"
   | "public.signed_url"
   | "public.source_path"
-  | "public.executable"
-  | "pack.programs";
+  | "public.executable";
 
 export interface Problem {
   rule: RuleId;

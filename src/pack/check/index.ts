@@ -3,7 +3,6 @@ import { checkRecipe } from "../../recipe/check.js";
 import { emptyTopFolders, listFiles } from "../files.js";
 import { loadPack } from "../load.js";
 import { readManifest, specVersion } from "../manifest.js";
-import { findPrograms, programsSummary } from "../programs.js";
 import { type CheckResult, isObject, type Json, type Problem, SUPPORTED_SPEC_VERSIONS } from "../types.js";
 import { checkAssets, checkDocs, checkGeneration, generationPaths } from "./base.js";
 import { checkAssetOrigin, checkDataFiles, checkUnlistedFiles } from "./data.js";
@@ -39,19 +38,9 @@ export async function checkPack(packDir: string, opts: { public: boolean }): Pro
   problems.push(...data.problems);
   if (manifest.build !== undefined) problems.push(...checkRecipe(await loadPack(packDir), manifest.build));
   warnings.push(...data.warnings);
-  const programs = await findPrograms(packDir);
-  if (!opts.public) {
-    // A public pack with programs already fails (public.executable); a private one passes, and says so.
-    if (programs.length) {
-      warnings.push({
-        rule: "pack.programs",
-        message: `${programsSummary(programs)}. vn-design never runs them; the skill has the agent ask the user before it runs one`,
-      });
-    }
-  }
   if (opts.public) {
     problems.push(
-      ...(await checkPublic(packDir, manifest, assets, programs)),
+      ...(await checkPublic(packDir, manifest, assets)),
       ...checkAssetOrigin(assets),
       ...(await checkUnlistedFiles(packDir, assets)),
     );
