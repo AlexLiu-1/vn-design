@@ -162,7 +162,9 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
 - `set_keyframes`: a clip with keyframes refuses most of `set_clip_appearance`
   (opacity, rotation, border, blur, adjust, filter),
   the volume and mute of `set_clip_audio`, and `set_mask` (`keyframed`), and with `x`,
-  `y` or `scale` keyframes also `set_crop` and `move_to_track`, so set those first. Keyframes inside a clip are on the timeline's seconds.
+  `y` or `scale` keyframes also `set_crop`, so set those first. `move_to_track` keeps
+  the keyframes, but position keyframes are relative to the track's base size: check
+  the result with `preview_frames`. Keyframes inside a clip are on the timeline's seconds.
 - `set_keyframes` can also animate adjust, blur, border, filter intensity, a mask the item
   already has and a text's look. Blur, mask and filter need that effect on the item
   first. A clip that has a mask refuses `x`, `y` and `scale` keyframes, and a clip with

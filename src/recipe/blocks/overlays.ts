@@ -1,6 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
+import { MAX_OVERLAYS_PER_CALL } from "../../sequence/invariants.js";
 import type { BlockSpec } from "../types.js";
 import { VN_COLORS, VN_MAGNIFIER_SHAPES, VN_MOSAIC_SHAPES, VN_MOSAIC_STYLES } from "../vn.js";
 import {
@@ -15,10 +16,9 @@ import {
   MIN_DURATION,
   needAtLeastOne,
   requireIndex,
+  round3,
 } from "./shared.js";
 
-/** add_overlay takes at most this many overlays per call. */
-const MAX_OVERLAYS_PER_CALL = 30;
 /** update_overlay takes at most this many svgColors. */
 const MAX_SVG_COLORS = 64;
 /** The longest length or latest time VN takes (seconds). */
@@ -26,7 +26,6 @@ const MAX_SECONDS = 360000;
 /** VN wants a crop's width and height above 0; this is the smallest we check for. */
 const TINY = 1e-6;
 const isSvg = (path: string) => path.toLowerCase().endsWith(".svg");
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /** Files or colour blocks on the overlay lanes (picture in picture), from a start time, all with one look. */
 export const overlaysBlock: BlockSpec = {

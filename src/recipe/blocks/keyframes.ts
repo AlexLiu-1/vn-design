@@ -6,6 +6,8 @@ import { adjustOf, inRange, isHex, outline, requireIndex } from "./shared.js";
 
 /** set_keyframes takes at most this many keyframes per call. */
 const MAX_FRAMES = 50;
+/** Two keyframe times this close (seconds) are one keyframe for VN. */
+const SAME_TIME = 0.04;
 /** Two keyframes of one call must be more than this far apart (seconds). */
 const MIN_GAP = 0.05;
 /** A custom curve has at most this many points, each at least this far (as a fraction of the stretch) from its neighbours. */
@@ -266,6 +268,13 @@ export const keyframesBlock: BlockSpec = {
       throw new UsageError(`${ctx.where} keyframes.remove: every time must be a number from 0 to 360000`);
     }
     const frames = list.map((raw, i) => frameOf(raw, i, ctx.where));
+    // VN refuses a call that removes and writes the same keyframe (times within its tolerance).
+    if (
+      Array.isArray(a.remove) &&
+      frames.some((f) => (a.remove as number[]).some((r) => Math.abs(r - f.atSec) <= SAME_TIME))
+    ) {
+      throw new UsageError(`${ctx.where} keyframes.remove: a time cannot be both removed and written in one call`);
+    }
     for (const [i, f] of frames.entries()) {
       const before = frames[i - 1];
       if (!before) continue;
@@ -291,7 +300,7 @@ export const keyframesBlock: BlockSpec = {
     const index = (a.index as number | undefined) ?? 0;
     requireIndex(ctx, ref, index);
     ctx.notes.push(
-      "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur, adjust, filter), the volume and mute of set_clip_audio and set_mask, and with x, y or scale keyframes also set_crop and move_to_track; run those first.",
+      "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur, adjust, filter), the volume and mute of set_clip_audio and set_mask, and with x, y or scale keyframes also set_crop; run those first.",
     );
     if (has((f) => "x" in f.fields || "y" in f.fields || "scale" in f.fields)) {
       ctx.notes.push("keyframes: a clip that has a mask refuses x, y and scale keyframes (remove the mask first).");
@@ -303,7 +312,7 @@ export const keyframesBlock: BlockSpec = {
     }
     if (uses("mask")) {
       ctx.notes.push(
-        "keyframes: mask keyframes need an item that already has a mask (add it with set_mask first); only an outline made from points can be keyframed, not a custom svg shape.",
+        "keyframes: mask keyframes need an item that already has a mask (add it with set_mask first); only a plain outline of straight points can be keyframed (not one from an svg or with curves), and every keyframe needs as many points as the mask has.",
       );
     }
     if (uses("filter")) {

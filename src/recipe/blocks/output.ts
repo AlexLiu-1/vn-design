@@ -1,16 +1,23 @@
 import { UsageError } from "../../cli/errors.js";
 import type { Cell } from "../../flows/geometry.js";
 import { PROJECT } from "../../flows/steps.js";
-import { PREVIEW_MAX_SIZE } from "../../sequence/invariants.js";
+import { MAX_OVERLAYS_PER_CALL, PREVIEW_MAX_SIZE } from "../../sequence/invariants.js";
 import type { BlockSpec } from "../types.js";
 import { VN_ASPECT_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
-import { checkTrim, given, isHex, item, MIN_DURATION, requireItems, TEXT_LOOK_ARGS, textLook } from "./shared.js";
+import {
+  checkTrim,
+  given,
+  isHex,
+  item,
+  MIN_DURATION,
+  requireItems,
+  round3,
+  TEXT_LOOK_ARGS,
+  textLook,
+} from "./shared.js";
 
-/** add_overlay takes at most this many overlays per call. */
-const MAX_OVERLAYS_PER_CALL = 30;
 /** add_clips takes at most this many files per call. */
 const MAX_CLIPS_PER_CALL = 30;
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /** A new project with the pack's canvas. */
 export const createProjectBlock: BlockSpec = {

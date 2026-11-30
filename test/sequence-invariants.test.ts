@@ -233,9 +233,8 @@ describe("review round 2 rules", () => {
     };
     const moving = kf([{ atSec: 0, x: 0.2 }]);
     expect(runAfter(moving, onItem("set_crop", "background"))).toEqual(["seq.keyframed_item"]);
-    expect(runAfter(moving, onItem("move_to_track", "background", { target: "overlay" }))).toEqual([
-      "seq.keyframed_item",
-    ]);
+    // VN moves a keyframed clip and keeps its keyframes (it only asks to look at the result).
+    expect(runAfter(moving, onItem("move_to_track", "background", { target: "overlay" }))).toEqual([]);
     expect(runAfter(kf([{ atSec: 0, opacity: 0 }]), onItem("set_crop", "background"))).toEqual([]);
     expect(runAfter(kf([{ atSec: 0, opacity: 0 }]), onItem("set_mask", "background", { shape: "circle" }))).toEqual([
       "seq.keyframed_item",
@@ -290,6 +289,61 @@ describe("review round 2 rules", () => {
     expect(seqOf(text, onItem("update_audio", "grid", { volume: 0.5 }))).toEqual(["seq.keyframed_item"]);
     expect(seqOf(text, onItem("update_audio", "grid", { trimEndSec: 2 }))).toEqual(["seq.keyframed_item"]);
     expect(seqOf(text, onItem("update_audio", "grid", { fadeInSec: 1 }))).toEqual([]);
+  });
+
+  it("keyframes removed one by one lift the refusal only when none is left", () => {
+    const kf = (frames: Record<string, unknown>[]) => onItem("set_keyframes", "background", { keyframes: frames });
+    const drop = (times: number[]) => onItem("set_keyframes", "background", { remove: times });
+    const seqOf = (...steps: Step[]) => {
+      const s = valid();
+      s.steps.splice(3, 0, ...steps);
+      return rules(s);
+    };
+    const two = kf([
+      { atSec: 0, opacity: 0 },
+      { atSec: 1, opacity: 1 },
+    ]);
+    const mask = onItem("set_mask", "background", { shape: "circle" });
+    expect(seqOf(two, drop([0, 1]), mask)).toEqual([]);
+    expect(seqOf(two, drop([0]), mask)).toEqual(["seq.keyframed_item"]);
+    expect(seqOf(two, drop([0]), drop([1]), mask)).toEqual([]);
+    expect(seqOf(two, drop([5]), mask)).toEqual(["seq.keyframed_item"]);
+  });
+
+  it("keyframe times follow VN: 0.04 s tolerance, the nearest keyframe, and a position flag per keyframe", () => {
+    const kf = (frames: Record<string, unknown>[]) => onItem("set_keyframes", "background", { keyframes: frames });
+    const drop = (times: number[]) => onItem("set_keyframes", "background", { remove: times });
+    const mask = onItem("set_mask", "background", { shape: "circle" });
+    const crop = onItem("set_crop", "background");
+    const seqOf = (...steps: Step[]) => {
+      const s = valid();
+      s.steps.splice(3, 0, ...steps);
+      return rules(s);
+    };
+    // 1.045 is 0.045 from 1.0: a second keyframe in VN, so removing 1.0 leaves one.
+    expect(seqOf(kf([{ atSec: 1, opacity: 0 }]), kf([{ atSec: 1.045, opacity: 1 }]), drop([1]), mask)).toEqual([
+      "seq.keyframed_item",
+    ]);
+    // 0.03 from 1.0 is the same keyframe.
+    expect(seqOf(kf([{ atSec: 1, opacity: 0 }]), kf([{ atSec: 1.03, opacity: 1 }]), drop([1]), mask)).toEqual([]);
+    // A remove takes the nearest keyframe within 0.04: 0.045 is nearer to 0.07 than to 0.
+    const two = kf([
+      { atSec: 0, opacity: 0 },
+      { atSec: 0.07, opacity: 1 },
+    ]);
+    expect(seqOf(two, drop([0.045]), drop([0]), mask)).toEqual([]);
+    expect(seqOf(two, drop([0.045]), mask)).toEqual(["seq.keyframed_item"]);
+    // Only a keyframe that moves or resizes the picture keeps set_crop refused.
+    const mixed = kf([
+      { atSec: 0, x: 0.2 },
+      { atSec: 1, opacity: 1 },
+    ]);
+    expect(seqOf(mixed, crop)).toEqual(["seq.keyframed_item"]);
+    expect(seqOf(mixed, drop([0]), crop)).toEqual([]);
+    expect(seqOf(mixed, drop([0]), mask)).toEqual(["seq.keyframed_item"]);
+    // A time the rules cannot read is never cleared by a remove.
+    const unknown = kf([{ atSec: "later", opacity: 0 }]);
+    expect(seqOf(unknown, drop([1]), mask)).toEqual(["seq.keyframed_item"]);
   });
 
   it("a moved clip keeps its keyframes, and its origin follows the track", () => {

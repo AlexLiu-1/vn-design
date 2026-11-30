@@ -4,8 +4,8 @@ import { gridCells, type RevealOrder, revealOrder } from "../../flows/geometry.j
 import { isObject } from "../../pack/types.js";
 import type { BlockSpec } from "../types.js";
 import { VN_ASPECT_RATIOS } from "../vn.js";
+import { round3 } from "./shared.js";
 
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
 const gridSize = { type: "integer", required: true, min: 1, max: 6 } as const;
 
 /** One picture cut into a grid that tiles the canvas: each cell's frame and crop. */

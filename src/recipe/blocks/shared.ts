@@ -24,6 +24,9 @@ export function requireIndex(ctx: BlockContext, ref: string, index: number): voi
   }
 }
 
+/** A number rounded to thousandths (times and lengths in seconds). */
+export const round3 = (n: number) => Math.round(n * 1000) / 1000;
+
 /** The indexes 0 .. n-1. */
 export const range = (n: number) => Array.from({ length: n }, (_, k) => k);
 
@@ -199,8 +202,8 @@ export const ADJUST_FIELDS: Record<string, { field: string; min: number; max: nu
   noise_reduction: { field: "noiseReduction", min: 0, max: 100 },
 };
 /** The hues of the HSL panel, and the three values each has. */
-export const HSL_HUES = ["red", "orange", "yellow", "green", "cyan", "blue", "violet", "crimson"];
-export const HSL_VALUES = ["hue", "saturation", "lightness"];
+const HSL_HUES = ["red", "orange", "yellow", "green", "cyan", "blue", "violet", "crimson"];
+const HSL_VALUES = ["hue", "saturation", "lightness"];
 
 /** The HSL values to change per hue, as VN takes them, checked; `at` names the argument in messages. */
 export function hslOf(value: unknown, at: string): Record<string, Record<string, number>> {
@@ -247,7 +250,7 @@ export function adjustOf(value: unknown, at: string): Record<string, unknown> {
 }
 
 /** The most corners VN takes in a custom mask outline. */
-export const MAX_MASK_POINTS = 64;
+const MAX_MASK_POINTS = 64;
 
 /** The corners of a custom mask outline, as VN takes them ({ x, y } in -0.5 to 1.5 of the picture); `at` names the argument. */
 export function outline(value: unknown, at: string): { x: number; y: number }[] {

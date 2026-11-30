@@ -278,3 +278,77 @@ describe("second review of round 2", () => {
     expect(() => title({ stroke_color: "#000000", stroke_width: 2 })).not.toThrow();
   });
 });
+
+describe("keyframes notes follow VN's source", () => {
+  const run = (block: Block) =>
+    evaluateStage(
+      {
+        pack,
+        recipe: {
+          name: "d",
+          params: {},
+          stages: { rough: { requires: [], record: [], blocks: [block] } },
+        } as unknown as BuildRecipe,
+        inputs: {},
+        facts: { projectId: "p", items: { shots: ["a", "b"] } },
+      },
+      "rough",
+    );
+
+  it("move_to_track tells that picture keyframes travel with the clip and may need adjusting", () => {
+    const note = run({ block: "move_to_track", as: "moved", ref: "shots", target: "overlay" }).notes.join(" ");
+    expect(note).toContain("keyframes");
+    expect(note).toContain("preview_frames");
+  });
+
+  it("the keyframes note does not list move_to_track among the refused calls", () => {
+    const note = run({ block: "keyframes", ref: "shots", frames: [{ at: 0, x: 0.2 }] }).notes.join(" ");
+    expect(note).not.toContain("move_to_track");
+    expect(note).toContain("set_crop");
+  });
+
+  it("a keyframed mask outline needs as many points as the mask has", () => {
+    const note = run({
+      block: "keyframes",
+      ref: "shots",
+      frames: [
+        {
+          at: 0,
+          mask: {
+            points: [
+              { x: 0, y: 0 },
+              { x: 1, y: 0 },
+              { x: 0.5, y: 1 },
+            ],
+          },
+        },
+      ],
+    }).notes.join(" ");
+    expect(note).toContain("as many points as the mask has");
+  });
+});
+
+describe("a keyframe cannot be removed and written in one call", () => {
+  it("the keyframes block refuses a frame within 0.04 s of a removed time", () => {
+    const run = (block: Block) =>
+      evaluateStage(
+        {
+          pack,
+          recipe: {
+            name: "d",
+            params: {},
+            stages: { rough: { requires: [], record: [], blocks: [block] } },
+          } as unknown as BuildRecipe,
+          inputs: {},
+          facts: { projectId: "p", items: { shots: ["a", "b"] } },
+        },
+        "rough",
+      );
+    expect(() => run({ block: "keyframes", ref: "shots", remove: [1], frames: [{ at: 1.02, opacity: 1 }] })).toThrow(
+      "keyframes.remove: a time cannot be both removed and written in one call",
+    );
+    expect(() =>
+      run({ block: "keyframes", ref: "shots", remove: [1], frames: [{ at: 1.5, opacity: 1 }] }),
+    ).not.toThrow();
+  });
+});

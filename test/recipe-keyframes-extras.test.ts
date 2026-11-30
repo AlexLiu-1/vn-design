@@ -249,6 +249,6 @@ describe("review fixes", () => {
 
   it("notes: a masked clip refuses x, y and scale; only a points outline can be keyframed", () => {
     expect(frames({ at: 0, x: 0.3 }).notes.join(" ")).toContain("a clip that has a mask refuses x, y and scale");
-    expect(frames({ at: 0, mask: { size: 1 } }).notes.join(" ")).toContain("only an outline made from points");
+    expect(frames({ at: 0, mask: { size: 1 } }).notes.join(" ")).toContain("only a plain outline of straight points");
   });
 });

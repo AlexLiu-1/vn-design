@@ -83,7 +83,7 @@ export const moveToTrackBlock: BlockSpec = {
     const index = (a.index as number | undefined) ?? 0;
     requireIndex(ctx, ref, index);
     ctx.notes.push(
-      "move_to_track: the clip may get a new id (read newItemId and store it under the step's saveAs, not changedItemIds); moving to the overlay lanes drops its transition, and the clips after it on the main track close up unless the track keeps gaps.",
+      "move_to_track: the clip may get a new id (read newItemId and store it under the step's saveAs, not changedItemIds); moving to the overlay lanes drops its transition, and the clips after it on the main track close up unless the track keeps gaps. Keyframes that move or resize the picture travel with the clip but are relative to the track's base size: look at the result with preview_frames and adjust them with keyframes if the picture moved.",
     );
     ctx.steps.add(
       "move_to_track",
