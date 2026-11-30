@@ -62,7 +62,7 @@ export function packBrief(pack: LoadedPack): string {
     `- VN ${String(vn.min_version ?? "?")} or later`,
     `- Pro resources: ${listOrNone(vn.pro_required)}`,
     `- Credit steps (quote first): ${listOrNone(vn.credit_steps)}`,
-    `- Uploads user media (ask first): ${listOrNone(vn.uploads_user_media)}`,
+    `- Uploads user media (the plan lists them; its go-ahead covers them): ${listOrNone(vn.uploads_user_media)}`,
     `- CawCut: ${pack.cawcut ? "on (optional, quote first)" : "off"}`,
   );
 

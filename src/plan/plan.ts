@@ -172,9 +172,9 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
         inputProblems.push(`${stage}: ${e.message}`);
       }
     }
-    const libraryMusic = typeof pack.presets.music?.id === "string" && pack.presets.music.id !== "";
-    if (readsBeats && !libraryMusic && inputs.music) {
-      uploadSteps.push("setup: detect_beats uploads the user's music (only if VN has no beats for it; ask first)");
+    // The user's own music wins over a library track (the music block), so it is uploaded whenever it is given.
+    if (readsBeats && inputs.music) {
+      uploadSteps.push("setup: detect_beats uploads the user's music (only if VN has no beats for it)");
     }
   }
 
@@ -224,7 +224,9 @@ export function planText(p: Plan): string {
     `about ${p.readCalls} more calls to read and check (inspect_media on each file, get_project_changes after each stop, get_workspace, the export check)`,
     ...p.stages.map((s) => `- ${s.stage}: ${s.steps} steps${s.checkpoint ? `, then stop at ${s.checkpoint}` : ""}`),
     `credits: ${p.quoteSteps.length ? p.quoteSteps.join("; ") : "none"}`,
-    `uploads: ${p.uploadSteps.length ? p.uploadSteps.join("; ") : "none"}`,
+    p.uploadSteps.length
+      ? `uploads (approving this plan approves these; credit steps are still priced one by one): ${p.uploadSteps.join("; ")}`
+      : "uploads: none",
     `VN tools: ${p.permissions.tools.join(", ") || "none"}${p.permissions.complete ? "" : " (incomplete: fix the input problems and plan again)"}`,
   ];
   if (p.agentChecks.length) lines.push("check before starting:", ...p.agentChecks.map((c) => `- ${c}`));

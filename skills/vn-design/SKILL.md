@@ -46,6 +46,12 @@ Read the brief, not the whole style card, unless you need a detail.
 Before any production: collect the inputs, run `vn-design plan <pack> --inputs
 <file>`, and show the user the number of VN calls, where you will stop for them,
 what costs credits and what uploads their media. Start only after they agree.
+That one go-ahead covers every upload the plan lists, so do not ask about those
+again while you run; credits are still quoted per call.
+
+Ask only about what is the user's call. For a low-stakes choice (a free animation,
+font or effect) pick what fits the pack and say what you picked; the user can change
+it at the next stop.
 
 ## What the user wants
 
@@ -54,7 +60,7 @@ first in every mode.
 
 | The user wants | Read | Cost and uploads |
 |---|---|---|
-| A new video from a style pack and their own media | `references/produce.md` | May spend credits or upload media (voice, AI transitions, AI cutout, cloud captions): `plan` lists them and you ask first |
+| A new video from a style pack and their own media | `references/produce.md` | May spend credits or upload media (voice, AI transitions, AI cutout, cloud captions, beats of their own music): `plan` lists them; credits are quoted per call, and the go-ahead on the plan covers the uploads it lists |
 | To change a project that exists: swap the photo, retime, restyle, re-export | `references/refine.md` | Free by default; never spend credits without asking |
 | A new style pack from a reference video ("a style like this video, saved for reuse") | `references/make-pack.md` (also read `references/craft.md`) | Transcribing speech may upload audio or spend credits: ask first. Needs ffmpeg for pixel, motion and contact-sheet measurements (`vn-design doctor --path make`) |
 

@@ -103,6 +103,16 @@ describe("output blocks", () => {
     );
   });
 
+  it("own music: the plan lists the beat upload, so no second question is asked", () => {
+    const own = run([{ block: "music", as: "music", library_id: null, own_path: "song.mp3", duration: 12 }]).notes.join(
+      " ",
+    );
+    // The note cannot know what the plan listed: it says what to do in each case.
+    expect(own).toContain("If the plan you showed lists this upload, the user's go-ahead on it covers it");
+    expect(own).toContain("If the plan did not list it, ask first");
+    expect(own).toContain("If the user said no to the upload, record music.beatSource as interval");
+  });
+
   it("title_text skips with a note when duration is 0", () => {
     const out = run([{ block: "title_text", as: "title", content: "Hi", at: 0, duration: 0 }], project);
     expect(out.steps).toEqual([]);

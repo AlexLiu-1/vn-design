@@ -12,8 +12,11 @@ their consent, record the chosen `id` in `reusable/vn-presets.json` as `music`.
 
 Search `search_resources` kind `clip_animation`, slot `in`, for a short, clean
 entrance (a quick zoom-in or fade). Avoid bounces and spins: the grid must read as
-one photo. With the user's consent, record both the `id` and the `tool_value`
-search_resources returns as `cell_in` (set_animation takes the `tool_value`).
+one photo. This is a low-stakes choice: pick the best fit (a plain fade is a safe
+default), tell the user which one you picked, and use it for this run; they can
+change it at the next stop. Record both the `id` and the `tool_value`
+search_resources returns as `cell_in` (set_animation takes the `tool_value`) in
+`reusable/vn-presets.json` only if the user agrees.
 
 ## 3. Title
 
@@ -23,7 +26,8 @@ the user to shorten it; do not shorten it yourself.
 ## 4. Checkpoints
 
 At each checkpoint, show the preview frames and ask the user to look at the
-project in VN. Say what is next. Do not continue until the user says so.
+project in VN. Say what is next. Do not continue until the user says so, unless
+they asked to run through without stops (see the working rules).
 
 ## 5. When VN cannot do something
 

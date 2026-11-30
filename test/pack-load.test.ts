@@ -122,6 +122,9 @@ describe("packBrief", () => {
     expect(brief).toContain("- C8: Check number 8");
     expect(brief).toContain("- name: grid-beat");
     expect(brief).toContain("- CawCut: off");
+    // Uploads are listed so that the go-ahead on the plan covers them; credits are still quoted per call.
+    expect(brief).toContain("- Uploads user media (the plan lists them; its go-ahead covers them): ");
+    expect(brief).toContain("- Credit steps (quote first): ");
   });
 
   it("brief labels data and caps long strings", async () => {

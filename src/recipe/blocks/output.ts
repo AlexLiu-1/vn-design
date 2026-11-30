@@ -159,7 +159,7 @@ export const musicBlock: BlockSpec = {
     ctx.steps.add("analyze_music", { projectId: PROJECT, itemId: item(as, 0) });
     ctx.notes.push(
       own
-        ? "If analyze_music returns no beats: detect_beats uploads the user's music to VN's server, so ask first; if they agree, follow the job with get_job and record its beatsSec (no second analyze_music); if they decline, record music.beatSource as interval."
+        ? "If analyze_music returns no beats: detect_beats uploads the user's music to VN's server. If the plan you showed lists this upload, the user's go-ahead on it covers it: run it, follow the job with get_job and record its beatsSec (no second analyze_music). If the plan did not list it, ask first. If the user said no to the upload, record music.beatSource as interval."
         : "If analyze_music returns no beats, run detect_beats (free; VN identifies library music by id and uploads nothing), follow the job with get_job and record its beatsSec (no second analyze_music).",
     );
   },

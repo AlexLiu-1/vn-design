@@ -256,7 +256,9 @@ CawCut, only when the pack enables it → other AI tools.
 2. **No repeated upsell.** After the user declines, pick free options; list paid
    ones only when asked.
 3. **Ask before uploading.** Any step that uploads the user's media is announced
-   and needs consent, and is declared in `vn.uploads_user_media`.
+   in the plan, and the user's go-ahead on the plan is the consent for the uploads
+   it lists (an upload the plan did not list still needs a question). It is declared
+   in `vn.uploads_user_media`.
 4. **Missing from search is not missing from VN.** When a VN resource cannot be
    found through MCP, ask the user to check in VN before generating one.
 

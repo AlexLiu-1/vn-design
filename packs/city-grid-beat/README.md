@@ -38,7 +38,7 @@ the call sequences `vn-design build` generates for them.
 
 ## Status
 
-Version 0.3. One run on Windows with VN 0.7.0.287 is recorded in `verification.json` as a pass: the
+Version 0.4. One run on Windows with VN 0.7.0.287 is recorded in `verification.json` as a pass: the
 technical checks passed and the user looked at the nine acceptance items, all of which passed. macOS is
 not checked, and no preset ids are chosen yet (`reusable/vn-presets.json`), so a run with the pack as it
 is skips the cell animation and uses VN's default title font.

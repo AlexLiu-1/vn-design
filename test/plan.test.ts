@@ -73,9 +73,30 @@ describe("planProduction", () => {
     const song = path.join(path.dirname(image), "song.mp3");
     await writeFile(song, "mp3");
     const plan = await planProduction({ pack, inputs: { main_image: image, title: "t", music: song } });
-    expect(plan.uploadSteps).toEqual([
-      "setup: detect_beats uploads the user's music (only if VN has no beats for it; ask first)",
-    ]);
+    expect(plan.uploadSteps).toEqual(["setup: detect_beats uploads the user's music (only if VN has no beats for it)"]);
+  });
+
+  it("own music is listed as an upload even when the pack has a library track: the user's song wins", async () => {
+    const { pack, image } = await withImage({ presets: presets({ music: "music_1" }) });
+    const song = path.join(path.dirname(image), "song.mp3");
+    await writeFile(song, "mp3");
+    const plan = await planProduction({ pack, inputs: { main_image: image, title: "t", music: song } });
+    expect(plan.uploadSteps).toEqual(["setup: detect_beats uploads the user's music (only if VN has no beats for it)"]);
+    // Without the user's song the library track is used and nothing is uploaded.
+    const lib = await planProduction({ pack, inputs: { main_image: image, title: "t" } });
+    expect(lib.uploadSteps).toEqual([]);
+  });
+
+  it("the plan text says that approving the plan approves the uploads it lists", async () => {
+    const { pack, image } = await withImage({ presets: presets({ music: null }) });
+    const song = path.join(path.dirname(image), "song.mp3");
+    await writeFile(song, "mp3");
+    const withSong = planText(await planProduction({ pack, inputs: { main_image: image, title: "t", music: song } }));
+    expect(withSong).toContain(
+      "uploads (approving this plan approves these; credit steps are still priced one by one): setup: detect_beats",
+    );
+    const without = planText(await planProduction({ pack, inputs: { main_image: image, title: "t" } }));
+    expect(without).toContain("\nuploads: none\n");
   });
 
   it("plan lists permissions", async () => {

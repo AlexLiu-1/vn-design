@@ -31,7 +31,7 @@ export interface Step {
   checkpoint: Checkpoint | null;
   /** VN quotes credits for this step; ask before running it with maxCredits. */
   quote: boolean;
-  /** This step uploads the user's media; ask before running it. */
+  /** This step uploads the user's media: the plan lists it, and the go-ahead on the plan covers it. */
   upload: boolean;
   /** Pass the latest revision as expectedRevision (only tools that accept it). */
   revision: boolean;
