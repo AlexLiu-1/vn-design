@@ -35,11 +35,18 @@ Copy the four folders under `skills/` into your agent's skills folder (for
 Claude Code: `~/.claude/skills/`), turn on the MCP server in VN Desktop, and ask
 the agent for a video in the style of `packs/city-grid-beat`.
 
+| Skill | For |
+|---|---|
+| `vn-design` | the entry point: how to run the commands, VN's constraints, craft notes |
+| `vn-design-produce` | building a new VN project from a style pack and your media |
+| `vn-design-refine` | changing a project that exists, tool by tool |
+| `vn-design-pack-making` | making a style pack from a reference video |
+
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `doctor [--path produce\|make]` | checks Node, folders, skills and (for pack making) ffmpeg |
+| `doctor [--path produce\|make]` | checks Node, folders, skills, whether `vnd` is on PATH and (for pack making) ffmpeg |
 | `pack init <name>` | creates an empty style pack |
 | `pack check <pack> [--public]` | checks a pack against the spec; `--public` also checks it is safe to share |
 | `pack brief <pack>` | short, stable summary of a pack for the agent |
@@ -71,6 +78,8 @@ anything inside a style pack's folder.
 - [Recipes](docs/spec/recipes.md): the build block and its building blocks
 - [Pack data files](docs/formats/pack-files.md)
 - [Production files](docs/formats/production-files.md): sequences, facts, metrics
+- [Analysis files](docs/formats/analysis-files.md): cuts, measurements, compare results
+- [Evals files](docs/formats/evals-files.md): the A/B evaluation format
 
 ## License
 

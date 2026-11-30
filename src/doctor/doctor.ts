@@ -1,3 +1,4 @@
+import { open, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import type { Io } from "../cli/io.js";
 import { findTool } from "../media/ffprobe.js";
@@ -11,6 +12,38 @@ export interface DoctorCheck {
 }
 
 const MIN_NODE_MAJOR = 22;
+
+/** How far up from a linked program to look for its package.json. */
+const PACKAGE_SEARCH_DEPTH = 6;
+
+/**
+ * Whether a vnd found on PATH is this program: its first kilobytes name vn-design (the Windows npm shim does), or, for a
+ * link into an installed package (macOS and Linux), the nearest package.json above the real file names vn-design.
+ * null when the file cannot be read.
+ */
+async function isVnDesign(file: string): Promise<boolean | null> {
+  try {
+    const handle = await open(file, "r");
+    try {
+      const buf = Buffer.alloc(4096);
+      const { bytesRead } = await handle.read(buf, 0, buf.length, 0);
+      if (buf.subarray(0, bytesRead).toString("utf8").includes("vn-design")) return true;
+    } finally {
+      await handle.close();
+    }
+    let dir = path.dirname(await realpath(file));
+    for (let i = 0; i < PACKAGE_SEARCH_DEPTH; i++) {
+      const pkg = await readFile(path.join(dir, "package.json"), "utf8").catch(() => null);
+      if (pkg !== null) return (JSON.parse(pkg) as { name?: unknown }).name === "vn-design";
+      const up = path.dirname(dir);
+      if (up === dir) break;
+      dir = up;
+    }
+    return false;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Local readiness for one of the two paths: "produce" (make videos from packs: Node and VN only) or "make"
@@ -42,6 +75,25 @@ export async function runDoctor(
       ? { id: "skills", status: "ok", detail: path.dirname(skill) }
       : { id: "skills", status: "warn", detail: `vn-design skills not found in ${path.dirname(path.dirname(skill))}` },
   );
+
+  // The skills run the bundled script, so a vnd on PATH is a convenience; one that is not ours would confuse the commands.
+  const vnd = await findTool("vnd", io);
+  if (!vnd) {
+    checks.push({
+      id: "vnd",
+      status: "info",
+      detail: "vnd is not on PATH; the skills run the bundled script, so this is optional",
+    });
+  } else {
+    const ours = await isVnDesign(vnd);
+    checks.push(
+      ours === null
+        ? { id: "vnd", status: "info", detail: `${vnd} is on PATH but could not be read` }
+        : ours
+          ? { id: "vnd", status: "ok", detail: vnd }
+          : { id: "vnd", status: "warn", detail: `${vnd} is on PATH but does not look like vn-design` },
+    );
+  }
 
   if (opts.path === "make") {
     const ffmpeg = await findTool("ffmpeg", io);

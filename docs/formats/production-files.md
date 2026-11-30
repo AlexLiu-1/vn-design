@@ -44,7 +44,7 @@ stage, in order.
     }
   ],
   "needsFacts": ["items.grid"],
-  "notes": ["Cells appear on the music's beats."]
+  "notes": ["Placed on the music's beats."]
 }
 ```
 

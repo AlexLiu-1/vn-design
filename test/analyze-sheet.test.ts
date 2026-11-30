@@ -113,4 +113,14 @@ describe.skipIf(!ffmpegPath)("without ffmpeg on the PATH", () => {
     expect(r.code).toBe(2);
     expect(r.err).toContain("ffmpeg not found on PATH");
   });
+
+  it("analyze board exits 2 with the install hint", async () => {
+    const dir = await makePack();
+    const board = path.join(dir, "00-style-board");
+    await mkdir(board, { recursive: true });
+    makeImage(board, "one.png", "color=c=red:s=64x32");
+    const r = await run(["analyze", "board", dir], {});
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("ffmpeg not found on PATH");
+  });
 });

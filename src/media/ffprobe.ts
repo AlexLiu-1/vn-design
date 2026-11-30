@@ -15,11 +15,15 @@ export interface MediaSpecs {
   has_audio: boolean;
 }
 
-/** Find a system tool on PATH. Returns null when it is not installed; vn-design never installs it. */
-export async function findTool(name: "ffmpeg" | "ffprobe", io: Pick<Io, "env" | "platform">): Promise<string | null> {
+/** Find a tool on PATH (ffmpeg, ffprobe, or this program's own vnd). Returns null when it is not there; vn-design never installs anything. */
+export async function findTool(
+  name: "ffmpeg" | "ffprobe" | "vnd",
+  io: Pick<Io, "env" | "platform">,
+): Promise<string | null> {
   const win = io.platform === "win32";
   const pathVar = io.env.PATH ?? (win ? io.env.Path : undefined) ?? "";
-  const names = win ? [`${name}.exe`, name] : [name];
+  // Only vnd is an npm shim (.cmd); ffmpeg and ffprobe run without a shell, so a .cmd wrapper of theirs is no use.
+  const names = win ? [`${name}.exe`, ...(name === "vnd" ? [`${name}.cmd`] : []), name] : [name];
   for (const dir of pathVar.split(win ? ";" : ":").filter(Boolean)) {
     for (const n of names) {
       const candidate = path.join(dir, n);

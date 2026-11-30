@@ -165,3 +165,14 @@ describe.skipIf(!realFfprobe)("probe with a real ffprobe", () => {
     expect(r.warnings).toEqual([]);
   });
 });
+
+describe("findTool", () => {
+  it("only vnd may be a .cmd shim: an ffmpeg.cmd is not run (it would need a shell)", async () => {
+    const bin = await mkdtemp(path.join(os.tmpdir(), "vnd-ft-"));
+    await writeFile(path.join(bin, "ffmpeg.cmd"), "@echo x");
+    await writeFile(path.join(bin, "vnd.cmd"), "@echo x");
+    const io = { env: { PATH: bin }, platform: "win32" as const };
+    expect(await findTool("ffmpeg", io)).toBeNull();
+    expect(await findTool("vnd", io)).toBe(path.join(bin, "vnd.cmd"));
+  });
+});

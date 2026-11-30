@@ -353,6 +353,7 @@ marked *public*. Each problem or warning is reported with its rule id and a mess
 | `public.local_json` | *public*: `local.json` exists |
 | `public.signed_url` | *public*: a text file up to 2,000,000 bytes looks like it contains a signed URL |
 | `public.executable` | *public*: the pack contains an executable file (scripts, binaries) |
+| `public.source_path` | *public*: `source/source.json` has an `original_file` that is a path, not a file name |
 | `public.asset_origin` | *public*: a reusable asset lacks `origin` or `license` |
 | `public.asset_unlisted` | *public*: a file under `reusable/` or `example/` is not listed in `assets` (except `reusable/vn-presets.json`, `example/inputs.json`, `example/facts.*.json` and `example/sequence.*.json`) |
 

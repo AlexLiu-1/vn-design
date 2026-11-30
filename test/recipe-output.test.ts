@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildSequence } from "../src/flows/index.js";
 import type { LoadedPack } from "../src/pack/load.js";
 import { evaluateStage } from "../src/recipe/engine.js";
 import type { BuildRecipe } from "../src/recipe/types.js";
@@ -53,6 +54,42 @@ describe("output blocks", () => {
     expect(tools(out)).toEqual(["add_overlay", "add_overlay"]);
     expect(out.steps.map((s) => (s.args.overlays as unknown[]).length)).toEqual([30, 6]);
     expect(out.steps.map((s) => s.saveAs)).toEqual(["grid", "grid"]);
+  });
+
+  it("36 overlays in two calls still satisfy the sequence rules", () => {
+    const cells = Array.from({ length: 36 }, () => ({
+      frame: { x: 0, y: 0, width: 1, height: 1 },
+      crop: { x: 0, y: 0, width: 1, height: 1 },
+    }));
+    const recipe = {
+      name: "demo",
+      params: {},
+      stages: {
+        rough: {
+          requires: ["projectId"],
+          record: [],
+          blocks: [
+            {
+              block: "overlay_cells",
+              as: "grid",
+              path: "a.png",
+              cells,
+              order: cells.map((_, i) => i),
+              times: cells.map((_, i) => i * 0.1),
+              end: 12,
+            },
+            { block: "preview", times: [1], checkpoint: "rough_cut" },
+          ],
+        },
+      },
+    } as unknown as BuildRecipe;
+    const seq = buildSequence({
+      pack: { ...pack, build: recipe } as LoadedPack,
+      inputs: {},
+      facts: { projectId: "p" },
+      stage: "rough",
+    });
+    expect(seq.steps.filter((x) => x.tool === "add_overlay")).toHaveLength(2);
   });
 
   it("music: own path wins over library id", () => {

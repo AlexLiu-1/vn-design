@@ -51,7 +51,8 @@ Say before each step what it reads and whether it uploads anything.
    With a transcript, `vn-design analyze transcript <file.srt>` gives words per
    minute and sentence counts.
 8. `vn-design analyze sheet <frames-dir> --out sheet.png` for a contact sheet to look
-   at all frames at once.
+   at all frames at once. For the pictures already in the pack's `00-style-board/`,
+   `vn-design analyze board <pack>` writes `board.png` next to them.
 
 If a tool is missing (no ffmpeg), say so, give the install hint the command printed,
 and continue with the measurements that do not need it.

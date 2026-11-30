@@ -99,7 +99,14 @@ describe("verify-export and doctor", () => {
   it("doctor reports checks", async () => {
     const io = memoryIo({ home: await mkdtemp(path.join(os.tmpdir(), "vnd-d-")), env: { PATH: "" } });
     expect(await main(["doctor", "--path", "make"], io)).toBe(0);
-    expect(out(io).checks.map((c: { id: string }) => c.id)).toEqual(["node", "packs_root", "skills", "ffmpeg", "vn"]);
+    expect(out(io).checks.map((c: { id: string }) => c.id)).toEqual([
+      "node",
+      "packs_root",
+      "skills",
+      "vnd",
+      "ffmpeg",
+      "vn",
+    ]);
     expect(await main(["doctor", "--path", "other"], memoryIo())).toBe(2);
   });
 });

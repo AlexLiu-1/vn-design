@@ -21,7 +21,7 @@ async function gridPackWithFacts() {
       grid: Array.from({ length: 9 }, (_, i) => `fixture-${i}`),
     },
   };
-  for (const stage of ["rough", "style", "export"]) {
+  for (const stage of ["rough", "style", "export", "replace"]) {
     await writeFile(path.join(dir, "example", `facts.${stage}.json`), JSON.stringify(facts));
   }
   return dir;
@@ -30,7 +30,7 @@ async function gridPackWithFacts() {
 describe("example sequence snapshots", () => {
   it("media inputs are written relative to the pack, so snapshots are machine independent", async () => {
     const seqs = await exampleSequences(await loadPack(await gridPackWithFacts()));
-    expect(Object.keys(seqs)).toEqual(["setup", "rough", "style", "export"]);
+    expect(Object.keys(seqs)).toEqual(["setup", "rough", "style", "export", "replace"]);
     const overlays = seqs.rough?.steps[0]?.args.overlays as { path: string }[];
     expect(overlays[0]?.path).toBe("<pack>/example/city.png");
   });
@@ -43,12 +43,20 @@ describe("example sequence snapshots", () => {
       "example/sequence.rough.json is missing",
       "example/sequence.style.json is missing",
       "example/sequence.export.json is missing",
+      "example/sequence.replace.json is missing",
     ]);
     await writeSnapshots(pack);
     expect(await snapshotProblems(pack)).toEqual([]);
     const file = path.join(dir, "example", "sequence.rough.json");
     await writeFile(file, (await readFile(file, "utf8")).replace('"atSec": 1,', '"atSec": 9,'));
     expect(await snapshotProblems(pack)).toEqual(["example/sequence.rough.json differs from what build generates"]);
+  });
+
+  it("a recipe without a replace stage needs no replace snapshot", async () => {
+    const pack = await loadPack(await gridPackWithFacts());
+    if (pack.build) delete pack.build.stages.replace;
+    expect(Object.keys(await exampleSequences(pack))).toEqual(["setup", "rough", "style", "export"]);
+    expect((await snapshotProblems(pack)).join(" ")).not.toContain("replace");
   });
 
   it("the sample pack passes the public check and its snapshots are current", async () => {

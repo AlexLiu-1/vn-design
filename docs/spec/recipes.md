@@ -192,3 +192,8 @@ the stages remember what earlier stages did to it in a dry run (`pack check`);
 
 A new kind of calculation becomes a new block in vn-design, reviewed like any
 other code, and then every pack can use it. Packs never carry their own code.
+
+Whatever a recipe asks for, the steps it produces use only the fixed list of VN tools
+that vn-design supports (`SUPPORTED_TOOLS`); a step with any other tool is refused by
+the sequence rule `seq.unknown_tool`, so a recipe cannot reach a tool the blocks do not
+know.

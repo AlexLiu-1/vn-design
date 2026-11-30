@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -106,9 +106,55 @@ describe("runDoctor", () => {
       ["node", "ok"],
       ["packs_root", "warn"],
       ["skills", "warn"],
+      ["vnd", "info"],
       ["vn", "info"],
     ]);
     expect(r.ok).toBe(true);
+  });
+
+  it("vnd on PATH: ours is ok, another program is a warning, none is only information", async () => {
+    const home = await tmp();
+    const bin = await tmp();
+    const run = async (env: Record<string, string>) =>
+      (
+        await runDoctor({ path: "produce", nodeVersion: "22.3.0" }, memoryIo({ home, platform: "win32", env }))
+      ).checks.find((c) => c.id === "vnd");
+    expect(await run({ PATH: bin })).toMatchObject({ status: "info" });
+    await writeFile(path.join(bin, "vnd.cmd"), '@node "%~dp0\\node_modules\\vn-design\\dist\\cli.js" %*');
+    expect(await run({ PATH: bin })).toMatchObject({ status: "ok", detail: path.join(bin, "vnd.cmd") });
+    await writeFile(path.join(bin, "vnd.cmd"), "@echo some other tool");
+    expect(await run({ PATH: bin })).toMatchObject({ status: "warn" });
+  });
+
+  it("vnd that is a link into an installed vn-design package is ours, even when its text never says so", async () => {
+    const home = await tmp();
+    const pkg = path.join(await tmp(), "lib", "node_modules", "vn-design");
+    await mkdir(path.join(pkg, "dist"), { recursive: true });
+    await writeFile(path.join(pkg, "package.json"), JSON.stringify({ name: "vn-design" }));
+    await writeFile(path.join(pkg, "dist", "cli.js"), 'import { main } from "./cli/main.js";\nmain();\n');
+    const bin = await tmp();
+    try {
+      await symlink(path.join(pkg, "dist", "cli.js"), path.join(bin, "vnd"));
+    } catch {
+      return; // a link needs a privilege on some systems: nothing to check there
+    }
+    const r = await runDoctor(
+      { path: "produce", nodeVersion: "22.3.0" },
+      memoryIo({ home, platform: process.platform, env: { PATH: bin } }),
+    );
+    expect(r.checks.find((c) => c.id === "vnd")).toMatchObject({ status: "ok" });
+  });
+
+  it("a vnd that cannot be read is not called another program", async () => {
+    const home = await tmp();
+    const bin = await tmp();
+    await mkdir(path.join(bin, "vnd.d"));
+    // A folder named like a shim is not a file: findTool skips it, so this is the "none" case.
+    const r = await runDoctor(
+      { path: "produce", nodeVersion: "22.3.0" },
+      memoryIo({ home, platform: process.platform, env: { PATH: bin } }),
+    );
+    expect(r.checks.find((c) => c.id === "vnd")).toMatchObject({ status: "info" });
   });
 
   it("old Node fails, make path warns about ffmpeg", async () => {
@@ -125,6 +171,7 @@ describe("runDoctor", () => {
       node: "fail",
       packs_root: "ok",
       skills: "ok",
+      vnd: "info",
       ffmpeg: "warn",
       vn: "info",
     });

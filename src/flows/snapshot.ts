@@ -6,8 +6,14 @@ import { isObject } from "../pack/types.js";
 import type { Facts, Sequence, Stage } from "../sequence/types.js";
 import { buildSequence } from "./index.js";
 
-/** Stages a sample pack keeps snapshots for. */
+/** Stages a sample pack always keeps snapshots for. */
 export const SNAPSHOT_STAGES: Stage[] = ["setup", "rough", "style", "export"];
+
+/** The stages with a snapshot: the four above, and `replace` when the pack's recipe has that stage. */
+const snapshotStages = (pack: LoadedPack): Stage[] => [
+  ...SNAPSHOT_STAGES,
+  ...(pack.build?.stages.replace ? (["replace"] as Stage[]) : []),
+];
 /** Media inputs in snapshots are written under this placeholder instead of a machine-specific absolute path. */
 export const PACK_PLACEHOLDER = "<pack>";
 
@@ -35,7 +41,7 @@ async function exampleSequence(pack: LoadedPack, inputs: Inputs, stage: Stage): 
 export async function exampleSequences(pack: LoadedPack): Promise<Partial<Record<Stage, Sequence>>> {
   const inputs = await exampleInputs(pack);
   const out: Partial<Record<Stage, Sequence>> = {};
-  for (const stage of SNAPSHOT_STAGES) out[stage] = await exampleSequence(pack, inputs, stage);
+  for (const stage of snapshotStages(pack)) out[stage] = await exampleSequence(pack, inputs, stage);
   return out;
 }
 
@@ -43,7 +49,7 @@ export async function exampleSequences(pack: LoadedPack): Promise<Partial<Record
 export async function snapshotProblems(pack: LoadedPack): Promise<string[]> {
   const problems: string[] = [];
   const inputs = await exampleInputs(pack);
-  for (const stage of SNAPSHOT_STAGES) {
+  for (const stage of snapshotStages(pack)) {
     const rel = `example/sequence.${stage}.json`;
     let seq: Sequence;
     try {

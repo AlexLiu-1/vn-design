@@ -38,6 +38,7 @@ them. Each note says when it is fine to break it.
 
 - Give each new item time to be read: about 0.5 seconds for a picture, longer for text.
 - Let the last item stay long enough to be taken in (about a quarter of the video).
+- Break it when: the style is a rapid-fire montage where the speed is the point.
 
 ## Motion and transitions
 
@@ -51,3 +52,4 @@ them. Each note says when it is fine to break it.
 - A video that holds one picture still can be right (a card, an infographic). Then the
   design of the picture and the music carry it, and the video's job is to hold the
   picture long enough to read (about 6 to 10 seconds for a dense card).
+- Break it when: the pack is about motion; then a still is a pause, not the whole video.
