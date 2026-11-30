@@ -83,7 +83,10 @@ export function checkSkill(folder: string, text: string): string[] {
   for (const k of list(vn.kinds)) {
     if (!(KNOWN_KINDS as readonly string[]).includes(k)) problems.push(`vn.kinds: unknown kind ${k}`);
   }
+  const listed = new Set<string>();
   for (const t of list(vn.tools)) {
+    if (listed.has(t)) problems.push(`vn.tools: ${t} is listed twice`);
+    listed.add(t);
     if (!SUPPORTED_TOOLS.has(t) && !AGENT_TOOLS.has(t))
       problems.push(`vn.tools: ${t} is not a VN tool vn-design supports`);
   }

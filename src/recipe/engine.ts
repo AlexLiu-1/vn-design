@@ -144,8 +144,18 @@ export function simulateFacts(steps: Step[], facts: Facts): Facts {
       out.projectId = "planned";
       continue;
     }
-    const list = s.tool === "add_overlay" ? s.args.overlays : s.tool === "add_clips" ? s.args.clips : undefined;
-    const count = Array.isArray(list) ? list.length : 1;
+    const list =
+      s.tool === "add_overlay"
+        ? s.args.overlays
+        : s.tool === "add_clips"
+          ? s.args.clips
+          : s.tool === "add_sticker"
+            ? s.args.stickers
+            : s.tool === "duplicate_items"
+              ? s.args.itemIds
+              : undefined;
+    // A split replaces its item with two new ones.
+    const count = s.tool === "split_item" ? 2 : Array.isArray(list) ? list.length : 1;
     const existing = items[s.saveAs] ?? [];
     items[s.saveAs] = [
       ...existing,

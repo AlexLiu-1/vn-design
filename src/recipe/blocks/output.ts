@@ -2,44 +2,15 @@ import { UsageError } from "../../cli/errors.js";
 import type { Cell } from "../../flows/geometry.js";
 import { PROJECT } from "../../flows/steps.js";
 import { PREVIEW_MAX_SIZE } from "../../sequence/invariants.js";
-import type { ArgSpec, BlockSpec } from "../types.js";
+import type { BlockSpec } from "../types.js";
 import { VN_ASPECT_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
-import { checkTrim, given, item, MIN_DURATION, requireItems } from "./shared.js";
+import { checkTrim, given, item, MIN_DURATION, requireItems, TEXT_LOOK_ARGS, textLook } from "./shared.js";
 
 /** add_overlay takes at most this many overlays per call. */
 const MAX_OVERLAYS_PER_CALL = 30;
 /** add_clips takes at most this many files per call. */
 const MAX_CLIPS_PER_CALL = 30;
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
-
-/** Look of VN text (titles, imported captions): where it sits, how big, aligned, outlined. */
-const TEXT_LOOK_ARGS = {
-  font: { type: "string", nullable: true },
-  color: { type: "string", nullable: true },
-  x: { type: "number", min: 0, max: 1 },
-  y: { type: "number", min: 0, max: 1 },
-  font_size: { type: "number", min: 1, max: 400 },
-  alignment: { type: "string", enum: ["left", "center", "right"] },
-  stroke_color: { type: "string" },
-  stroke_width: { type: "number", min: 0, max: 20 },
-} as const satisfies Record<string, ArgSpec>;
-
-/** The text look arguments the block was given, as VN's field names. */
-function textLook(a: Record<string, unknown>, where: string, block: string): Record<string, unknown> {
-  if (a.stroke_width !== undefined && !a.stroke_color) {
-    throw new UsageError(`${where} ${block}.stroke_width: needs stroke_color`);
-  }
-  return {
-    ...(a.font ? { font: a.font } : {}),
-    ...(a.color ? { color: a.color } : {}),
-    ...(a.x !== undefined ? { x: a.x } : {}),
-    ...(a.y !== undefined ? { y: a.y } : {}),
-    ...(a.font_size !== undefined ? { fontSize: a.font_size } : {}),
-    ...(a.alignment ? { alignment: a.alignment } : {}),
-    ...(a.stroke_color ? { strokeColor: a.stroke_color } : {}),
-    ...(a.stroke_width !== undefined ? { strokeWidth: a.stroke_width } : {}),
-  };
-}
 
 /** A new project with the pack's canvas. */
 export const createProjectBlock: BlockSpec = {
@@ -128,6 +99,8 @@ export const musicBlock: BlockSpec = {
     library_id: { type: "string", nullable: true },
     own_path: { type: "string", fromInput: true },
     duration: { type: "number", required: true, min: MIN_DURATION },
+    at: { type: "number", min: 0 },
+    volume: { type: "number", min: 0, max: 1 },
     // false: a plain background track, no beat analysis and no upload question.
     analyze: { type: "boolean" },
   },
@@ -142,7 +115,14 @@ export const musicBlock: BlockSpec = {
     const as = ctx.as as string;
     ctx.steps.add(
       "add_audio",
-      { projectId: PROJECT, atSec: 0, durationSec: a.duration, kind: "music", ...source },
+      {
+        projectId: PROJECT,
+        atSec: (a.at as number | undefined) ?? 0,
+        durationSec: a.duration,
+        kind: "music",
+        ...source,
+        ...given(a, { volume: "volume" }),
+      },
       { saveAs: as, rebase: "bound" },
     );
     if (a.analyze === false) return;
@@ -210,21 +190,43 @@ export const animateItemsBlock: BlockSpec = {
   args: {
     ref: { type: "string", required: true },
     count: { type: "integer", required: true, min: 1 },
+    // The entrance; null skips it until the preset is chosen.
     animation: { type: "string", nullable: true },
-    duration: { type: "number", required: true, positive: true },
+    duration: { type: "number", positive: true },
+    out_animation: { type: "string", nullable: true },
+    out_duration: { type: "number", positive: true },
+    loop_animation: { type: "string", nullable: true },
+    loop_duration: { type: "number", positive: true },
   },
   run(a, ctx) {
     const ref = a.ref as string;
     const count = a.count as number;
     requireItems(ctx, ref, count);
-    if (!a.animation) {
+    for (const [animation, length] of [
+      ["animation", "duration"],
+      ["out_animation", "out_duration"],
+      ["loop_animation", "loop_duration"],
+    ] as const) {
+      if (a[length] !== undefined && a[animation] === undefined) {
+        throw new UsageError(`${ctx.where} animate_items.${length}: needs ${animation}`);
+      }
+    }
+    const page = (id: unknown, length: unknown) =>
+      id ? { id, ...(length !== undefined ? { durationSec: length } : {}) } : undefined;
+    const pages = {
+      in: page(a.animation, a.duration),
+      out: page(a.out_animation, a.out_duration),
+      combo: page(a.loop_animation, a.loop_duration),
+    };
+    const given = Object.entries(pages).filter(([, v]) => v !== undefined);
+    if (given.length === 0) {
       ctx.notes.push("No animation preset: animations skipped.");
       return;
     }
     for (let k = 0; k < count; k++) {
       ctx.steps.add(
         "set_animation",
-        { projectId: PROJECT, itemId: item(ref, k), in: { id: a.animation, durationSec: a.duration } },
+        { projectId: PROJECT, itemId: item(ref, k), ...Object.fromEntries(given) },
         { targets: [item(ref, k)] },
       );
     }
@@ -237,14 +239,26 @@ export const titleTextBlock: BlockSpec = {
   kind: "output",
   needsAs: true,
   args: {
-    content: { type: "string", required: true },
+    content: { type: "string" },
     at: { type: "number", required: true, min: 0 },
     duration: { type: "number", required: true },
+    // A text template of VN's Text panel (an id from search_resources): it brings its own words and look.
+    template_id: { type: "string", nullable: true },
+    opacity: { type: "number", min: 0, max: 1 },
     // VN's defaults put a title small at the bottom: give y and font_size.
     ...TEXT_LOOK_ARGS,
   },
   run(a, ctx) {
-    const look = textLook(a, ctx.where, "title_text");
+    const template = typeof a.template_id === "string" && a.template_id !== "" ? a.template_id : undefined;
+    if (template) {
+      for (const k of ["content", ...Object.keys(TEXT_LOOK_ARGS)]) {
+        if (a[k] !== undefined && a[k] !== null)
+          throw new UsageError(`${ctx.where} title_text.${k}: not used with template_id`);
+      }
+    } else if (a.content === undefined) {
+      throw new UsageError(`${ctx.where} title_text.content: required unless template_id is given`);
+    }
+    const look = template ? {} : textLook(a, ctx.where, "title_text");
     const duration = a.duration as number;
     if (duration < 0 || (duration > 0 && duration < MIN_DURATION)) {
       throw new UsageError(`${ctx.where} title_text.duration: must be 0 (no title) or at least ${MIN_DURATION}`);
@@ -253,14 +267,15 @@ export const titleTextBlock: BlockSpec = {
       ctx.notes.push("No title: its duration is 0.");
       return;
     }
-    if (!a.font) ctx.notes.push("No title font preset: VN's default font is used.");
+    if (!template && !a.font) ctx.notes.push("No title font preset: VN's default font is used.");
     ctx.steps.add(
       "add_text",
       {
         projectId: PROJECT,
-        content: a.content,
+        ...(template ? { templateId: template } : { content: a.content }),
         atSec: a.at,
         durationSec: a.duration,
+        ...given(a, { opacity: "opacity" }),
         ...look,
       },
       { saveAs: ctx.as ?? null },

@@ -3,7 +3,7 @@ name: vn-design-refine
 description: Change a VN project that vn-design built or the user already has open - swap the photo, adjust a cell, re-check and re-export - without overwriting the user's own edits. Use vn-design-produce to build a new video from a pack.
 vn:
   kinds: [video-style]
-  tools: [get_project, get_items, get_project_changes, replace_media, update_overlay, update_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, preview_frames, export_project, inspect_media, get_job]
+  tools: [get_project, get_items, get_project_changes, replace_media, update_overlay, update_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, split_item, move_clip, remove_items, duplicate_items, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, preview_frames, export_project, inspect_media, get_job]
   may_spend_credits: false
   may_upload_media: false
   needs: [node]
@@ -52,6 +52,11 @@ visual change.
 | a video clip's own sound changed or muted | `set_clip_audio` |
 | a sticker, shape or frame added | `add_sticker` (id from `search_resources`) |
 | a clip shorter or longer | `trim_clip` |
+| a clip cut in two | `split_item` (read `newItemIds`: the original id is gone) |
+| clips in another order | `move_clip` (read the project after: transitions may have moved) |
+| a clip or item copied | `duplicate_items` |
+| something deleted | `remove_items` (only what they asked for; it cannot be undone from here once they edit on) |
+| a title or caption reworded or restyled | `update_text` |
 | a clip's opacity, rotation, flip, border, filter or colour adjustment | `set_clip_appearance` |
 | a clip cut to a shape | `set_mask` (not the `custom` shape: it needs Pro) |
 | a different cover | `set_cover` |

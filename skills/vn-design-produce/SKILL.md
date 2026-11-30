@@ -3,7 +3,7 @@ name: vn-design-produce
 description: Build a new VN project from a style pack and the user's media, stage by stage, with the user reviewing at three checkpoints, then export and verify it. Use after vn-design has picked the pack. For changes to an existing project use vn-design-refine.
 vn:
   kinds: [video-style]
-  tools: [create_project, add_clips, add_audio, analyze_music, detect_beats, add_overlay, set_animation, add_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, preview_frames, export_project, inspect_media, get_project_changes, get_items, get_job, search_resources]
+  tools: [create_project, add_clips, add_audio, analyze_music, detect_beats, add_overlay, set_animation, add_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, split_item, move_clip, remove_items, duplicate_items, update_text, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, preview_frames, export_project, inspect_media, get_project_changes, get_items, get_job, search_resources]
   may_spend_credits: false
   may_upload_media: true
   needs: [node]
@@ -55,7 +55,11 @@ Stages in order: `setup`, `rough`, `style`, `export`. For each:
      `facts.revision`.
    - `saveAs`: store the result in facts.json: `projectId` for `create_project`,
      otherwise append the result's `changedItemIds`, in order, to `items[saveAs]`
-     (several steps can share one saveAs, e.g. batches of overlays).
+     (several steps can share one saveAs, e.g. batches of overlays). Two tools
+     differ: after `split_item` store its `newItemIds` (the two halves, in time
+     order), and after `duplicate_items` store the copies from `newItemIds` in the
+     order of the original ids (its `changedItemIds` also lists clips that moved).
+     The original of a split is gone: never use its id again.
    - A result with `status: "running"` or `"queued"` and a `jobId`: call `get_job`
      with that id and `waitSeconds` until it completes or fails. Never repeat the
      original call.
@@ -131,6 +135,16 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
 - `add_mosaic` and `add_magnifier` become overlays: like stickers, the `frame` may
   be ignored with a warning; set the place afterwards with `update_overlay`.
 - `set_cover` with a photo: png, jpg or jpeg only (convert a heic photo first).
+- Ids change when items are split, duplicated or removed. After `split_item` read its
+  `newItemIds` (the two halves, in time order) and store them under the step's
+  `saveAs`, not `changedItemIds`; after `duplicate_items` store the copies from
+  `newItemIds`, in the order of the original ids. The original id is gone after a
+  split: later steps use the saved halves.
+- `remove_items` deletes for good and a project keeps at least one main-track clip;
+  only run it for what the user asked to delete. `move_clip` can move a transition
+  to another boundary: read the project afterwards before setting transitions.
+- `update_text` on a caption changes the look of every caption (as in the editor); a
+  text template's own look cannot be changed, only its words (`text_index`).
 - `add_clips` with large files can return `running` with a `jobId`: follow it with
   `get_job` and do not add the files again.
 

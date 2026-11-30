@@ -1,7 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
-import type { BlockContext } from "../types.js";
+import type { ArgSpec, BlockContext } from "../types.js";
 
 /** Shortest item VN accepts (durationSec in add_clips, add_overlay, add_text). */
 export const MIN_DURATION = 0.05;
@@ -108,4 +108,73 @@ export function checkTrim(ctx: BlockContext, block: string, a: Args): void {
 export function everyClip(ctx: BlockContext, tool: string, a: Args, fields: Args): void {
   requireItems(ctx, a.ref as string, a.count as number);
   eachItem(ctx, tool, a.ref as string, range(a.count as number), fields);
+}
+
+/** Look of VN text (titles, imported captions): where it sits, how big, aligned, outlined. */
+export const TEXT_LOOK_ARGS = {
+  font: { type: "string", nullable: true },
+  color: { type: "string", nullable: true },
+  x: { type: "number", min: 0, max: 1 },
+  y: { type: "number", min: 0, max: 1 },
+  font_size: { type: "number", min: 1, max: 400 },
+  alignment: { type: "string", enum: ["left", "center", "right"] },
+  stroke_color: { type: "string" },
+  stroke_width: { type: "number", min: 0, max: 20 },
+} as const satisfies Record<string, ArgSpec>;
+
+/** The text look arguments the block was given, as VN's field names. */
+export function textLook(
+  a: Record<string, unknown>,
+  where: string,
+  block: string,
+  opts: { existingText?: boolean } = {},
+): Record<string, unknown> {
+  // A text that already has a stroke may get a new width alone; a new text needs the colour too.
+  if (a.stroke_width !== undefined && !a.stroke_color && !opts.existingText) {
+    throw new UsageError(`${where} ${block}.stroke_width: needs stroke_color`);
+  }
+  return {
+    ...(a.font ? { font: a.font } : {}),
+    ...(a.color ? { color: a.color } : {}),
+    ...(a.x !== undefined ? { x: a.x } : {}),
+    ...(a.y !== undefined ? { y: a.y } : {}),
+    ...(a.font_size !== undefined ? { fontSize: a.font_size } : {}),
+    ...(a.alignment ? { alignment: a.alignment } : {}),
+    ...(a.stroke_color ? { strokeColor: a.stroke_color } : {}),
+    ...(a.stroke_width !== undefined ? { strokeWidth: a.stroke_width } : {}),
+  };
+}
+
+/** A saved item named in a recipe: `{ ref, index }`, index 0 when left out. */
+export interface ItemRef {
+  ref: string;
+  index: number;
+}
+
+/**
+ * The entries of a list argument such as `items: [{ ref: "shots", index: 1 }]`, checked: no other keys, ids recorded in
+ * the facts, between 1 and `max` entries.
+ */
+export function itemRefs(ctx: BlockContext, block: string, value: unknown, max: number): ItemRef[] {
+  const at = `${ctx.where} ${block}.items`;
+  if (!Array.isArray(value) || value.length === 0) throw new UsageError(`${at}: needs at least one item`);
+  if (value.length > max) throw new UsageError(`${at}: at most ${max} items`);
+  const seen = new Set<string>();
+  return value.map((raw, i) => {
+    if (!isObject(raw) || typeof raw.ref !== "string" || raw.ref === "") {
+      throw new UsageError(`${at}[${i}]: must be { "ref": name, "index": number }`);
+    }
+    for (const k of Object.keys(raw)) {
+      if (k !== "ref" && k !== "index") throw new UsageError(`${at}[${i}].${k}: unknown field`);
+    }
+    const index = raw.index === undefined ? 0 : raw.index;
+    if (typeof index !== "number" || !Number.isInteger(index) || index < 0) {
+      throw new UsageError(`${at}[${i}].index: must be a whole number of at least 0`);
+    }
+    requireIndex(ctx, raw.ref, index);
+    const key = `${raw.ref}#${index}`;
+    if (seen.has(key)) throw new UsageError(`${at}[${i}]: ${raw.ref}[${index}] is listed twice`);
+    seen.add(key);
+    return { ref: raw.ref, index };
+  });
 }

@@ -1,0 +1,161 @@
+import { UsageError } from "../../cli/errors.js";
+import { PROJECT } from "../../flows/steps.js";
+import type { BlockSpec } from "../types.js";
+import { eachItem, given, item, itemRefs, needAtLeastOne, requireIndex, TEXT_LOOK_ARGS, textLook } from "./shared.js";
+
+/** remove_items takes at most this many items per call. */
+const MAX_REMOVED = 100;
+/** duplicate_items takes at most this many items per call. */
+const MAX_DUPLICATED = 30;
+
+/** Split one saved item (a clip, overlay, text or audio item) in two at a timeline time; the two halves are saved under `as`. */
+export const splitClipBlock: BlockSpec = {
+  name: "split_clip",
+  kind: "output",
+  needsAs: true,
+  args: {
+    ref: { type: "string", required: true },
+    index: { type: "integer", min: 0 },
+    at: { type: "number", required: true, min: 0 },
+  },
+  run(a, ctx) {
+    const ref = a.ref as string;
+    if (ctx.as === ref) {
+      throw new UsageError(
+        `${ctx.where} split_clip.as: must differ from ref (the original id is gone after the split)`,
+      );
+    }
+    const index = (a.index as number | undefined) ?? 0;
+    requireIndex(ctx, ref, index);
+    ctx.steps.add(
+      "split_item",
+      { projectId: PROJECT, itemId: item(ref, index), atSec: a.at },
+      { saveAs: ctx.as ?? null, targets: [item(ref, index)], rebase: "bound" },
+    );
+  },
+};
+
+/** Move a main-track clip to a position of the track (0 is first); the clips in between shift. */
+export const moveClipBlock: BlockSpec = {
+  name: "move_clip",
+  kind: "output",
+  args: {
+    ref: { type: "string", required: true },
+    index: { type: "integer", min: 0 },
+    to_index: { type: "integer", required: true, min: 0 },
+  },
+  run(a, ctx) {
+    const ref = a.ref as string;
+    const index = (a.index as number | undefined) ?? 0;
+    requireIndex(ctx, ref, index);
+    ctx.steps.add(
+      "move_clip",
+      { projectId: PROJECT, itemId: item(ref, index), toIndex: a.to_index },
+      { targets: [item(ref, index)], rebase: "bound" },
+    );
+  },
+};
+
+/** Delete the listed items in one call. Destructive: only what the user asked to remove. */
+export const removeItemsBlock: BlockSpec = {
+  name: "remove_items",
+  kind: "output",
+  args: { items: { type: "array", required: true } },
+  run(a, ctx) {
+    const refs = itemRefs(ctx, "remove_items", a.items, MAX_REMOVED).map((r) => item(r.ref, r.index));
+    ctx.notes.push("remove_items removes items for good (one undo step): only what the user asked to delete.");
+    ctx.steps.add("remove_items", { projectId: PROJECT, itemIds: refs }, { targets: refs, rebase: "bound" });
+  },
+};
+
+/** Copy the listed items in one call; the copies are saved under `as`, in the order of the list. */
+export const duplicateClipsBlock: BlockSpec = {
+  name: "duplicate_clips",
+  kind: "output",
+  needsAs: true,
+  args: { items: { type: "array", required: true } },
+  run(a, ctx) {
+    const listed = itemRefs(ctx, "duplicate_clips", a.items, MAX_DUPLICATED);
+    if (listed.some((r) => r.ref === ctx.as)) {
+      throw new UsageError(`${ctx.where} duplicate_clips.as: must differ from the refs in items`);
+    }
+    const refs = listed.map((r) => item(r.ref, r.index));
+    ctx.steps.add(
+      "duplicate_items",
+      { projectId: PROJECT, itemIds: refs },
+      { saveAs: ctx.as ?? null, targets: refs, rebase: "bound" },
+    );
+  },
+};
+
+const TEXT_EDIT_FIELDS = [
+  "content",
+  "at",
+  "duration",
+  "opacity",
+  "font",
+  "color",
+  "x",
+  "y",
+  "font_size",
+  "alignment",
+  "stroke_color",
+  "stroke_width",
+];
+
+/** Change a text item saved earlier: its words, time, opacity and look. */
+export const textEditBlock: BlockSpec = {
+  name: "text_edit",
+  kind: "output",
+  args: {
+    ref: { type: "string", required: true },
+    index: { type: "integer", min: 0 },
+    text_index: { type: "integer", min: 0, max: 50 },
+    content: { type: "string" },
+    at: { type: "number", min: 0 },
+    duration: { type: "number", min: 0.05 },
+    opacity: { type: "number", min: 0, max: 1 },
+    ...TEXT_LOOK_ARGS,
+  },
+  run(a, ctx) {
+    if (a.text_index !== undefined) {
+      // One text of a text template: VN changes its words, never its look.
+      for (const k of ["opacity", ...Object.keys(TEXT_LOOK_ARGS)]) {
+        if (a[k] !== undefined && a[k] !== null) {
+          throw new UsageError(
+            `${ctx.where} text_edit.${k}: a text template's look cannot be changed; give content with text_index`,
+          );
+        }
+      }
+      if (a.content === undefined) throw new UsageError(`${ctx.where} text_edit.text_index: needs content`);
+    }
+    needAtLeastOne(
+      ctx,
+      "text_edit",
+      { ...a, font: a.font ?? undefined, color: a.color ?? undefined },
+      TEXT_EDIT_FIELDS,
+    );
+    const ref = a.ref as string;
+    const index = (a.index as number | undefined) ?? 0;
+    requireIndex(ctx, ref, index);
+    if (a.content === "") throw new UsageError(`${ctx.where} text_edit.content: must not be empty`);
+    eachItem(ctx, "update_text", ref, [index], {
+      ...given(a, {
+        content: "content",
+        at: "atSec",
+        duration: "durationSec",
+        opacity: "opacity",
+        text_index: "textIndex",
+      }),
+      ...textLook(a, ctx.where, "text_edit", { existingText: true }),
+    });
+  },
+};
+
+export const TIMELINE_BLOCKS: BlockSpec[] = [
+  splitClipBlock,
+  moveClipBlock,
+  removeItemsBlock,
+  duplicateClipsBlock,
+  textEditBlock,
+];

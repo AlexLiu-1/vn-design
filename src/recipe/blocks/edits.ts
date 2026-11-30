@@ -178,14 +178,22 @@ export const clipAudioBlock: BlockSpec = {
     muted: { type: "boolean" },
     fade_in: { type: "number", min: 0 },
     fade_out: { type: "number", min: 0 },
+    // One of VN's local voice effects (an id from search_resources kind audio_effect); "none" brings the original back.
+    voice_effect: { type: "string" },
   },
   run(a, ctx) {
-    needAtLeastOne(ctx, "clip_audio", a, ["volume", "muted", "fade_in", "fade_out"]);
+    needAtLeastOne(ctx, "clip_audio", a, ["volume", "muted", "fade_in", "fade_out", "voice_effect"]);
     everyClip(
       ctx,
       "set_clip_audio",
       a,
-      given(a, { volume: "volume", muted: "muted", fade_in: "fadeInSec", fade_out: "fadeOutSec" }),
+      given(a, {
+        volume: "volume",
+        muted: "muted",
+        fade_in: "fadeInSec",
+        fade_out: "fadeOutSec",
+        voice_effect: "voiceEffect",
+      }),
     );
   },
 };
@@ -275,7 +283,49 @@ export const trimClipBlock: BlockSpec = {
   },
 };
 
+/** A sound effect at a time: one of VN's built-in effects (a preset id) or a file the user brings. */
+export const soundEffectBlock: BlockSpec = {
+  name: "sound_effect",
+  kind: "output",
+  needsAs: true,
+  args: {
+    sound_effect_id: { type: "string", nullable: true },
+    own_path: { type: "string", fromInput: true },
+    at: { type: "number", required: true, min: 0 },
+    duration: { type: "number", min: 0.05 },
+    volume: { type: "number", min: 0, max: 1 },
+    fade_in: { type: "number", min: 0 },
+    fade_out: { type: "number", min: 0 },
+  },
+  run(a, ctx) {
+    const own = a.own_path as string | undefined;
+    const builtIn = a.sound_effect_id as string | null | undefined;
+    if (own === undefined && builtIn === undefined) {
+      throw new UsageError(`${ctx.where} sound_effect: give sound_effect_id or own_path`);
+    }
+    if (own !== undefined && builtIn) {
+      throw new UsageError(`${ctx.where} sound_effect: give sound_effect_id or own_path, not both`);
+    }
+    if (own === undefined && !builtIn) {
+      ctx.notes.push("No sound effect preset: the sound effect is skipped.");
+      return;
+    }
+    ctx.steps.add(
+      "add_audio",
+      {
+        projectId: PROJECT,
+        kind: "sound-effect",
+        ...(own !== undefined ? { path: own } : { soundEffectId: builtIn }),
+        atSec: a.at,
+        ...given(a, { duration: "durationSec", volume: "volume", fade_in: "fadeInSec", fade_out: "fadeOutSec" }),
+      },
+      { saveAs: ctx.as ?? null, rebase: "bound" },
+    );
+  },
+};
+
 export const EDIT_BLOCKS: BlockSpec[] = [
+  soundEffectBlock,
   trimClipBlock,
   audioEditBlock,
   clipAudioBlock,

@@ -26,6 +26,9 @@ export const SUPPORTED_TOOLS = new Set([
   "set_cover",
   "add_mosaic",
   "add_magnifier",
+  "split_item",
+  "move_clip",
+  "duplicate_items",
   "set_crop",
   "set_aspect_ratio",
   "trim_clip",
@@ -80,6 +83,9 @@ export const REVISION_TOOLS = new Set([
   "set_cover",
   "add_mosaic",
   "add_magnifier",
+  "split_item",
+  "move_clip",
+  "duplicate_items",
   "set_crop",
   "set_aspect_ratio",
   "trim_clip",
@@ -124,6 +130,9 @@ const hasCrop = (s: Step) => s.args.crop !== undefined || s.tool === "set_crop";
 export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Violation[] {
   const out: Violation[] = [];
   const origin = new Map<string, string>(opts.knownItems.map((k) => [k, "known"]));
+  // Items a split or a removal has already used up: their ids are gone in VN.
+  const consumed = new Set<string>();
+  const keyOf = (r: RefArg) => `${r.$ref}#${r.index ?? 0}`;
   let tts = 0;
 
   seq.steps.forEach((s, i) => {
@@ -134,6 +143,14 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Vi
       if (!origin.has(r.$ref) && !seen.has(r.$ref))
         v("seq.ref_undefined", `$ref ${r.$ref} is not defined before ${s.id}`);
       seen.add(r.$ref);
+    }
+    for (const r of refsIn(s.args)) {
+      if (consumed.has(keyOf(r))) {
+        v(
+          "seq.stale_item",
+          `${r.$ref}[${r.index ?? 0}] was split or removed by an earlier step: its id is gone, use the saved halves`,
+        );
+      }
     }
     const target = isRefArg(s.args.itemId) ? s.args.itemId : undefined;
     const targetOrigin = target ? origin.get(target.$ref) : undefined;
@@ -177,6 +194,10 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Vi
     }
     if (s.tool === "export_project" && seq.steps[i - 1]?.checkpoint !== "pre_export") {
       v("seq.checkpoint_missing", "the step before export_project must be the pre_export checkpoint");
+    }
+    if (s.tool === "split_item" && isRefArg(s.args.itemId)) consumed.add(keyOf(s.args.itemId));
+    if (s.tool === "remove_items" && Array.isArray(s.args.itemIds)) {
+      for (const r of s.args.itemIds) if (isRefArg(r)) consumed.add(keyOf(r));
     }
     if (s.saveAs) origin.set(s.saveAs, s.tool);
   });
