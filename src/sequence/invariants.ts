@@ -38,6 +38,9 @@ export const SUPPORTED_TOOLS = new Set([
   "set_caption_style",
   "generate_captions_in_project",
   "generate_tts",
+  "change_voice",
+  "set_text_voice",
+  "set_keyframes",
   "preview_frames",
   "export_project",
   "get_project",
@@ -95,13 +98,39 @@ export const REVISION_TOOLS = new Set([
   "set_caption_style",
   "generate_captions_in_project",
   "generate_tts",
+  "change_voice",
+  "set_text_voice",
+  "set_keyframes",
 ]);
 
-/** Whether a call spends credits: the credit tools, except a transition unless its style is an AI one. */
+/**
+ * Whether a voice id puts a real voice on. Each tool has its own free value: `original` brings the sound back
+ * (change_voice) and `none` takes the voice off (set_text_voice); the other tool's word is just an unknown voice id.
+ */
+function isRealVoice(tool: string, v: unknown): boolean {
+  if (typeof v !== "string" || v === "") return false;
+  return v !== (tool === "change_voice" ? "original" : "none");
+}
+
+/**
+ * Whether a call spends credits: the credit tools, except a transition unless its style is an AI one, and a voice change
+ * unless it puts a real voice on (taking a voice off, restoring the original sound and a speed change are free).
+ */
 export function spendsCredits(tool: string, args: Record<string, unknown>): boolean {
   if (tool === "set_transition") return typeof args.type === "string" && args.type.startsWith("ai:");
+  if (tool === "change_voice" || tool === "set_text_voice") return isRealVoice(tool, args.voiceId);
   return CREDIT_TOOLS.has(tool);
 }
+
+/** Whether a call sends the user's text or sound to VN's server: a new voice, never a free change. */
+export function uploadsMedia(tool: string, args: Record<string, unknown>): boolean {
+  if (tool === "generate_tts") return true;
+  if (tool === "change_voice" || tool === "set_text_voice") return isRealVoice(tool, args.voiceId);
+  return false;
+}
+
+/** Arguments only the agent adds while it runs a step, after the user has agreed or while it follows a job. */
+const AGENT_ARGUMENTS = ["maxCredits", "waitSeconds", "expectedRevision"];
 
 export const PREVIEW_MAX_SIZE = 480;
 const MAX_OVERLAYS_PER_CALL = 30;
@@ -184,6 +213,13 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[] }): Vi
     }
     if (s.tool === "generate_tts" && ++tts > 1)
       v("seq.tts_twice", "a project keeps one narration: one generate_tts at most");
+    for (const k of AGENT_ARGUMENTS) {
+      if (k in s.args)
+        v("seq.agent_argument", `${k} is added by the agent while it runs the step, not written in the sequence`);
+    }
+    if (uploadsMedia(s.tool, s.args) !== s.upload) {
+      v("seq.upload_flag", `upload must be ${uploadsMedia(s.tool, s.args)} for ${s.tool}`);
+    }
     if (spendsCredits(s.tool, s.args) !== s.quote)
       v("seq.quote_flag", `quote must be ${spendsCredits(s.tool, s.args)} for ${s.tool}`);
     if (s.tool === "preview_frames" && s.args.maxSize !== PREVIEW_MAX_SIZE) {

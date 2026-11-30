@@ -125,6 +125,30 @@ describe("checkSequence", () => {
     expect(rules(s)).toEqual(["seq.quote_flag"]);
   });
 
+  it("seq.upload_flag", () => {
+    const s = valid();
+    s.steps.splice(
+      3,
+      0,
+      step("generate_tts", { projectId: project, text: "Hi", voiceId: "v" }, { quote: true, upload: false }),
+    );
+    expect(rules(s)).toEqual(["seq.upload_flag"]);
+  });
+
+  it("seq.agent_argument", () => {
+    const s = valid();
+    s.steps.splice(
+      3,
+      0,
+      step(
+        "generate_tts",
+        { projectId: project, text: "Hi", voiceId: "v", maxCredits: 5 },
+        { quote: true, upload: true },
+      ),
+    );
+    expect(rules(s)).toEqual(["seq.agent_argument"]);
+  });
+
   it("seq.preview_size", () => {
     const s = valid();
     (s.steps[3] as Step).args.maxSize = 720;

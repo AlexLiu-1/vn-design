@@ -3,8 +3,8 @@ name: vn-design-produce
 description: Build a new VN project from a style pack and the user's media, stage by stage, with the user reviewing at three checkpoints, then export and verify it. Use after vn-design has picked the pack. For changes to an existing project use vn-design-refine.
 vn:
   kinds: [video-style]
-  tools: [create_project, add_clips, add_audio, analyze_music, detect_beats, add_overlay, set_animation, add_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, split_item, move_clip, remove_items, duplicate_items, update_text, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, preview_frames, export_project, inspect_media, get_project_changes, get_items, get_job, search_resources]
-  may_spend_credits: false
+  tools: [create_project, add_clips, add_audio, analyze_music, detect_beats, add_overlay, set_animation, add_text, import_srt, set_caption_style, set_transition, set_clip_zoom, set_clip_speed, set_clip_fx, set_background, update_audio, set_clip_audio, add_sticker, set_keyframes, generate_tts, change_voice, set_text_voice, split_item, move_clip, remove_items, duplicate_items, update_text, trim_clip, set_clip_appearance, set_mask, set_cover, add_mosaic, add_magnifier, preview_frames, export_project, inspect_media, get_project_changes, get_items, get_job, search_resources]
+  may_spend_credits: true
   may_upload_media: true
   needs: [node]
 ---
@@ -145,6 +145,18 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   to another boundary: read the project afterwards before setting transitions.
 - `update_text` on a caption changes the look of every caption (as in the editor); a
   text template's own look cannot be changed, only its words (`text_index`).
+- Voice: `generate_tts`, `change_voice` and `set_text_voice` with a real voice spend
+  credits and send the user's text or sound to VN's server. The step is flagged
+  `quote` and `upload`: ask first, call without `maxCredits` to get the price
+  (`credits_confirmation_required`, with `requiredCredit` and `remainCredit`), tell
+  the user, and call again with `maxCredits` at least `requiredCredit` only after
+  they agree. They run as jobs: follow them with `get_job` and never start one again
+  (it would charge again). Voice ids come from `search_resources` kind `tts_voice`
+  (VN online and signed in). A project has one voice-over (`tts_exists`);
+  `set_text_voice` cannot voice a plain imported caption on Windows.
+- `set_keyframes`: a clip with keyframes refuses `set_clip_appearance`,
+  `set_clip_audio`, `set_mask`, `set_crop` and `move_to_track` (`keyframed`), so
+  set those first. Keyframes inside a clip are on the timeline's seconds.
 - `add_clips` with large files can return `running` with a `jobId`: follow it with
   `get_job` and do not add the files again.
 

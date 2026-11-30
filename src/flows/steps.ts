@@ -1,4 +1,4 @@
-import { REVISION_TOOLS, spendsCredits } from "../sequence/invariants.js";
+import { REVISION_TOOLS, spendsCredits, uploadsMedia } from "../sequence/invariants.js";
 import type { RefArg, Step } from "../sequence/types.js";
 
 export const PROJECT: RefArg = { $ref: "project" };
@@ -17,7 +17,7 @@ export class StepList {
       rebase: "safe",
       checkpoint: null,
       quote: spendsCredits(tool, args),
-      upload: false,
+      upload: uploadsMedia(tool, args),
       revision: REVISION_TOOLS.has(tool),
       ...extra,
     };
