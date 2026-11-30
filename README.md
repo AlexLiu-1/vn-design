@@ -60,6 +60,7 @@ what you asked:
 | `metrics add <record>` / `metrics summary` | records and sums up production runs |
 | `analyze transcript <srt>` / `analyze cuts <cuts.json>` | word rate and sentences of a transcript; shot lengths from cut times |
 | `analyze colors <image>` / `analyze motion <video>` | colors at points and regions; whether a video ever changes (needs ffmpeg) |
+| `analyze timing --narration <file> --silences <file> [--chunks <file>] [--out <file>]` | when each sentence of a voice-over starts and ends, from its silences and VN's voice chunks |
 | `analyze draft <pack> --measurements <file>` | writes token, open-question and source drafts from measurements |
 | `analyze sheet <frames>` / `analyze board <pack>` | contact sheet of frames; the style board of a pack (needs ffmpeg) |
 | `compare --reference ... --output ...` | brightness, detail, accent and region checks between frames (needs ffmpeg) |

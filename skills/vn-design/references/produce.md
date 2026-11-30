@@ -148,6 +148,12 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   to another boundary: read the project afterwards before setting transitions.
 - `update_text` on a caption changes the look of every caption (as in the editor); a
   text template's own look cannot be changed, only its words (`text_index`).
+- To place pictures, texts and subtitles on a voice-over: export the project as audio only (`export_project`
+  with `audioOnly`), run `analyze_audio` for the silences (-38 dB, 0.2 s), take the voiced captions from
+  `get_project` (`view=captions`; it answers with text, so write the chunks list from it, and join the pages
+  when there are more than 100 captions), and run `vn-design analyze timing --narration <sentences> --silences <file>
+  --chunks <file> --out timing.json`. Always pass the chunks: without them a comma pause can be taken for a
+  sentence boundary and every sentence after it is about 2 s off. Look at `warnings` and `unmatched`.
 - Voice: `generate_tts`, `change_voice` and `set_text_voice` with a real voice spend
   credits and send the user's text or sound to VN's server. The step is flagged
   `quote` and `upload`: ask first, call without `maxCredits` to get the price

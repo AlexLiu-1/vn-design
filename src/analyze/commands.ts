@@ -1,4 +1,4 @@
-import { readdir } from "node:fs/promises";
+import { mkdir, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseCommandArgs } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
@@ -11,6 +11,7 @@ import { cutStats } from "./cuts.js";
 import { writeDraft } from "./draft.js";
 import { checkMeasurements, type Measurements } from "./measurements.js";
 import { parseSrt, transcriptStats } from "./srt.js";
+import { defaultVoEnd, parseChunks, parseNarration, parseSilences, sentenceTimes } from "./timing.js";
 
 const transcript: Command = async (args, io) => {
   const { positionals } = parseCommandArgs(args, {}, 1);
@@ -174,6 +175,60 @@ const board: Command = async (args, io) => {
   return { exit: 0, result: r, text: `wrote ${r.out} (${r.frames} frames)` };
 };
 
+/** A JSON file the user named: a usage error says which flag it was and what is wrong with it. */
+async function jsonFile(io: Io, flag: string, value: unknown): Promise<unknown> {
+  if (typeof value !== "string") throw new UsageError(`give --${flag} <file>`);
+  const file = path.resolve(io.cwd, value);
+  if ((await readText(file)) === undefined) throw new UsageError(`--${flag} file not found: ${file}`);
+  const raw = await readJson(file);
+  if (raw === undefined) throw new UsageError(`--${flag} file is not valid JSON: ${file}`);
+  return raw;
+}
+
+const timing: Command = async (args, io) => {
+  const { values } = parseCommandArgs(
+    args,
+    {
+      narration: { type: "string" },
+      silences: { type: "string" },
+      chunks: { type: "string" },
+      "vo-end": { type: "string" },
+      out: { type: "string" },
+    },
+    0,
+  );
+  const sentences = parseNarration(await jsonFile(io, "narration", values.narration));
+  const silences = parseSilences(await jsonFile(io, "silences", values.silences));
+  const chunks = values.chunks === undefined ? undefined : parseChunks(await jsonFile(io, "chunks", values.chunks));
+  const given = values["vo-end"];
+  const voEnd = given === undefined ? defaultVoEnd(silences, chunks) : Number(given);
+  if (voEnd === undefined) {
+    throw new UsageError("give --vo-end <seconds>: the end of the voice cannot be told without the chunks");
+  }
+  if (!Number.isFinite(voEnd) || voEnd <= 0) throw new UsageError("--vo-end must be a number of seconds");
+  const result = sentenceTimes({ sentences, silences, chunks, voEnd });
+  let wrote: string | undefined;
+  if (typeof values.out === "string") {
+    wrote = path.resolve(io.cwd, values.out);
+    // the file the pack engine reads (engine.build --timing): its own names, not this tool's
+    const file = {
+      method: "measured",
+      vo_end: result.voEnd,
+      sentences: result.sentences.map((t) => ({ text: t.text, start: t.startSec, end: t.endSec, pauses: t.pauses })),
+      unmatched: result.unmatched,
+    };
+    await mkdir(path.dirname(wrote), { recursive: true });
+    await writeFile(wrote, `${JSON.stringify(file, null, 1)}\n`);
+  }
+  const lines = [
+    ...result.sentences.map((t, i) => `${i + 1}  ${t.startSec.toFixed(2)}-${t.endSec.toFixed(2)}  ${t.text}`),
+    ...result.warnings.map((w) => `warning: ${w}`),
+    ...result.unmatched.map((u) => `estimated: ${u}`),
+    ...(wrote ? [`wrote ${wrote}`] : []),
+  ];
+  return { exit: 0, result: { timing: result, ...(wrote ? { wrote } : {}) }, text: lines.join("\n") };
+};
+
 registerCommand("analyze transcript", transcript);
 registerCommand("analyze cuts", cuts);
 registerCommand("analyze colors", colors);
@@ -181,3 +236,4 @@ registerCommand("analyze motion", motion);
 registerCommand("analyze draft", draft);
 registerCommand("analyze sheet", sheet);
 registerCommand("analyze board", board);
+registerCommand("analyze timing", timing);

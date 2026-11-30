@@ -73,3 +73,41 @@ exit code is 1 when any check is false.
 with a "reference only" rights note) and, when there is none, a skeleton of
 `style-card.md` that lists every token so that the card and the tokens agree. A file
 that already has content is kept and reported; `--force` replaces it.
+
+## Narration timing
+
+`vn-design analyze timing` says when each sentence of a voice-over starts and ends, and where its
+comma pauses are, so that pictures, texts and subtitles can be placed on the words.
+
+```sh
+vn-design analyze timing --narration story.json --silences silences.json \
+  --chunks captions.json [--vo-end 35.87] [--out timing.json]
+```
+
+- `--narration`: a list of sentences, or a storyboard with a `narration` list.
+- `--silences`: the `silence` list of `analyze_audio` on an audio-only export (threshold -38 dB,
+  minimum 0.2 s), as `{ "silence": [...] }` or just the list of `{ startSec, endSec }` (pairs
+  `[start, end]` work too). `analyze_audio` lists at most the 100 longest silences (`silenceCount` says how
+  many there are): in a long voice-over the shortest ones, the commas and the seams, can be missing, and then
+  more boundaries are estimated.
+- `--chunks`: the voiced captions of the project: the result of `get_project view=captions` (only the voiced
+  captions are used), or a list of `{ text, startSec, endSec }` (`start` and `end` work too). `get_project` answers
+  with text unless the call asks for the structured result (`_meta` `com.frontrow.vn/structuredContent`): without
+  it, write the list from the text yourself. It lists at most 50 captions per call (`limit` up to 100, then
+  `nextOffset`): join the pages, or the chunks cover only some of the sentences and are left out.
+- `--vo-end`: where the voice stops. Left out, it is the start of the silence that runs past the last chunk,
+  else the end of the last chunk; without chunks it has to be given.
+
+VN voices a long text in chunks, and a chunk ends where a sentence ends. With `--chunks` those ends are exact
+sentence boundaries and only the boundaries inside a chunk are guessed, from the silences inside it. Without
+them every boundary is guessed from the silences alone, and a comma pause longer than the seam between two
+chunks can be taken for a sentence boundary: every sentence after it is then early or late, by about
+2 s in the check of this command. Chunks that do not fit the narration (other text, missing sentences, times that
+run backwards or past the end of the voice, or that leave a sentence with no length) are left out and the
+reason is in `warnings`; a chunk that ends in the middle of a sentence is joined to the next one. Text is
+compared by letters and digits only, so changed punctuation or spaces do not matter.
+
+The result (`timing`): `voEnd`, `sentences` (`text`, `startSec`, `endSec`, `pauses`), `unmatched` (a boundary or
+a comma no silence matched, so it was estimated), `warnings` and `chunksUsed`. With `--out` the command also
+writes the file a pack engine reads (`method`, `vo_end`, `sentences` with `start` and `end`, `unmatched`), which is
+the shape the `engine.build --timing` of a pack that draws its pictures with a script expects.
