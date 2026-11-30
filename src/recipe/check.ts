@@ -125,6 +125,12 @@ export function placeholderInputs(pack: LoadedPack, opts: { optional: boolean } 
 }
 
 /** Dry-run every stage in order with placeholder facts; a usage error becomes a problem. */
+/** Whether the pack's vn.pro_required names a resource of this kind. */
+function declaresPro(pack: LoadedPack, kind: string): boolean {
+  const list = Array.isArray(pack.vn.pro_required) ? pack.vn.pro_required : [];
+  return list.some((e) => isObject(e) && e.kind === kind);
+}
+
 function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
   const inputs = placeholderInputs(pack);
   let facts = placeholderFacts();
@@ -134,6 +140,12 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
     try {
       const steps = evaluateStage({ pack, recipe, inputs, facts }, stage).steps;
       out.push(...sequenceProblems(stage, steps, facts));
+      // A Pro-only feature must be declared with its free fallback, so the user knows before the stage runs.
+      if (steps.some((s) => s.tool === "set_mask" && s.args.shape === "custom") && !declaresPro(pack, "mask")) {
+        out.push(
+          `build.stages.${stage}: set_mask with the custom shape needs VN Pro: declare it in vn.pro_required (kind mask) with a free fallback`,
+        );
+      }
       facts = simulateFacts(steps, facts);
     } catch (e) {
       if (!(e instanceof UsageError)) throw e;

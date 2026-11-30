@@ -1,8 +1,9 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
+import { isObject } from "../../pack/types.js";
 import type { ArgSpec, BlockSpec } from "../types.js";
 import { VN_MAGNIFIER_SHAPES, VN_MASK_SHAPES, VN_MOSAIC_SHAPES, VN_MOSAIC_STYLES } from "../vn.js";
-import { checkFrame, everyClip, exactlyOne, given, group } from "./shared.js";
+import { checkFrame, everyClip, exactlyOne, given, group, inRange } from "./shared.js";
 
 const SLIDER = { type: "number", min: -100, max: 100 } as const satisfies ArgSpec;
 /** The Adjust panel sliders a recipe may set, with the name VN uses. */
@@ -65,7 +66,32 @@ export const clipLookBlock: BlockSpec = {
 
 const MASK_SHAPE_FIELDS = ["x", "y", "size", "width", "height", "corner_radius", "feather", "invert", "rotation"];
 
-/** A shape mask on each clip (only the picture inside the shape shows); none removes it. The custom shape needs Pro. */
+/** The most corners VN takes in a custom outline, and the longest svg. */
+const MAX_POINTS = 64;
+const MAX_SVG = 100000;
+/** What a custom shape does not use: its place and size come from the outline itself. */
+const CUSTOM_UNUSED = ["x", "y", "size", "width", "height", "corner_radius"];
+
+/** The corners of a custom outline, as VN takes them ({ x, y } in -0.5 to 1.5 of the picture). */
+function outline(value: unknown, where: string): { x: number; y: number }[] {
+  if (!Array.isArray(value) || value.length < 3 || value.length > MAX_POINTS) {
+    throw new UsageError(`${where} clip_mask.points: needs 3 to ${MAX_POINTS} points`);
+  }
+  return value.map((raw, i) => {
+    const at = `${where} clip_mask.points[${i}]`;
+    if (!isObject(raw)) throw new UsageError(`${at}: must be { "x": number, "y": number }`);
+    for (const k of Object.keys(raw)) if (k !== "x" && k !== "y") throw new UsageError(`${at}.${k}: unknown field`);
+    for (const k of ["x", "y"] as const) {
+      if (!inRange(raw[k], -0.5, 1.5)) throw new UsageError(`${at}.${k}: must be a number from -0.5 to 1.5`);
+    }
+    return { x: raw.x as number, y: raw.y as number };
+  });
+}
+
+/**
+ * A shape mask on each clip (only the picture inside the shape shows); none removes it. The custom shape draws an
+ * outline from points or from a straight-edged svg and needs VN Pro (a free account gets pro_required).
+ */
 export const clipMaskBlock: BlockSpec = {
   name: "clip_mask",
   kind: "output",
@@ -82,8 +108,35 @@ export const clipMaskBlock: BlockSpec = {
     feather: { type: "number", min: 0, max: 100 },
     invert: { type: "boolean" },
     rotation: { type: "number", min: -3600, max: 3600 },
+    // shape custom only: the outline as 3 to 64 corners, or as a straight-edged svg.
+    points: { type: "array" },
+    svg: { type: "string" },
   },
   run(a, ctx) {
+    if (a.shape !== "custom") {
+      for (const k of ["points", "svg"]) {
+        if (a[k] !== undefined) throw new UsageError(`${ctx.where} clip_mask.${k}: only for shape custom`);
+      }
+    }
+    let custom: Record<string, unknown> = {};
+    if (a.shape === "custom") {
+      if (a.points === undefined && a.svg === undefined) {
+        throw new UsageError(`${ctx.where} clip_mask: shape custom needs points or svg`);
+      }
+      if (a.points !== undefined && a.svg !== undefined) {
+        throw new UsageError(`${ctx.where} clip_mask: give points or svg, not both`);
+      }
+      for (const k of CUSTOM_UNUSED) {
+        if (a[k] !== undefined) throw new UsageError(`${ctx.where} clip_mask.${k}: not used with shape custom`);
+      }
+      if (a.svg !== undefined && (typeof a.svg !== "string" || a.svg === "" || a.svg.length > MAX_SVG)) {
+        throw new UsageError(`${ctx.where} clip_mask.svg: must be text of 1 to ${MAX_SVG} characters`);
+      }
+      custom = a.points !== undefined ? { points: outline(a.points, ctx.where) } : { svg: a.svg };
+      ctx.notes.push(
+        "clip_mask custom needs VN Pro: a free account gets pro_required. Declare it in vn.pro_required with a free fallback.",
+      );
+    }
     if (a.shape === "none") {
       for (const k of MASK_SHAPE_FIELDS) {
         if (a[k] !== undefined) throw new UsageError(`${ctx.where} clip_mask.${k}: not used with shape none`);
@@ -97,6 +150,7 @@ export const clipMaskBlock: BlockSpec = {
     if (a.size !== undefined && rectangle) throw new UsageError(`${ctx.where} clip_mask.size: not for shape rectangle`);
     everyClip(ctx, "set_mask", a, {
       shape: a.shape,
+      ...custom,
       ...given(a, {
         x: "x",
         y: "y",

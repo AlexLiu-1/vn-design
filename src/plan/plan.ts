@@ -137,6 +137,8 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
   const stages: StagePlan[] = [];
   const quoteSteps: string[] = [];
   const uploadSteps: string[] = [];
+  // Steps that use a VN Pro feature: a free account is refused (pro_required).
+  const proUses = new Set<string>();
   let readsBeats = false;
   if (!pack.build) inputProblems.push(`pack ${pack.name} has no build block`);
   else {
@@ -156,6 +158,8 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
           if (s.tool === "analyze_music") readsBeats = true;
           if (s.quote) quoteSteps.push(`${stage}: ${s.tool}`);
           if (s.upload) uploadSteps.push(`${stage}: ${s.tool}`);
+          if (s.tool === "set_mask" && s.args.shape === "custom")
+            proUses.add(`${stage}: set_mask with the custom shape`);
         }
         stages.push({
           stage,
@@ -174,6 +178,7 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs })
     }
   }
 
+  for (const use of proUses) warnings.push(`${use} needs VN Pro (a free account gets pro_required)`);
   const min = stages.reduce((n, s) => n + s.steps, 0);
   const checkpoints = stages.map((s) => s.checkpoint).filter((c): c is string => c !== null);
   return {

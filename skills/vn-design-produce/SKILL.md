@@ -130,7 +130,9 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   `update_overlay` (frame) and say so.
 - `update_audio` and `set_clip_audio` keep VN's fade limit (about half the item's
   length); photos and silent videos have no sound for `set_clip_audio`.
-- `set_mask` with the `custom` shape needs VN Pro; sequences never use it.
+- `set_mask` with the `custom` shape needs VN Pro (`get_workspace` says whether the
+  user has it). The plan warns about it. A free account gets `pro_required`: use the
+  pack's free fallback or tell the user; never open the purchase page unasked.
   `set_clip_appearance` with a filter needs the filter id from `search_resources`.
 - `add_mosaic` and `add_magnifier` become overlays: like stickers, the `frame` may
   be ignored with a warning; set the place afterwards with `update_overlay`.

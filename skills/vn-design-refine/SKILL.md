@@ -58,7 +58,7 @@ visual change.
 | something deleted | `remove_items` (only what they asked for; it cannot be undone from here once they edit on) |
 | a title or caption reworded or restyled | `update_text` |
 | a clip's opacity, rotation, flip, border, filter or colour adjustment | `set_clip_appearance` |
-| a clip cut to a shape | `set_mask` (not the `custom` shape: it needs Pro) |
+| a clip cut to a shape | `set_mask` (the `custom` outline needs VN Pro: check `get_workspace` first) |
 | a different cover | `set_cover` |
 | something hidden or enlarged | `add_mosaic`, `add_magnifier` |
 

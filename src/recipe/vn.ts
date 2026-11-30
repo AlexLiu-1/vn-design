@@ -54,7 +54,7 @@ export const VN_ZOOMS = ["none", "zoom-out", "zoom-in", "move-right", "move-left
 export const VN_SPEED_CURVES = ["montage", "hero-time", "bullet-time", "jump-cut", "fast-in", "fast-out"];
 /** Background kinds of set_background that need no file (an image background needs one). */
 export const VN_BACKGROUND_TYPES = ["color", "gradient", "blur"];
-/** Mask shapes of set_mask that a free account can use (none removes the mask; custom needs Pro). */
+/** Mask shapes of set_mask (none removes the mask; custom draws an outline and needs VN Pro). */
 export const VN_MASK_SHAPES = [
   "none",
   "linear",
@@ -81,6 +81,7 @@ export const VN_MASK_SHAPES = [
   "star4",
   "cookie",
   "hourglass",
+  "custom",
 ];
 export const VN_MOSAIC_STYLES = ["square", "triangle", "hexagon", "blur", "glass"];
 export const VN_MOSAIC_SHAPES = ["square", "circle", "ellipse", "triangle"];

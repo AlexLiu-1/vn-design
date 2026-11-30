@@ -115,9 +115,66 @@ describe("clip_mask", () => {
     );
   });
 
-  it("removes a mask with none and refuses the Pro-only custom shape", () => {
+  it("removes a mask with none", () => {
     expect(one({ block: "clip_mask", shape: "none" }).steps[0]?.args).toMatchObject({ shape: "none" });
-    expect(() => one({ block: "clip_mask", shape: "custom" })).toThrow("clip_mask.shape: must be one of");
+  });
+});
+
+describe("clip_mask with the custom shape (VN Pro)", () => {
+  const triangle = [
+    { x: 0.5, y: 0.1 },
+    { x: 0.9, y: 0.9 },
+    { x: 0.1, y: 0.9 },
+  ];
+  const custom = (extra: Record<string, unknown>) => one({ block: "clip_mask", shape: "custom", ...extra });
+
+  it("draws the outline from points, with invert, rotation and feather", () => {
+    const out = custom({ points: triangle, invert: true, rotation: 10, feather: 5 });
+    expect(out.steps[0]?.args).toEqual({
+      projectId: { $ref: "project" },
+      itemId: ref("shots", 0),
+      shape: "custom",
+      points: triangle,
+      invert: true,
+      rotation: 10,
+      feather: 5,
+    });
+    expect(out.notes.join(" ")).toContain("needs VN Pro");
+  });
+
+  it("draws the outline from a straight-edged svg", () => {
+    const svg = '<svg viewBox="0 0 10 10"><polygon points="5,1 9,9 1,9"/></svg>';
+    expect(custom({ svg }).steps[0]?.args).toMatchObject({ shape: "custom", svg });
+  });
+
+  it("needs points or an svg, and not both", () => {
+    expect(() => custom({})).toThrow("clip_mask: shape custom needs points or svg");
+    expect(() => custom({ points: triangle, svg: "<svg/>" })).toThrow("clip_mask: give points or svg, not both");
+  });
+
+  it("checks the points", () => {
+    expect(() => custom({ points: triangle.slice(0, 2) })).toThrow("clip_mask.points: needs 3 to 64 points");
+    expect(() => custom({ points: Array.from({ length: 65 }, () => triangle[0]) })).toThrow(
+      "clip_mask.points: needs 3 to 64 points",
+    );
+    expect(() => custom({ points: [...triangle.slice(0, 2), { x: 2, y: 0 }] })).toThrow(
+      "clip_mask.points[2].x: must be a number from -0.5 to 1.5",
+    );
+    expect(() => custom({ points: [...triangle.slice(0, 2), { x: 0, y: 0, z: 1 }] })).toThrow(
+      "clip_mask.points[2].z: unknown field",
+    );
+    expect(() => custom({ svg: "" })).toThrow("clip_mask.svg: must be text of 1 to 100000 characters");
+  });
+
+  it("refuses the fields a custom shape does not use, and points or svg for other shapes", () => {
+    expect(() => custom({ points: triangle, size: 0.5 })).toThrow("clip_mask.size: not used with shape custom");
+    expect(() => custom({ points: triangle, x: 0.5 })).toThrow("clip_mask.x: not used with shape custom");
+    expect(() => one({ block: "clip_mask", shape: "circle", points: triangle })).toThrow(
+      "clip_mask.points: only for shape custom",
+    );
+    expect(() => one({ block: "clip_mask", shape: "circle", svg: "<svg/>" })).toThrow(
+      "clip_mask.svg: only for shape custom",
+    );
   });
 });
 
