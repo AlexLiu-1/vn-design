@@ -38,4 +38,6 @@ the call sequences `vn-design build` generates for them.
 
 ## Status
 
-Version 0.1. Not yet verified in VN (`verification.json` has no runs).
+Version 0.3. One run on Windows with VN 0.7.0.287 is recorded in `verification.json` as partial: the
+technical checks passed, the acceptance checklist has not been looked at yet, and no preset ids are
+chosen yet (`reusable/vn-presets.json`).

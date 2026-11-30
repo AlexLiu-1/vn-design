@@ -145,4 +145,6 @@ Runs that verified the pack.
 }
 ```
 
-`platform`: `windows` or `macos`. `result`: `pass`, `partial` or `fail`.
+`platform`: `windows` or `macos`. `result`: `pass`, `partial` or `fail`. `inputs`: the path of the
+inputs file the run used, or a short description when it used the user's own files (never their
+file names or paths). A run whose acceptance items nobody has looked at is `partial` at best.

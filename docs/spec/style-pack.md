@@ -113,8 +113,9 @@ An input's `type` is `text`, or a file type: `image`, `video`, `audio` or `subti
 ### 4.1 The `vn` block
 
 - `min_version`: the oldest VN version the pack is meant for. Required.
-- `verified_on`: `null` until the pack has been verified; then the VN version of the
-  latest run in `verification.json`, which holds the details of each run.
+- `verified_on`: `null` until a run is recorded; then the VN version of the last entry
+  of `runs` in `verification.json`, whatever its `result` (read the `result` and the
+  `not_checked` list before relying on it).
 - `pro_required`: VN Pro resources the pack uses. Each entry names a free
   fallback: `{ "resource", "kind", "free_fallback", "note" }`. When there is no
   free fallback, `free_fallback` is `null` and `note` says why.
