@@ -174,4 +174,24 @@ describe("plan command", () => {
     expect(await main(["plan", dir, "--inputs", bad, "--format", "text"], io)).toBe(1);
     expect(io.out.join("")).toContain("input problems:\n- main_image: required");
   });
+
+  it("the VN tools line says when a stage could not be planned", async () => {
+    const { pack, image } = await withImage();
+    const plan = await planProduction({ pack, inputs: { main_image: image, title: "t" } });
+    expect(planText(plan)).toContain("\nVN tools: add_audio");
+    expect(planText(plan)).not.toContain("incomplete");
+    const partial = { ...plan, permissions: { ...plan.permissions, complete: false } };
+    expect(planText(partial)).toContain("(incomplete: fix the input problems and plan again)");
+  });
+
+  it("the text output lists the VN tools, with no warning when the plan is complete", async () => {
+    const { dir, image } = await withImage();
+    const ok = path.join(path.dirname(dir), "ok2.json");
+    await writeFile(ok, JSON.stringify({ main_image: path.basename(image), title: "Night city" }));
+    const io = memoryIo();
+    expect(await main(["plan", dir, "--inputs", ok, "--format", "text"], io)).toBe(0);
+    expect(io.out.join("")).toContain(
+      "\nVN tools: add_audio, add_clips, add_overlay, add_text, analyze_music, create_project, export_project, preview_frames, set_animation\n",
+    );
+  });
 });

@@ -21,9 +21,10 @@ the choices; it does not repeat the values.
 
 **Core style (must keep)**
 
-- One photo, cut into a 3x3 grid that tiles the whole 9:16 canvas without gaps.
-- Cells appear on beats, in reading order, at least 0.4 s apart.
-- A short title on a black background before the first cell.
+The rules are in `rules.json` (R1 to R5). In short: one photo cut into a grid that
+tiles the canvas, cells on the beat, a short title before the first cell, and
+everything still editable in VN. The grid, not the photo, is what makes the style:
+keep it even when you change the photo.
 
 **Adjustable**
 
