@@ -35,6 +35,7 @@ export const SUPPORTED_TOOLS = new Set([
   "remove_items",
   "replace_media",
   "import_srt",
+  "trim_media",
   "set_caption_style",
   "generate_captions_in_project",
   "generate_tts",

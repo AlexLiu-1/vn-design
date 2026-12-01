@@ -1,4 +1,5 @@
 import path from "node:path";
+import { numberFlag } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
 import { type Command, registerCommand } from "../cli/main.js";
 import { allOk, type CompareOptions, comparePairs, DEFAULT_TOLERANCES } from "./compare.js";
@@ -28,13 +29,8 @@ function parse(args: string[]): { lists: Record<string, string[]>; single: Recor
   return { lists, single };
 }
 
-function tolerance(single: Record<string, string>, flag: string, fallback: number): number {
-  const v = single[flag];
-  if (v === undefined) return fallback;
-  const n = Number(v);
-  if (!Number.isFinite(n) || n < 0) throw new UsageError(`--${flag} must be a number of 0 or more`);
-  return n;
-}
+const tolerance = (single: Record<string, string>, flag: string, fallback: number) =>
+  numberFlag(single, flag) ?? fallback;
 
 const compare: Command = async (args, io) => {
   const { lists, single } = parse(args);

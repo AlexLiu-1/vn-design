@@ -1,4 +1,6 @@
 import { stripBom } from "../pack/files.js";
+import { charSet, isCjk } from "../text/chars.js";
+import { round2 } from "../util/round.js";
 
 export interface Cue {
   index: number;
@@ -20,25 +22,8 @@ export interface TranscriptStats {
 
 const TIME = /(\d+):(\d{2}):(\d{2})[,.](\d{1,3})/;
 const ARROW = new RegExp(`${TIME.source}\\s*-->\\s*${TIME.source}`);
-/** Code point ranges of Chinese, Japanese and Korean characters (written as numbers: this repository holds English text only). */
-const CJK_RANGES: [number, number][] = [
-  [0x3040, 0x30ff],
-  [0x3400, 0x4dbf],
-  [0x4e00, 0x9fff],
-  [0xac00, 0xd7af],
-];
-const isCjk = (ch: string) =>
-  CJK_RANGES.some(([a, b]) => (ch.codePointAt(0) as number) >= a && (ch.codePointAt(0) as number) <= b);
 /** Sentence end marks: . ? ! and the ideographic full stop, question mark and exclamation mark. */
-const SENTENCE_END = new Set([
-  ".",
-  "?",
-  "!",
-  String.fromCharCode(0x3002),
-  String.fromCharCode(0xff1f),
-  String.fromCharCode(0xff01),
-]);
-const round2 = (n: number) => Math.round(n * 100) / 100;
+export const SENTENCE_END = charSet(".", "?", "!", 0x3002, 0xff1f, 0xff01);
 
 const seconds = (h: string, m: string, s: string, ms: string) =>
   Number(h) * 3600 + Number(m) * 60 + Number(s) + Number(ms.padEnd(3, "0")) / 1000;
@@ -67,6 +52,22 @@ export function parseSrt(text: string): { cues: Cue[]; skipped: number } {
     cues.push({ index: cues.length + 1, startSec, endSec, text: body });
   }
   return { cues, skipped };
+}
+
+const two = (n: number) => String(n).padStart(2, "0");
+
+/** SRT time: HH:MM:SS,mmm. */
+function stamp(sec: number): string {
+  const ms = Math.round(Math.max(0, sec) * 1000);
+  const h = Math.floor(ms / 3_600_000);
+  const m = Math.floor((ms % 3_600_000) / 60_000);
+  const s = Math.floor((ms % 60_000) / 1000);
+  return `${two(h)}:${two(m)}:${two(s)},${String(ms % 1000).padStart(3, "0")}`;
+}
+
+/** The text of an SRT file holding these cues, numbered from 1. */
+export function formatSrt(cues: Cue[]): string {
+  return cues.map((c, i) => `${i + 1}\n${stamp(c.startSec)} --> ${stamp(c.endSec)}\n${c.text}\n`).join("\n");
 }
 
 /** Words split by spaces, plus every CJK character as one unit. */

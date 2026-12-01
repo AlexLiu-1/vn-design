@@ -8,7 +8,7 @@ import { isDir, readText, stripBom } from "../pack/files.js";
 import { type Inputs, isMediaInput, type LoadedPack, loadPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
 import { validateFacts } from "../sequence/facts.js";
-import { type Facts, type Sequence, STAGES, type Stage } from "../sequence/types.js";
+import { type Facts, parseMode, type Sequence, STAGES, type Stage } from "../sequence/types.js";
 import { buildSequence } from "./index.js";
 import { snapshotProblems, writeSnapshots } from "./snapshot.js";
 
@@ -78,18 +78,25 @@ export function sequenceText(seq: Sequence): string {
 const build: Command = async (args, io) => {
   const { values, positionals } = parseCommandArgs(
     args,
-    { stage: { type: "string" }, inputs: { type: "string" }, facts: { type: "string" }, out: { type: "string" } },
+    {
+      stage: { type: "string" },
+      inputs: { type: "string" },
+      facts: { type: "string" },
+      out: { type: "string" },
+      mode: { type: "string" },
+    },
     1,
   );
   const stage = values.stage as Stage | undefined;
   if (!stage || !(STAGES as readonly string[]).includes(stage)) {
     throw new UsageError(`--stage must be one of ${STAGES.join(", ")}`);
   }
+  const mode = parseMode(values.mode);
   if (typeof values.inputs !== "string") throw new UsageError("--inputs <file> is required");
   const pack = await packAt(positionals[0] as string, io);
   const inputs = await readInputs(path.resolve(io.cwd, values.inputs), pack);
   const facts = await readFacts(typeof values.facts === "string" ? path.resolve(io.cwd, values.facts) : undefined);
-  const seq = buildSequence({ pack, inputs, facts, stage });
+  const seq = buildSequence({ pack, inputs, facts, stage, mode });
   if (typeof values.out !== "string") return { exit: 0, result: seq, text: sequenceText(seq) };
   const out = path.resolve(io.cwd, values.out);
   await writeFile(out, `${JSON.stringify(seq, null, 2)}\n`);

@@ -1,0 +1,60 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "panel-talk-clips",
+  "packVersion": "0.2",
+  "flow": "talk-clips",
+  "stage": "style",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "How much light\nis enough",
+        "atSec": 0,
+        "durationSec": 3,
+        "color": "#FFD400",
+        "y": 0.1,
+        "fontSize": 40,
+        "alignment": "center"
+      },
+      "saveAs": "title",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1,
+          2
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "styled",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.title",
+    "revision"
+  ],
+  "notes": [
+    "No title font preset: VN's default font is used."
+  ]
+}

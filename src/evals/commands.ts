@@ -1,6 +1,6 @@
 import { readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { parseCommandArgs } from "../cli/args.js";
+import { numberFlag, parseCommandArgs } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
 import type { Io } from "../cli/io.js";
 import { type Command, registerCommand } from "../cli/main.js";
@@ -33,16 +33,6 @@ type Values = Record<string, string | boolean | string[] | undefined>;
 
 const list = (v: unknown) => (typeof v === "string" && v !== "" ? v.split(",").map((s) => s.trim()) : []);
 
-function number(values: Values, flag: string, opts: { positive?: boolean } = {}): number | undefined {
-  const v = values[flag];
-  if (v === undefined) return undefined;
-  const n = Number(v);
-  if (typeof v !== "string" || v === "" || !Number.isFinite(n) || n < 0 || (opts.positive && n === 0)) {
-    throw new UsageError(`--${flag} must be a ${opts.positive ? "positive" : "non-negative"} number`);
-  }
-  return n;
-}
-
 const freshTokens = (t: TranscriptStats["tokens"]) => t.input + t.cacheCreation + t.output;
 
 /** The metrics record for a run, from what the session file shows and what the maintainer says about it. */
@@ -73,8 +63,8 @@ function recordOf(stats: TranscriptStats, values: Values, io: Io): Record<string
     // Tokens the model read or wrote fresh; cache reads are in the stats, not in this total.
     tokens: freshTokens(stats.tokens) + freshTokens(stats.sidechainTokens),
     minutes: stats.minutes,
-    creditsLocal: number(values, "credits-local") ?? 0,
-    creditsCloud: number(values, "credits-cloud") ?? 0,
+    creditsLocal: numberFlag(values, "credits-local") ?? 0,
+    creditsCloud: numberFlag(values, "credits-cloud") ?? 0,
     // The first typed message is the task itself.
     interventions: Math.max(0, stats.userMessages - 1),
     cawcut: false,
@@ -101,7 +91,7 @@ const evalReport: Command = async (args, io) => {
   const stats = readTranscript(text, {
     since: values.since as string | undefined,
     until: values.until as string | undefined,
-    idleGapMinutes: number(values, "idle-gap-minutes", { positive: true }),
+    idleGapMinutes: numberFlag(values, "idle-gap-minutes", { positive: true }),
     subagentTexts: await subagentTexts(file),
   });
   let recordFile: string | undefined;

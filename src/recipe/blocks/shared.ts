@@ -34,8 +34,10 @@ export function requireIndex(ctx: BlockContext, ref: string, index: number): voi
   }
 }
 
-/** A number rounded to thousandths (times and lengths in seconds). */
-export const round3 = (n: number) => Math.round(n * 1000) / 1000;
+export { round3 } from "../../util/round.js";
+
+/** A crop is never narrower or lower than this fraction of the picture. */
+export const MIN_CROP = 0.05;
 
 /** The indexes 0 .. n-1. */
 export const range = (n: number) => Array.from({ length: n }, (_, k) => k);

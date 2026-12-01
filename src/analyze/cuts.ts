@@ -1,12 +1,11 @@
 import { UsageError } from "../cli/errors.js";
+import { round2 } from "../util/round.js";
 
 export interface CutStats {
   count: number;
   shotSec: { avg: number; median: number; min: number; max: number };
   cutsPerMinute: number;
 }
-
-const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Shot lengths and cutting rate from the cut times of a video (seconds, increasing, inside the video). */
 export function cutStats(cutsSec: number[], durationSec: number): CutStats {

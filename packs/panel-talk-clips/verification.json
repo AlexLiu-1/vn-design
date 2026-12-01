@@ -1,0 +1,27 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-01",
+      "platform": "windows",
+      "vn_version": "0.7.0.287",
+      "inputs": "a 15-minute 1920x1080 Chinese lecture of the user's own and its transcript from VN's cloud engine (no punctuation, 454 cues, made earlier); not the example files",
+      "checked": [
+        "slice candidates found 95 candidates in 60 sentences of a transcript that has almost no end marks (the sentences came from pauses); slice check passed for three chosen clips; slice captions wrote each clip's captions from 0 s",
+        "per-clip mode: three projects built through setup, rough and style with the committed sequences (create_project, add_clips with trim and crop, import_srt, add_text) and VN refused no call; preview frames looked at after rough and after style",
+        "each clip is as long as its selection (25.26 s, 28.58 s, 29.16 s) and starts on its first sentence: no caption of the previous sentence shows at the start",
+        "single-project mode: one project, one add_clips call with three parts, 83.0 s which is the sum of the three clips, one import_srt of the joined captions that line up at the joins (frames at the second and third clip)",
+        "no credits spent and nothing uploaded; only the single project was exported",
+        "single-project export (1080x1920, 30 fps, 83.0 s) cut with three trim_media calls: the pieces are 25.267 s, 28.6 s and 29.133 s (clips: 25.26, 28.58, 29.16), together 83.0 s; each piece starts on the first caption of its clip and ends on its last caption (frames looked at for the second and third); 1080x1920, h264 with sound"
+      ],
+      "not_checked": [
+        "acceptance checklist C1 to C10 looked at by the user",
+        "a project reopened in VN by the user",
+        "macOS",
+        "a title font preset (VN's default font was used)",
+        "the first project (c1) was patched by hand to the final values (crop y 0, title wrapped at 9, caption size 36) after the first frames showed problems; c2, c3 and the single project were built from a work copy of the pack with crop_y 0"
+      ],
+      "result": "partial",
+      "notes": "The first frames found three problems, now fixed in the pack: a title longer than a line ran past the edges (VN does not wrap a title: title_text got wrap, the pack sets title_wrap 9 and title_size 40), the source's burned-in captions showed at the bottom edge (the pack got crop_y; this lecture needs 0, the default is 0.075), and captions at size 44 broke words (now 36). The projects were named with a prefix (panel-clip cN) to tell them from earlier runs. No acceptance item was looked at by the user, so the result is partial. The pieces are named <export name>_trim.mp4, _trim_1.mp4, _trim_2.mp4, in the order of the clips, not by clip id: the agent has to tell the user which is which. Each piece differs from its clip by under 0.03 s."
+    }
+  ]
+}

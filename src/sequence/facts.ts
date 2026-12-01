@@ -1,5 +1,6 @@
 import { UsageError } from "../cli/errors.js";
 import { isObject } from "../pack/types.js";
+import { spanOf } from "../util/spans.js";
 import type { Facts } from "./types.js";
 
 export const BEAT_SOURCES = ["vn", "vn-auto", "bpm", "interval"] as const;
@@ -7,6 +8,15 @@ export const BEAT_SOURCES = ["vn", "vn-auto", "bpm", "interval"] as const;
 const isNumberList = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "number" && Number.isFinite(x));
 const isStringList = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
 const positive = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v > 0;
+
+/** A clip is an id and a time range of the source: 0 <= startSec < endSec. */
+function checkClip(c: unknown, at: string): void {
+  spanOf(c, at);
+  const { id, title } = c as { id?: unknown; title?: unknown };
+  if (typeof id !== "string" || id === "" || (title !== undefined && typeof title !== "string")) {
+    throw new UsageError(`${at} needs id (string), startSec and endSec (numbers, 0 <= startSec < endSec)`);
+  }
+}
 
 /** Check the shape of facts.json written by the agent; a wrong field is a usage error naming the field. */
 export function validateFacts(raw: unknown): Facts {
@@ -32,6 +42,25 @@ export function validateFacts(raw: unknown): Facts {
     if (m.beatSource !== undefined && !(BEAT_SOURCES as readonly unknown[]).includes(m.beatSource)) {
       bad(`facts.music.beatSource must be one of ${BEAT_SOURCES.join(", ")}`);
     }
+  }
+  const source = raw.source;
+  if (
+    source !== undefined &&
+    !(
+      isObject(source) &&
+      typeof source.path === "string" &&
+      source.path !== "" &&
+      positive(source.width) &&
+      positive(source.height) &&
+      positive(source.durationSec)
+    )
+  ) {
+    bad("facts.source needs path (string), width, height and durationSec (positive numbers)");
+  }
+  if (raw.clip !== undefined) checkClip(raw.clip, "facts.clip");
+  if (raw.clips !== undefined) {
+    if (!Array.isArray(raw.clips) || raw.clips.length === 0) bad("facts.clips must be a non-empty list of clips");
+    for (const [i, c] of (raw.clips as unknown[]).entries()) checkClip(c, `facts.clips[${i}]`);
   }
   const items = raw.items;
   if (items !== undefined) {

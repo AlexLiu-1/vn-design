@@ -55,6 +55,44 @@ Interventions in these records are the messages the person typed, minus the task
 That is not the same count as the stops an agent reports for itself in a normal
 production, so do not mix the two kinds of record in one summary.
 
+## First comparison: E1 (city-grid-beat)
+
+Date 2026-11-30. Windows, VN 0.7.0.287. Both groups used the same model (Claude Sonnet) as
+Claude Code subagents, three runs each, alternating A1 B1 A2 B2 A3 B3, one photo and one 120 bpm
+click track, no credits and no uploads.
+
+| | Group A, without | Group B, with |
+|---|---|---|
+| VN calls (steps), per run | 27, 19, 35 (average 27.0) | 17, 31, 28 (average 25.3) |
+| New tokens (input, cache writes, output), per run | 135k, 102k, 248k (average 161.9k) | 79k, 104k, 101k (average 94.8k) |
+| Minutes of agent time, average | 2.3 | 2.7 |
+| Interventions, average | 2 | 3 |
+| Finished with every acceptance item met | 3 of 3 | 3 of 3 |
+
+`metrics summary` calls this "vn-design is better": group B needed fewer steps on average and its
+first-time-usable share is equal, which is the criterion of the first release. Read it with care:
+
+- **The margin is small.** Steps differ by 1.7 on a spread of 17 to 35 within each group. Three runs
+  per group cannot tell this from noise.
+- **The token gap comes mostly from one run.** Run A3 spent 248k new tokens after VN refused a
+  batch call and it added the cells one at a time. Without A3 the averages are 119k and 95k.
+- **Cache reads go the other way.** Group B read more cached context (3.5M against 2.8M tokens on
+  average) because it made more model turns. If a cache read counts for a tenth of a new token, the
+  two groups cost about the same (about 441k against 441k).
+- **Both groups met every acceptance item**, so there is no quality gap to measure on this task.
+  What differed was consistency: the three B runs built the same structure, the A runs chose
+  different beat spacings and fonts.
+- **Group B's step count includes checks that the skill adds** (`inspect_media`,
+  `get_project_changes`), and the choice of a cell animation, which the pack leaves open (nine
+  `set_animation` calls). Group A's prompt asks for neither.
+- **Group A's interventions are lower** only because two of its runs merged the "after styling" and
+  "before export" stops into one.
+- **The runs were driven by subagents.** The person who answered each stop ("go on") was the
+  coordinating session, and it exported each project, because the agents' own export calls were
+  refused by the permission system. Exports are not counted in either group.
+- Beat sync and the look of the fade were judged from the project data and still frames, not by ear
+  or in motion.
+
 ## What is published
 
 Only summary numbers, with the date, platform, VN version and model. Session files

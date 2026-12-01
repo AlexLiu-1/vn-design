@@ -8,5 +8,6 @@ import "./metrics/commands.js";
 import "./pack/commands.js";
 import "./plan/commands.js";
 import "./session/commands.js";
+import "./slice/commands.js";
 import "./verify/commands.js";
 import "./vn/commands.js";

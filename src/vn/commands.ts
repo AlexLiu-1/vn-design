@@ -1,17 +1,15 @@
-import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseCommandArgs } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
 import { type Command, registerCommand } from "../cli/main.js";
-import { readJson } from "../pack/files.js";
+import { readJson, writeFileEnsured } from "../pack/files.js";
 import { platformInfo } from "../platform/index.js";
 import { McpClient, textOf } from "./mcp.js";
 import { type Capabilities, capabilitiesOf, diffCapabilities, latestCapabilityFile } from "./snapshot.js";
 
 /** Write JSON; wherever the token appears in it (a server may echo it) it becomes <token>. */
 async function writeJson(file: string, value: unknown, token: string): Promise<void> {
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, `${JSON.stringify(value, null, 2)}\n`.split(token).join("<token>"));
+  await writeFileEnsured(file, `${JSON.stringify(value, null, 2)}\n`.split(token).join("<token>"));
 }
 
 /** Maintainer command: record VN's tool list, and optionally the public capability list, from a running VN MCP server. */

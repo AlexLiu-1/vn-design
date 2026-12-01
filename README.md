@@ -5,6 +5,7 @@ VN video projects through the VN MCP server, while you
 watch and adjust every step in VN Desktop.
 
 > **Status: pre-alpha.** Interfaces and file formats will change. Not published to npm yet.
+> A trial build (0.1.3) is a `.tgz` you install with npm: see "Try it" below.
 
 ## What it is
 
@@ -24,7 +25,20 @@ The output is always an editable VN project, never a burned-in video.
 - VN Desktop with its MCP server enabled (Windows or macOS)
 - Optional: ffmpeg, for the `analyze` pixel, motion and contact sheet commands and `compare`
 
-## Try it (from source)
+## Try it
+
+**From a trial build** (a `vn-design-<version>.tgz` file, not published anywhere):
+
+```sh
+npm install -g ./vn-design-0.1.3.tgz
+vn-design --version
+```
+
+Then copy the skill (`<npm root -g>/vn-design/skills/vn-design`) into your agent's skills
+folder and the sample pack (`<npm root -g>/vn-design/packs/city-grid-beat`) into your style
+packs folder, as described under "From source" below.
+
+**From source:**
 
 ```sh
 npm ci
@@ -32,15 +46,17 @@ npm run bundle          # writes skills/vn-design/scripts/vn-design.mjs
 ```
 
 Copy the folder `skills/vn-design` into your agent's skills folder (for Claude
-Code: `~/.claude/skills/`), turn on the MCP server in VN Desktop, and ask the agent
-for a video in the style of `packs/city-grid-beat`.
+Code: `~/.claude/skills/`), copy `packs/city-grid-beat` into your style packs folder
+(`vn-design doctor` shows where it is), turn on the MCP server in VN Desktop, and ask the
+agent for a video in the style of `city-grid-beat`.
 
-The one skill covers three things; its `SKILL.md` sends the agent to the file for
+The one skill covers four things; its `SKILL.md` sends the agent to the file for
 what you asked:
 
 | You ask for | The agent reads |
 |---|---|
 | a new video from a style pack and your media | `references/produce.md` |
+| short clips cut from a long video | `references/slice.md` |
 | a change to a project that exists | `references/refine.md` |
 | a new style pack from a reference video | `references/make-pack.md` |
 
@@ -53,14 +69,15 @@ what you asked:
 | `pack check <pack> [--public]` | checks a pack against the spec; `--public` also checks it is safe to share |
 | `pack brief <pack>` | short, stable summary of a pack for the agent |
 | `pack merge <pack> <entries.json>` | adds or updates asset entries |
-| `plan <pack> --inputs <file>` | steps, checkpoints, credits and uploads before anything starts |
-| `build <pack> --stage <stage> --inputs <file> [--facts <file>]` | the VN calls of one stage |
+| `plan <pack> --inputs <file> [--mode single-project [--clips n]]` | steps, checkpoints, credits and uploads before anything starts; `--mode single-project` plans one project that holds every clip |
+| `build <pack> --stage <stage> --inputs <file> [--facts <file>] [--mode per-clip\|single-project]` | the VN calls of one stage |
 | `session classify` / `session overlap` | what to do after a VN error; which steps to skip after the user's edits |
 | `verify-export --spec <file> --pack <pack>` | technical checks of the exported video |
 | `metrics add <record>` / `metrics summary` | records and sums up production runs |
 | `analyze transcript <srt>` / `analyze cuts <cuts.json>` | word rate and sentences of a transcript; shot lengths from cut times |
 | `analyze colors <image>` / `analyze motion <video>` | colors at points and regions; whether a video ever changes (needs ffmpeg) |
 | `analyze timing --narration <file> --silences <file> [--chunks <file>] [--out <file>]` | when each sentence of a voice-over starts and ends, from its silences and VN's voice chunks |
+| `slice candidates` / `slice check` / `slice captions` | for a long video and its transcript: whole-sentence clip candidates, a check of the chosen clips, the captions of a clip |
 | `analyze draft <pack> --measurements <file>` | writes token, open-question and source drafts from measurements |
 | `analyze sheet <frames>` / `analyze board <pack>` | contact sheet of frames; the style board of a pack (needs ffmpeg) |
 | `compare --reference ... --output ...` | brightness, detail, accent and region checks between frames (needs ffmpeg) |
@@ -82,6 +99,7 @@ anything inside a style pack's folder.
 - [Pack data files](docs/formats/pack-files.md)
 - [Production files](docs/formats/production-files.md): sequences, facts, metrics
 - [Analysis files](docs/formats/analysis-files.md): cuts, measurements, compare results
+- [Slice files](docs/formats/slice-files.md): candidates, selections
 - [Evals files](docs/formats/evals-files.md): the A/B evaluation format
 
 ## License

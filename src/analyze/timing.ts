@@ -1,5 +1,7 @@
 import { UsageError } from "../cli/errors.js";
 import { isObject } from "../pack/types.js";
+import { charSet } from "../text/chars.js";
+import { round3 } from "../util/round.js";
 
 /** A stretch of silence in the voice (seconds), as analyze_audio reports it. */
 export interface Silence {
@@ -42,12 +44,10 @@ export interface TimingInput {
   window?: number;
 }
 
-/** Written as code points: this repository holds English text only. */
-const chars = (...codes: number[]) => new Set(codes.map((c) => String.fromCharCode(c)));
 /** Comma marks: , ; : and the ideographic comma, enumeration comma, semicolon and colon. */
-const COMMA = new Set([...chars(0xff0c, 0x3001, 0xff1b, 0xff1a), ",", ";", ":"]);
+const COMMA = charSet(0xff0c, 0x3001, 0xff1b, 0xff1a, ",", ";", ":");
 /** Sentence end marks: ? ! and the ideographic full stop, question mark and exclamation mark. */
-const END = new Set([...chars(0x3002, 0xff1f, 0xff01), "?", "!"]);
+const END = charSet(0x3002, 0xff1f, 0xff01, "?", "!");
 /** A character that is spoken: a Chinese character, a letter or a digit. */
 const isWord = (ch: string) =>
   /[A-Za-z0-9]/.test(ch) || ((ch.codePointAt(0) as number) >= 0x4e00 && (ch.codePointAt(0) as number) <= 0x9fff);
@@ -55,7 +55,6 @@ const isWord = (ch: string) =>
 const SEAM = 0.3;
 /** How far (seconds) a sentence boundary may be from where its length says it should be. */
 const WINDOW = 2.0;
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 const charWeight = (ch: string) => (isWord(ch) ? 1 : 0) + (COMMA.has(ch) ? 1 : 0) + (END.has(ch) ? 2 : 0);
 const weight = (s: string) => [...s].reduce((n, ch) => n + charWeight(ch), 0);

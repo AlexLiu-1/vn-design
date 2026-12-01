@@ -122,6 +122,12 @@ const SAMPLES: Record<string, Json> = {
   caption_style: { style: "default" },
   preview: { times: [1, 2], checkpoint: "rough_cut" },
   export_video: { resolution: 1080, fps: 30, bitrate_kbps: 8000 },
+  split_exported: {
+    clips: [
+      { id: "a", startSec: 5, endSec: 15 },
+      { id: "b", startSec: 40, endSec: 52 },
+    ],
+  },
   replace_cells: { ref: "grid", path: { $input: "photo" }, cells: [cell(0), cell(1)], order: [0, 1] },
   sound_effect: { as: "fx", own_path: { $input: "sfx" }, at: 2, duration: 1, volume: 0.5, fade_in: 0.1, fade_out: 0.1 },
   trim_clip: { ref: "shots", index: 0, trim_start: 1, trim_end: 4 },
@@ -241,6 +247,30 @@ describe("every block sends VN only what its tool takes", () => {
     ["clip_fx", { ref: "shots", count: 3, fx_id: "glitch", params: { amount: 0.5 } }],
     ["background", { type: "image", image_path: "/w/a.png", blur: 40 }],
     ["media_clips", { as: "mc", paths: ["/w/a.png"], insert_at: 1 }],
+    [
+      "media_clips",
+      {
+        as: "mc",
+        paths: "/w/a.mp4",
+        trim_start: 5,
+        trim_end: 30,
+        scale: "fill",
+        crop: { x: 0.3, y: 0.1, width: 0.3, height: 0.8 },
+      },
+    ],
+    [
+      "media_clips",
+      {
+        as: "mc",
+        paths: "/w/a.mp4",
+        segments: [
+          { startSec: 5, endSec: 30 },
+          { startSec: 50, endSec: 70 },
+        ],
+        scale: "fit",
+      },
+    ],
+    ["split_exported", { clips: [{ id: "a", startSec: 5, endSec: 15 }], output_dir: "/w/out" }],
     ["stickers", { as: "st", stickers: [{ id: "device-1", at: 0, media_path: "/w/a.mp4" }] }],
   ];
   const cases: [string, string, Json][] = [

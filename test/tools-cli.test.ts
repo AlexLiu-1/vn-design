@@ -98,7 +98,7 @@ describe("verify-export and doctor", () => {
 
   it("doctor reports checks", async () => {
     const io = memoryIo({ home: await mkdtemp(path.join(os.tmpdir(), "vnd-d-")), env: { PATH: "" } });
-    expect(await main(["doctor", "--path", "make"], io)).toBe(0);
+    expect(await main(["doctor", "--path", "make", "--format", "json"], io)).toBe(0);
     expect(out(io).checks.map((c: { id: string }) => c.id)).toEqual([
       "node",
       "packs_root",
@@ -108,5 +108,22 @@ describe("verify-export and doctor", () => {
       "vn",
     ]);
     expect(await main(["doctor", "--path", "other"], memoryIo())).toBe(2);
+  });
+
+  it("doctor prints text unless --format json is given", async () => {
+    const home = await mkdtemp(path.join(os.tmpdir(), "vnd-d-"));
+    const byDefault = memoryIo({ home, env: { PATH: "" } });
+    expect(await main(["doctor"], byDefault)).toBe(0);
+    const text = byDefault.out.join("");
+    expect(text).toMatch(/^ok\s+node: /);
+    expect(() => JSON.parse(text)).toThrow();
+
+    const asJson = memoryIo({ home, env: { PATH: "" } });
+    expect(await main(["doctor", "--format=json"], asJson)).toBe(0);
+    expect(out(asJson).checks[0].id).toBe("node");
+
+    const asText = memoryIo({ home, env: { PATH: "" } });
+    expect(await main(["doctor", "--format", "text"], asText)).toBe(0);
+    expect(asText.out.join("")).toBe(text);
   });
 });

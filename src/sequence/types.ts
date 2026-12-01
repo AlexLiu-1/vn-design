@@ -1,8 +1,21 @@
+import { UsageError } from "../cli/errors.js";
+
 /** Format id written into every sequence file. */
 export const SEQUENCE_FORMAT = "vn-design.sequence/1";
 
 export const STAGES = ["setup", "rough", "style", "export", "replace"] as const;
 export type Stage = (typeof STAGES)[number];
+
+/** How a slicing pack is built: one project per clip, or (when VN limits the projects) one project for every clip. */
+export const MODES = ["per-clip", "single-project"] as const;
+export type Mode = (typeof MODES)[number];
+
+/** The mode named by a --mode flag; per-clip when it is not given. */
+export function parseMode(value: unknown): Mode {
+  const mode = value ?? "per-clip";
+  if (!(MODES as readonly unknown[]).includes(mode)) throw new UsageError(`--mode must be one of ${MODES.join(", ")}`);
+  return mode as Mode;
+}
 
 export type Checkpoint = "rough_cut" | "styled" | "pre_export";
 
@@ -57,6 +70,19 @@ export interface Facts {
   image?: { path: string; width: number; height: number };
   music?: { itemId?: string; beatsSec?: number[]; beatSource?: "vn" | "vn-auto" | "bpm" | "interval"; bpm?: number };
   items?: Record<string, string[]>;
+  /** The long video a slicing pack cuts its clips from. */
+  source?: { path: string; width: number; height: number; durationSec: number };
+  /** The clip this project is for (mode per-clip). */
+  clip?: ClipFact;
+  /** Every clip of the project (mode single-project), in the order they play. */
+  clips?: ClipFact[];
+}
+
+export interface ClipFact {
+  id: string;
+  startSec: number;
+  endSec: number;
+  title?: string;
 }
 
 export function isRefArg(v: unknown): v is RefArg {

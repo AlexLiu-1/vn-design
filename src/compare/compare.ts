@@ -8,6 +8,7 @@ import {
   type Rgb,
   regionAverage,
 } from "../media/ffmpeg.js";
+import { round3 } from "../util/round.js";
 
 export interface CompareOptions {
   /** A color to look for, #RRGGBB. */
@@ -41,7 +42,6 @@ export interface PairResult {
 const ACCENT_DISTANCE = 40;
 
 const luma = ([r, g, b]: Rgb) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /** Within a relative tolerance of the reference; against a reference near zero the tolerance is absolute. */
 function within(reference: number, output: number, tol: number): boolean {

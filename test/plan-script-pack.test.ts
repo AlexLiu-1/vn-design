@@ -164,6 +164,6 @@ describe("the numbers of a script-driven plan", () => {
     expect(plan.totalSteps).toEqual({ min: 0, max: 0 });
     expect(plan.readCalls).toBe(0);
     expect(plan.checkpoints).toEqual([]);
-    expect(plan.projectsToCreate).toBe(0);
+    expect(plan.projects.min).toBe(0);
   });
 });

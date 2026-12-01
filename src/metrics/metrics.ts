@@ -2,6 +2,7 @@ import { appendFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { UsageError } from "../cli/errors.js";
 import { isObject } from "../pack/types.js";
+import { round2 } from "../util/round.js";
 
 /** One production run, appended as a JSON line. */
 export interface MetricRecord {
@@ -83,8 +84,6 @@ export async function addMetric(file: string, record: unknown): Promise<void> {
   await mkdir(path.dirname(file), { recursive: true });
   await appendFile(file, `${JSON.stringify(r)}\n`);
 }
-
-const round2 = (n: number) => Math.round(n * 100) / 100;
 
 function group(runs: MetricRecord[]): GroupSummary | null {
   if (!runs.length) return null;

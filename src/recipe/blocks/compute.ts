@@ -2,9 +2,10 @@ import { UsageError } from "../../cli/errors.js";
 import { pickBeats } from "../../flows/beats.js";
 import { gridCells, type RevealOrder, revealOrder } from "../../flows/geometry.js";
 import { isObject } from "../../pack/types.js";
+import { spanOf, startsOf } from "../../util/spans.js";
 import type { BlockSpec } from "../types.js";
 import { VN_ASPECT_RATIOS } from "../vn.js";
-import { round3 } from "./shared.js";
+import { cropOf, MIN_CROP, round3 } from "./shared.js";
 
 const gridSize = { type: "integer", required: true, min: 1, max: 6 } as const;
 
@@ -117,4 +118,61 @@ export const pickTimesBlock: BlockSpec = {
   },
 };
 
-export const COMPUTE_BLOCKS: BlockSpec[] = [gridCellsBlock, revealOrderBlock, beatTimesBlock, pickTimesBlock];
+/** The part of a wide picture that fills a 9:16 canvas: a window as high as `height_frac` of the picture, centred on `cx`. */
+export const cropWindowBlock: BlockSpec = {
+  name: "crop_window",
+  kind: "compute",
+  needsAs: true,
+  args: {
+    src_width: { type: "number", required: true, positive: true },
+    src_height: { type: "number", required: true, positive: true },
+    cx: { type: "number", required: true, min: 0, max: 1 },
+    height_frac: { type: "number", required: true, min: 0.05, max: 1 },
+    y: { type: "number", required: true, min: 0, max: 1 },
+  },
+  run(a, ctx) {
+    const heightFrac = a.height_frac as number;
+    const width = ((9 / 16) * heightFrac * (a.src_height as number)) / (a.src_width as number);
+    if (width > 1) {
+      throw new UsageError(`${ctx.where} crop_window: the picture is too narrow for a 9:16 window at that height`);
+    }
+    // Round the width down and keep x + width inside the picture after rounding (VN refuses a crop that is not).
+    const down = (n: number) => Math.floor(n * 1e6) / 1e6;
+    const w6 = down(width);
+    const x = Math.min(down(Math.max((a.cx as number) - width / 2, 0)), down(1 - w6));
+    return cropOf({ x, y: a.y, width: w6, height: heightFrac }, `${ctx.where} crop_window`, MIN_CROP);
+  },
+};
+
+/** Where each part starts when the parts play one after another: [0, d1, d1 + d2, ...]. */
+export const offsetsBlock: BlockSpec = {
+  name: "offsets",
+  kind: "compute",
+  needsAs: true,
+  // Give the lengths (durations) or the clips of facts.clips, each { startSec, endSec }.
+  args: { durations: { type: "number[]" }, clips: { type: "array" } },
+  run(a, ctx) {
+    if ((a.durations === undefined) === (a.clips === undefined)) {
+      throw new UsageError(`${ctx.where} offsets: give exactly one of durations and clips`);
+    }
+    const lengths =
+      (a.durations as number[] | undefined) ??
+      (a.clips as unknown[]).map((clip, i) => {
+        const span = spanOf(clip, `${ctx.where} offsets.clips[${i}]`);
+        return span.endSec - span.startSec;
+      });
+    if (lengths.length === 0 || lengths.some((d) => !(d > 0))) {
+      throw new UsageError(`${ctx.where} offsets: needs a list of lengths above 0`);
+    }
+    return startsOf(lengths);
+  },
+};
+
+export const COMPUTE_BLOCKS: BlockSpec[] = [
+  gridCellsBlock,
+  revealOrderBlock,
+  beatTimesBlock,
+  pickTimesBlock,
+  cropWindowBlock,
+  offsetsBlock,
+];

@@ -1,11 +1,11 @@
-import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { readdir } from "node:fs/promises";
 import path from "node:path";
-import { parseCommandArgs } from "../cli/args.js";
+import { numberFlag, type ParsedArgs, parseCommandArgs } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
 import type { Io } from "../cli/io.js";
 import { type Command, registerCommand } from "../cli/main.js";
 import { contactSheet, regionAverage, samplePixel, sceneChanges, toHex } from "../media/ffmpeg.js";
-import { isDir, readJson, readText } from "../pack/files.js";
+import { isDir, readJson, readText, writeFileEnsured } from "../pack/files.js";
 import { isObject } from "../pack/types.js";
 import { cutStats } from "./cuts.js";
 import { writeDraft } from "./draft.js";
@@ -82,10 +82,7 @@ const colors: Command = async (args, io) => {
 const motion: Command = async (args, io) => {
   const { values, positionals } = parseCommandArgs(args, { threshold: { type: "string" } }, 1);
   const file = path.resolve(io.cwd, positionals[0] as string);
-  const threshold = values.threshold === undefined ? 0.0005 : Number(values.threshold);
-  if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
-    throw new UsageError("--threshold must be a number from 0 to 1");
-  }
+  const threshold = numberFlag(values, "threshold", { max: 1 }) ?? 0.0005;
   const { timesSec } = await sceneChanges(file, threshold, io);
   const result = { changedFrames: timesSec.length, firstChangeSec: timesSec[0] ?? null, still: timesSec.length === 0 };
   const text = result.still
@@ -124,13 +121,8 @@ const draft: Command = async (args, io) => {
 const MAX_SHEET_FRAMES = 36;
 const PICTURE = /\.(png|jpe?g)$/i;
 
-function positiveInt(values: Record<string, unknown>, flag: string, fallback: number): number {
-  const v = values[flag];
-  if (v === undefined) return fallback;
-  const n = Number(v);
-  if (!Number.isInteger(n) || n < 1) throw new UsageError(`--${flag} must be a positive whole number`);
-  return n;
-}
+const positiveInt = (values: ParsedArgs["values"], flag: string, fallback: number) =>
+  numberFlag(values, flag, { positive: true, integer: true }) ?? fallback;
 
 /** Pictures of a folder in name order (numbers inside names sort as numbers). */
 async function pictures(dir: string, skip: string[] = []): Promise<string[]> {
@@ -217,8 +209,7 @@ const timing: Command = async (args, io) => {
       sentences: result.sentences.map((t) => ({ text: t.text, start: t.startSec, end: t.endSec, pauses: t.pauses })),
       unmatched: result.unmatched,
     };
-    await mkdir(path.dirname(wrote), { recursive: true });
-    await writeFile(wrote, `${JSON.stringify(file, null, 1)}\n`);
+    await writeFileEnsured(wrote, `${JSON.stringify(file, null, 1)}\n`);
   }
   const lines = [
     ...result.sentences.map((t, i) => `${i + 1}  ${t.startSec.toFixed(2)}-${t.endSec.toFixed(2)}  ${t.text}`),

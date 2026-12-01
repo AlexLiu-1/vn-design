@@ -3,14 +3,26 @@ import type { Inputs, LoadedPack, PackInput } from "../pack/load.js";
 import { isListInput, isMediaInput } from "../pack/load.js";
 import { isObject, type Json, type Problem } from "../pack/types.js";
 import { cloneState, forgetItems, newSequenceState } from "../sequence/invariants.js";
-import { STAGES, type Stage, type Step } from "../sequence/types.js";
+import { MODES, type Mode, STAGES, type Stage, type Step } from "../sequence/types.js";
 import { expectOf, expectProblems } from "../verify/expect.js";
-import { blockSpec, callArgs, evaluateStage, placeholderFacts, sequenceProblems, simulateFacts } from "./engine.js";
+import {
+  blockSpec,
+  callArgs,
+  evaluateStage,
+  isSlicingPack,
+  pathsForMode,
+  placeholderFacts,
+  sequenceProblems,
+  simulateFacts,
+} from "./engine.js";
 import { MAX_DEPTH } from "./refs.js";
 import type { BuildRecipe } from "./types.js";
 
 const problem = (message: string): Problem => ({ rule: "build.invalid", message });
-const isStrings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
+const isFactPath = (v: unknown) =>
+  typeof v === "string" ||
+  (isObject(v) && typeof v.path === "string" && (MODES as readonly unknown[]).includes(v.when_mode));
+const isFactPaths = (v: unknown) => Array.isArray(v) && v.every(isFactPath);
 
 /** Check that the build block has the recipe shape; returns the problems (empty when it does). */
 function checkShape(raw: unknown): string[] {
@@ -30,8 +42,10 @@ function checkShape(raw: unknown): string[] {
       out.push(`${at}: must be an object with requires, record and blocks`);
       continue;
     }
-    if (!isStrings(body.requires)) out.push(`${at}.requires: must be a list of fact paths`);
-    if (!isStrings(body.record)) out.push(`${at}.record: must be a list of fact paths`);
+    for (const key of ["requires", "record"] as const) {
+      if (!isFactPaths(body[key]))
+        out.push(`${at}.${key}: must be a list of fact paths, each a path or { path, when_mode }`);
+    }
     if (!Array.isArray(body.blocks) || !body.blocks.every((b) => isObject(b) && typeof b.block === "string")) {
       out.push(`${at}.blocks: must be a list of block calls`);
     }
@@ -84,13 +98,17 @@ function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
     const body = recipe.stages[stage];
     if (!body) continue;
     const vars = new Set<string>();
-    const names = new Set<string>();
+    // The "as" names in use, for each mode: two blocks of different modes may share a name, they never both run.
+    const names = new Map<Mode, Set<string>>(MODES.map((m) => [m, new Set<string>()]));
     body.blocks.forEach((call, i) => {
       const where = `build.stages.${stage}[${i}]`;
       const spec = blockSpec(call.block);
       if (!spec) {
         out.push(`${where}: unknown block ${call.block}`);
         return;
+      }
+      if (call.when_mode !== undefined && !(MODES as readonly unknown[]).includes(call.when_mode)) {
+        out.push(`${where}: when_mode must be "per-clip" or "single-project", not ${String(call.when_mode)}`);
       }
       for (const [k, v] of Object.entries(callArgs(call))) {
         const arg = Object.hasOwn(spec.args, k) ? spec.args[k] : undefined;
@@ -114,8 +132,9 @@ function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
           out.push(`${where}: "as" must be a lowercase name like grid, not ${String(call.as)}`);
           return;
         }
-        if (names.has(call.as)) out.push(`${where}: "as" name ${call.as} is used twice`);
-        names.add(call.as);
+        const taken = (call.when_mode ? [call.when_mode] : [...MODES]).map((m) => names.get(m) as Set<string>);
+        if (taken.some((used) => used.has(call.as as string))) out.push(`${where}: "as" name ${call.as} is used twice`);
+        for (const used of taken) used.add(call.as);
         if (spec.kind === "compute") vars.add(call.as);
       }
     });
@@ -229,9 +248,15 @@ function placeholderPacks(pack: LoadedPack): LoadedPack[] {
   return [{ ...pack, presets: fillNull(presets) } as LoadedPack, ...empty.map(only)];
 }
 
-function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
-  const inputs = placeholderInputs(pack);
-  let facts = placeholderFacts();
+/** What a dry run needs that does not depend on the mode, made once for all the modes. */
+interface DryRunBase {
+  inputs: Inputs;
+  filledPacks: LoadedPack[];
+}
+
+function dryRun(pack: LoadedPack, recipe: BuildRecipe, mode: Mode, base: DryRunBase): string[] {
+  const { inputs, filledPacks } = base;
+  let facts = placeholderFacts({ slicing: isSlicingPack(pack), mode });
   // The rules remember what earlier stages did to the items (used-up ids, locks, keyframes).
   const state = newSequenceState();
   const out: string[] = [];
@@ -239,7 +264,7 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
   for (const stage of STAGES as readonly Stage[]) {
     if (!recipe.stages[stage]) continue;
     try {
-      const steps = evaluateStage({ pack, recipe, inputs, facts }, stage).steps;
+      const steps = evaluateStage({ pack, recipe, inputs, facts, mode }, stage).steps;
       const before = cloneState(state);
       out.push(...sequenceProblems(stage, steps, facts, state));
       // A Pro-only feature must be declared with its free fallback, so the user knows before the stage runs.
@@ -251,9 +276,9 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
       // What spends credits or sends the user's media to VN must be declared, so the user knows before the stage runs.
       // A preset still empty skips its step, so look at the steps it will make once chosen.
       const declarable = [...steps];
-      for (const filled of placeholderPacks(pack)) {
+      for (const filled of filledPacks) {
         try {
-          const extra = evaluateStage({ pack: filled, recipe, inputs, facts }, stage).steps;
+          const extra = evaluateStage({ pack: filled, recipe, inputs, facts, mode }, stage).steps;
           declarable.push(...extra);
           // The sequence rules apply to those steps too, once the preset is chosen.
           for (const m of sequenceProblems(stage, extra, facts, cloneState(before))) if (!out.includes(m)) out.push(m);
@@ -265,7 +290,7 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe): string[] {
       all.push(...steps);
       facts = simulateFacts(steps, facts);
       // Items the stage records are read again by the agent: their ids and indexes are new.
-      const recorded = (recipe.stages[stage]?.record ?? [])
+      const recorded = pathsForMode(recipe.stages[stage]?.record ?? [], mode)
         .filter((p) => p.startsWith("items."))
         .map((p) => p.slice("items.".length));
       forgetItems(state, recorded);
@@ -294,5 +319,8 @@ export function checkRecipe(pack: LoadedPack, raw: unknown): Problem[] {
   const recipe = raw as BuildRecipe;
   const statics = checkBlocks(pack, recipe);
   if (statics.length) return statics.map(problem);
-  return dryRun(pack, recipe).map(problem);
+  // Dry-run in both modes, so a block that only runs in one is checked too; a recipe without modes gives the same
+  // problems twice, which the set keeps once.
+  const base: DryRunBase = { inputs: placeholderInputs(pack), filledPacks: placeholderPacks(pack) };
+  return [...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))].map(problem);
 }

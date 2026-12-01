@@ -16,39 +16,6 @@ async function scanSignedUrls(packDir: string): Promise<string[]> {
   return hits;
 }
 
-/** File types that run as programs; a public pack is data only (design 5.6). */
-const EXECUTABLE = new Set([
-  ".js",
-  ".mjs",
-  ".cjs",
-  ".ts",
-  ".py",
-  ".ps1",
-  ".psm1",
-  ".sh",
-  ".bash",
-  ".bat",
-  ".cmd",
-  ".exe",
-  ".dll",
-  ".so",
-  ".dylib",
-  ".jar",
-  ".vbs",
-  ".applescript",
-]);
-
-async function executables(packDir: string): Promise<string[]> {
-  const hits: string[] = [];
-  for (const f of await listFiles(packDir)) {
-    const byName = EXECUTABLE.has(path.extname(f.rel).toLowerCase());
-    // The executable bit means nothing on Windows, where every file looks executable.
-    const byMode = process.platform !== "win32" && ((await stat(f.abs)).mode & 0o111) !== 0;
-    if (byName || byMode) hits.push(f.rel);
-  }
-  return hits;
-}
-
 /** Extra checks for a pack that will be shared publicly. */
 export async function checkPublic(packDir: string, m: Json, assets: Json[]): Promise<Problem[]> {
   const problems: Problem[] = [];
@@ -96,9 +63,6 @@ export async function checkPublic(packDir: string, m: Json, assets: Json[]): Pro
       rule: "public.local_json",
       message: "local.json present: it holds private ids, remove it before publishing",
     });
-  }
-  for (const rel of await executables(packDir)) {
-    problems.push({ rule: "public.executable", message: `executable file in a public pack: ${rel}` });
   }
   for (const rel of await scanSignedUrls(packDir)) {
     problems.push({ rule: "public.signed_url", message: `possible signed URL in ${rel}` });

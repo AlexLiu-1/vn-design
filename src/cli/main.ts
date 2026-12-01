@@ -7,11 +7,17 @@ export type { CommandResult } from "./output.js";
 
 export type Command = (args: string[], io: Io) => Promise<CommandResult>;
 
-const commands = new Map<string, Command>();
+interface Registered {
+  cmd: Command;
+  /** What the command prints when --format is not given. Commands the skill parses keep json. */
+  defaultFormat: Format;
+}
+
+const commands = new Map<string, Registered>();
 
 /** Register a command under a one- or two-word path, e.g. "guard" or "pack check". */
-export function registerCommand(path: string, cmd: Command): void {
-  commands.set(path, cmd);
+export function registerCommand(path: string, cmd: Command, opts: { defaultFormat?: Format } = {}): void {
+  commands.set(path, { cmd, defaultFormat: opts.defaultFormat ?? "json" });
 }
 
 /** Set by the single-file bundle (scripts/bundle.mjs), which has no package.json next to it. */
@@ -23,10 +29,10 @@ function packageVersion(): string {
   return pkg.version;
 }
 
-/** Pull the global --format option out of argv; everything else goes to the command untouched. */
-function takeFormat(argv: string[]): { format: Format; rest: string[] } {
+/** Pull the global --format option out of argv (null when absent); everything else goes to the command untouched. */
+function takeFormat(argv: string[]): { format: Format | null; rest: string[] } {
   const rest: string[] = [];
-  let format: Format = "json";
+  let format: Format | null = null;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i] as string;
     let value: string | undefined;
@@ -44,11 +50,11 @@ function takeFormat(argv: string[]): { format: Format; rest: string[] } {
 }
 
 /** Longest registered path wins: "pack check x" resolves to "pack check" before "pack". */
-function resolve(rest: string[]): { cmd: Command; args: string[] } | null {
+function resolve(rest: string[]): (Registered & { args: string[] }) | null {
   for (const words of [2, 1]) {
     const path = rest.slice(0, words).join(" ");
-    const cmd = rest.length >= words ? commands.get(path) : undefined;
-    if (cmd) return { cmd, args: rest.slice(words) };
+    const found = rest.length >= words ? commands.get(path) : undefined;
+    if (found) return { ...found, args: rest.slice(words) };
   }
   return null;
 }
@@ -64,7 +70,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
     const found = resolve(rest);
     if (!found) throw new UsageError(`unknown command: ${rest.join(" ")}`);
     const r = await found.cmd(found.args, io);
-    emit(io, r, format);
+    emit(io, r, format ?? found.defaultFormat);
     return r.exit;
   } catch (e) {
     if (e instanceof UsageError) emitError(io, "usage", e.message);

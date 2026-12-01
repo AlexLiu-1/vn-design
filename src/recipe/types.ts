@@ -1,20 +1,25 @@
 import type { StepList } from "../flows/steps.js";
 import type { Inputs, LoadedPack } from "../pack/load.js";
 import type { Json } from "../pack/types.js";
-import type { Facts, Stage } from "../sequence/types.js";
+import type { Facts, Mode, Stage } from "../sequence/types.js";
 
 /** One building block in a recipe: its name, the name its result is stored under, and its arguments. */
 export interface BlockCall {
   block: string;
   as?: string;
+  /** Run the block only in this mode (a slicing pack); without it the block runs in both. */
+  when_mode?: Mode;
   [arg: string]: unknown;
 }
 
+/** A fact path, or one that counts only in a mode (a slicing pack): "image" or { "path": "clip", "when_mode": "per-clip" }. */
+export type FactPath = string | { path: string; when_mode: Mode };
+
 export interface StageRecipe {
   /** Fact paths that must exist before the stage can be built. */
-  requires: string[];
+  requires: FactPath[];
   /** Fact paths the agent records after the stage (revision is always added). */
-  record: string[];
+  record: FactPath[];
   blocks: BlockCall[];
 }
 
@@ -59,6 +64,7 @@ export interface BlockContext {
   inputs: Inputs;
   facts: Facts;
   stage: Stage;
+  mode: Mode;
   steps: StepList;
   notes: string[];
   /** Position of the block for messages, e.g. build.stages.rough[2]. */

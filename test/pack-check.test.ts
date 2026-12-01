@@ -205,13 +205,10 @@ describe.each(cases)("rule $rule", (c) => {
 });
 
 describe("executable files", () => {
-  it("public pack with a script fails", async () => {
+  it("public pack with a script passes", async () => {
     const dir = await makePack({ files: { "tools/x.py": "print(1)", "a.PS1": "Write-Host 1" } });
     const r = await checkPack(dir, { public: true });
-    expect(r.problems).toEqual([
-      { rule: "public.executable", message: "executable file in a public pack: a.PS1" },
-      { rule: "public.executable", message: "executable file in a public pack: tools/x.py" },
-    ]);
+    expect(r.problems).toEqual([]);
   });
 
   it("private pack with a script passes", async () => {

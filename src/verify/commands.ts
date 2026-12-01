@@ -60,4 +60,4 @@ const doctor: Command = async (args, io) => {
 };
 
 registerCommand("verify-export", verify);
-registerCommand("doctor", doctor);
+registerCommand("doctor", doctor, { defaultFormat: "text" });

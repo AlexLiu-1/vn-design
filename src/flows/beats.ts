@@ -1,10 +1,9 @@
+import { round3 } from "../util/round.js";
 export interface BeatPick {
   times: number[];
   /** beats: taken from the music's beats; interval: fixed spacing because there were not enough usable beats. */
   source: "beats" | "interval";
 }
-
-const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /**
  * Choose `count` cut times between startSec and endSec: the music's beats, skipping any closer than minGapSec

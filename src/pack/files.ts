@@ -1,4 +1,4 @@
-import { readdir, readFile, stat } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /** Content scans (signed URLs, guard) skip files larger than this. */
@@ -74,4 +74,10 @@ export async function emptyTopFolders(dir: string): Promise<string[]> {
     if (d.isDirectory() && (await listFiles(path.join(dir, d.name))).length === 0) result.push(d.name);
   }
   return result.sort();
+}
+
+/** Write a text file, making its folders first. */
+export async function writeFileEnsured(file: string, text: string): Promise<void> {
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, text);
 }

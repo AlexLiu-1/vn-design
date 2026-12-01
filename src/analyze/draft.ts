@@ -1,6 +1,5 @@
-import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { readJson, readText } from "../pack/files.js";
+import { readJson, readText, writeFileEnsured } from "../pack/files.js";
 import { isObject } from "../pack/types.js";
 import type { Measurements } from "./measurements.js";
 
@@ -100,8 +99,7 @@ export async function writeDraft(
   const sourceFile = path.join(packDir, "source", "source.json");
   const existing = await readJson(sourceFile);
   const record = isObject(existing) ? existing : {};
-  await mkdir(path.dirname(sourceFile), { recursive: true });
-  await writeFile(
+  await writeFileEnsured(
     sourceFile,
     `${JSON.stringify(
       {
@@ -122,8 +120,7 @@ export async function writeDraft(
       skipped.push(rel);
       continue;
     }
-    await mkdir(path.dirname(file), { recursive: true });
-    await writeFile(file, text);
+    await writeFileEnsured(file, text);
     written.push(rel);
   }
   return { written, skipped };

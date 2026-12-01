@@ -12,8 +12,8 @@ import {
 } from "../pack/load.js";
 import { isObject, type Json } from "../pack/types.js";
 import { placeholderCount, placeholderInputs } from "../recipe/check.js";
-import { placeholderFacts, simulateFacts } from "../recipe/engine.js";
-import type { Stage } from "../sequence/types.js";
+import { isSlicingPack, placeholderFacts, simulateFacts } from "../recipe/engine.js";
+import type { Mode, Stage } from "../sequence/types.js";
 
 const MEDIA_CHECKS = ["aspect", "minPixels", "minSec", "maxSec"];
 /** Stages of a normal production, in order (replace is only for swapping media later). */
@@ -41,7 +41,15 @@ export interface Plan {
   checkpoints: string[];
   quoteSteps: string[];
   uploadSteps: string[];
-  projectsToCreate: number;
+  /** per-clip (a project for each clip, the default) or single-project (every clip in one project, cut after one export). */
+  mode: Mode;
+  /** In single-project mode: how many clips the plan assumed. */
+  clips: number | null;
+  /**
+   * How many projects the production makes: one, or for a slicing pack one per clip (up to the pack's max_clips);
+   * limitHint says what to do when VN refuses another project.
+   */
+  projects: { min: number; max: number; perClip: boolean; limitHint: string | null };
   inputProblems: string[];
   agentChecks: string[];
   warnings: string[];
@@ -140,9 +148,24 @@ async function checkInput(
 }
 
 /** Everything the user should know before a production starts: steps, stops, costs, uploads and input problems. */
-export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs; unused?: string[] }): Promise<Plan> {
+export async function planProduction(opts: {
+  pack: LoadedPack;
+  inputs: Inputs;
+  unused?: string[];
+  /** per-clip when not given. */
+  mode?: Mode;
+  /** For single-project mode: how many clips; the pack's max_clips when not given. */
+  clips?: number | undefined;
+}): Promise<Plan> {
   const { pack, inputs } = opts;
+  const mode = opts.mode ?? "per-clip";
   const scriptDriven = !pack.build && !pack.buildInvalid;
+  const slicing = !scriptDriven && isSlicingPack(pack);
+  const declaredMax = pack.build?.params.max_clips;
+  // The most clips a slicing pack makes, when its build params say so (a whole number of at least 1).
+  const maxClips = Number.isInteger(declaredMax) && (declaredMax as number) >= 1 ? (declaredMax as number) : undefined;
+  // Single-project mode: how many clips the dry run holds (the caller's number, else the pack's most, else two).
+  const clipCount = opts.clips ?? maxClips ?? 2;
   // An input the user brings their own material for (null in inputs.json). Only a pack whose own engine builds the
   // video can do without one: a recipe needs every input it declares.
   const unusedInputs = scriptDriven ? (opts.unused ?? []).filter((id) => pack.inputs.some((i) => i.id === id)) : [];
@@ -184,7 +207,7 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs; u
   const vn = isObject(pack.vn) ? pack.vn : {};
   const declared = { credits: declaredSteps(vn.credit_steps), uploads: declaredSteps(vn.uploads_user_media) };
   if (!scriptDriven) {
-    let facts = placeholderFacts();
+    let facts = placeholderFacts({ slicing, mode, clips: clipCount });
     for (const stage of PRODUCTION_STAGES) {
       try {
         const seq = buildSequence({
@@ -192,6 +215,7 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs; u
           inputs: { ...placeholderInputs(pack, { optional: false }), ...usable },
           facts,
           stage,
+          mode,
         });
         facts = simulateFacts(seq.steps, facts);
         const tools: Record<string, number> = {};
@@ -221,6 +245,10 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs; u
   }
 
   for (const use of proUses) warnings.push(`${use} needs VN Pro (a free account gets pro_required)`);
+  if (slicing && maxClips === undefined) {
+    warnings.push("max_clips is not a whole number of at least 1 in the pack's build params: planning one project");
+  }
+  const projects = projectsOf(scriptDriven, slicing, maxClips, mode);
   const min = stages.reduce((n, s) => n + s.steps, 0);
   const checkpoints = stages.map((s) => s.checkpoint).filter((c): c is string => c !== null);
   return {
@@ -237,7 +265,9 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs; u
     quoteSteps,
     uploadSteps,
     // A script-driven pack plans nothing: the pack's own flow creates its project.
-    projectsToCreate: scriptDriven ? 0 : 1,
+    mode,
+    clips: slicing && mode === "single-project" ? clipCount : null,
+    projects,
     inputProblems,
     agentChecks,
     warnings,
@@ -251,6 +281,22 @@ export async function planProduction(opts: { pack: LoadedPack; inputs: Inputs; u
       complete: stages.length === PRODUCTION_STAGES.length,
     },
   };
+}
+
+const LIMIT_HINT =
+  "VN's free plan may limit the number of projects: on project_limit_reached, free some yourself (never delete one without asking) or build with --mode single-project, which puts every clip in one project, exports once and cuts the file";
+
+function projectsOf(
+  scriptDriven: boolean,
+  slicing: boolean,
+  maxClips: number | undefined,
+  mode: Mode,
+): Plan["projects"] {
+  // A script-driven pack plans nothing: the pack's own flow creates its projects.
+  if (scriptDriven) return { min: 0, max: 0, perClip: false, limitHint: null };
+  // One project for all clips: nothing left to limit.
+  if (!slicing || mode === "single-project") return { min: 1, max: 1, perClip: false, limitHint: null };
+  return { min: 1, max: maxClips ?? 1, perClip: true, limitHint: LIMIT_HINT };
 }
 
 /** Calls the agent makes besides the sequence steps: get_workspace, inspect_media per file, get_project_changes per stop, the export check. */
@@ -290,8 +336,15 @@ function scriptDrivenText(p: Plan): string {
 /** Text rendering of a plan for people. */
 export function planText(p: Plan): string {
   if (p.scriptDriven) return scriptDrivenText(p);
+  const calls = `${p.totalSteps.min}-${p.totalSteps.max} VN calls`;
+  const header = p.projects.perClip
+    ? `${calls} for each project, up to ${p.projects.max} projects, one per clip`
+    : p.clips !== null
+      ? `${calls}, one project that holds every clip (${p.clips} clips), exported once and cut into one file per clip`
+      : `${calls}, ${p.projects.min} new project`;
   const lines = [
-    `pack ${p.pack} (${p.flow ?? "no flow"}): ${p.totalSteps.min}-${p.totalSteps.max} VN calls, ${p.projectsToCreate} new project`,
+    `pack ${p.pack} (${p.flow ?? "no flow"}): ${header}`,
+    ...(p.projects.limitHint ? [`projects: ${p.projects.limitHint}`] : []),
     `about ${p.readCalls} more calls to read and check (inspect_media on each file, get_project_changes after each stop, get_workspace, the export check)`,
     ...p.stages.map((s) => `- ${s.stage}: ${s.steps} steps${s.checkpoint ? `, then stop at ${s.checkpoint}` : ""}`),
     `credits: ${p.quoteSteps.length ? p.quoteSteps.join("; ") : "none"}`,

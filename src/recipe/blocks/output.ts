@@ -2,14 +2,18 @@ import { UsageError } from "../../cli/errors.js";
 import type { Cell } from "../../flows/geometry.js";
 import { PROJECT } from "../../flows/steps.js";
 import { MAX_OVERLAYS_PER_CALL, PREVIEW_MAX_SIZE } from "../../sequence/invariants.js";
+import { wrapTitle } from "../../text/wrap.js";
+import { spanOf, startsOf } from "../../util/spans.js";
 import type { BlockContext, BlockSpec } from "../types.js";
 import { VN_BLEND_MODES, VN_CANVAS_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
 import {
   checkTextLength,
   checkTrim,
   colorOf,
+  cropOf,
   given,
   item,
+  MIN_CROP,
   MIN_DURATION,
   requireItems,
   round3,
@@ -70,6 +74,25 @@ export const colorClipBlock: BlockSpec = {
   },
 };
 
+/** Several parts of one file as clips: each part is a {startSec, endSec} range, and every clip gets the same look. */
+function segmentClips(
+  a: Record<string, unknown>,
+  paths: string[],
+  look: Record<string, unknown>,
+  at: string,
+): Array<Record<string, unknown>> {
+  if (paths.length !== 1) throw new UsageError(`${at}: needs exactly one file in paths`);
+  if (a.duration !== undefined || a.trim_start !== undefined || a.trim_end !== undefined) {
+    throw new UsageError(`${at}: not with duration, trim_start or trim_end`);
+  }
+  const parts = a.segments as unknown[];
+  if (parts.length === 0) throw new UsageError(`${at}: needs at least one part`);
+  return parts.map((p, i) => {
+    const span = spanOf(p, `${at}[${i}]`);
+    return { path: paths[0], trimStartSec: span.startSec, trimEndSec: span.endSec, ...look };
+  });
+}
+
 /** The user's videos and pictures on the main track, in order (VN copies the files into the project). */
 export const mediaClipsBlock: BlockSpec = {
   name: "media_clips",
@@ -82,6 +105,10 @@ export const mediaClipsBlock: BlockSpec = {
     trim_end: { type: "number", positive: true },
     scale: { type: "string", enum: ["fill", "fit"] },
     insert_at: { type: "integer", min: 0 },
+    // Show only a part of each picture (x, y, width, height as fractions, origin top left).
+    crop: { type: "object" },
+    // Several parts of ONE file, each {startSec, endSec}, in one call (a slicing pack in single-project mode).
+    segments: { type: "array" },
   },
   run(a, ctx) {
     // One path (a single file input) or a list of paths (a list input).
@@ -98,7 +125,11 @@ export const mediaClipsBlock: BlockSpec = {
       }
     }
     const how = given(a, { duration: "durationSec", trim_start: "trimStartSec", trim_end: "trimEndSec" });
-    const clips = paths.map((path) => ({ path, ...how }));
+    const look = a.crop === undefined ? {} : { crop: cropOf(a.crop, `${ctx.where} media_clips.crop`, MIN_CROP) };
+    const clips =
+      a.segments === undefined
+        ? paths.map((path) => ({ path, ...how, ...look }))
+        : segmentClips(a, paths, look, `${ctx.where} media_clips.segments`);
     if (a.insert_at !== undefined) {
       ctx.notes.push(
         "media_clips insert_at puts the clips before the one at that position: later clips move back, so use it before blocks that use timeline times. A list of more than 30 files goes in several calls, each placed after the last on the assumption that every file imports.",
@@ -295,6 +326,8 @@ export const titleTextBlock: BlockSpec = {
   needsAs: true,
   args: {
     content: { type: "string" },
+    // Break the content into lines of this width (a wide character counts 1, another 0.55); VN does not wrap a title.
+    wrap: { type: "number", min: 2 },
     at: { type: "number", required: true, min: 0 },
     duration: { type: "number", required: true },
     // A text template of VN's Text panel (an id from search_resources): it brings its own words and look.
@@ -307,14 +340,15 @@ export const titleTextBlock: BlockSpec = {
   run(a, ctx) {
     const template = typeof a.template_id === "string" && a.template_id !== "" ? a.template_id : undefined;
     if (template) {
-      for (const k of ["content", ...Object.keys(TEXT_LOOK_ARGS)]) {
+      for (const k of ["content", "wrap", ...Object.keys(TEXT_LOOK_ARGS)]) {
         if (a[k] !== undefined && a[k] !== null)
           throw new UsageError(`${ctx.where} title_text.${k}: not used with template_id`);
       }
     } else if (a.content === undefined) {
       throw new UsageError(`${ctx.where} title_text.content: required unless template_id is given`);
     }
-    checkTextLength(a.content, `${ctx.where} title_text.content`);
+    const content = typeof a.content === "string" ? wrapTitle(a.content, a.wrap as number | undefined) : a.content;
+    checkTextLength(content, `${ctx.where} title_text.content`);
     const look = template ? {} : textLook(a, ctx.where, "title_text");
     const duration = a.duration as number;
     if (duration < 0 || (duration > 0 && duration < MIN_DURATION)) {
@@ -329,7 +363,7 @@ export const titleTextBlock: BlockSpec = {
       "add_text",
       {
         projectId: PROJECT,
-        ...(template ? { templateId: template } : { content: a.content }),
+        ...(template ? { templateId: template } : { content }),
         atSec: a.at,
         durationSec: a.duration,
         ...given(a, { opacity: "opacity", blend_mode: "blendMode" }),
@@ -346,14 +380,19 @@ export const captionsSrtBlock: BlockSpec = {
   kind: "output",
   needsAs: true,
   args: {
-    srt_paths: { type: "string[]", required: true, fromInput: true },
+    // One file (a single file input) or a list of files (a list input).
+    srt_paths: { type: "any", required: true, fromInput: true },
     at: { type: "number", min: 0 },
     caption_style: { type: "string", enum: VN_CAPTION_STYLES },
     replace_existing: { type: "boolean" },
     ...TEXT_LOOK_ARGS,
   },
   run(a, ctx) {
-    const paths = a.srt_paths as string[];
+    const raw = a.srt_paths;
+    const paths = typeof raw === "string" ? [raw] : raw;
+    if (!Array.isArray(paths) || !paths.every((p) => typeof p === "string")) {
+      throw new UsageError(`${ctx.where} captions_srt.srt_paths: must be a path or a list of paths`);
+    }
     if (paths.length === 0) throw new UsageError(`${ctx.where} captions_srt.srt_paths: needs at least one file`);
     ctx.steps.add(
       "import_srt",
@@ -468,6 +507,40 @@ export const replaceCellsBlock: BlockSpec = {
   },
 };
 
+/**
+ * After one export of a project that holds several clips one after another: cut the exported file into one file per clip
+ * with trim_media (local and free). The exported file is named by the export step result, so its path is a $fact the
+ * agent fills in; the piece of each clip starts where the clip starts on the joined timeline.
+ */
+export const splitExportedBlock: BlockSpec = {
+  name: "split_exported",
+  kind: "output",
+  args: {
+    clips: { type: "array", required: true },
+    output_dir: { type: "string", fromInput: true },
+  },
+  run(a, ctx) {
+    const at = `${ctx.where} split_exported.clips`;
+    const list = a.clips as unknown[];
+    if (list.length === 0) throw new UsageError(`${at}: needs at least one clip`);
+    const clips = list.map((c, i) => ({ id: String((c as { id?: unknown } | null)?.id), ...spanOf(c, `${at}[${i}]`) }));
+    const lengths = clips.map((c) => c.endSec - c.startSec);
+    const starts = startsOf(lengths);
+    clips.forEach((_, i) => {
+      ctx.steps.add("trim_media", {
+        inputPath: { $fact: "export.outputPath" },
+        startSec: starts[i],
+        endSec: round3((starts[i] as number) + (lengths[i] as number)),
+        ...(a.output_dir !== undefined ? { outputDir: a.output_dir } : {}),
+      });
+    });
+    const ids = clips.map((c) => c.id);
+    ctx.notes.push(
+      `split_exported: replace {"$fact": "export.outputPath"} with the outputPath of the export step result (record it as facts.export.outputPath). The pieces are, in order, the clips ${ids.join(", ")}; each trim_media runs as a job (follow it with get_job) and writes <name>_trim.mp4: a piece durationSec must equal its clip length. Nothing is deleted: the full export stays.`,
+    );
+  },
+};
+
 export const OUTPUT_BLOCKS: BlockSpec[] = [
   createProjectBlock,
   colorClipBlock,
@@ -481,4 +554,5 @@ export const OUTPUT_BLOCKS: BlockSpec[] = [
   previewBlock,
   exportVideoBlock,
   replaceCellsBlock,
+  splitExportedBlock,
 ];

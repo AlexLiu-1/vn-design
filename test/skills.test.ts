@@ -4,7 +4,10 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import "../src/commands.js";
+import { main } from "../src/cli/main.js";
 import { checkSkill, parseFrontmatter } from "../src/guard/skills.js";
+import { memoryIo } from "./helpers/io.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -106,18 +109,53 @@ describe("checkSkill", () => {
     const dir = path.join(root, "skills", "vn-design");
     const text = await readFile(path.join(dir, "SKILL.md"), "utf8");
     const names = (await readdir(path.join(dir, "references"))).filter((n) => n.endsWith(".md")).sort();
-    expect(names).toEqual(["craft.md", "make-pack.md", "produce.md", "refine.md", "vn-constraints.md"]);
+    expect(names).toEqual(["craft.md", "make-pack.md", "produce.md", "refine.md", "slice.md", "vn-constraints.md"]);
     const refs = await Promise.all(
       names.map(async (name) => ({ name, text: await readFile(path.join(dir, "references", name), "utf8") })),
     );
     expect(checkSkill("vn-design", text, refs)).toEqual([]);
     // One description covers the three things a user asks for.
     const description = String(parseFrontmatter(text)?.description);
-    for (const phrase of ["style pack", "existing project", "reference video", "like this video"]) {
+    for (const phrase of ["style pack", "existing project", "reference video", "like this video", "long video"]) {
       expect(description).toContain(phrase);
     }
     // The repository's own frontmatter reader gives the description back as written, with no escapes in it.
     expect(description).not.toContain("\\");
+  });
+});
+
+describe("the slicing reference", () => {
+  const read = (rel: string) => readFile(path.join(root, "skills", "vn-design", rel), "utf8");
+
+  it("is routed from SKILL.md and names the three slice commands and both modes", async () => {
+    const skill = await read("SKILL.md");
+    expect(skill).toContain("references/slice.md");
+    const slice = await read("references/slice.md");
+    for (const word of [
+      "slice candidates",
+      "slice check",
+      "slice captions",
+      "--mode single-project",
+      "project_limit_reached",
+      "trim_media",
+      "rules.json",
+    ]) {
+      expect(slice).toContain(word);
+    }
+  });
+
+  it("the commands it names exist", async () => {
+    for (const c of ["candidates", "check", "captions"]) {
+      const io = memoryIo();
+      expect(await main(["slice", c], io)).toBe(2);
+      expect(io.err.join("")).not.toContain("unknown command");
+    }
+  });
+
+  it("never tells the agent to delete a project to make room", async () => {
+    const slice = await read("references/slice.md");
+    expect(slice).toMatch(/never (delete|trash)/i);
+    expect(slice).not.toContain("trash_project");
   });
 });
 

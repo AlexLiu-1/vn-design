@@ -87,6 +87,22 @@ What the agent learned while running earlier stages.
 `music.beatSource`: `vn` (VN's beats), `vn-auto` (after `detect_beats`), `bpm`,
 or `interval` (no usable beats: fixed spacing).
 
+A pack that cuts clips out of one long video also uses these (see "Modes" in
+[Recipes](../spec/recipes.md)):
+
+```json
+{
+  "source": { "path": "C:/.../talk.mp4", "width": 1920, "height": 1080, "durationSec": 1800 },
+  "clip": { "id": "c3", "startSec": 412.5, "endSec": 458, "title": "Why sleep matters" },
+  "clips": [{ "id": "c3", "startSec": 412.5, "endSec": 458, "title": "Why sleep matters" }],
+  "export": { "outputPath": "C:/.../Talk clips.mp4" }
+}
+```
+
+`clip` is used in mode `per-clip`, `clips` (in playing order) in mode `single-project`;
+`startSec` is at least 0 and before `endSec`. `export.outputPath` is the file the export step wrote,
+used by `split_exported`.
+
 ## spec.json (for verify-export)
 
 Copied by the agent from `inspect_media` on the exported file.

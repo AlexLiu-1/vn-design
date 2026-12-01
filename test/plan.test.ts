@@ -53,7 +53,7 @@ describe("planProduction", () => {
     expect(plan.readCalls).toBe(1 + 3 + 2);
     expect(planText(plan)).toContain("about 6 more calls to read and check");
     expect(plan.checkpoints).toEqual(["rough_cut", "styled", "pre_export"]);
-    expect(plan.projectsToCreate).toBe(1);
+    expect(plan.projects.min).toBe(1);
     expect(plan.quoteSteps).toEqual([]);
     expect(plan.uploadSteps).toEqual([]);
     expect(plan.ok).toBe(true);

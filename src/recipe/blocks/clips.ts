@@ -2,12 +2,10 @@ import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import type { BlockSpec } from "../types.js";
 import { VN_CANVAS_RATIOS } from "../vn.js";
-import { cropOf, everyClip, given, itemRefs, needAtLeastOne, oneItem, strokeOf } from "./shared.js";
+import { cropOf, everyClip, given, itemRefs, MIN_CROP, needAtLeastOne, oneItem, strokeOf } from "./shared.js";
 
 /** set_locked takes at most this many items per call. */
 const MAX_LOCKED = 100;
-/** A crop is never narrower or lower than this fraction of the picture. */
-const MIN_CROP = 0.05;
 const STABILIZATION = ["off", "min-crop", "recommended", "max-stable"];
 const FRAME_RATES = ["original", 30, 50, 60];
 

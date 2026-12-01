@@ -8,11 +8,12 @@ function typeOf(v: unknown): string {
   return typeof v;
 }
 
-/** Replace {$ref, index} references by a string, as the agent does when it runs a step. */
+/** Replace {$ref, index} and {$fact} placeholders by a string, as the agent does when it runs a step. */
 export function resolveRefs(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(resolveRefs);
   if (v !== null && typeof v === "object") {
     const o = v as Record<string, unknown>;
+    if (typeof o.$fact === "string") return `fact:${o.$fact}`;
     if (typeof o.$ref === "string") return `id:${o.$ref}${o.index === undefined ? "" : `#${String(o.index)}`}`;
     return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, resolveRefs(x)]));
   }

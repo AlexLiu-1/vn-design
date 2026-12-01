@@ -3,17 +3,27 @@ import { StepList } from "../flows/steps.js";
 import type { Inputs, LoadedPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
 import { checkSequence, type SequenceState } from "../sequence/invariants.js";
-import { type Facts, SEQUENCE_FORMAT, type Sequence, type Stage, type Step } from "../sequence/types.js";
+import {
+  type ClipFact,
+  type Facts,
+  type Mode,
+  SEQUENCE_FORMAT,
+  type Sequence,
+  type Stage,
+  type Step,
+} from "../sequence/types.js";
 import { validateArgs } from "./args.js";
 import { BLOCKS } from "./blocks/index.js";
 import { getPath, type RefContext, resolveValue } from "./refs.js";
-import type { BlockCall, BlockSpec, BuildRecipe } from "./types.js";
+import type { BlockCall, BlockSpec, BuildRecipe, FactPath } from "./types.js";
 
 export interface RecipeEnv {
   pack: LoadedPack;
   recipe: BuildRecipe;
   inputs: Inputs;
   facts: Facts;
+  /** per-clip when not given. */
+  mode?: Mode;
 }
 
 export interface StageOutput {
@@ -22,7 +32,15 @@ export interface StageOutput {
   needsFacts: string[];
 }
 
-const RESERVED = new Set(["block", "as"]);
+const RESERVED = new Set(["block", "as", "when_mode"]);
+
+/** Whether the pack is a clip-slicing pack: its recipe works on one long video and its clips. */
+export const isSlicingPack = (pack: LoadedPack) => Array.isArray(pack.kinds) && pack.kinds.includes("clip-slicing");
+
+/** The fact paths of a requires or record list that count in this mode. */
+export function pathsForMode(entries: FactPath[], mode: Mode): string[] {
+  return entries.flatMap((e) => (typeof e === "string" ? [e] : e.when_mode === mode ? [e.path] : []));
+}
 
 /** The block with this name; never a property every object inherits (constructor, toString, ...). */
 export function blockSpec(name: string): BlockSpec | undefined {
@@ -88,7 +106,8 @@ export function callArgs(call: BlockCall): Record<string, unknown> {
 export function evaluateStage(env: RecipeEnv, stage: Stage): StageOutput {
   const stageRecipe = env.recipe.stages[stage];
   if (!stageRecipe) throw new UsageError(`pack ${env.pack.name} has no stage ${stage} in its build block`);
-  checkRequires(env.facts, stageRecipe.requires, stage);
+  const mode = env.mode ?? "per-clip";
+  checkRequires(env.facts, pathsForMode(stageRecipe.requires, mode), stage);
   const vars = new Map<string, unknown>();
   const refs: RefContext = {
     params: env.recipe.params,
@@ -105,6 +124,7 @@ export function evaluateStage(env: RecipeEnv, stage: Stage): StageOutput {
     const where = `build.stages.${stage}[${i}]`;
     const spec = blockSpec(call.block);
     if (!spec) throw new UsageError(`${where}: unknown block ${call.block}`);
+    if (call.when_mode !== undefined && call.when_mode !== mode) return;
     if (spec.needsAs && !call.as) throw new UsageError(`${where} ${spec.name}: needs "as"`);
     const args = resolveValue(callArgs(call), refs, where) as Record<string, unknown>;
     checkInputArgs(spec, call, args, stage);
@@ -114,6 +134,7 @@ export function evaluateStage(env: RecipeEnv, stage: Stage): StageOutput {
       inputs: env.inputs,
       facts: env.facts,
       stage,
+      mode,
       steps,
       notes,
       where,
@@ -121,17 +142,35 @@ export function evaluateStage(env: RecipeEnv, stage: Stage): StageOutput {
     });
     if (spec.kind === "compute" && call.as) vars.set(call.as, result);
   });
-  return { steps: steps.steps, notes, needsFacts: [...stageRecipe.record, "revision"] };
+  return { steps: steps.steps, notes, needsFacts: [...pathsForMode(stageRecipe.record, mode), "revision"] };
 }
 
-/** Facts that let a recipe be dry-run before anything exists in VN. */
-export function placeholderFacts(): Facts {
-  return {
+/** Clips of 30 s, a minute apart, for a dry run. */
+const placeholderClips = (count: number) =>
+  Array.from({ length: count }, (_, i) => ({
+    id: `c${i + 1}`,
+    startSec: 10 + i * 60,
+    endSec: 40 + i * 60,
+    title: "planned",
+  }));
+
+/**
+ * Facts that let a recipe be dry-run before anything exists in VN. A slicing pack also gets the long video and what its
+ * mode needs: one clip (per-clip) or `clips` clips (single-project).
+ */
+export function placeholderFacts(opts: { slicing?: boolean; mode?: Mode; clips?: number } = {}): Facts {
+  const facts: Facts = {
     projectId: "planned",
     image: { path: "planned.png", width: 1080, height: 1920 },
     music: { beatSource: "interval" },
     items: {},
   };
+  if (!opts.slicing) return facts;
+  const list = placeholderClips(opts.mode === "single-project" ? Math.max(1, opts.clips ?? 2) : 1);
+  facts.source = { path: "planned.mp4", width: 1920, height: 1080, durationSec: 60 * list.length + 600 };
+  if (opts.mode === "single-project") facts.clips = list;
+  else facts.clip = list[0] as ClipFact;
+  return facts;
 }
 
 /** What the agent would record after running these steps, with placeholder ids. */

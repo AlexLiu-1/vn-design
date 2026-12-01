@@ -243,6 +243,13 @@ Kind modules:
   scoring, number of candidates, fallback when nothing qualifies), framing rules,
   editable captions, cover and copy, and the batch plan.
 
+  A clip-slicing pack with a build recipe is built in one of two modes (see "Modes" in
+  [Recipes](recipes.md)): one project per clip, or, when VN limits the number of projects,
+  one project for every clip that is exported once and cut into one file per clip. It sets
+  `max_clips` in its build parameters, which `vn-design plan` reports as the largest number of
+  projects, and its `selection/` folder says how clips are chosen (the commands that check them
+  are in [Slice files](../formats/slice-files.md)). The sample pack `panel-talk-clips` is the model.
+
 ## 6. Prompts
 
 `prompts.md` holds the prompts the agent uses: script, opening and ending,
@@ -292,8 +299,9 @@ CawCut, only when the pack enables it → other AI tools.
 
 A style pack **describes**; it never **directs**.
 
-- vn-design never runs files from a pack, and a public pack must not contain
-  executable files (`public.executable`).
+- vn-design itself never runs files from a pack. A pack may carry its own
+  programs (a script-driven pack); `pack check` does not look at them, so treat
+  them like any downloaded program and run them only from a source you trust.
 - The VN calls an agent makes come from sequences that `vn-design build`
   generates from the recipe, using a fixed set of VN tools. A recipe cannot add
   other tools, such as ones that delete projects.
@@ -362,7 +370,6 @@ marked *public*. Each problem or warning is reported with its rule id and a mess
 | `public.cawcut_ref_private_id` | *public*: a CawCut reference has a `workflow_id` or `asset_id` |
 | `public.local_json` | *public*: `local.json` exists |
 | `public.signed_url` | *public*: a text file up to 2,000,000 bytes looks like it contains a signed URL |
-| `public.executable` | *public*: the pack contains an executable file (scripts, binaries) |
 | `public.source_path` | *public*: `source/source.json` has an `original_file` that is a path, not a file name |
 | `public.asset_origin` | *public*: a reusable asset lacks `origin` or `license` |
 | `public.asset_unlisted` | *public*: a file under `reusable/` or `example/` is not listed in `assets` (except `reusable/vn-presets.json`, `example/inputs.json`, `example/facts.*.json` and `example/sequence.*.json`) |
