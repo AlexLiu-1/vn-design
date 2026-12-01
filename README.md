@@ -19,6 +19,16 @@ watch and adjust every step in VN Desktop.
 
 The output is always an editable VN project, never a burned-in video.
 
+## What it can make
+
+| Kind of video | Sample pack | What you give it | What you get |
+|---|---|---|---|
+| A short styled video | `city-grid-beat` | a photo, a title, optionally music | one photo cut into a 3x3 grid whose cells appear on the beat |
+| Short clips from a long video | `panel-talk-clips` | a long talking video and its transcript | 20 to 60 s vertical clips that start and end on a sentence, cropped around the speaker, with captions and a title: one VN project for each clip, or one project that holds them all |
+| An explainer video | `science-explainer` | a script of `# Title` pages, and your recording of it (or VN's voice) | one page for each step on the main track, timed by the narration, with a title, captions and a dissolve into the next page |
+
+A pack of your own comes from a reference video (see the last row of the table under "Try it").
+
 ## Requirements
 
 - Node.js 22 or later
@@ -35,7 +45,7 @@ vn-design --version
 ```
 
 Then copy the skill (`<npm root -g>/vn-design/skills/vn-design`) into your agent's skills
-folder and the sample pack (`<npm root -g>/vn-design/packs/city-grid-beat`) into your style
+folder and the sample packs you want (`<npm root -g>/vn-design/packs/<pack>`) into your style
 packs folder, as described under "From source" below.
 
 **From source:**
@@ -46,9 +56,10 @@ npm run bundle          # writes skills/vn-design/scripts/vn-design.mjs
 ```
 
 Copy the folder `skills/vn-design` into your agent's skills folder (for Claude
-Code: `~/.claude/skills/`), copy `packs/city-grid-beat` into your style packs folder
-(`vn-design doctor` shows where it is), turn on the MCP server in VN Desktop, and ask the
-agent for a video in the style of `city-grid-beat`.
+Code: `~/.claude/skills/`), copy the packs in `packs/` you want (`city-grid-beat`,
+`panel-talk-clips`, `science-explainer`) into your style packs folder (`vn-design doctor`
+shows where it is), turn on the MCP server in VN Desktop, and ask the agent for a video in
+the style of a pack, for example `city-grid-beat`.
 
 The one skill covers five things; its `SKILL.md` sends the agent to the file for
 what you asked:
