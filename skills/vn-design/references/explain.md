@@ -6,9 +6,9 @@ the same way. This file says what is different: the script, the narration, and h
 
 What VN cannot do, and what you must not promise: there is no page (sub-project) tool, so a page is a clip on the
 main track with a title; there are no charts or formulas (a chart is a picture the user makes elsewhere); there is
-no entrance or exit animation for a page (a main-track clip takes none), but a page changes into the next with a
-transition; a project has one narration; and what comes out is a video,
-not a PDF.
+no preset entrance or exit animation for a page (`set_animation` refuses a main-track clip; `set_keyframes` can fade,
+scale or move it, which this pack does not do yet), but a page changes into the next with a transition; a project
+has one narration; and what comes out is a video, not a PDF.
 
 ## 1. Prepare
 
@@ -87,5 +87,6 @@ after the export, `inspect_media` the file and run `verify-export` as `produce.m
 ## 5. Report
 
 Say what was made (pages, narration, captions), what it cost, what you did not check, and the limits above that
-touch what the user asked for (for example, if they wanted a page to fly in, say a page takes no entrance
-animation: the pages change into each other with a transition).
+touch what the user asked for (for example, if they wanted a page to fly in, say the pack changes pages with a
+transition; a fade or slide-in with keyframes is possible but not tried here, so offer it as an extra step and
+show the preview).

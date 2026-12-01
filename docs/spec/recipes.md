@@ -203,7 +203,7 @@ the stages remember what earlier stages did to it in a dry run (`pack check`);
   transitions last. Steps behind a preset still empty are checked as if it were chosen.
 - `seq.text_animation_target`: `textAnimation` of `set_animation` is for texts only, not for
   an overlay, a sticker, a mosaic or a magnifier (`seq.main_clip_animation`:
-  main-track clips take no animation at all).
+  main-track clips take no preset animation; use `keyframes` to fade, scale or move one).
 - `seq.insert_shift`: `add_clips` with `insertAt`, or a copy of main-track clips, after something was
   placed at a time of the timeline (the later clips move back under it); insert first.
 - `seq.aspect_without_crop_reset`: `set_aspect_ratio` clears the crops of the clips

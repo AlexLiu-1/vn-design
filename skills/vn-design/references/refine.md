@@ -57,7 +57,7 @@ visual change.
 | a different cover | `set_cover` |
 | something hidden or enlarged | `add_mosaic`, `add_magnifier` (their look: `update_overlay` with `mosaic` / `magnifier`, on its own) |
 | an overlay moved, placed in a rectangle, cropped, lifted to another layer or an svg recoloured | `update_overlay` (`atSec`, `frame` with `fit`, `crop`, `layer`, `svgColors`; a frame is refused on an overlay with keyframes) |
-| a text revealed word by word or typed out | `set_animation` with `textAnimation` (not with `in` / `out` / `combo`; main-track clips take no animation); the current word's colour is `activeWordColor` of `update_text`, set after the animation |
+| a text revealed word by word or typed out | `set_animation` with `textAnimation` (not with `in` / `out` / `combo`; a main-track clip takes no preset animation: fade, scale or move it with `set_keyframes`, or give it a slow zoom or pan with `set_clip_zoom`); the current word's colour is `activeWordColor` of `update_text`, set after the animation |
 | a still frame held in a clip | `freeze_frame` (the clip's id is gone: read `get_items` again) |
 | a clip played backwards | `reverse_clip` (it mutes the clip; the revision can change once more after it, so read it again) |
 | a clip moved to the overlay lanes or back | `move_to_track` (to overlay drops its transition; the clip may get a new id: read `newItemId`) |

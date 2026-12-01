@@ -2,9 +2,9 @@
 
 Files of the explainer-video flow (`vn-design explain ...`, kind `courseware`). An explainer video is a script
 read by one narration; each page of the script is a clip on VN's main track, as long as the narration of that
-page. VN has no page (sub-project) tool, no charts or formulas, no entrance or exit animation for a main-track clip and keeps
-one narration per project, so a page is a picture or a colour card with a title; one page changes into the
-next with a VN transition (a dissolve, by default).
+page. VN has no page (sub-project) tool, no charts or formulas and keeps one narration per project, and a main-track clip
+takes no preset entrance or exit animation (`set_animation`; keyframes can fade, scale or move it), so a page is a
+picture or a colour card with a title; one page changes into the next with a VN transition (a dissolve, by default).
 
 ## The script
 

@@ -588,7 +588,10 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
       );
     }
     if (s.tool === "set_animation" && targetOrigin === "add_clips") {
-      v("seq.main_clip_animation", "main-track clips have no animations in VN");
+      v(
+        "seq.main_clip_animation",
+        "main-track clips take no preset animation (set_animation): use set_keyframes, or move the clip to an overlay",
+      );
     }
     if (s.tool === "generate_tts") {
       if (state.tts) v("seq.tts_twice", "a project keeps one narration: one generate_tts at most");

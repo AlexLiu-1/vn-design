@@ -28,9 +28,10 @@ title of the page above it and the narration's captions below. Nothing is burned
 - With your own recording nothing is uploaded and no credits are spent.
 - Without one, VN's voice reads the text: it sends the text to VN's server and spends credits. The agent quotes the
   price first, and the video can have only one such voice-over.
-- VN has no page tool and no charts or formulas, and a main-track clip has no entrance or exit animation: a page
-  changes into the next with a transition (a 0.6 s dissolve by default, `transition` and `transition_sec` in
-  `build.params`).
+- VN has no page tool and no charts or formulas, and `set_animation` refuses a main-track clip: a page changes into
+  the next with a transition (a 0.6 s dissolve by default, `transition` and `transition_sec` in `build.params`). A
+  page could also fade, scale or slide in with `set_keyframes` (not used by this pack yet, not tried on a real
+  machine).
 
 ## Try it
 

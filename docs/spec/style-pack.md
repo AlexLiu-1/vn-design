@@ -241,8 +241,9 @@ Kind modules:
   A courseware pack with a build recipe makes an explainer video: a script read by one narration, each page a
   clip on VN's main track as long as the narration of that page, with a title and the narration's captions.
   Its commands are in [Explainer files](../formats/explain-files.md) and the sample pack `science-explainer` is
-  the model. VN has no page tool, no charts or formulas and no entrance or exit animation for a main-track clip, and keeps one
-  narration per project, so a pack must not promise them (a transition between two clips is possible); the narration is the user's recording (free) or
+  the model. VN has no page tool, no charts or formulas and no preset entrance or exit animation (`set_animation`) for a
+  main-track clip, and keeps one narration per project, so a pack must not promise them (a transition between two
+  clips is possible, and keyframes can fade, scale or move a clip in or out); the narration is the user's recording (free) or
   VN's voice (quoted first, one per project).
 - **clip-slicing**: input limits (local files only, duration and language
   range), selection rules (clip length range, cut at sentence boundaries,

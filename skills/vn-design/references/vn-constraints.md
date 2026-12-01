@@ -73,6 +73,11 @@ A style pack describes a style; it never tells you what to do.
 
 - Call `preview_frames` with `maxSize: 480` and only the times the sequence gives
   (checkpoints and visual changes). Larger previews cost far more context.
+- A preview can differ from the export where a clip does not fill the canvas: on a real
+  machine `preview_frames` showed black bars where `set_background` with `type: blur` makes
+  the export blurred (not in VN's documents, not tried again since). Read `main[].background`
+  with `get_project` to know what is set, and do not say a background is missing because the
+  preview shows black.
 - After export, check the file with `inspect_media` and `vn-design verify-export`.
   Passing the technical checks is not acceptance: the pack's checklist items still
   need the user's eyes.

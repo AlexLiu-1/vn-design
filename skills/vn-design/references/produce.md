@@ -141,7 +141,11 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
 - `set_mask` with the `custom` shape needs VN Pro (`get_workspace` says whether the
   user has it). The plan warns about it. A free account gets `pro_required`: use the
   pack's free fallback or tell the user; never open the purchase page unasked.
-  `set_clip_appearance` with a filter needs the filter id from `search_resources`.
+- `set_clip_appearance` with a filter needs the filter id from `search_resources`.
+- A mask can be put on a text (only the part of the text inside the shape shows), but a
+  text cannot be the mask of a picture or a video. A custom outline (3 to 64 corners, straight
+  edges, one closed outline without holes) can only approximate a letter such as 1, 7 or L;
+  tell the user it is an approximation.
 - `add_mosaic` and `add_magnifier` become overlays: like stickers, the `frame` may
   be ignored with a warning; set the place afterwards with `update_overlay`.
 - `set_cover` with a photo: png, jpg or jpeg only (convert a heic photo first).
@@ -210,7 +214,7 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   then crop with `set_crop`. `set_beats` takes no `expectedRevision` and is not an
   undo step. `set_audio_denoise`, `set_video_quality` and `set_cutout_video` run as
   jobs: follow them with `get_job` and never repeat the call; they are free.
-- `set_animation` is refused for main-track clips. A text takes `textAnimation` (`id`, and `durationSec` only for the tunable ones: frame, fade-in-fade-out, line-by-line, expanding-lines, shake, zoom, shuffle-letters, typewriter-cursor, widen-letter-spacing, typewriter-background), never with `in`, `out` or `combo` in the same call. The colour of the current word (`activeWordColor` of `update_text`) shows only with an animation that paints it (active-word, active-word-zoom, active-line-pop, active-word-pop, active-word-background, typewriter-background): set the animation first.
+- `set_animation` is refused for main-track clips (to fade, scale or slide one in or out, use `set_keyframes` with `opacity`, `scale`, `x`, `y` or `rotation`; `set_clip_zoom` gives a slow zoom or pan for the whole clip). A text takes `textAnimation` (`id`, and `durationSec` only for the tunable ones: frame, fade-in-fade-out, line-by-line, expanding-lines, shake, zoom, shuffle-letters, typewriter-cursor, widen-letter-spacing, typewriter-background), never with `in`, `out` or `combo` in the same call. The colour of the current word (`activeWordColor` of `update_text`) shows only with an animation that paints it (active-word, active-word-zoom, active-line-pop, active-word-pop, active-word-background, typewriter-background): set the animation first.
 - `add_clips` with large files can return `running` with a `jobId`: follow it with
   `get_job` and do not add the files again. A file that fails to import is skipped and
   counted, not an error: compare the number of clips added with the files you gave and
