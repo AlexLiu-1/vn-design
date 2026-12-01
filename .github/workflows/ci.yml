@@ -1,8 +1,9 @@
 name: CI
 
+# Runs only when started by hand (Actions tab, Run workflow). Pushes and pull requests do not start it until
+# the organization lets GitHub-hosted runners reach the repository (its IP allow list blocks them now).
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
