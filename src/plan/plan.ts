@@ -65,7 +65,7 @@ export interface Plan {
   declared: { credits: string[]; uploads: string[] };
   /** Inputs the user does not use in this run (null in inputs.json), only for a script-driven pack. */
   unusedInputs: string[];
-  /** What this pack will make the agent do in VN; shown to the user before starting (design 5.6). */
+  /** What this pack will make the agent do in VN; shown to the user before starting. */
   permissions: { tools: string[]; uploads: boolean; credits: boolean; plugins: string[]; complete: boolean };
 }
 

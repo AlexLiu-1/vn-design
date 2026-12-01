@@ -50,7 +50,7 @@ export interface Comparison {
   interventionsDelta: number;
   minutesDelta: number;
   tokensDelta: number | null;
-  /** Fewer steps on average and a first-time-usable share at least as high (design 11.3). */
+  /** Fewer steps on average and a first-time-usable share at least as high. */
   better: boolean;
 }
 

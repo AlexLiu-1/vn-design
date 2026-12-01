@@ -5,7 +5,7 @@ VN video projects through the VN MCP server, while you
 watch and adjust every step in VN Desktop.
 
 > **Status: pre-alpha.** Interfaces and file formats will change. Not published to npm yet.
-> A trial build (0.1.3) is a `.tgz` you install with npm: see "Try it" below.
+> A trial build (0.1.4) is a `.tgz` you install with npm: see "Try it" below.
 
 ## What it is
 
@@ -40,7 +40,7 @@ A pack of your own comes from a reference video (see the last row of the table u
 **From a trial build** (a `vn-design-<version>.tgz` file, not published anywhere):
 
 ```sh
-npm install -g ./vn-design-0.1.3.tgz
+npm install -g ./vn-design-0.1.4.tgz
 vn-design --version
 ```
 
