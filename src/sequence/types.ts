@@ -76,6 +76,25 @@ export interface Facts {
   clip?: ClipFact;
   /** Every clip of the project (mode single-project), in the order they play. */
   clips?: ClipFact[];
+  /** The pages of an explainer video, from `explain pages`: they tile the narration. */
+  pages?: PageFact[];
+  /** The narration of an explainer video: the recording (when the user made one) and its length. */
+  narration?: NarrationFact;
+}
+
+/** One page of an explainer video: a title and the stretch of the narration it shows. */
+export interface PageFact {
+  id: string;
+  title: string;
+  text: string;
+  startSec: number;
+  endSec: number;
+  durationSec: number;
+}
+
+export interface NarrationFact {
+  path?: string;
+  durationSec: number;
 }
 
 export interface ClipFact {

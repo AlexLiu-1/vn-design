@@ -44,6 +44,13 @@ describe("transitions", () => {
     expect(() =>
       run([{ block: "transitions", ref: "shots", count: 1, type: "dissolve" }], { ...facts, items: { shots: ["a"] } }),
     ).toThrow("transitions.count: needs at least 2 clips");
+    // A pack whose clips may be one asks for allow_single: nothing is set, and the note says why.
+    const single = run([{ block: "transitions", ref: "shots", count: 1, type: "dissolve", allow_single: true }], {
+      ...facts,
+      items: { shots: ["a"] },
+    });
+    expect(single.steps).toEqual([]);
+    expect(single.notes.join(" ")).toContain("one clip");
     expect(() => one({ block: "transitions", type: "Dissolve!" })).toThrow(
       "transitions.type: must be a transition name like dissolve",
     );

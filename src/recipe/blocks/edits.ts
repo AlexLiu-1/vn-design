@@ -75,6 +75,8 @@ export const transitionsBlock: BlockSpec = {
     prompt: { type: "string" },
     end_image: { type: "string", enum: ["next", "none"] },
     end_picture: { type: "string", fromInput: true },
+    // One clip has nothing to change into: do nothing and say so, instead of refusing (for a pack whose clips may be one).
+    allow_single: { type: "boolean" },
   },
   run(a, ctx) {
     const at = `${ctx.where} transitions`;
@@ -89,6 +91,10 @@ export const transitionsBlock: BlockSpec = {
       }
     } else if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(type)) {
       throw new UsageError(`${at}.type: must be a transition name like dissolve`);
+    }
+    if (count < 2 && a.allow_single === true) {
+      ctx.notes.push("transitions: there is one clip, which has nothing to change into, so no transition is set.");
+      return;
     }
     if (count < 2) throw new UsageError(`${at}.count: needs at least 2 clips`);
     requireItems(ctx, a.ref as string, count);

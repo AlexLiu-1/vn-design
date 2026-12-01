@@ -3,9 +3,10 @@ import { splitSentences } from "../analyze/sentences.js";
 import { formatSrt, parseSrt } from "../analyze/srt.js";
 import { numberFlag, type ParsedArgs, parseCommandArgs } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
+import { readJsonInput, writeOut } from "../cli/files.js";
 import type { Io } from "../cli/io.js";
 import { registerCommand } from "../cli/main.js";
-import { readText, stripBom, writeFileEnsured } from "../pack/files.js";
+import { readText } from "../pack/files.js";
 import { isObject } from "../pack/types.js";
 import { round3 } from "../util/round.js";
 import { type Span, spanOf, startsOf } from "../util/spans.js";
@@ -27,16 +28,7 @@ async function readTranscript(io: Io, value: unknown) {
 
 /** A selection file: an object with a "clips" list of {id, startSec, endSec, title, reason?}. */
 async function loadSelection(io: Io, value: unknown): Promise<SelectedClip[]> {
-  if (typeof value !== "string") throw new UsageError("give --selection <file.json>");
-  const file = path.resolve(io.cwd, value);
-  const text = await readText(file);
-  if (text === undefined) throw new UsageError(`selection file not found: ${file}`);
-  let raw: unknown;
-  try {
-    raw = JSON.parse(stripBom(text));
-  } catch (e) {
-    throw new UsageError(`selection file is not valid JSON: ${file} (${e instanceof Error ? e.message : String(e)})`);
-  }
+  const { file, json: raw } = await readJsonInput(io, value, "give --selection <file.json>", "selection");
   if (!isObject(raw) || !Array.isArray(raw.clips)) {
     throw new UsageError(`selection file must be an object with a "clips" list: ${file}`);
   }
@@ -51,12 +43,6 @@ async function loadSelection(io: Io, value: unknown): Promise<SelectedClip[]> {
       ...(typeof c.reason === "string" ? { reason: c.reason } : {}),
     };
   });
-}
-
-async function writeOut(io: Io, target: string, text: string): Promise<string> {
-  const file = path.resolve(io.cwd, target);
-  await writeFileEnsured(file, text);
-  return file;
 }
 
 function range(values: ParsedArgs["values"]): { minSec: number; maxSec: number } {

@@ -16,6 +16,18 @@ export function checkTextLength(content: unknown, where: string): void {
   }
 }
 
+/** add_clips takes at most this many clips per call. */
+export const MAX_CLIPS_PER_CALL = 30;
+
+/** One path (a single file input) or a list of paths (a list input) as a list; a usage error otherwise. */
+export function pathList(value: unknown, at: string): string[] {
+  const list = typeof value === "string" ? [value] : value;
+  if (!Array.isArray(list) || !list.every((p) => typeof p === "string")) {
+    throw new UsageError(`${at}: must be a path or a list of paths`);
+  }
+  return list;
+}
+
 /** A reference to the index-th item saved under `ref` by an earlier step. */
 export const item = (ref: string, index: number) => ({ $ref: ref, index });
 

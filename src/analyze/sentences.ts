@@ -1,4 +1,4 @@
-import { charSet } from "../text/chars.js";
+import { CLOSERS, charSet } from "../text/chars.js";
 import { type Cue, SENTENCE_END } from "./srt.js";
 
 export interface Sentence {
@@ -12,8 +12,6 @@ export interface Sentence {
 
 /** Sentence end marks: those of `analyze transcript` and the ellipsis. */
 const END_MARKS = new Set([...SENTENCE_END, ...charSet(0x2026)]);
-/** Quotes and brackets that may follow an end mark: " ' ) ] and their curly, corner and full-width forms. */
-const CLOSERS = charSet('"', "'", ")", "]", 0x201d, 0x2019, 0x300d, 0x300f, 0xff09, 0x3011, 0xff3d);
 
 /** True when the text ends with an end mark, ignoring closing quotes and brackets after it (all the marks are in the basic plane). */
 function endsSentence(text: string): boolean {

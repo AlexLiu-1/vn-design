@@ -95,6 +95,20 @@ describe("sentence times from silences alone", () => {
     expect(none.unmatched).toContain("sentence boundary after #1 (estimated)");
     expect(none.sentences[0]?.endSec).toBeGreaterThan(0);
   });
+
+  it("estimated boundaries follow one another: no sentence ends before it starts, and the shares match the weights", () => {
+    // 10, 7 and 18 weighted characters: with no silence every boundary is estimated from the one before it.
+    const r = sentenceTimes({
+      sentences: ["Hello there.", "Welcome.", "More to say, then stop."],
+      silences: [],
+      voEnd: 9,
+    });
+    const times = r.sentences.map((s) => [s.startSec, s.endSec]);
+    for (const [start, end] of times) expect(end as number).toBeGreaterThan(start as number);
+    expect(times[1]?.[0]).toBe(times[0]?.[1]);
+    expect(times[2]?.[0]).toBe(times[1]?.[1]);
+    expect(times[1]?.[1]).toBeCloseTo(2.571 + ((9 - 2.571) * 7) / 25, 2);
+  });
 });
 
 describe("sentence times anchored to VN's voice chunks", () => {

@@ -3,6 +3,12 @@ export function charSet(...items: Array<string | number>): Set<string> {
   return new Set(items.map((m) => (typeof m === "number" ? String.fromCharCode(m) : m)));
 }
 
+/** Marks that close a quotation or a bracket after the end mark of a sentence. */
+export const CLOSERS = charSet('"', "'", ")", "]", 0x201d, 0x2019, 0x300d, 0x300f, 0xff09, 0x3011, 0xff3d);
+
+/** Marks inside a sentence where a speaker pauses: commas, semicolons, colons. */
+export const COMMA = charSet(",", ";", ":", 0x3001, 0xff0c, 0xff1b, 0xff1a);
+
 /** Code point ranges of Chinese, Japanese and Korean characters (not the marks and full-width forms around them). */
 const CJK_RANGES: [number, number][] = [
   [0x3040, 0x30ff],

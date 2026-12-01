@@ -1,6 +1,6 @@
 import { UsageError } from "../cli/errors.js";
 import { isObject } from "../pack/types.js";
-import { charSet } from "../text/chars.js";
+import { COMMA, charSet } from "../text/chars.js";
 import { round3 } from "../util/round.js";
 
 /** A stretch of silence in the voice (seconds), as analyze_audio reports it. */
@@ -44,8 +44,6 @@ export interface TimingInput {
   window?: number;
 }
 
-/** Comma marks: , ; : and the ideographic comma, enumeration comma, semicolon and colon. */
-const COMMA = charSet(0xff0c, 0x3001, 0xff1b, 0xff1a, ",", ";", ":");
 /** Sentence end marks: ? ! and the ideographic full stop, question mark and exclamation mark. */
 const END = charSet(0x3002, 0xff1f, 0xff01, "?", "!");
 /** A character that is spoken: a Chinese character, a letter or a digit. */
@@ -153,6 +151,8 @@ function assign(input: TimingInput, spans: Span[], sil: [number, number][]): Omi
       }
       if (best < 0) {
         bounds.push([e, e]);
+        // the next estimate counts from here, or it would start from the same place and land before this one
+        last = e;
       } else {
         used.add(best);
         bounds.push(sil[best] as [number, number]);

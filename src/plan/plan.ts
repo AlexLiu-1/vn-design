@@ -12,7 +12,13 @@ import {
 } from "../pack/load.js";
 import { isObject, type Json } from "../pack/types.js";
 import { placeholderCount, placeholderInputs } from "../recipe/check.js";
-import { isSlicingPack, placeholderFacts, simulateFacts } from "../recipe/engine.js";
+import {
+  isExplainerPack,
+  isSlicingPack,
+  PLACEHOLDER_PAGES,
+  placeholderFacts,
+  simulateFacts,
+} from "../recipe/engine.js";
 import type { Mode, Stage } from "../sequence/types.js";
 
 const MEDIA_CHECKS = ["aspect", "minPixels", "minSec", "maxSec"];
@@ -161,6 +167,7 @@ export async function planProduction(opts: {
   const mode = opts.mode ?? "per-clip";
   const scriptDriven = !pack.build && !pack.buildInvalid;
   const slicing = !scriptDriven && isSlicingPack(pack);
+  const explainer = !scriptDriven && isExplainerPack(pack);
   const declaredMax = pack.build?.params.max_clips;
   // The most clips a slicing pack makes, when its build params say so (a whole number of at least 1).
   const maxClips = Number.isInteger(declaredMax) && (declaredMax as number) >= 1 ? (declaredMax as number) : undefined;
@@ -184,6 +191,11 @@ export async function planProduction(opts: {
 
   // A list input without files makes the dry run use placeholders, so the step counts are only an estimate.
   const warnings = [CAPABILITY_WARNING];
+  if (explainer) {
+    warnings.push(
+      `pages: the number of pages is not known yet (it comes from explain pages); the step counts assume ${PLACEHOLDER_PAGES} pages and one picture or card for each`,
+    );
+  }
   for (const id of opts.unused ?? []) {
     if (!pack.inputs.some((i) => i.id === id)) warnings.push(`${id}: not an input of this pack`);
     else if (!scriptDriven) {
@@ -207,7 +219,7 @@ export async function planProduction(opts: {
   const vn = isObject(pack.vn) ? pack.vn : {};
   const declared = { credits: declaredSteps(vn.credit_steps), uploads: declaredSteps(vn.uploads_user_media) };
   if (!scriptDriven) {
-    let facts = placeholderFacts({ slicing, mode, clips: clipCount });
+    let facts = placeholderFacts({ slicing, mode, clips: clipCount, explainer });
     for (const stage of PRODUCTION_STAGES) {
       try {
         const seq = buildSequence({

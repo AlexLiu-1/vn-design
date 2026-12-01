@@ -109,14 +109,29 @@ describe("checkSkill", () => {
     const dir = path.join(root, "skills", "vn-design");
     const text = await readFile(path.join(dir, "SKILL.md"), "utf8");
     const names = (await readdir(path.join(dir, "references"))).filter((n) => n.endsWith(".md")).sort();
-    expect(names).toEqual(["craft.md", "make-pack.md", "produce.md", "refine.md", "slice.md", "vn-constraints.md"]);
+    expect(names).toEqual([
+      "craft.md",
+      "explain.md",
+      "make-pack.md",
+      "produce.md",
+      "refine.md",
+      "slice.md",
+      "vn-constraints.md",
+    ]);
     const refs = await Promise.all(
       names.map(async (name) => ({ name, text: await readFile(path.join(dir, "references", name), "utf8") })),
     );
     expect(checkSkill("vn-design", text, refs)).toEqual([]);
     // One description covers the three things a user asks for.
     const description = String(parseFrontmatter(text)?.description);
-    for (const phrase of ["style pack", "existing project", "reference video", "like this video", "long video"]) {
+    for (const phrase of [
+      "style pack",
+      "existing project",
+      "reference video",
+      "like this video",
+      "long video",
+      "explainer video",
+    ]) {
       expect(description).toContain(phrase);
     }
     // The repository's own frontmatter reader gives the description back as written, with no escapes in it.
@@ -156,6 +171,46 @@ describe("the slicing reference", () => {
     const slice = await read("references/slice.md");
     expect(slice).toMatch(/never (delete|trash)/i);
     expect(slice).not.toContain("trash_project");
+  });
+});
+
+describe("the explainer reference", () => {
+  const read = (rel: string) => readFile(path.join(root, "skills", "vn-design", rel), "utf8");
+
+  it("is routed from SKILL.md and names the commands and the quote", async () => {
+    expect(await read("SKILL.md")).toContain("references/explain.md");
+    const explain = await read("references/explain.md");
+    for (const word of [
+      "explain sentences",
+      "explain pages",
+      "explain captions",
+      "analyze timing",
+      "generate_tts",
+      "quote",
+      "seq.tts_twice",
+      "transition",
+    ]) {
+      expect(explain).toContain(word);
+    }
+  });
+
+  it("calls the product an explainer video in the description, never courseware", async () => {
+    const description = String(parseFrontmatter(await read("SKILL.md"))?.description);
+    expect(description).toContain("explainer video");
+    expect(description.toLowerCase()).not.toContain("courseware");
+  });
+
+  it("the commands it names exist", async () => {
+    for (const c of ["sentences", "pages", "captions"]) {
+      const io = memoryIo();
+      expect(await main(["explain", c], io)).toBe(2);
+      expect(io.err.join("")).not.toContain("unknown command");
+    }
+  });
+
+  it("does not promise what VN cannot do", async () => {
+    const explain = (await read("references/explain.md")).toLowerCase();
+    for (const limit of ["no chart", "one narration", "pdf"]) expect(explain).toContain(limit);
   });
 });
 

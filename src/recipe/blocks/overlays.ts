@@ -16,6 +16,7 @@ import {
   MIN_DURATION,
   needAtLeastOne,
   oneItem,
+  pathList,
   round3,
 } from "./shared.js";
 
@@ -59,11 +60,7 @@ export const overlaysBlock: BlockSpec = {
     let sources: Record<string, unknown>[];
     let svg = false;
     if (a.paths !== undefined) {
-      const raw = a.paths;
-      const paths = typeof raw === "string" ? [raw] : raw;
-      if (!Array.isArray(paths) || !paths.every((p) => typeof p === "string")) {
-        throw new UsageError(`${at}.paths: must be a path or a list of paths`);
-      }
+      const paths = pathList(a.paths, `${at}.paths`);
       if (paths.length === 0) throw new UsageError(`${at}.paths: needs at least one file`);
       if (a.count !== undefined) throw new UsageError(`${at}.count: only with color`);
       if (paths.some((p) => p.toLowerCase().endsWith(".svgz"))) {

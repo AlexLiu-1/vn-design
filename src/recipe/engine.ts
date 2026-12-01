@@ -7,6 +7,7 @@ import {
   type ClipFact,
   type Facts,
   type Mode,
+  type PageFact,
   SEQUENCE_FORMAT,
   type Sequence,
   type Stage,
@@ -36,6 +37,9 @@ const RESERVED = new Set(["block", "as", "when_mode"]);
 
 /** Whether the pack is a clip-slicing pack: its recipe works on one long video and its clips. */
 export const isSlicingPack = (pack: LoadedPack) => Array.isArray(pack.kinds) && pack.kinds.includes("clip-slicing");
+
+/** Whether the pack is an explainer video (kind courseware): its recipe works on the pages of a script and a narration. */
+export const isExplainerPack = (pack: LoadedPack) => Array.isArray(pack.kinds) && pack.kinds.includes("courseware");
 
 /** The fact paths of a requires or record list that count in this mode. */
 export function pathsForMode(entries: FactPath[], mode: Mode): string[] {
@@ -142,7 +146,12 @@ export function evaluateStage(env: RecipeEnv, stage: Stage): StageOutput {
     });
     if (spec.kind === "compute" && call.as) vars.set(call.as, result);
   });
-  return { steps: steps.steps, notes, needsFacts: [...pathsForMode(stageRecipe.record, mode), "revision"] };
+  // A block that runs once for each item (a title for each page) says the same thing each time: once is enough.
+  return {
+    steps: steps.steps,
+    notes: [...new Set(notes)],
+    needsFacts: [...pathsForMode(stageRecipe.record, mode), "revision"],
+  };
 }
 
 /** Clips of 30 s, a minute apart, for a dry run. */
@@ -154,17 +163,37 @@ const placeholderClips = (count: number) =>
     title: "planned",
   }));
 
+/** How many pages a dry run assumes. */
+export const PLACEHOLDER_PAGES = 3;
+
+/** Pages of 5 s one after another, for a dry run: the real number comes from `explain pages`. */
+const placeholderPages = (): PageFact[] =>
+  Array.from({ length: PLACEHOLDER_PAGES }, (_, i) => ({
+    id: `p${i + 1}`,
+    title: "planned",
+    text: "planned",
+    startSec: i * 5,
+    endSec: i * 5 + 5,
+    durationSec: 5,
+  }));
+
 /**
  * Facts that let a recipe be dry-run before anything exists in VN. A slicing pack also gets the long video and what its
  * mode needs: one clip (per-clip) or `clips` clips (single-project).
  */
-export function placeholderFacts(opts: { slicing?: boolean; mode?: Mode; clips?: number } = {}): Facts {
+export function placeholderFacts(
+  opts: { slicing?: boolean; mode?: Mode; clips?: number; explainer?: boolean } = {},
+): Facts {
   const facts: Facts = {
     projectId: "planned",
     image: { path: "planned.png", width: 1080, height: 1920 },
     music: { beatSource: "interval" },
     items: {},
   };
+  if (opts.explainer) {
+    facts.pages = placeholderPages();
+    facts.narration = { durationSec: PLACEHOLDER_PAGES * 5 };
+  }
   if (!opts.slicing) return facts;
   const list = placeholderClips(opts.mode === "single-project" ? Math.max(1, opts.clips ?? 2) : 1);
   facts.source = { path: "planned.mp4", width: 1920, height: 1080, durationSec: 60 * list.length + 600 };

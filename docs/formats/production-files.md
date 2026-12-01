@@ -99,6 +99,19 @@ A pack that cuts clips out of one long video also uses these (see "Modes" in
 }
 ```
 
+An explainer video (kind `courseware`) uses these instead:
+
+```json
+{
+  "pages": [{ "id": "p1", "title": "Why the sky is blue", "text": "Sunlight looks white.", "startSec": 0, "endSec": 6.5, "durationSec": 6.5 }],
+  "narration": { "path": "C:/.../narration.m4a", "durationSec": 20 }
+}
+```
+
+`pages` come from `explain pages` (see [Explainer files](explain-files.md)); their ids are unique and
+`startSec` is before `endSec`. `narration.path` is the user's recording and is left out when VN's voice reads the
+text; `durationSec` is its length.
+
 `clip` is used in mode `per-clip`, `clips` (in playing order) in mode `single-project`;
 `startSec` is at least 0 and before `endSec`. `export.outputPath` is the file the export step wrote,
 used by `split_exported`.

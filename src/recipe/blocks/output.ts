@@ -13,16 +13,16 @@ import {
   cropOf,
   given,
   item,
+  MAX_CLIPS_PER_CALL,
   MIN_CROP,
   MIN_DURATION,
+  pathList,
   requireItems,
   round3,
   TEXT_LOOK_ARGS,
   textLook,
 } from "./shared.js";
 
-/** add_clips takes at most this many files per call. */
-const MAX_CLIPS_PER_CALL = 30;
 /** The longest project title VN takes. */
 const MAX_TITLE = 200;
 
@@ -111,12 +111,7 @@ export const mediaClipsBlock: BlockSpec = {
     segments: { type: "array" },
   },
   run(a, ctx) {
-    // One path (a single file input) or a list of paths (a list input).
-    const raw = a.paths;
-    const paths = typeof raw === "string" ? [raw] : raw;
-    if (!Array.isArray(paths) || !paths.every((p) => typeof p === "string")) {
-      throw new UsageError(`${ctx.where} media_clips.paths: must be a path or a list of paths`);
-    }
+    const paths = pathList(a.paths, `${ctx.where} media_clips.paths`);
     if (paths.length === 0) throw new UsageError(`${ctx.where} media_clips.paths: needs at least one file`);
     checkTrim(ctx, "media_clips", a);
     if (paths.length > 1) {
@@ -381,7 +376,9 @@ export const captionsSrtBlock: BlockSpec = {
   needsAs: true,
   args: {
     // One file (a single file input) or a list of files (a list input).
-    srt_paths: { type: "any", required: true, fromInput: true },
+    srt_paths: { type: "any", fromInput: true },
+    // Do nothing when there is no file (the project already has voiced captions from text to speech).
+    optional: { type: "boolean" },
     at: { type: "number", min: 0 },
     caption_style: { type: "string", enum: VN_CAPTION_STYLES },
     replace_existing: { type: "boolean" },
@@ -389,10 +386,14 @@ export const captionsSrtBlock: BlockSpec = {
   },
   run(a, ctx) {
     const raw = a.srt_paths;
-    const paths = typeof raw === "string" ? [raw] : raw;
-    if (!Array.isArray(paths) || !paths.every((p) => typeof p === "string")) {
-      throw new UsageError(`${ctx.where} captions_srt.srt_paths: must be a path or a list of paths`);
+    if (raw === undefined) {
+      if (a.optional !== true) throw new UsageError(`${ctx.where} captions_srt.srt_paths: needs at least one file`);
+      ctx.notes.push(
+        "captions_srt: no subtitle file given, so no captions are imported (the voiced captions of text to speech stay).",
+      );
+      return;
     }
+    const paths = pathList(raw, `${ctx.where} captions_srt.srt_paths`);
     if (paths.length === 0) throw new UsageError(`${ctx.where} captions_srt.srt_paths: needs at least one file`);
     ctx.steps.add(
       "import_srt",

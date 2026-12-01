@@ -1,0 +1,32 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-01",
+      "platform": "windows",
+      "vn_version": "0.7.0.287",
+      "inputs": "the example files of the pack: the five-page script, its timing, pages and captions, and the placeholder narration (tones, not a voice)",
+      "checked": [
+        "plan with the narration: no credit step and no upload; the stages setup, rough, style and export planned with the three stops",
+        "setup, rough and style ran through the VN MCP tools and VN refused no call: create_project (16:9), add_audio for the narration (VN accepted it in a new project before any page clip existed), add_clips with five colour cards as long as the pages (54.29 s with the narration), import_srt with 12 captions, five add_text titles",
+        "preview frames at the pages: each title appears with its page and the captions follow the sentences; the last page keeps its tail",
+        "no tool that spends credits was called and nothing was uploaded",
+        "plan without a recording: the quote and the upload of generate_tts appear, once a voice is chosen in a copy of the pack; without a chosen voice the plan says no voice is chosen",
+        "timing: VN's analyze_audio found the silences of the placeholder narration (threshold -38 dB, 0.2 s) and analyze timing gave every sentence a start and an end within 0.02 s of the lengths the placeholder was made with; explain pages and explain captions turned them into five pages and twelve captions",
+        "a second project built from those files with three pictures on the first three pages and colour cards on the other two (page_media): add_clips took the pictures and the cards in one call, the project is 54.29 s, and the titles and captions sit on the pages",
+        "export_project at 1080: 1920x1080, 30 fps, h264 with AAC sound, 54.3 s; inspect_media and verify-export passed (aspect, resolution, audio); analyze_audio on the exported file finds the silences of the narration at the same times as before (within 0.02 s), so the narration starts at 0 and the pages follow it",
+        "text to speech with the user's agreement: generate_tts without maxCredits quoted 6.05 credits for the 756 characters of the example narration and generated nothing; then, with maxCredits 6.05, one call made the voice-over of a new empty project (13 captions, 47.1 s, 6.05 credits spent, the same as the quote); VN split the ten sentences into 13 voiced captions, some of them in the middle of a sentence",
+        "timing of VN's voice: get_project view captions gave the voiced captions as chunks, and analyze timing with an empty silence list found all ten sentences (chunks that end mid-sentence were joined); the silences of the exported video fall at the ends of the sentences (within 0.05 s), so the pages change where the voice pauses",
+        "a third project built from those pages: five main-track clips (three pictures, two cards), the voiced captions as the captions (no captions file, captions_srt optional), five titles; export at 1080: 1920x1080, 30 fps, h264 and AAC, 47.57 s, 'verify-export' passed, loudness -20.3 LUFS (a voice, against -31.4 for the placeholder tones)",
+        "transitions between pages: set_transition (dissolve, 0.6 s) on the first four clips of the VN-voice project; VN centres the transition on the cut and the project stays 47.572 s; the second export (47.6 s, 1920x1080, verify-export passed) shows the blended frames at the cuts, with the titles and captions changing at the cut"
+      ],
+      "not_checked": [
+        "a real recording of a person (the narration is a placeholder of tones)",
+        "acceptance checklist C1 to C10 looked at by the user",
+        "macOS",
+        "a title font preset (VN's default font was used)"
+      ],
+      "result": "partial",
+      "notes": "The first frames showed that VN font sizes in a 16:9 project are about half of those in a 9:16 one: captions of size 28 and titles of size 40 filled the picture, so the pack now uses 14 and 22 (and the title at 14% from the top). With pictures on the pages the yellow title was hard to read on a yellow picture, so the titles got a thin black outline (the pack now sets it); the titles of the first project were changed by hand to the new values and those of the second project were given the outline by update_text after they were added. The pictures are plain gradients made with ffmpeg and the narration is a placeholder made of tones. The exported file is in the VN outbox as How a rainbow forms.mp4. With VN's voice the captions have VN's own look (large, up to three lines near the bottom), so one caption was changed by update_text to size 14, white with a black outline at 84% (VN gives the same look to all of them); the recipe has no step for it. The audio-only export for the silences was not needed: the chunks are enough, because a chunk ends where a sentence (or a part of one) ends. The transitions were added by hand to that project after the first export, following the new style stage of the recipe; the other two projects have cuts. The first version of this pack said VN has no animation between pages: it has transitions between main-track clips (only an entrance or exit animation of a clip is refused), and the pack now sets a dissolve."
+    }
+  ]
+}

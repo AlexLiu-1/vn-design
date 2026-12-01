@@ -168,6 +168,15 @@ export const offsetsBlock: BlockSpec = {
   },
 };
 
+/** How many items a list has: for a block that works on every item of a list the facts hold (every page, every clip). */
+export const lengthOfBlock: BlockSpec = {
+  name: "length_of",
+  kind: "compute",
+  needsAs: true,
+  args: { list: { type: "array", required: true, ownLimit: true } },
+  run: (a) => (a.list as unknown[]).length,
+};
+
 export const COMPUTE_BLOCKS: BlockSpec[] = [
   gridCellsBlock,
   revealOrderBlock,
@@ -175,4 +184,5 @@ export const COMPUTE_BLOCKS: BlockSpec[] = [
   pickTimesBlock,
   cropWindowBlock,
   offsetsBlock,
+  lengthOfBlock,
 ];

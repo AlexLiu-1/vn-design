@@ -50,6 +50,11 @@ const inputs = {
 };
 const facts = {
   projectId: "p",
+  pages: [
+    { id: "p1", title: "One", text: "One.", startSec: 0, endSec: 4, durationSec: 4 },
+    { id: "p2", title: "Two", text: "Two.", startSec: 4, endSec: 9, durationSec: 5 },
+    { id: "p3", title: "Three", text: "Three.", startSec: 9, endSec: 12, durationSec: 3 },
+  ],
   image: { path: "/work/p.png", width: 1000, height: 1000 },
   items: {
     shots: ["a", "b", "c"],
@@ -122,6 +127,9 @@ const SAMPLES: Record<string, Json> = {
   caption_style: { style: "default" },
   preview: { times: [1, 2], checkpoint: "rough_cut" },
   export_video: { resolution: 1080, fps: 30, bitrate_kbps: 8000 },
+  page_clips: { as: "pg", pages: { $fact: "pages" }, media: { $input: "photos" }, color: "navy", scale: "fit" },
+  page_titles: { as: "pt", pages: { $fact: "pages" }, y: 0.1, font_size: 40, color: "#FFD400", wrap: 9 },
+  narration_audio: { as: "nar", own_path: { $input: "sfx" }, duration: 12, volume: 0.9 },
   split_exported: {
     clips: [
       { id: "a", startSec: 5, endSec: 15 },
@@ -270,6 +278,7 @@ describe("every block sends VN only what its tool takes", () => {
         scale: "fit",
       },
     ],
+    ["narration_audio", { as: "nar", tts_text: "Hello there. Welcome.", voice_id: "voice-1", speed: 1.1 }],
     ["split_exported", { clips: [{ id: "a", startSec: 5, endSec: 15 }], output_dir: "/w/out" }],
     ["stickers", { as: "st", stickers: [{ id: "device-1", at: 0, media_path: "/w/a.mp4" }] }],
   ];

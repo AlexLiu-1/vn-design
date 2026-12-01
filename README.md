@@ -50,13 +50,14 @@ Code: `~/.claude/skills/`), copy `packs/city-grid-beat` into your style packs fo
 (`vn-design doctor` shows where it is), turn on the MCP server in VN Desktop, and ask the
 agent for a video in the style of `city-grid-beat`.
 
-The one skill covers four things; its `SKILL.md` sends the agent to the file for
+The one skill covers five things; its `SKILL.md` sends the agent to the file for
 what you asked:
 
 | You ask for | The agent reads |
 |---|---|
 | a new video from a style pack and your media | `references/produce.md` |
 | short clips cut from a long video | `references/slice.md` |
+| an explainer video from a script and a narration | `references/explain.md` |
 | a change to a project that exists | `references/refine.md` |
 | a new style pack from a reference video | `references/make-pack.md` |
 
@@ -77,6 +78,7 @@ what you asked:
 | `analyze transcript <srt>` / `analyze cuts <cuts.json>` | word rate and sentences of a transcript; shot lengths from cut times |
 | `analyze colors <image>` / `analyze motion <video>` | colors at points and regions; whether a video ever changes (needs ffmpeg) |
 | `analyze timing --narration <file> --silences <file> [--chunks <file>] [--out <file>]` | when each sentence of a voice-over starts and ends, from its silences and VN's voice chunks |
+| `explain sentences` / `explain pages` / `explain captions` | for an explainer video: the sentences of a script, the time of each page from the timing of the narration, the captions |
 | `slice candidates` / `slice check` / `slice captions` | for a long video and its transcript: whole-sentence clip candidates, a check of the chosen clips, the captions of a clip |
 | `analyze draft <pack> --measurements <file>` | writes token, open-question and source drafts from measurements |
 | `analyze sheet <frames>` / `analyze board <pack>` | contact sheet of frames; the style board of a pack (needs ffmpeg) |
@@ -100,6 +102,7 @@ anything inside a style pack's folder.
 - [Production files](docs/formats/production-files.md): sequences, facts, metrics
 - [Analysis files](docs/formats/analysis-files.md): cuts, measurements, compare results
 - [Slice files](docs/formats/slice-files.md): candidates, selections
+- [Explainer files](docs/formats/explain-files.md): scripts, pages, captions
 - [Evals files](docs/formats/evals-files.md): the A/B evaluation format
 
 ## License

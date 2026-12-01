@@ -1,0 +1,100 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "a page",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips",
+        "args": "one clip for each page on the main track: a picture, or a colour card, as long as the page"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "VN has no page (sub-project) tool: a page is a clip with a title, not a slide with its own layers"
+    },
+    {
+      "id": "E2",
+      "name": "a page title",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "content, atSec, durationSec, colour, y"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "VN does not wrap a title: the recipe breaks it into lines"
+    },
+    {
+      "id": "E3",
+      "name": "the narration, recorded by the user",
+      "status": "supported",
+      "vn": {
+        "tool": "add_audio",
+        "args": "the file, kind music (VN has no narration kind)"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": ""
+    },
+    {
+      "id": "E4",
+      "name": "the narration read by VN's voice",
+      "status": "supported",
+      "vn": {
+        "tool": "generate_tts",
+        "args": "the whole text on one line; VN splits it into sentences and makes a caption of each"
+      },
+      "alternative": "the user's own recording",
+      "ref": "",
+      "deviation": "spends credits, sends the text to VN's server, and one voice-over per project"
+    },
+    {
+      "id": "E5",
+      "name": "captions",
+      "status": "supported",
+      "vn": {
+        "tool": "import_srt",
+        "args": "the SRT of explain captions"
+      },
+      "alternative": "the voiced captions of generate_tts",
+      "ref": "",
+      "deviation": ""
+    },
+    {
+      "id": "E6",
+      "name": "a transition between pages",
+      "status": "supported",
+      "vn": {
+        "tool": "set_transition",
+        "args": "type dissolve, durationSec 0.6, on every page but the last"
+      },
+      "alternative": "a cut between pages",
+      "ref": "",
+      "deviation": "VN centres the transition on the cut and it does not change the length of the project"
+    },
+    {
+      "id": "E7",
+      "name": "charts and formulas",
+      "status": "impossible",
+      "vn": {
+        "tool": "none",
+        "args": "VN has no chart or formula tool"
+      },
+      "alternative": "a picture of the chart, made elsewhere, one for a page",
+      "ref": "",
+      "deviation": "the chart is the user's own picture"
+    },
+    {
+      "id": "E8",
+      "name": "an entrance or exit animation of a page",
+      "status": "impossible",
+      "vn": {
+        "tool": "none",
+        "args": "main-track clips take no animation (set_animation is refused)"
+      },
+      "alternative": "a transition between pages",
+      "ref": "",
+      "deviation": "none"
+    }
+  ]
+}

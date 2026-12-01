@@ -3,6 +3,7 @@ import "./flows/commands.js";
 import "./analyze/commands.js";
 import "./compare/commands.js";
 import "./evals/commands.js";
+import "./explain/commands.js";
 import "./guard/index.js";
 import "./metrics/commands.js";
 import "./pack/commands.js";

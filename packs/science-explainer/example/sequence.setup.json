@@ -1,0 +1,52 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "science-explainer",
+  "packVersion": "0.2",
+  "flow": "explainer",
+  "stage": "setup",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "create_project",
+      "args": {
+        "title": "How a rainbow forms",
+        "aspectRatio": "16:9"
+      },
+      "saveAs": "project",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": false
+    },
+    {
+      "id": "s02",
+      "tool": "add_audio",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "atSec": 0,
+        "durationSec": 53.79,
+        "kind": "music",
+        "path": "<pack>/example/narration.m4a"
+      },
+      "saveAs": "narration",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    }
+  ],
+  "needsFacts": [
+    "projectId",
+    "items.narration",
+    "revision"
+  ],
+  "notes": [
+    "narration_audio: VN has no narration kind for an audio file, so the recording goes in as a music item (kind music, no beat analysis); it is the user's own file: nothing is uploaded and no credits are spent."
+  ]
+}

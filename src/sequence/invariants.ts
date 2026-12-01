@@ -202,6 +202,8 @@ export interface SequenceState {
   aiTransition: boolean;
   /** Whether a step has placed something at a time of the timeline: a later insert on the main track moves the clips under it. */
   timedPlaced: boolean;
+  /** Whether the project has a voice-over made by generate_tts (one per project, in whatever stage it was made). */
+  tts: boolean;
 }
 
 /** A copy of the state, to try steps without remembering them. */
@@ -227,6 +229,7 @@ export function newSequenceState(): SequenceState {
     voiced: false,
     aiTransition: false,
     timedPlaced: false,
+    tts: false,
   };
 }
 
@@ -466,7 +469,6 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
   const state = opts.state ?? newSequenceState();
   const { origin, consumed, locked, keyframed, reversed } = state;
   for (const k of opts.knownItems) if (!origin.has(k)) origin.set(k, "known");
-  let tts = 0;
 
   seq.steps.forEach((s, i) => {
     const v = (rule: string, message: string) => out.push({ rule, stepId: s.id, message });
@@ -588,8 +590,10 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
     if (s.tool === "set_animation" && targetOrigin === "add_clips") {
       v("seq.main_clip_animation", "main-track clips have no animations in VN");
     }
-    if (s.tool === "generate_tts" && ++tts > 1)
-      v("seq.tts_twice", "a project keeps one narration: one generate_tts at most");
+    if (s.tool === "generate_tts") {
+      if (state.tts) v("seq.tts_twice", "a project keeps one narration: one generate_tts at most");
+      state.tts = true;
+    }
     for (const k of AGENT_ARGUMENTS) {
       if (k in s.args)
         v("seq.agent_argument", `${k} is added by the agent while it runs the step, not written in the sequence`);

@@ -1,0 +1,101 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "science-explainer",
+  "packVersion": "0.2",
+  "flow": "explainer",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "navy",
+            "durationSec": 11.33
+          },
+          {
+            "color": "navy",
+            "durationSec": 10.01
+          },
+          {
+            "color": "navy",
+            "durationSec": 9.02
+          },
+          {
+            "color": "navy",
+            "durationSec": 10.34
+          },
+          {
+            "color": "navy",
+            "durationSec": 13.59
+          }
+        ],
+        "scaleMode": "fit"
+      },
+      "saveAs": "pages",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "import_srt",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "srtPaths": [
+          "<pack>/example/captions.srt"
+        ],
+        "color": "#FFFFFF",
+        "y": 0.84,
+        "fontSize": 14,
+        "alignment": "center",
+        "strokeColor": "#000000",
+        "strokeWidth": 2
+      },
+      "saveAs": "captions",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1,
+          26.895
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.pages",
+    "revision"
+  ],
+  "notes": [
+    "page_clips: each page is a clip on the main track as long as the page; VN has no page tool; set the transitions between the pages in the style stage with transitions, when the ids of the clips are known."
+  ]
+}
