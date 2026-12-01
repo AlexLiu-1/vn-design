@@ -87,7 +87,7 @@ describe("readTranscript", () => {
 
   it("skips damaged lines and counts them", () => {
     const good = JSON.stringify(assistant("m1", [tool("t1", "mcp__VN__add_text")]));
-    const raw = `﻿${good}\r\n\r\n{"type": "assis\r\nnot json\r\n${good.replace('"m1"', '"m2"')}\r\n`;
+    const raw = `${String.fromCharCode(0xfeff)}${good}\r\n\r\n{"type": "assis\r\nnot json\r\n${good.replace('"m1"', '"m2"')}\r\n`;
     const s = readTranscript(raw);
     expect(s.skippedLines).toBe(2);
     expect(s.assistantMessages).toBe(2);

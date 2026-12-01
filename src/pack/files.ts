@@ -12,7 +12,7 @@ export interface PackFile {
 
 /** Remove a leading UTF-8 byte order mark, which Windows editors often write. */
 export function stripBom(text: string): string {
-  return text.replace(/^﻿/, "");
+  return text.replace(/^\uFEFF/, "");
 }
 
 /** Every regular file under dir, without following symbolic links. */

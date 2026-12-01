@@ -51,7 +51,14 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const EMAIL_ALWAYS_OK = /@example\.(com|org|net)$/i;
 /** "logo@2x.png" is an asset name and "git@github.com" a git remote, not addresses. */
 const NOT_AN_EMAIL = /^git@|\.(png|jpe?g|gif|webp|avif|svg|heic|mp4|mov|m4a|mp3|wav|json|md|txt|ttf|otf|woff2?)$/i;
-const CJK = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uff00-\uffef]/;
+/** Chinese, Japanese and Korean text, radicals, compatibility forms, enclosed letters, the marks around it (U+3000 to U+303F) and the full-width forms. */
+const CJK =
+  /[\u2e80-\u2fdf\u3000-\u30ff\u3200-\u33ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef\u{20000}-\u{2fa1f}]/u;
+/** Text in a script other than Latin: Greek, Cyrillic, Armenian, Hebrew, Arabic, Indic, Thai, Georgian, Hangul jamo and the like. */
+const OTHER_SCRIPT =
+  /[\u0370-\u03ff\u0400-\u052f\u0530-\u058f\u0590-\u05ff\u0600-\u077f\u0780-\u07bf\u0900-\u0dff\u0e00-\u109f\u10a0-\u10ff\u1100-\u11ff\u1200-\u139f\u1780-\u18af\u3100-\u312f\ua000-\ua4cf]/;
+/** Characters that cannot be seen: a byte order mark, zero-width and direction marks, a soft hyphen. */
+const INVISIBLE = /[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/;
 
 /** Turn a config glob (`**` any depth, `*` within a folder, `?` one character) into an anchored RegExp. */
 export function globToRegExp(glob: string): RegExp {
@@ -86,6 +93,10 @@ export function scanContent(file: string, text: string, cfg: GuardConfig): Findi
       if (name && lineText.includes(name)) at("content.internal_name", `mentions internal repository ${name}`);
     }
     if (!cjkAllowed && CJK.test(lineText)) at("content.cjk", "non-English text; public files are English only");
+    if (OTHER_SCRIPT.test(lineText))
+      at("content.script", "text in a script other than Latin; public files are English only");
+    if (INVISIBLE.test(lineText))
+      at("content.invisible", "hidden character (zero-width, direction mark or BOM): write it as an escape");
   });
   return findings;
 }

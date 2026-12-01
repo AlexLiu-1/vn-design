@@ -97,6 +97,58 @@ describe("scanContent", () => {
     expect(rules(scanContent("test/fixtures/i18n/captions.srt", "\u4e2d\u6587", cfg))).toEqual([]);
   });
 
+  it("flags the less common CJK blocks: radicals, enclosed, compatibility ideographs, extension B, ideographic punctuation", () => {
+    for (const code of [0x2e80, 0x2f00, 0x3002, 0x3220, 0x3300, 0xf900, 0xfe30, 0x20bb7]) {
+      expect(scan(`a ${String.fromCodePoint(code)} b`), code.toString(16)).toEqual(["content.cjk"]);
+    }
+  });
+
+  it("flags text in other scripts: Cyrillic, Greek, Arabic, Hebrew, Thai, Devanagari", () => {
+    // Code points, so this file holds no text in those scripts itself.
+    const words = [
+      [0x41f, 0x440, 0x438, 0x432, 0x435, 0x442],
+      [0x3b1, 0x3b2, 0x3b3],
+      [0x645, 0x631, 0x62d, 0x628, 0x627],
+      [0x5e9, 0x5dc, 0x5d5, 0x5dd],
+      [0xe2a, 0xe27, 0xe31, 0xe2a, 0xe14, 0xe35],
+      [0x928, 0x92e, 0x938, 0x94d, 0x924, 0x947],
+    ].map((codes) => String.fromCodePoint(...codes));
+    for (const word of words) {
+      expect(scan(`a ${word} b`), word).toEqual(["content.script"]);
+      expect(rules(scanContent("test/fixtures/i18n/x.txt", word, cfg)), word).toEqual(["content.script"]);
+    }
+  });
+
+  it("lets through accented Latin letters, symbols, emoji and drawing characters", () => {
+    const text = String.fromCodePoint(
+      0x63,
+      0x61,
+      0x66,
+      0xe9,
+      0x20,
+      0x2192,
+      0x20,
+      0x2026,
+      0x20,
+      0xd7,
+      0x20,
+      0x2500,
+      0x251c,
+      0x20,
+      0x1f600,
+      0x20,
+      0x2014,
+    );
+    expect(scan(text)).toEqual([]);
+  });
+
+  it("flags hidden characters: a byte order mark, zero-width and direction marks", () => {
+    for (const code of [0xfeff, 0x200b, 0x200d, 0x202e, 0x2066, 0x2060, 0xad]) {
+      const hidden = String.fromCodePoint(code);
+      expect(scan(`text${hidden}more`), code.toString(16)).toEqual(["content.invisible"]);
+    }
+  });
+
   it("reports the line number", () => {
     const [f] = scanContent("docs/a.md", "ok\nmail alice" + "@corp.io\n", cfg);
     expect(f).toMatchObject({ rule: "content.email", file: "docs/a.md", line: 2 });
