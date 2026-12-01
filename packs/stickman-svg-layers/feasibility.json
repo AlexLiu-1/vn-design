@@ -1,0 +1,172 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "主轨放 SVG 底图",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "每镜头一个 _base.svg，scaleMode fit"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": ""
+    },
+    {
+      "id": "E2",
+      "name": "元素图层",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "frame {0,0,1,1} 或紧凑 frame，fit: fit"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": ""
+    },
+    {
+      "id": "E3",
+      "name": "元素动效（位移、淡入、缩放）",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "opacity、x、y、scale，easing 如 back-out"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": "只看过抽帧，没有连续播放确认手感"
+    },
+    {
+      "id": "E4",
+      "name": "旋转（钟指针、计时器）",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "小图加 frame 对准旋转中心，rotation 关键帧"
+      },
+      "alternative": "",
+      "ref": "钟、计时器镜头",
+      "deviation": ""
+    },
+    {
+      "id": "E5",
+      "name": "单行字幕",
+      "status": "supported",
+      "vn": {
+        "tool": "import_srt",
+        "args": "captionStyle black_fill，再用 update_text 调字体和 y"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": ""
+    },
+    {
+      "id": "E6",
+      "name": "画内文字",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "加 opacity、rotation、scale 关键帧"
+      },
+      "alternative": "",
+      "ref": "标签镜头",
+      "deviation": "加了关键帧后位置只能用 set_keyframes 改"
+    },
+    {
+      "id": "E7",
+      "name": "隐藏带声音的长字幕",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "opacity 0 关键帧"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": ""
+    },
+    {
+      "id": "E8",
+      "name": "旁白",
+      "status": "supported",
+      "vn": {
+        "tool": "generate_tts",
+        "args": "整行文字，VN 预设声音"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": "花积分并把旁白文字上传到 VN 云端"
+    },
+    {
+      "id": "E9",
+      "name": "音效",
+      "status": "supported",
+      "vn": {
+        "tool": "add_audio",
+        "args": "kind sound-effect，volume 0.35 到 0.4"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": ""
+    },
+    {
+      "id": "E10",
+      "name": "响度控制",
+      "status": "supported",
+      "vn": {
+        "tool": "analyze_audio",
+        "args": "字幕 volume 关键帧加导出纯音频后实测"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": "实测 −16.2 LUFS / −1.2 dBTP"
+    },
+    {
+      "id": "E11",
+      "name": "每句时间",
+      "status": "supported",
+      "vn": {
+        "tool": "export_project",
+        "args": "audioOnly 导出，再 analyze_audio silence"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": ""
+    },
+    {
+      "id": "E12",
+      "name": "黑帧检测",
+      "status": "supported",
+      "vn": {
+        "tool": "extract_frame",
+        "args": "每 0.5 秒一帧加 tools/check_black_frames.py"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": "detect_scenes 查不出白底硬切"
+    },
+    {
+      "id": "E13",
+      "name": "导出成片",
+      "status": "untested",
+      "vn": {
+        "tool": "export_project",
+        "args": "导出视频并核对规格"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": "成片没有导出过"
+    },
+    {
+      "id": "E14",
+      "name": "真摆动的门、逐帧走路、复杂路径",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "位移加轻微起伏（y ±0.006）",
+      "ref": "",
+      "deviation": "本包只做元素位移、透明度、旋转、缩放"
+    }
+  ]
+}

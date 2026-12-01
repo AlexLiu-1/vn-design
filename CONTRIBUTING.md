@@ -22,8 +22,9 @@ published package must work with Node alone. Development tools go in
 ## Rules
 
 - **English only** in everything committed: code, comments, docs, skills, CLI
-  messages, commit messages. `npm run guard` fails on CJK text outside test
-  fixtures that need it.
+  messages, commit messages. The one exception is a style pack under `packs/`,
+  which may be written in any language. `npm run guard` fails on text in
+  another language anywhere else (`languageAllow` in `guard.config.json`).
 - **Tests first.** Every behavior change comes with a test that failed before
   the change.
 - **No private data.** Never commit absolute user paths, tokens, e-mail

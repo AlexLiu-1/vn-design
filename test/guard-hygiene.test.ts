@@ -4,7 +4,7 @@ import { type GuardConfig, scanContent, scanPaths, scanVnFixture } from "../src/
 // Sample violations are assembled at runtime so this file itself passes the guard.
 const cfg: GuardConfig = {
   allowEmails: ["maintainers" + "@vn-design.dev"],
-  cjkAllow: ["test/fixtures/i18n/**"],
+  languageAllow: ["test/fixtures/i18n/**", "packs/**"],
   internalNames: ["acme-" + "private-repo"],
 };
 const rules = (findings: { rule: string }[]) => findings.map((f) => f.rule);
@@ -97,6 +97,18 @@ describe("scanContent", () => {
     expect(rules(scanContent("test/fixtures/i18n/captions.srt", "\u4e2d\u6587", cfg))).toEqual([]);
   });
 
+  it("a style pack may be written in another language, but the other rules still apply to it", () => {
+    const word = String.fromCodePoint(0x41f, 0x440, 0x438, 0x432, 0x435, 0x442);
+    expect(rules(scanContent("packs/demo/README.md", `${String.fromCodePoint(0x4e2d, 0x6587)} ${word}`, cfg))).toEqual(
+      [],
+    );
+    expect(rules(scanContent("packs/demo/README.md", `mail bob${"@"}corp.io`, cfg))).toEqual(["content.email"]);
+    expect(rules(scanContent("packs/demo/a.txt", `a${String.fromCodePoint(0x200b)}b`, cfg))).toEqual([
+      "content.invisible",
+    ]);
+    expect(scan(String.fromCodePoint(0x4e2d, 0x6587), "src/a.ts")).toEqual(["content.cjk"]);
+  });
+
   it("flags the less common CJK blocks: radicals, enclosed, compatibility ideographs, extension B, ideographic punctuation", () => {
     for (const code of [0x2e80, 0x2f00, 0x3002, 0x3220, 0x3300, 0xf900, 0xfe30, 0x20bb7]) {
       expect(scan(`a ${String.fromCodePoint(code)} b`), code.toString(16)).toEqual(["content.cjk"]);
@@ -115,7 +127,7 @@ describe("scanContent", () => {
     ].map((codes) => String.fromCodePoint(...codes));
     for (const word of words) {
       expect(scan(`a ${word} b`), word).toEqual(["content.script"]);
-      expect(rules(scanContent("test/fixtures/i18n/x.txt", word, cfg)), word).toEqual(["content.script"]);
+      expect(rules(scanContent("src/x.txt", word, cfg)), word).toEqual(["content.script"]);
     }
   });
 

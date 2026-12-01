@@ -1,0 +1,122 @@
+{
+  "pack": "talk-highlight-clipper+highlight-scoring",
+  "pack_version": "0.6.0+0.1",
+  "category": "interview_live",
+  "threshold": 0.7,
+  "selected": [
+    "c2",
+    "c3",
+    "c5"
+  ],
+  "counts": {
+    "candidates": 5,
+    "invalid": 0,
+    "gated": 2,
+    "duplicate": 0,
+    "selected": 3,
+    "fallback": 0,
+    "truncated": 0,
+    "chapter_quota_dropped": 0
+  },
+  "zero_result": false,
+  "candidates": [
+    {
+      "id": "c1",
+      "title": "示例：赞助商口播",
+      "start": 16.85,
+      "end": 32.3,
+      "warnings": [
+        "flag not provided: sensitive_info_visible"
+      ],
+      "gates_failed": [
+        "promo_segment",
+        "duration_out_of_range"
+      ],
+      "errors": [],
+      "duration_sec": 15.45,
+      "base_score": 0.46,
+      "penalty": 0.0,
+      "final_score": 0.46,
+      "status": "gated",
+      "disposition": "gated"
+    },
+    {
+      "id": "c2",
+      "title": "示例：成本从十降到三",
+      "start": 34.85,
+      "end": 71.3,
+      "warnings": [
+        "flag not provided: sensitive_info_visible"
+      ],
+      "gates_failed": [],
+      "errors": [],
+      "duration_sec": 36.45,
+      "base_score": 0.85,
+      "penalty": 0.0,
+      "final_score": 0.85,
+      "status": "ok",
+      "disposition": "selected",
+      "selected_by": "threshold"
+    },
+    {
+      "id": "c3",
+      "title": "示例：合并流程踩过的坑",
+      "start": 96.15,
+      "end": 128.6,
+      "warnings": [
+        "flag not provided: sensitive_info_visible"
+      ],
+      "gates_failed": [],
+      "errors": [],
+      "duration_sec": 32.45,
+      "base_score": 0.77,
+      "penalty": 0.0,
+      "final_score": 0.77,
+      "status": "ok",
+      "disposition": "selected",
+      "selected_by": "threshold"
+    },
+    {
+      "id": "c4",
+      "title": "示例：一句话的片段",
+      "start": 131.15,
+      "end": 137.6,
+      "warnings": [
+        "flag not provided: sensitive_info_visible"
+      ],
+      "gates_failed": [
+        "boundary_incomplete",
+        "duration_out_of_range"
+      ],
+      "errors": [],
+      "duration_sec": 6.45,
+      "base_score": 0.6,
+      "penalty": 0.0,
+      "final_score": 0.6,
+      "status": "gated",
+      "disposition": "gated"
+    },
+    {
+      "id": "c5",
+      "title": "示例：远程办公的一页纸约定",
+      "start": 139.15,
+      "end": 182.6,
+      "warnings": [
+        "flag not provided: sensitive_info_visible"
+      ],
+      "gates_failed": [],
+      "errors": [],
+      "duration_sec": 43.45,
+      "base_score": 0.83,
+      "penalty": 0.0,
+      "final_score": 0.83,
+      "status": "ok",
+      "disposition": "selected",
+      "selected_by": "threshold"
+    }
+  ],
+  "chapter_quota": {
+    "per_chapter_max": 2,
+    "dropped": []
+  }
+}

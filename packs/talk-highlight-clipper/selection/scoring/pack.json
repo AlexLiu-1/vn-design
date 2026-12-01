@@ -1,0 +1,314 @@
+{
+  "id": "highlight-scoring",
+  "version": "0.1",
+  "name": {
+    "en": "Highlight scoring"
+  },
+  "status": "draft - weights, thresholds and durations are starting values, not calibrated on our own material",
+  "derived_from": {
+    "repo": "zhouxiaoka/autoclip",
+    "license_note": "README states MIT; only the ideas were borrowed and rewritten, no code was ported",
+    "read_on": "2026-11-18",
+    "mechanisms": [
+      "LLMScoringBackend(final_score 0-1)",
+      "select_clips(threshold/min_keep/max_clips)",
+      "clip_finder one-pass",
+      "visual watch_score + event_type",
+      "highlight dedupe"
+    ]
+  },
+  "scale": {
+    "dimension_min": 1,
+    "dimension_max": 5,
+    "evidence_required_at": 4,
+    "score_formula": "sum(weight_i * score_i / 5) - penalties, clamped to [0,1]"
+  },
+  "dimensions": {
+    "information_value": {
+      "label": "Information value",
+      "route": "both"
+    },
+    "emotional_resonance": {
+      "label": "Emotional resonance",
+      "route": "both"
+    },
+    "spread_potential": {
+      "label": "Spread potential (quotable line / meme / discussable)",
+      "route": "both"
+    },
+    "structural_completeness": {
+      "label": "Structural completeness",
+      "route": "both"
+    },
+    "standalone": {
+      "label": "Holds up without surrounding context",
+      "route": "both"
+    },
+    "hook_strength": {
+      "label": "Opening hook",
+      "route": "both"
+    },
+    "visual_value": {
+      "label": "Visual watch value",
+      "route": "visual"
+    }
+  },
+  "flags": {
+    "boundary_complete": "Start and end fall on complete sentences / complete events (false = half a sentence, or carries into the next question)",
+    "fabricated_claim": "Title or reason contains a claim with no basis in the spoken words or the picture",
+    "rights_risk": "Contains a third-party logo, news photo, archive footage, someone else's copyrighted music, etc.",
+    "event_type": "Visual route: gameplay | menu | reward_screen | loading | other | unknown",
+    "continuous_argument_or_laughter": "Continuous argument or laughter; allows the category's exception duration",
+    "speculative_title": "Title guesses at the speaker's state of mind or motives",
+    "controversy_only": "Spread comes mainly from controversy, not content value",
+    "needs_fan_context": "Title or content can only be understood with fan-community context"
+  },
+  "gates": {
+    "boundary_incomplete": {
+      "flag": "boundary_complete",
+      "fail_when": false
+    },
+    "fabricated_claim": {
+      "flag": "fabricated_claim",
+      "fail_when": true
+    },
+    "rights_risk": {
+      "flag": "rights_risk",
+      "fail_when": true
+    },
+    "non_play_event": {
+      "flag": "event_type",
+      "fail_when_in": [
+        "menu",
+        "reward_screen",
+        "loading"
+      ]
+    }
+  },
+  "penalties": {
+    "speculative_title": 0.1,
+    "controversy_only": 0.1,
+    "needs_fan_context": 0.08
+  },
+  "hook_sec": 1.5,
+  "window": {
+    "size_min": 60,
+    "overlap_min": 4,
+    "local_small_context_size_min": 20
+  },
+  "categories": {
+    "interview_podcast": {
+      "route": "subtitle",
+      "basis": "A",
+      "weights": {
+        "information_value": 0.25,
+        "emotional_resonance": 0.15,
+        "spread_potential": 0.15,
+        "structural_completeness": 0.15,
+        "standalone": 0.15,
+        "hook_strength": 0.15
+      },
+      "duration": {
+        "min_sec": 20,
+        "target_sec": [
+          45,
+          90
+        ],
+        "max_sec": 135,
+        "exception_sec": [
+          60,
+          180
+        ]
+      },
+      "selection": {
+        "threshold": 0.7,
+        "min_keep": 1,
+        "max_clips": 8,
+        "dedupe_overlap": 0.5
+      },
+      "gates": [
+        "boundary_incomplete",
+        "fabricated_claim",
+        "rights_risk"
+      ],
+      "label": "Interview / podcast"
+    },
+    "news": {
+      "route": "subtitle",
+      "basis": "B",
+      "weights": {
+        "information_value": 0.3,
+        "emotional_resonance": 0.05,
+        "spread_potential": 0.1,
+        "structural_completeness": 0.2,
+        "standalone": 0.2,
+        "hook_strength": 0.15
+      },
+      "duration": {
+        "min_sec": 15,
+        "target_sec": [
+          30,
+          80
+        ],
+        "max_sec": 110
+      },
+      "selection": {
+        "threshold": 0.7,
+        "min_keep": 1,
+        "max_clips": 6,
+        "dedupe_overlap": 0.5
+      },
+      "gates": [
+        "boundary_incomplete",
+        "fabricated_claim",
+        "rights_risk"
+      ],
+      "label": "News"
+    },
+    "documentary": {
+      "route": "hybrid",
+      "basis": "B",
+      "weights": {
+        "information_value": 0.2,
+        "emotional_resonance": 0.1,
+        "spread_potential": 0.1,
+        "structural_completeness": 0.2,
+        "standalone": 0.1,
+        "hook_strength": 0.15,
+        "visual_value": 0.15
+      },
+      "duration": {
+        "min_sec": 30,
+        "target_sec": [
+          60,
+          135
+        ],
+        "max_sec": 180
+      },
+      "selection": {
+        "threshold": 0.7,
+        "min_keep": 1,
+        "max_clips": 6,
+        "dedupe_overlap": 0.5
+      },
+      "gates": [
+        "boundary_incomplete",
+        "fabricated_claim",
+        "rights_risk",
+        "non_play_event"
+      ],
+      "label": "Documentary / explainer"
+    },
+    "variety_film": {
+      "route": "hybrid",
+      "basis": "A/B",
+      "weights": {
+        "information_value": 0.05,
+        "emotional_resonance": 0.25,
+        "spread_potential": 0.2,
+        "structural_completeness": 0.2,
+        "standalone": 0.05,
+        "hook_strength": 0.15,
+        "visual_value": 0.1
+      },
+      "duration": {
+        "min_sec": 15,
+        "target_sec": [
+          22,
+          60
+        ],
+        "max_sec": 100
+      },
+      "selection": {
+        "threshold": 0.7,
+        "min_keep": 1,
+        "max_clips": 8,
+        "dedupe_overlap": 0.5
+      },
+      "gates": [
+        "boundary_incomplete",
+        "fabricated_claim",
+        "rights_risk"
+      ],
+      "label": "Variety / film"
+    },
+    "game_stream": {
+      "route": "visual",
+      "basis": "A/B (experimental)",
+      "weights": {
+        "information_value": 0.05,
+        "emotional_resonance": 0.15,
+        "spread_potential": 0.1,
+        "structural_completeness": 0.2,
+        "standalone": 0.05,
+        "hook_strength": 0.15,
+        "visual_value": 0.3
+      },
+      "duration": {
+        "min_sec": 10,
+        "target_sec": [
+          20,
+          60
+        ],
+        "max_sec": 100,
+        "exception_sec": [
+          60,
+          180
+        ]
+      },
+      "selection": {
+        "threshold": 0.7,
+        "min_keep": 0,
+        "max_clips": 6,
+        "dedupe_overlap": 0.5
+      },
+      "gates": [
+        "boundary_incomplete",
+        "fabricated_claim",
+        "rights_risk",
+        "non_play_event"
+      ],
+      "label": "Game / live stream"
+    },
+    "vlog_magazine": {
+      "route": "hybrid",
+      "basis": "A/B",
+      "weights": {
+        "information_value": 0.1,
+        "emotional_resonance": 0.2,
+        "spread_potential": 0.1,
+        "structural_completeness": 0.15,
+        "standalone": 0.1,
+        "hook_strength": 0.15,
+        "visual_value": 0.2
+      },
+      "duration": {
+        "min_sec": 10,
+        "target_sec": [
+          20,
+          60
+        ],
+        "max_sec": 90
+      },
+      "selection": {
+        "threshold": 0.7,
+        "min_keep": 0,
+        "max_clips": 6,
+        "dedupe_overlap": 0.5
+      },
+      "gates": [
+        "boundary_incomplete",
+        "fabricated_claim",
+        "rights_risk",
+        "non_play_event"
+      ],
+      "label": "Vlog / magazine"
+    }
+  },
+  "caveats": [
+    "Weights and durations are starting values [inferred]: based on autoclip's judging dimensions, the research article's findings for the six categories and the emphasis of each category prompt; they were not fitted on our own material.",
+    "autoclip's own 0.7 threshold and 0.5 fallback score are also uncalibrated; this module keeps 0.7 only for comparability and needs an evaluation set to tune it.",
+    "The score is an editing priority, not a prediction of views or ad performance.",
+    "visual_value is used only on the visual / hybrid routes; on the pure subtitle route its weight is 0."
+  ]
+}

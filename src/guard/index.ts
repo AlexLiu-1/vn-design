@@ -47,7 +47,11 @@ async function loadConfig(root: string): Promise<GuardConfig> {
   const raw = await readJson(path.join(root, "guard.config.json"));
   const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
   const c = isObject(raw) ? raw : {};
-  return { allowEmails: list(c.allowEmails), cjkAllow: list(c.cjkAllow), internalNames: list(c.internalNames) };
+  return {
+    allowEmails: list(c.allowEmails),
+    languageAllow: list(c.languageAllow),
+    internalNames: list(c.internalNames),
+  };
 }
 
 async function scanFile(root: string, file: string, cfg: GuardConfig): Promise<Finding[]> {

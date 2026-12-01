@@ -26,13 +26,16 @@ The output is always an editable VN project, never a burned-in video.
 | A short styled video | `city-grid-beat` | a photo, a title, optionally music | one photo cut into a 3x3 grid whose cells appear on the beat |
 | Short clips from a long video | `panel-talk-clips` | a long talking video and its transcript | 20 to 60 s vertical clips that start and end on a sentence, cropped around the speaker, with captions and a title: one VN project for each clip, or one project that holds them all |
 | An explainer video | `science-explainer` | a script of `# Title` pages, and your recording of it (or VN's voice) | one page for each step on the main track, timed by the narration, with a title, captions and a dissolve into the next page |
+| A stick-figure explainer | `stickman-svg-layers` | a storyboard (a JSON file) | layered SVG scenes drawn by the pack's Python engine, with one line of captions, sound effects and VN's voice (spends credits); the pack's documents and sample are in Chinese |
+| Highlight clips from a long interview or live stream | `talk-highlight-clipper` | a local video you have the right to use | vertical clips found by chapter and score, with two-line captions, an optional title and a QA list; needs Python 3, and cloud transcription spends credits |
 
-A pack of your own comes from a reference video (see the last row of the table under "Try it").
+A style pack may be written in any language (the repository's code and documents are English only). A pack of your own comes from a reference video (see the last row of the table under "Try it").
 
 ## Requirements
 
 - Node.js 22 or later
 - VN Desktop with its MCP server enabled (Windows or macOS)
+- Optional: Python 3, for the packs that ship their own programs (`stickman-svg-layers`, `talk-highlight-clipper`; a few of their helper scripts can use Pillow or jieba); vn-design itself never runs them
 - Optional: ffmpeg, for the `analyze` pixel, motion and contact sheet commands and `compare`
 
 ## Try it
@@ -57,7 +60,7 @@ npm run bundle          # writes skills/vn-design/scripts/vn-design.mjs
 
 Copy the folder `skills/vn-design` into your agent's skills folder (for Claude
 Code: `~/.claude/skills/`), copy the packs in `packs/` you want (`city-grid-beat`,
-`panel-talk-clips`, `science-explainer`) into your style packs folder (`vn-design doctor`
+`panel-talk-clips`, `science-explainer`, `stickman-svg-layers`, `talk-highlight-clipper`) into your style packs folder (`vn-design doctor`
 shows where it is), turn on the MCP server in VN Desktop, and ask the agent for a video in
 the style of a pack, for example `city-grid-beat`.
 

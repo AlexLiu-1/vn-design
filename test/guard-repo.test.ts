@@ -18,7 +18,7 @@ async function repo(files: Record<string, string>): Promise<string> {
   execFileSync("git", ["init", "-q"], { cwd: root });
   await writeFile(
     path.join(root, "guard.config.json"),
-    JSON.stringify({ allowEmails: [], cjkAllow: [], internalNames: [] }),
+    JSON.stringify({ allowEmails: [], languageAllow: [], internalNames: [] }),
   );
   for (const [rel, text] of Object.entries(files)) {
     await mkdir(path.dirname(path.join(root, rel)), { recursive: true });

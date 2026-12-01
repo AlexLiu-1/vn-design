@@ -3,8 +3,8 @@ import path from "node:path";
 export interface GuardConfig {
   /** E-mail addresses that may appear in committed files. */
   allowEmails: string[];
-  /** Globs of files allowed to contain CJK text (test fixtures that need it). */
-  cjkAllow: string[];
+  /** Globs of files allowed to be written in other languages (style packs, test fixtures that need it). */
+  languageAllow: string[];
   /** Names of internal repositories that must never be mentioned. */
   internalNames: string[];
 }
@@ -78,7 +78,7 @@ export function globToRegExp(glob: string): RegExp {
 /** Private data or non-English text inside one committed text file. */
 export function scanContent(file: string, text: string, cfg: GuardConfig): Finding[] {
   const findings: Finding[] = [];
-  const cjkAllowed = cfg.cjkAllow.some((g) => globToRegExp(g).test(file));
+  const languageAllowed = cfg.languageAllow.some((g) => globToRegExp(g).test(file));
   const allowEmails = new Set(cfg.allowEmails.map((e) => e.toLowerCase()));
   text.split(/\r?\n/).forEach((lineText, i) => {
     const at = (rule: string, message: string) => findings.push({ rule, file, line: i + 1, message });
@@ -92,9 +92,12 @@ export function scanContent(file: string, text: string, cfg: GuardConfig): Findi
     for (const name of cfg.internalNames) {
       if (name && lineText.includes(name)) at("content.internal_name", `mentions internal repository ${name}`);
     }
-    if (!cjkAllowed && CJK.test(lineText)) at("content.cjk", "non-English text; public files are English only");
-    if (OTHER_SCRIPT.test(lineText))
-      at("content.script", "text in a script other than Latin; public files are English only");
+    if (!languageAllowed && CJK.test(lineText)) {
+      at("content.cjk", "non-English text; files outside style packs are English only");
+    }
+    if (!languageAllowed && OTHER_SCRIPT.test(lineText)) {
+      at("content.script", "text in a script other than Latin; files outside style packs are English only");
+    }
     if (INVISIBLE.test(lineText))
       at("content.invisible", "hidden character (zero-width, direction mark or BOM): write it as an escape");
   });
