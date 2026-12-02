@@ -17,11 +17,17 @@ const SPACE = 0.25;
 const MARK = 0.28;
 const DIGIT = 0.5;
 const OTHER = 0.5;
+/**
+ * A Chinese, Japanese or Korean character (and a full-width mark), in Latin ems. Measured in VN on Windows: a character
+ * of its Chinese face is 0.26% of the picture's width for a unit of font size (two texts at sizes 50 and 27), where the
+ * Latin faces take 0.29 to 0.30% for an em.
+ */
+const CJK = 0.87;
 
 function charUnits(ch: string): number {
   const known = WIDTH.get(ch);
   if (known !== undefined) return known;
-  if (isCjk(ch) || isFullWidth(ch)) return 1;
+  if (isCjk(ch) || isFullWidth(ch)) return CJK;
   if (ch === " ") return SPACE;
   if (/\d/.test(ch)) return DIGIT;
   if (/[.,;:!?'"()\-‘’“”]/.test(ch)) return MARK;

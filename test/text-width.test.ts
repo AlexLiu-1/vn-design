@@ -22,15 +22,17 @@ describe("textUnits: how wide a text is, in ems", () => {
     for (const r of ratios) expect(Math.abs(r - mean) / mean).toBeLessThan(0.03);
   });
 
-  it("counts a Chinese, Japanese or Korean character as one em and a digit as half", () => {
+  it("counts a Chinese, Japanese or Korean character as 0.87 of a Latin em, as measured in VN, and a digit as half", () => {
+    // In a run, VN set a character of its Chinese face 0.26% of the picture's width wide for a size unit, where its
+    // Latin faces take 0.29 to 0.30% for an em: 0.87.
     const zh = String.fromCodePoint(0x6cd5, 0x76ca);
-    expect(textUnits(zh)).toBe(2);
+    expect(textUnits(zh)).toBeCloseTo(2 * 0.87, 5);
     expect(textUnits("12")).toBeCloseTo(1, 5);
   });
 
-  it("counts a full-width mark of a Chinese text as one em, like the characters around it", () => {
+  it("counts a full-width mark of a Chinese text like the characters around it", () => {
     const marks = String.fromCodePoint(0xff0c, 0x3002, 0x300c, 0x300d, 0xff08, 0xff09);
-    expect(textUnits(marks)).toBe(6);
+    expect(textUnits(marks)).toBeCloseTo(6 * 0.87, 5);
   });
 
   it("gives a space and a mark a small width, and an unknown character half an em", () => {
