@@ -189,7 +189,7 @@ export const pageNavBlock: BlockSpec = {
     // The right edge of each title: the last ends at `right`, each other a gap before the one after it starts.
     const width = (s: string) =>
       estimateWidth(s, {
-        size: look.font_size as number,
+        size: Math.round(look.font_size as number),
         em: (em as number | undefined) ?? 0.0029,
         letterSpacing: look.letter_spacing as number | undefined,
         textCase: look.text_case as string | undefined,

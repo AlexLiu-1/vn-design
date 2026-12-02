@@ -338,7 +338,15 @@ export const titleTextBlock: BlockSpec = {
     // Hold the left or right edge of the text at a place instead of its middle (see edge.ts).
     ...EDGE_ARGS,
   },
-  run(a, ctx) {
+  run(raw, ctx) {
+    // VN stores whole font sizes (a size of 3.5 comes back as 4): use the size VN will draw, for the look and the width.
+    const size = raw.font_size;
+    const a = typeof size === "number" && !Number.isInteger(size) ? { ...raw, font_size: Math.round(size) } : raw;
+    if (a !== raw) {
+      ctx.notes.push(
+        `title_text: VN takes whole font sizes, so a size of ${String(size)} is set as ${String(a.font_size)}.`,
+      );
+    }
     const template = typeof a.template_id === "string" && a.template_id !== "" ? a.template_id : undefined;
     if (template) {
       for (const k of ["content", "wrap", ...Object.keys(TEXT_LOOK_ARGS), ...EDGE_KEYS]) {

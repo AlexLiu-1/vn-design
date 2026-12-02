@@ -157,3 +157,34 @@ describe("page_nav: the titles of all the pages in a row, the one of the page li
     expect(() => nav({ dim_opacity: 2 })).toThrow("page_nav.dim_opacity");
   });
 });
+
+describe("VN takes whole font sizes", () => {
+  const label = (size: number) =>
+    run([{ block: "title_text", as: "t", content: "REEL", at: 0, duration: 4, y: 0.1, font_size: size, left: 0.1 }]);
+
+  it("a size with decimals is rounded, the way VN stores it, and the edge is held by the rounded size", () => {
+    expect(label(3.5).steps[0]?.args.fontSize).toBe(4);
+    expect(label(3.4).steps[0]?.args.fontSize).toBe(3);
+    expect(label(3.5).steps[0]?.args.x).toBe(label(4).steps[0]?.args.x);
+    expect(label(3.5).notes.join(" ")).toContain("whole");
+    expect(label(4).notes.join(" ")).not.toContain("whole");
+  });
+
+  it("page_nav rounds the size too", () => {
+    const wide = (size: number) =>
+      run([
+        {
+          block: "page_nav",
+          as: "n",
+          pages: { $fact: "pages" },
+          right: 0.9,
+          gap: 0.01,
+          y: 0.1,
+          font_size: size,
+          color: "#FFFFFF",
+          active_color: "#FF0000",
+        },
+      ]).steps.map((s) => s.args.x);
+    expect(wide(6.4)).toEqual(wide(6));
+  });
+});
