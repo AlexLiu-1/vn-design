@@ -126,12 +126,29 @@ async function scanEvals(root: string): Promise<Finding[]> {
   return problems.map((message) => ({ rule: "evals.invalid", file, message }));
 }
 
+const subdirs = async (dir: string) =>
+  (await readdir(dir, { withFileTypes: true }).catch(() => []))
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort((a, b) => a.localeCompare(b));
+
+/** The sample packs: packs/<kind>/<pack>, or packs/<pack> (a folder with a manifest is a pack, any other is a kind). */
+async function samplePacks(root: string): Promise<Array<{ dir: string; file: string }>> {
+  const out: Array<{ dir: string; file: string }> = [];
+  for (const name of await subdirs(path.join(root, "packs"))) {
+    const dir = path.join(root, "packs", name);
+    if (await stat(path.join(dir, "manifest.json")).catch(() => undefined)) {
+      out.push({ dir, file: `packs/${name}` });
+      continue;
+    }
+    for (const pack of await subdirs(dir)) out.push({ dir: path.join(dir, pack), file: `packs/${name}/${pack}` });
+  }
+  return out;
+}
+
 async function scanPacks(root: string): Promise<Finding[]> {
   const findings: Finding[] = [];
-  const entries = await readdir(path.join(root, "packs"), { withFileTypes: true }).catch(() => []);
-  for (const d of entries.filter((e) => e.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
-    const dir = path.join(root, "packs", d.name);
-    const file = `packs/${d.name}`;
+  for (const { dir, file } of await samplePacks(root)) {
     const r = await checkPack(dir, { public: true });
     for (const p of r.problems) findings.push({ rule: `pack.${p.rule}`, file, message: p.message });
     if (r.problems.length) continue;

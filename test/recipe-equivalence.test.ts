@@ -9,7 +9,7 @@ import type { Facts, Stage } from "../src/sequence/types.js";
 // The grid-beat recipe must generate exactly the steps the hardcoded flow generated before it was removed
 // (fixtures in test/fixtures/grid-beat-steps, recorded from that flow).
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const packDir = path.join(root, "packs", "city-grid-beat");
+const packDir = path.join(root, "packs", "video-style", "city-grid-beat");
 const inputs = {
   main_image: "<pack>/example/grid-sample.png",
   title: "Night city",

@@ -14,7 +14,13 @@ import { candidates } from "../src/slice/candidates.js";
 import { clipCaptions } from "../src/slice/captions.js";
 import { checkSelection, type SelectedClip } from "../src/slice/check.js";
 
-const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "packs", "panel-talk-clips");
+const dir = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "packs",
+  "clip-slicing",
+  "panel-talk-clips",
+);
 const example = (name: string) => path.join(dir, "example", name);
 const json = async (file: string) => JSON.parse(await readFile(file, "utf8"));
 

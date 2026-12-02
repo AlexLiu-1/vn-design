@@ -17,8 +17,8 @@ compares the numbers. These are the files it uses.
       "promptWithout": "Make a vertical VN project ... {main_image} ... {music} ...",
       "promptWith": "Use vn-design with the style pack city-grid-beat. Inputs: ...",
       "inputs": {
-        "main_image": "packs/city-grid-beat/example/grid-sample.png",
-        "music": "packs/city-grid-beat/example/click-120bpm.m4a"
+        "main_image": "packs/video-style/city-grid-beat/example/grid-sample.png",
+        "music": "packs/video-style/city-grid-beat/example/click-120bpm.m4a"
       },
       "expected": ["The nine cells tile the whole 9:16 canvas with no gap or overlap."]
     }

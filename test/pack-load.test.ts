@@ -6,8 +6,9 @@ import { loadPack } from "../src/pack/load.js";
 import { makeGridPack } from "./helpers/grid-pack.js";
 import { makePack } from "./helpers/pack.js";
 
-const gridBuild = JSON.parse(readFileSync(new URL("../packs/city-grid-beat/manifest.json", import.meta.url), "utf8"))
-  .build as Record<string, unknown>;
+const gridBuild = JSON.parse(
+  readFileSync(new URL("../packs/video-style/city-grid-beat/manifest.json", import.meta.url), "utf8"),
+).build as Record<string, unknown>;
 
 describe("loadPack", () => {
   it("loads a valid pack", async () => {

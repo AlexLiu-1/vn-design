@@ -14,7 +14,13 @@ import { type LoadedPack, loadPack } from "../src/pack/load.js";
 import { planProduction } from "../src/plan/plan.js";
 import type { Facts } from "../src/sequence/types.js";
 
-const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "packs", "science-explainer");
+const dir = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "packs",
+  "courseware",
+  "science-explainer",
+);
 const example = (name: string) => path.join(dir, "example", name);
 const text = (name: string) => readFile(example(name), "utf8");
 const json = async (name: string) => JSON.parse(await text(name));

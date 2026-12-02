@@ -118,7 +118,7 @@ describe("when_mode", () => {
 
   it("--mode rejects an unknown value", async () => {
     const io = memoryIo();
-    const grid = path.resolve("packs/city-grid-beat");
+    const grid = path.resolve("packs/video-style/city-grid-beat");
     expect(await main(["build", grid, "--stage", "setup", "--inputs", "x.json", "--mode", "bogus"], io)).toBe(2);
     expect(io.err.join("")).toContain("--mode");
   });

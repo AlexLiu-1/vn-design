@@ -55,6 +55,18 @@ describe("runGuard", () => {
     expect(r.findings).toContainEqual(expect.objectContaining({ rule: "pack.public.local_json", file: "packs/demo" }));
   });
 
+  it("finds sample packs in a folder for their kind, packs/<kind>/<pack>", async () => {
+    const root = await repo({});
+    const pack = await makePack({ files: { "local.json": "{}" } });
+    const dest = path.join(root, "packs", "video-style", "demo");
+    await mkdir(path.dirname(dest), { recursive: true });
+    await cp(pack, dest, { recursive: true });
+    const r = await runGuard(root, memoryIo());
+    expect(r.findings).toContainEqual(
+      expect.objectContaining({ rule: "pack.public.local_json", file: "packs/video-style/demo" }),
+    );
+  });
+
   it("flags sample packs whose sequence snapshots are missing or stale", async () => {
     const root = await repo({});
     const pack = await makeGridPack();

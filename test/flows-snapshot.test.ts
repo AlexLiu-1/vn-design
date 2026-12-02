@@ -7,7 +7,13 @@ import { checkPack } from "../src/pack/check/index.js";
 import { loadPack } from "../src/pack/load.js";
 import { makeGridPack } from "./helpers/grid-pack.js";
 
-const samplePack = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "packs", "city-grid-beat");
+const samplePack = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "packs",
+  "video-style",
+  "city-grid-beat",
+);
 
 async function gridPackWithFacts() {
   const dir = await makeGridPack();

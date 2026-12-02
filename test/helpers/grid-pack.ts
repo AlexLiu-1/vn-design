@@ -3,7 +3,7 @@ import { makePack } from "./pack.js";
 
 /** The grid-beat recipe of the sample pack: tests use the same recipe the pack ships. */
 const sampleRecipe = JSON.parse(
-  readFileSync(new URL("../../packs/city-grid-beat/manifest.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../../packs/video-style/city-grid-beat/manifest.json", import.meta.url), "utf8"),
 ).build as Record<string, unknown>;
 
 export const gridParams = {

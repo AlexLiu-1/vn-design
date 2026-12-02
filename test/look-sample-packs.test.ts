@@ -12,7 +12,7 @@ import { planProduction } from "../src/plan/plan.js";
 import type { Facts, Sequence } from "../src/sequence/types.js";
 import { estimateWidth } from "../src/text/width.js";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "packs");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "packs", "courseware");
 
 type Page = NonNullable<Facts["pages"]>[number];
 type Args = Record<string, unknown>;

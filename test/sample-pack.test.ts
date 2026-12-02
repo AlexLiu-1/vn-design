@@ -3,7 +3,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const samplePack = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "packs", "city-grid-beat");
+const samplePack = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "packs",
+  "video-style",
+  "city-grid-beat",
+);
 const readText = (name: string) => readFile(path.join(samplePack, name), "utf8");
 const readJson = async (name: string) => JSON.parse(await readText(name));
 

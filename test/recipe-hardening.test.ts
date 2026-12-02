@@ -7,7 +7,9 @@ import { checkRecipe } from "../src/recipe/check.js";
 import { evaluateStage } from "../src/recipe/engine.js";
 import type { BuildRecipe } from "../src/recipe/types.js";
 
-const sample = JSON.parse(readFileSync(new URL("../packs/city-grid-beat/manifest.json", import.meta.url), "utf8"));
+const sample = JSON.parse(
+  readFileSync(new URL("../packs/video-style/city-grid-beat/manifest.json", import.meta.url), "utf8"),
+);
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
 const pack = {

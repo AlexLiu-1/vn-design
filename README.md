@@ -50,7 +50,7 @@ vn-design --version
 ```
 
 Then copy the skill (`<npm root -g>/vn-design/skills/vn-design`) into your agent's skills
-folder and the sample packs you want (`<npm root -g>/vn-design/packs/<pack>`) into your style
+folder and the sample packs you want (`<npm root -g>/vn-design/packs/<kind>/<pack>`) into your style
 packs folder, as described under "From source" below.
 
 **From source:**
@@ -61,8 +61,8 @@ npm run bundle          # writes skills/vn-design/scripts/vn-design.mjs
 ```
 
 Copy the folder `skills/vn-design` into your agent's skills folder (for Claude
-Code: `~/.claude/skills/`), copy the packs in `packs/` you want (`city-grid-beat`,
-`panel-talk-clips`, `science-explainer`, `swiss-stat-callouts`, `film-chapter-cards`, `stickman-svg-layers`, `talk-highlight-clipper`) into your style packs folder (`vn-design doctor`
+Code: `~/.claude/skills/`), copy the packs in `packs/<kind>/` you want (`video-style/city-grid-beat`,
+`clip-slicing/panel-talk-clips`, `courseware/science-explainer`, `video-style/swiss-stat-callouts`, `courseware/film-chapter-cards`, `video-style/stickman-svg-layers`, `clip-slicing/talk-highlight-clipper`) into your style packs folder (each pack folder by itself, not its kind folder) (`vn-design doctor`
 shows where it is), turn on the MCP server in VN Desktop, and ask the agent for a video in
 the style of a pack, for example `city-grid-beat`.
 

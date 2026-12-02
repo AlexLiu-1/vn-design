@@ -8,7 +8,7 @@ import { gridInputs, gridParams, presets } from "./helpers/grid-pack.js";
 import { makePack } from "./helpers/pack.js";
 
 const sample = JSON.parse(
-  readFileSync(new URL("../packs/city-grid-beat/manifest.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../packs/video-style/city-grid-beat/manifest.json", import.meta.url), "utf8"),
 ).build;
 
 /** The grid-beat pack whose music block does (or does not) read the beats. */

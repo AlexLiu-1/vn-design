@@ -12,10 +12,10 @@ import { validateFacts } from "../src/sequence/facts.js";
 import type { Facts, Sequence, Step } from "../src/sequence/types.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "packs");
-const dir = path.join(root, "swiss-stat-callouts");
+const dir = path.join(root, "video-style", "swiss-stat-callouts");
 const example = (file: string) => path.join(dir, "example", file);
 // A real video file of the repository, standing in for a talking-head video.
-const video = path.join(root, "panel-talk-clips", "example", "source.mp4");
+const video = path.join(root, "clip-slicing", "panel-talk-clips", "example", "source.mp4");
 
 type Args = Record<string, unknown>;
 type Callouts = NonNullable<Facts["callouts"]>;
