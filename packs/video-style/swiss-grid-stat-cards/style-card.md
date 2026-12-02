@@ -35,7 +35,7 @@ See `tokens/tokens.json`. Light grey #F2F2F2 for the page and the cards, off-whi
 
 ## 3. How to make it in VN
 
-See `feasibility.json`. The main track is the grid picture. The talking head is an overlay with a frame; it has x, y and scale keyframes that move it to the place of each callout's kind. The intro is an off-white block over everything, a navy rule revealed from the left, and two texts. A card is three colour blocks (a soft shadow, the card, the gold edge) and two texts; a bar is three blocks; four squares are seven blocks. Blocks are revealed from the side they sit on; the texts slide. VN places a text by its middle, so the recipe holds the left edge of each text by an estimate of its width.
+See `feasibility.json`. The main track is the grid picture. The talking head is an overlay with a frame; it has x, y and scale keyframes that move it to the place of each callout's kind. Its rounded corners (8 px) and shadow (`0 20px 40px` at 30%) are two svg overlays, the shadow below it and four corners in the page colour above it, with the same places and times (width and height in place of scale). The intro is an off-white block over everything, a navy rule revealed from the left, and two texts. A card is three colour blocks (a soft shadow, the card, the gold edge) and two texts; a bar is three blocks; four squares are seven blocks. Blocks are revealed from the side they sit on; the texts slide. VN places a text by its middle, so the recipe holds the left edge of each text by an estimate of its width.
 
 ## 4. Cost and privacy
 

@@ -41,7 +41,8 @@ function itemsFor(c: Callouts): Record<string, string[]> {
   const add = (ref: string, count: number) => {
     if (count > 0) out[ref] = Array.from({ length: count }, (_, i) => `${ref}-${i}`);
   };
-  for (const ref of ["aroll", "intro_line", "intro_title", "intro_subtitle"]) add(ref, 1);
+  for (const ref of ["roll_shadow", "aroll", "roll_corners", "intro_line", "intro_title", "intro_subtitle"])
+    add(ref, 1);
   const parts = ["shadow", "card", "edge", "value", "label"];
   for (const kind of ["panel", "takeover", "side"] as const) {
     for (const part of parts) add(`${kind}_${part}`, c[kind]?.length ?? 0);
@@ -51,6 +52,10 @@ function itemsFor(c: Callouts): Record<string, string[]> {
   for (let i = 0; i < 3; i++) add(`square_${i}_fill`, c.side?.length ?? 0);
   return out;
 }
+/** The keyframes of the item saved as `ref`. */
+const keyframesOf = (seq: Sequence, ref: string) =>
+  seq.steps.find((s) => s.tool === "set_keyframes" && (s.args.itemId as { $ref: string }).$ref === ref)?.args
+    .keyframes as Array<Record<string, number>>;
 const style = (c: Callouts = callouts) =>
   buildSequence({
     pack,
@@ -102,7 +107,7 @@ describe("what the frame-swiss-grid template measures, rebuilt", () => {
     const seq = rough();
     const clip = seq.steps[0];
     expect(clip).toMatchObject({ tool: "add_clips", saveAs: "backdrop" });
-    expect((clip?.args.clips as Args[])[0]?.durationSec).toBe(SOURCE.durationSec);
+    expect(((clip?.args.clips ?? []) as Args[])[0]?.durationSec).toBe(SOURCE.durationSec);
     const roll = overlay(seq, "aroll") as Args;
     expect(roll.path).toBe("talk.mp4");
     expect(roll.trimEndSec).toBe(SOURCE.durationSec);
@@ -254,9 +259,7 @@ describe("how the pieces move", () => {
   });
 
   it("moves the talking head to the side that is free at each card, and to the middle at the end", () => {
-    const keyframes = style().steps.find((s) => s.tool === "set_keyframes")?.args.keyframes as Array<
-      Record<string, number>
-    >;
+    const keyframes = keyframesOf(style(), "aroll") as Array<Record<string, number>>;
     const at = (t: number) => keyframes.find((k) => Math.abs((k.atSec ?? 0) - t) < 0.02);
     expect(at(0)).toMatchObject({ x: 0.5, y: 0.5, scale: 1 });
     // a card on the left: the head goes right and smaller, 0.25 s after the card starts
@@ -270,7 +273,66 @@ describe("how the pieces move", () => {
   });
 
   it("a video with no callouts keeps the talking head where it starts", () => {
-    const frames = style({}).steps.find((s) => s.tool === "set_keyframes")?.args.keyframes as unknown[];
+    const frames = keyframesOf(style({}), "aroll");
     expect(frames).toHaveLength(1);
+  });
+});
+
+describe("the rounded frame of the talking head", () => {
+  const toolOf = (seq: Sequence) => seq.steps.map((s) => (s.saveAs ? `${s.tool}:${s.saveAs}` : s.tool));
+
+  it("adds the shadow below the talking head and the corners above it, as svg overlays of the template's 8 px and 0 20px 40px", () => {
+    const order = toolOf(rough());
+    const shadow = order.indexOf("add_svg:roll_shadow");
+    const roll = order.indexOf("add_overlay:aroll");
+    const corners = order.indexOf("add_svg:roll_corners");
+    expect(shadow).toBeGreaterThan(-1);
+    expect(shadow).toBeLessThan(roll);
+    expect(roll).toBeLessThan(corners);
+    // the intro card and the rest come after, so they cover it
+    expect(order.indexOf("add_overlay:intro_cover")).toBeGreaterThan(corners);
+    const svgOf = (ref: string) => String(rough().steps.find((s) => s.saveAs === ref)?.args.svg);
+    expect(svgOf("roll_shadow")).toContain('dy="20" stdDeviation="20"');
+    expect(svgOf("roll_shadow")).toContain('rx="8"');
+    expect(svgOf("roll_corners")).toContain('fill="#F2F2F2"');
+  });
+
+  it("covers the whole video with both", () => {
+    for (const ref of ["roll_shadow", "roll_corners"]) {
+      expect(rough().steps.find((s) => s.saveAs === ref)?.args).toMatchObject({
+        atSec: 0,
+        durationSec: SOURCE.durationSec,
+      });
+    }
+  });
+
+  it("gives each svg the places and times of the talking head, with the size of its own box", () => {
+    const seq = style();
+    const head = keyframesOf(seq, "aroll");
+    for (const [ref, box] of [
+      ["roll_shadow", { width: 0.5625, height: 0.88891 }],
+      ["roll_corners", { width: 0.5, height: 0.7778 }],
+    ] as const) {
+      const frames = keyframesOf(seq, ref);
+      expect(frames.map((f) => [f.atSec, f.x, f.y])).toEqual(head.map((f) => [f.atSec, f.x, f.y]));
+      expect(frames.map((f) => f.easing)).toEqual(head.map((f) => f.easing));
+      for (const [i, f] of frames.entries()) {
+        const scale = head[i]?.scale ?? 0;
+        expect(f.width).toBeCloseTo(box.width * scale, 4);
+        expect(f.height).toBeCloseTo(box.height * scale, 4);
+        expect(f.scale).toBeUndefined();
+      }
+    }
+  });
+
+  it("keeps the boxes in step with the frame of the talking head: the shadow box is the frame and a margin of dy + blur", () => {
+    const params = (pack.build?.params ?? {}) as Record<string, Record<string, number>>;
+    const frame = params.roll_frame as Record<string, number>;
+    const shadow = params.roll_shadow as Record<string, number>;
+    const margin = (shadow.dy ?? 0) + (shadow.blur ?? 0);
+    expect(params.roll_box?.width).toBeCloseTo(frame.width ?? 0, 4);
+    expect(params.roll_box?.height).toBeCloseTo(frame.height ?? 0, 4);
+    expect(params.roll_shadow_box?.width).toBeCloseTo((frame.width ?? 0) + (2 * margin) / 1920, 4);
+    expect(params.roll_shadow_box?.height).toBeCloseTo((frame.height ?? 0) + (2 * margin) / 1080, 4);
   });
 });

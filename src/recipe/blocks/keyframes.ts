@@ -4,7 +4,7 @@ import { isObject } from "../../pack/types.js";
 import { KEYFRAME_SAME_TIME, movesPicture } from "../../sequence/invariants.js";
 import { CALLOUT_KINDS, type PageFact } from "../../sequence/types.js";
 import type { BlockSpec } from "../types.js";
-import { adjustOf, colorOf, inRange, MAX_SECONDS, oneItem, oneOf, outline, round3 } from "./shared.js";
+import { adjustOf, colorOf, inRange, MAX_SECONDS, oneItem, oneOf, outline, round3, round5 } from "./shared.js";
 
 /** set_keyframes takes at most this many keyframes per call. */
 const MAX_FRAMES = 50;
@@ -19,6 +19,9 @@ const VALUES: Record<string, { field: string; min: number; max: number; whole?: 
   opacity: { field: "opacity", min: 0, max: 1 },
   rotation: { field: "rotation", min: -3600, max: 3600 },
   scale: { field: "scale", min: 0.05, max: 20 },
+  // The box of a plain svg overlay (add_svg), as fractions of the canvas, in place of scale.
+  width: { field: "width", min: 0.001, max: 10 },
+  height: { field: "height", min: 0.001, max: 10 },
   x: { field: "x", min: -2, max: 3 },
   y: { field: "y", min: -2, max: 3 },
   volume: { field: "volume", min: 0, max: 1 },
@@ -369,6 +372,18 @@ function placeOf(value: unknown, at: string): Place {
   return out as Place;
 }
 
+/** The box of an svg overlay at scale 1: { width, height }, fractions of the canvas. */
+function boxOf(value: unknown, at: string): { width: number; height: number } {
+  if (!isObject(value)) throw new UsageError(`${at}: must be { "width", "height" }`);
+  for (const k of Object.keys(value)) {
+    if (k !== "width" && k !== "height") throw new UsageError(`${at}.${k}: unknown field`);
+  }
+  for (const k of ["width", "height"] as const) {
+    if (!inRange(value[k], 0.001, 10)) throw new UsageError(`${at}.${k}: must be a number from 0.001 to 10`);
+  }
+  return { width: value.width as number, height: value.height as number };
+}
+
 /** Keyframes of one picture that make it move to a new place at each callout of the facts, as the layout asks. */
 export const followCalloutsBlock: BlockSpec = {
   name: "follow_callouts",
@@ -381,6 +396,9 @@ export const followCalloutsBlock: BlockSpec = {
     // For each kind of callout, the places the picture goes to, one for each callout of the kind in turn (a list that
     // is shorter than the callouts is used over again); a kind that is not here does not move the picture.
     states: { type: "object", required: true },
+    // For a plain svg overlay (add_svg): the size of its box as fractions of the canvas at scale 1. The box is then keyframed
+    // with width and height in place of scale.
+    box: { type: "object" },
     // How long a move takes, and its easing (a preset of keyframes).
     move_sec: { type: "number", min: MIN_GAP + 0.01 },
     easing: { type: "string" },
@@ -404,6 +422,12 @@ export const followCalloutsBlock: BlockSpec = {
         list.map((p, i) => placeOf(p, `${at}.states.${kind}[${i}]`)),
       );
     }
+    const box = a.box === undefined ? undefined : boxOf(a.box, `${at}.box`);
+    // The keyframe values of a place: a picture is sized by scale, an svg overlay by its box.
+    const placeFields = (p: Place) =>
+      box
+        ? { x: p.x, y: p.y, width: round5(box.width * p.scale), height: round5(box.height * p.scale) }
+        : { x: p.x, y: p.y, scale: p.scale };
     const move = (a.move_sec as number | undefined) ?? 0.25;
     const easing = a.easing === undefined ? {} : { easing: a.easing };
     // Every callout of a kind that has places, in order of time; the places of its kind are used in turn.
@@ -414,13 +438,13 @@ export const followCalloutsBlock: BlockSpec = {
       )
       .sort((x, y) => x.c.startSec - y.c.startSec);
     const gap = MIN_GAP + 0.01;
-    const frames: Array<Record<string, unknown>> = [{ at: 0, ...start }];
+    const frames: Array<Record<string, unknown>> = [{ at: 0, ...placeFields(start) }];
     let now = start;
     let last = 0;
     const goTo = (from: number, place: Place) => {
       const hold = Math.max(from, last + gap);
       const arrive = round3(hold + move);
-      frames.push({ at: round3(hold), ...now }, { at: arrive, ...place, ...easing });
+      frames.push({ at: round3(hold), ...placeFields(now) }, { at: arrive, ...placeFields(place), ...easing });
       now = place;
       last = arrive;
     };

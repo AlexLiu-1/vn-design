@@ -167,6 +167,11 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   gives it a frame (it is stretched, not fitted), so corners, lines and text are not distorted; a plain SVG
   animates its box with `width` and `height` keyframes instead of `scale`. Unlike a mask, it can have
   rounded corners and a shadow while it moves.
+  A video that moves cannot take a mask, so a pack makes it look like a rounded card with two svg overlays
+  that follow it (the recipe block `rounded_frame`): a drop shadow added before the video, which puts it
+  below, and the four corners in the colour of the page added after it. A `frame` given to `add_svg` was
+  refused with `fit is fill or fit` in the VN of 2026-12-02: add it without, then set the frame with
+  `update_overlay`.
 - `set_cutout_video` and `set_cutout_image` take the `dotted` and `paper` outlines in the VN of 2026-12-02
   and later (an older build refuses them: `invalid_edit`, reason `not_available`); `paper` has its own
   colour and opacity.

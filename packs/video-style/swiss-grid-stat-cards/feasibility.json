@@ -39,14 +39,14 @@
     {
       "id": "E4",
       "name": "the frame has rounded corners and a shadow",
-      "status": "impossible",
+      "status": "approximate",
       "vn": {
-        "tool": "",
-        "args": ""
+        "tool": "add_svg",
+        "args": "a drop shadow svg below the frame and the four corners in the colour of the page above it, both with the keyframes of the frame (width and height in place of scale)"
       },
       "alternative": "square corners, no shadow",
       "ref": "",
-      "deviation": "VN refuses a mask on a clip that has x, y or scale keyframes, and has no shadow for a picture"
+      "deviation": "VN refuses a mask on a clip that has x, y or scale keyframes, so the corners are covered by an svg in the colour of the page (8 px, the template's radius), which also hides the 8 px of grid line behind each corner; the shadow is the template's 0 20px 40px rgba(0,0,0,0.3)"
     },
     {
       "id": "E5",

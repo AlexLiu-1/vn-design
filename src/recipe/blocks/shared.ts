@@ -58,7 +58,7 @@ export function requireIndex(ctx: BlockContext, ref: string, index: number): voi
   }
 }
 
-export { round3 } from "../../util/round.js";
+export { round3, round5 } from "../../util/round.js";
 
 /** A crop is never narrower or lower than this fraction of the picture. */
 export const MIN_CROP = 0.05;

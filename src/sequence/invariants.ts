@@ -9,6 +9,8 @@ export const SUPPORTED_TOOLS = new Set([
   "detect_beats",
   "set_beats",
   "add_overlay",
+  "add_svg",
+  "update_svg",
   "update_overlay",
   "set_animation",
   "add_text",
@@ -79,6 +81,8 @@ export const REVISION_TOOLS = new Set([
   "add_clips",
   "add_audio",
   "add_overlay",
+  "add_svg",
+  "update_svg",
   "update_overlay",
   "set_animation",
   "add_text",
@@ -256,7 +260,7 @@ const AUDIO_KEYFRAMED = ["volume", "atSec", "trimStartSec", "trimEndSec", "durat
 export const KEYFRAME_SAME_TIME = 0.04;
 
 /** Whether a keyframe (or the fields of one) moves or resizes the picture. */
-export const movesPicture = (f: object) => "x" in f || "y" in f || "scale" in f;
+export const movesPicture = (f: object) => "x" in f || "y" in f || "scale" in f || "width" in f || "height" in f;
 
 /**
  * Forget what the rules know about items the agent has read again and recorded (facts.items.<name>): their ids and indexes
@@ -278,6 +282,7 @@ export function forgetItems(state: SequenceState, names: string[]): void {
 /** The tools that place something at a time of the timeline (seconds from its start). */
 const TIMED_TOOLS = new Set([
   "add_overlay",
+  "add_svg",
   "add_text",
   "add_audio",
   "add_mosaic",
@@ -313,7 +318,7 @@ function dependsOnPosition(s: Step): boolean {
 }
 
 /** The tools whose items live on the overlay lanes: a text animation is not for them. */
-const OVERLAY_LANE_ORIGINS = new Set(["add_overlay", "add_sticker", "add_mosaic", "add_magnifier"]);
+const OVERLAY_LANE_ORIGINS = new Set(["add_overlay", "add_svg", "add_sticker", "add_mosaic", "add_magnifier"]);
 
 /** The items a duplicate_items step copies, in order (undefined for an entry that is not a reference). */
 const duplicatedItems = (s: Step): (RefArg | undefined)[] =>

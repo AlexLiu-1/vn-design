@@ -13,7 +13,8 @@
         "a video overlay takes a frame, then x, y and scale keyframes: in the preview and the export it slides, moves to the side free of the card at each callout and grows to the middle at the end",
         "the overlay's own sound is in the export: ffmpeg volumedetect gave a mean volume of -16.7 dB and a peak of -0.3 dB",
         "export_project at 1080: 1920x1080, 30 fps, h264 with sound, 28 s; inspect_media and verify-export passed (aspect, resolution, audio); the frame at 9.8 s of the exported file matches the preview",
-        "no tool that spends credits was called and nothing was uploaded"
+        "no tool that spends credits was called and nothing was uploaded",
+        "the rounded frame, added after this run (build of 2026-12-02): the svgs rounded_frame builds, added with add_svg (the shadow before the talking head, the corners after it) and given a frame with update_overlay, followed the talking head through all eleven keyframes with width and height keyframes; in the preview the corners are round (8 px, the 4 square corners of the video hidden) and the shadow is soft and below, at the five places and while it moves; only the preview was looked at, not an export"
       ],
       "not_checked": [
         "acceptance checklist C1 to C12 looked at by the user",
@@ -24,7 +25,7 @@
         "macOS"
       ],
       "result": "partial",
-      "notes": "VN refuses a mask on a clip that has x, y or scale keyframes, so the frame has no rounded corners and no shadow, and it keeps its first shape while it changes size (the template also changes its shape). The grid is a picture made for the pack. The squares come in together, not one by one. The run was on VN 0.5.2.230; the pack's min_version is set to the version it was run on."
+      "notes": "The frame keeps its first shape while it changes size (the template also changes its shape). The grid is a picture made for the pack. The squares come in together, not one by one. The run was on VN 0.5.2.230; the pack's min_version is set to the version it was run on."
     }
   ]
 }

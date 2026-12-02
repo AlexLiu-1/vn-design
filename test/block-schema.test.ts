@@ -12,7 +12,7 @@ import { resolveRefs, validate } from "./helpers/schema.js";
  * tool they call (the saved snapshot of VN's tool list), so a block cannot send VN an argument it does not know.
  */
 type Json = Record<string, unknown>;
-const tools = JSON.parse(readFileSync("docs/vn-mcp/snapshots/windows-0.6.4.278/tools.json", "utf8")) as Json | Json[];
+const tools = JSON.parse(readFileSync("docs/vn-mcp/snapshots/windows-0.5.2.230/tools.json", "utf8")) as Json | Json[];
 const toolList = (Array.isArray(tools) ? tools : ((tools as Json).tools as Json[])) as Json[];
 const schemaOf = (name: string) => {
   const t = toolList.find((x) => x.name === name);
@@ -204,6 +204,15 @@ const SAMPLES: Record<string, Json> = {
     move_sec: 0.25,
     easing: "ease-out",
     end: { x: 0.5, y: 0.5, scale: 1.5 },
+  },
+  rounded_frame: {
+    as: "shadow",
+    mode: "shadow",
+    frame: { x: 0.25, y: 0.1111, width: 0.5, height: 0.7778 },
+    at: 0,
+    duration: 10,
+    radius: 8,
+    shadow: { dy: 20, blur: 40, opacity: 0.3, color: "#000000" },
   },
   voice_over: { as: "vo", text: "Hello there", voice_id: "voice-1", at: 0, speed: 1 },
   voice_change: { items: [{ ref: "shots", index: 0 }], voice_id: "voice-2" },

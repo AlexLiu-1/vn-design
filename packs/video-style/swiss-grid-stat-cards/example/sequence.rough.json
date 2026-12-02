@@ -30,6 +30,56 @@
     },
     {
       "id": "s02",
+      "tool": "add_svg",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1080 960.02\" width=\"1080\" height=\"960.02\"><defs><filter id=\"shadow_filter\" filterUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"1080\" height=\"960.02\"><feDropShadow dx=\"0\" dy=\"20\" stdDeviation=\"20\" flood-color=\"#000000\" flood-opacity=\"0.3\"/></filter></defs><rect id=\"shadow\" x=\"60\" y=\"60\" width=\"960\" height=\"840.02\" rx=\"8\" ry=\"8\" fill=\"#FFFFFF\" filter=\"url(#shadow_filter)\"/></svg>",
+        "atSec": 0,
+        "durationSec": 16.04
+      },
+      "saveAs": "roll_shadow",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "update_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "roll_shadow",
+          "index": 0
+        },
+        "frame": {
+          "x": 0.21875,
+          "y": 0.05554,
+          "width": 0.5625,
+          "height": 0.88891
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "roll_shadow",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -60,7 +110,57 @@
       "revision": true
     },
     {
-      "id": "s03",
+      "id": "s05",
+      "tool": "add_svg",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 960 840.02\" width=\"960\" height=\"840.02\"><path id=\"corners\" fill=\"#F2F2F2\" fill-rule=\"evenodd\" d=\"M0 0H960V840.02H0Z M8 0H952A8 8 0 0 1 960 8V832.02A8 8 0 0 1 952 840.02H8A8 8 0 0 1 0 832.02V8A8 8 0 0 1 8 0Z\"/></svg>",
+        "atSec": 0,
+        "durationSec": 16.04
+      },
+      "saveAs": "roll_corners",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "update_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "roll_corners",
+          "index": 0
+        },
+        "frame": {
+          "x": 0.25,
+          "y": 0.1111,
+          "width": 0.5,
+          "height": 0.7778
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "roll_corners",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -89,7 +189,7 @@
       "revision": true
     },
     {
-      "id": "s04",
+      "id": "s08",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -118,7 +218,7 @@
       "revision": true
     },
     {
-      "id": "s05",
+      "id": "s09",
       "tool": "add_text",
       "args": {
         "projectId": {
@@ -145,7 +245,7 @@
       "revision": true
     },
     {
-      "id": "s06",
+      "id": "s10",
       "tool": "add_text",
       "args": {
         "projectId": {
@@ -172,7 +272,7 @@
       "revision": true
     },
     {
-      "id": "s07",
+      "id": "s11",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -202,7 +302,7 @@
       "revision": true
     },
     {
-      "id": "s08",
+      "id": "s12",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -231,7 +331,7 @@
       "revision": true
     },
     {
-      "id": "s09",
+      "id": "s13",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -260,7 +360,7 @@
       "revision": true
     },
     {
-      "id": "s10",
+      "id": "s14",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -290,7 +390,7 @@
       "revision": true
     },
     {
-      "id": "s11",
+      "id": "s15",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -319,7 +419,7 @@
       "revision": true
     },
     {
-      "id": "s12",
+      "id": "s16",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -348,7 +448,7 @@
       "revision": true
     },
     {
-      "id": "s13",
+      "id": "s17",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -378,7 +478,7 @@
       "revision": true
     },
     {
-      "id": "s14",
+      "id": "s18",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -407,7 +507,7 @@
       "revision": true
     },
     {
-      "id": "s15",
+      "id": "s19",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -436,7 +536,7 @@
       "revision": true
     },
     {
-      "id": "s16",
+      "id": "s20",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -465,7 +565,7 @@
       "revision": true
     },
     {
-      "id": "s17",
+      "id": "s21",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -494,7 +594,7 @@
       "revision": true
     },
     {
-      "id": "s18",
+      "id": "s22",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -523,7 +623,7 @@
       "revision": true
     },
     {
-      "id": "s19",
+      "id": "s23",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -552,7 +652,7 @@
       "revision": true
     },
     {
-      "id": "s20",
+      "id": "s24",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -581,7 +681,7 @@
       "revision": true
     },
     {
-      "id": "s21",
+      "id": "s25",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -610,7 +710,7 @@
       "revision": true
     },
     {
-      "id": "s22",
+      "id": "s26",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -639,7 +739,7 @@
       "revision": true
     },
     {
-      "id": "s23",
+      "id": "s27",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -668,7 +768,7 @@
       "revision": true
     },
     {
-      "id": "s24",
+      "id": "s28",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -697,7 +797,7 @@
       "revision": true
     },
     {
-      "id": "s25",
+      "id": "s29",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -726,7 +826,7 @@
       "revision": true
     },
     {
-      "id": "s26",
+      "id": "s30",
       "tool": "add_text",
       "args": {
         "projectId": {
@@ -752,7 +852,7 @@
       "revision": true
     },
     {
-      "id": "s27",
+      "id": "s31",
       "tool": "add_text",
       "args": {
         "projectId": {
@@ -778,7 +878,7 @@
       "revision": true
     },
     {
-      "id": "s28",
+      "id": "s32",
       "tool": "add_text",
       "args": {
         "projectId": {
@@ -804,7 +904,7 @@
       "revision": true
     },
     {
-      "id": "s29",
+      "id": "s33",
       "tool": "add_text",
       "args": {
         "projectId": {
@@ -830,7 +930,7 @@
       "revision": true
     },
     {
-      "id": "s30",
+      "id": "s34",
       "tool": "add_text",
       "args": {
         "projectId": {
@@ -856,7 +956,7 @@
       "revision": true
     },
     {
-      "id": "s31",
+      "id": "s35",
       "tool": "add_text",
       "args": {
         "projectId": {
@@ -882,7 +982,7 @@
       "revision": true
     },
     {
-      "id": "s32",
+      "id": "s36",
       "tool": "import_srt",
       "args": {
         "projectId": {
@@ -909,7 +1009,7 @@
       "revision": true
     },
     {
-      "id": "s33",
+      "id": "s37",
       "tool": "preview_frames",
       "args": {
         "projectId": {
@@ -931,7 +1031,9 @@
     }
   ],
   "needsFacts": [
+    "items.roll_shadow",
     "items.aroll",
+    "items.roll_corners",
     "items.intro_cover",
     "items.intro_line",
     "items.intro_title",
@@ -966,6 +1068,8 @@
     "revision"
   ],
   "notes": [
-    "overlays: without VN's Sub-Track Extension an overlay must start inside the main track, so add the main-track clips first."
+    "rounded_frame shadow: an svg overlay, drawn below the picture when it is added before it; give it the keyframes of the picture with follow_callouts and a box of its own size.",
+    "overlays: without VN's Sub-Track Extension an overlay must start inside the main track, so add the main-track clips first.",
+    "rounded_frame corners: an svg overlay, drawn above the picture when it is added after it; give it the keyframes of the picture with follow_callouts and a box of its own size."
   ]
 }

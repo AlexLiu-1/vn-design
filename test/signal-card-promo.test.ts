@@ -132,7 +132,7 @@ describe("what the frame-bold-signal template measures, rebuilt", () => {
   it("keeps an orange tick and a dim footer line for the whole video", () => {
     const seq = rough();
     const total = (pages.at(-1) as Page).endSec;
-    const tick = (seq.steps.find((s) => s.saveAs === "footer_tick")?.args.overlays as Args[])[0] as Args;
+    const tick = ((seq.steps.find((s) => s.saveAs === "footer_tick")?.args.overlays ?? []) as Args[])[0] as Args;
     expect(tick).toMatchObject({ color: "#FF5722", atSec: 0, durationSec: total, opacity: 0.35 });
     expect(texts(seq, "footer")[0]).toMatchObject({ atSec: 0, durationSec: total, opacity: 0.35, textCase: "upper" });
   });

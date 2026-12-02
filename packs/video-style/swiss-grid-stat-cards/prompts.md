@@ -26,4 +26,4 @@ At each checkpoint, show the preview frames and ask the user to look at the proj
 
 ## 7. When VN cannot do something
 
-Say so plainly: the frame has no rounded corners or shadow, it keeps its first shape while it changes size, the squares come in together. Do not fake it.
+Say so plainly: the frame has no mask, so its rounded corners are covered by an svg in the page colour (it hides a little grid line at each corner), it keeps its first shape while it changes size, the squares come in together. Do not fake it.

@@ -134,6 +134,21 @@
         "width": 0.5,
         "height": 0.7778
       },
+      "roll_radius": 8,
+      "roll_shadow": {
+        "dy": 20,
+        "blur": 40,
+        "opacity": 0.3,
+        "color": "#000000"
+      },
+      "roll_box": {
+        "width": 0.5,
+        "height": 0.7778
+      },
+      "roll_shadow_box": {
+        "width": 0.5625,
+        "height": 0.88891
+      },
       "roll_start": {
         "x": 0.5,
         "y": 0.5,
@@ -327,7 +342,9 @@
           "source"
         ],
         "record": [
+          "items.roll_shadow",
           "items.aroll",
+          "items.roll_corners",
           "items.intro_cover",
           "items.intro_line",
           "items.intro_title",
@@ -373,6 +390,24 @@
             "scale": "fill"
           },
           {
+            "block": "rounded_frame",
+            "as": "roll_shadow",
+            "mode": "shadow",
+            "frame": {
+              "$param": "roll_frame"
+            },
+            "at": 0,
+            "duration": {
+              "$fact": "source.durationSec"
+            },
+            "radius": {
+              "$param": "roll_radius"
+            },
+            "shadow": {
+              "$param": "roll_shadow"
+            }
+          },
+          {
             "block": "overlays",
             "as": "aroll",
             "paths": {
@@ -387,6 +422,24 @@
               "$param": "roll_frame"
             },
             "fit": "fill"
+          },
+          {
+            "block": "rounded_frame",
+            "as": "roll_corners",
+            "mode": "corners",
+            "frame": {
+              "$param": "roll_frame"
+            },
+            "at": 0,
+            "duration": {
+              "$fact": "source.durationSec"
+            },
+            "radius": {
+              "$param": "roll_radius"
+            },
+            "color": {
+              "$token": "colors.paper.value"
+            }
           },
           {
             "block": "overlays",
@@ -967,7 +1020,9 @@
         "requires": [
           "projectId",
           "source",
-          "items.aroll"
+          "items.aroll",
+          "items.roll_shadow",
+          "items.roll_corners"
         ],
         "record": [],
         "blocks": [
@@ -1633,6 +1688,42 @@
           },
           {
             "block": "follow_callouts",
+            "ref": "roll_shadow",
+            "start": {
+              "$param": "roll_start"
+            },
+            "states": {
+              "panel": [
+                {
+                  "$param": "roll_panel"
+                }
+              ],
+              "takeover": [
+                {
+                  "$param": "roll_takeover"
+                }
+              ],
+              "side": [
+                {
+                  "$param": "roll_side"
+                }
+              ]
+            },
+            "move_sec": {
+              "$param": "roll_move_sec"
+            },
+            "easing": {
+              "$param": "roll_easing"
+            },
+            "end": {
+              "$param": "roll_end"
+            },
+            "box": {
+              "$param": "roll_shadow_box"
+            }
+          },
+          {
+            "block": "follow_callouts",
             "ref": "aroll",
             "start": {
               "$param": "roll_start"
@@ -1662,6 +1753,42 @@
             },
             "end": {
               "$param": "roll_end"
+            }
+          },
+          {
+            "block": "follow_callouts",
+            "ref": "roll_corners",
+            "start": {
+              "$param": "roll_start"
+            },
+            "states": {
+              "panel": [
+                {
+                  "$param": "roll_panel"
+                }
+              ],
+              "takeover": [
+                {
+                  "$param": "roll_takeover"
+                }
+              ],
+              "side": [
+                {
+                  "$param": "roll_side"
+                }
+              ]
+            },
+            "move_sec": {
+              "$param": "roll_move_sec"
+            },
+            "easing": {
+              "$param": "roll_easing"
+            },
+            "end": {
+              "$param": "roll_end"
+            },
+            "box": {
+              "$param": "roll_box"
             }
           },
           {
