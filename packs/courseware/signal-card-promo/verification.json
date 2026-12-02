@@ -1,0 +1,31 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-02",
+      "platform": "windows",
+      "vn_version": "0.5.2.230",
+      "inputs": "the example files of the pack: the four cards of example/cards.md at 4 s each and the stage picture reusable/stage-dark.png; no music in this run",
+      "checked": [
+        "plan: no credit step and no upload; the stages setup, rough, style and export planned with the three stops",
+        "the layers were compared with the template's source (index.html of frame-bold-signal): the stage gradient, the number and its total, the row of names, the card, the label, the title, the footer, and the sizes in px of its 1920 x 1080 frame",
+        "setup, rough and style ran through the VN MCP tools and VN refused no call: create_project (16:9), add_clips with the stage picture four times, five add_overlay (four cards and the tick), 33 add_text (numbers, totals, names, labels, titles, footer), set_mask on the cards, 36 set_animation",
+        "VN stores whole font sizes: a size of 16.7 came back as 17 and 3.5 as 4; the recipe now rounds them and holds each edge by the rounded size, and the pack uses whole sizes",
+        "a rectangle mask with a corner radius of 14, 1.1 times as wide as the card and centred at 0.55, gives rounded corners on the left only (about the template's 36 px at 1920) and the right corners fall outside the picture; the mask and the entrance work together",
+        "a slide-from-right entrance made the orange card half transparent while it moved (VN fades a block that slides), so the pack reveals it from the right: in the preview the card is solid during its entrance",
+        "preview and exported frames: the number 01 at 5.2% from the left, the total /04 where the template puts it (11.3%), the row of names ending at 95% with the lit name orange and the others dim, the card from 22% to 78% of the height, the small line and the title starting at 44% from the left, the tick and the footer at the bottom left",
+        "export_project at 1080: 1920x1080, 30 fps, h264, 16 s; inspect_media and verify-export passed (aspect 16:9, resolution; the file has a silent audio track)",
+        "no tool that spends credits was called and nothing was uploaded"
+      ],
+      "not_checked": [
+        "acceptance checklist C1 to C12 looked at by the user",
+        "motion: the fades and the reveal were seen as single frames, not played",
+        "music (not used in this run)",
+        "a title longer than two lines of about 11 letters, and names longer than one word",
+        "a plain dark card (no backdrop input)",
+        "macOS"
+      ],
+      "result": "partial",
+      "notes": "Inter Black and Bold stand in for Archivo Black and Space Grotesk, which VN does not have. The template's soft orange glow behind the card is not made, and the label and the title come in with the card, not after it. The run was on VN 0.5.2.230; the pack's min_version is set to the version it was run on."
+    }
+  ]
+}
