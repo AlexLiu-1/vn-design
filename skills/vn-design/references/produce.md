@@ -148,11 +148,11 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
 - `set_clip_appearance` with a filter needs the filter id from `search_resources`.
 - A mask can be put on a text with `set_mask` (only the part of the text inside the shape shows).
   The other way round, a text as the mask of a picture or a video (the picture shows only inside
-  the outline of the letters), is a feature of the Text library in VN's editor (its Mask
-  texts): the user can add one there. The VN MCP tools were not seen to add or list such a
-  text (`search_resources` kind `text_template` found none with "mask" in a run, but VN only lists
-  the library's online categories once it has loaded them), so do not claim to have made one: say
-  what the user adds in VN, or check `search_resources` again. A custom `set_mask` outline (3 to
+  the outline of the letters) is the MASK text of the Text panel's Default category in VN's editor.
+  The built-in categories are not in the catalog of `search_resources` kind `text_template` (it
+  lists the online ones), so there is no id for `add_text`: do not claim to have made one. Say that
+  the user adds it in VN, or read the project after they did (`get_items`, `get_item_raw`) to see how
+  VN stores it. A custom `set_mask` outline (3 to
   64 corners, straight edges, one closed outline without holes) can only approximate a letter such
   as 1, 7 or L; tell the user it is an approximation.
 - `add_mosaic` and `add_magnifier` become overlays: like stickers, the `frame` may
