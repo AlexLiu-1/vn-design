@@ -41,6 +41,8 @@ export const isSlicingPack = (pack: LoadedPack) => Array.isArray(pack.kinds) && 
 
 /** Whether the pack is an explainer video (kind courseware): its recipe works on the pages of a script and a narration. */
 export const isExplainerPack = (pack: LoadedPack) => Array.isArray(pack.kinds) && pack.kinds.includes("courseware");
+/** A video-style pack is made around the user's video (a talking head), whose length and size are `facts.source`. */
+export const isVideoStylePack = (pack: LoadedPack) => Array.isArray(pack.kinds) && pack.kinds.includes("video-style");
 
 /** The fact paths of a requires or record list that count in this mode. */
 export function pathsForMode(entries: FactPath[], mode: Mode): string[] {
@@ -192,7 +194,7 @@ const placeholderCallouts = (): NonNullable<Facts["callouts"]> =>
  * mode needs: one clip (per-clip) or `clips` clips (single-project).
  */
 export function placeholderFacts(
-  opts: { slicing?: boolean; mode?: Mode; clips?: number; explainer?: boolean } = {},
+  opts: { slicing?: boolean; mode?: Mode; clips?: number; explainer?: boolean; video?: boolean } = {},
 ): Facts {
   const facts: Facts = {
     projectId: "planned",
@@ -201,6 +203,8 @@ export function placeholderFacts(
     items: {},
     callouts: placeholderCallouts(),
   };
+  // The video a video-style project is made around (a slicing pack gets its own, below).
+  if (opts.video) facts.source = { path: "planned.mp4", width: 1920, height: 1080, durationSec: 30 };
   if (opts.explainer) {
     facts.pages = placeholderPages();
     facts.narration = { durationSec: PLACEHOLDER_PAGES * 5 };

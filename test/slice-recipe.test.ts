@@ -379,6 +379,9 @@ describe("record entries with a mode", () => {
 describe("placeholderFacts", () => {
   it("holds the slicing facts only for a slicing pack, and only those of its mode", () => {
     expect(placeholderFacts()).not.toHaveProperty("source");
+    // a video-style pack is made around the user's video, so a dry run has one
+    expect(placeholderFacts({ video: true }).source?.durationSec).toBeGreaterThan(0);
+    expect(placeholderFacts({ video: true })).not.toHaveProperty("clip");
     expect(placeholderFacts({ mode: "per-clip" })).not.toHaveProperty("clip");
     const one = placeholderFacts({ slicing: true, mode: "per-clip" });
     expect(one.source?.path).toBe("planned.mp4");

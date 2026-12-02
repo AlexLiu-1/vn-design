@@ -2,8 +2,9 @@ import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import { KEYFRAME_SAME_TIME, movesPicture } from "../../sequence/invariants.js";
+import { CALLOUT_KINDS, type PageFact } from "../../sequence/types.js";
 import type { BlockSpec } from "../types.js";
-import { adjustOf, colorOf, inRange, MAX_SECONDS, oneItem, oneOf, outline } from "./shared.js";
+import { adjustOf, colorOf, inRange, MAX_SECONDS, oneItem, oneOf, outline, round3 } from "./shared.js";
 
 /** set_keyframes takes at most this many keyframes per call. */
 const MAX_FRAMES = 50;
@@ -349,4 +350,89 @@ export const keyframesBlock: BlockSpec = {
   },
 };
 
-export const KEYFRAME_BLOCKS: BlockSpec[] = [keyframesBlock];
+type Place = { x: number; y: number; scale: number };
+
+/** A place of a picture: its centre as fractions of the canvas and its size (1 = the size it was added at). */
+function placeOf(value: unknown, at: string): Place {
+  if (!isObject(value)) throw new UsageError(`${at}: must be { "x", "y", "scale" }`);
+  for (const k of Object.keys(value)) {
+    if (k !== "x" && k !== "y" && k !== "scale") throw new UsageError(`${at}.${k}: unknown field`);
+  }
+  const out: Record<string, number> = {};
+  for (const k of ["x", "y", "scale"] as const) {
+    const range = VALUES[k] as { min: number; max: number };
+    if (!inRange(value[k], range.min, range.max)) {
+      throw new UsageError(`${at}.${k}: must be a number from ${range.min} to ${range.max}`);
+    }
+    out[k] = value[k] as number;
+  }
+  return out as Place;
+}
+
+/** Keyframes of one picture that make it move to a new place at each callout of the facts, as the layout asks. */
+export const followCalloutsBlock: BlockSpec = {
+  name: "follow_callouts",
+  kind: "output",
+  args: {
+    ref: { type: "string", required: true },
+    index: { type: "integer", min: 0 },
+    // Where the picture starts (and stays until the first callout), as { x, y, scale }.
+    start: { type: "object", required: true },
+    // For each kind of callout, the places the picture goes to, one for each callout of the kind in turn (a list that
+    // is shorter than the callouts is used over again); a kind that is not here does not move the picture.
+    states: { type: "object", required: true },
+    // How long a move takes, and its easing (a preset of keyframes).
+    move_sec: { type: "number", min: MIN_GAP + 0.01 },
+    easing: { type: "string" },
+    // Where the picture goes when the last callout is over.
+    end: { type: "object" },
+  },
+  run(a, ctx) {
+    const at = `${ctx.where} follow_callouts`;
+    const start = placeOf(a.start, `${at}.start`);
+    const end = a.end === undefined ? undefined : placeOf(a.end, `${at}.end`);
+    const states = new Map<string, Place[]>();
+    for (const [kind, list] of Object.entries(a.states as Record<string, unknown>)) {
+      if (!(CALLOUT_KINDS as readonly string[]).includes(kind)) {
+        throw new UsageError(`${at}.states.${kind}: not a kind of callout (${CALLOUT_KINDS.join(", ")})`);
+      }
+      if (!Array.isArray(list) || list.length === 0) {
+        throw new UsageError(`${at}.states.${kind}: needs at least one place`);
+      }
+      states.set(
+        kind,
+        list.map((p, i) => placeOf(p, `${at}.states.${kind}[${i}]`)),
+      );
+    }
+    const move = (a.move_sec as number | undefined) ?? 0.25;
+    const easing = a.easing === undefined ? {} : { easing: a.easing };
+    // Every callout of a kind that has places, in order of time; the places of its kind are used in turn.
+    const turns = new Map<string, number>();
+    const callouts = [...states.keys()]
+      .flatMap((kind) =>
+        ((ctx.facts.callouts?.[kind as (typeof CALLOUT_KINDS)[number]] ?? []) as PageFact[]).map((c) => ({ kind, c })),
+      )
+      .sort((x, y) => x.c.startSec - y.c.startSec);
+    const gap = MIN_GAP + 0.01;
+    const frames: Array<Record<string, unknown>> = [{ at: 0, ...start }];
+    let now = start;
+    let last = 0;
+    const goTo = (from: number, place: Place) => {
+      const hold = Math.max(from, last + gap);
+      const arrive = round3(hold + move);
+      frames.push({ at: round3(hold), ...now }, { at: arrive, ...place, ...easing });
+      now = place;
+      last = arrive;
+    };
+    for (const { kind, c } of callouts) {
+      const places = states.get(kind) as Place[];
+      const turn = turns.get(kind) ?? 0;
+      turns.set(kind, turn + 1);
+      goTo(c.startSec, places[turn % places.length] as Place);
+    }
+    if (end && callouts.length > 0) goTo(Math.max(...callouts.map(({ c }) => c.endSec)), end);
+    keyframesBlock.run({ ref: a.ref, index: a.index, frames }, ctx);
+  },
+};
+
+export const KEYFRAME_BLOCKS: BlockSpec[] = [keyframesBlock, followCalloutsBlock];

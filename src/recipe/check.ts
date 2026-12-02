@@ -11,6 +11,7 @@ import {
   evaluateStage,
   isExplainerPack,
   isSlicingPack,
+  isVideoStylePack,
   pathsForMode,
   placeholderFacts,
   sequenceProblems,
@@ -257,7 +258,12 @@ interface DryRunBase {
 
 function dryRun(pack: LoadedPack, recipe: BuildRecipe, mode: Mode, base: DryRunBase): string[] {
   const { inputs, filledPacks } = base;
-  let facts = placeholderFacts({ slicing: isSlicingPack(pack), explainer: isExplainerPack(pack), mode });
+  let facts = placeholderFacts({
+    slicing: isSlicingPack(pack),
+    explainer: isExplainerPack(pack),
+    video: isVideoStylePack(pack),
+    mode,
+  });
   // The rules remember what earlier stages did to the items (used-up ids, locks, keyframes).
   const state = newSequenceState();
   const out: string[] = [];

@@ -15,6 +15,7 @@ import { placeholderCount, placeholderInputs } from "../recipe/check.js";
 import {
   isExplainerPack,
   isSlicingPack,
+  isVideoStylePack,
   PLACEHOLDER_PAGES,
   placeholderFacts,
   simulateFacts,
@@ -168,6 +169,7 @@ export async function planProduction(opts: {
   const scriptDriven = !pack.build && !pack.buildInvalid;
   const slicing = !scriptDriven && isSlicingPack(pack);
   const explainer = !scriptDriven && isExplainerPack(pack);
+  const video = !scriptDriven && isVideoStylePack(pack);
   const declaredMax = pack.build?.params.max_clips;
   // The most clips a slicing pack makes, when its build params say so (a whole number of at least 1).
   const maxClips = Number.isInteger(declaredMax) && (declaredMax as number) >= 1 ? (declaredMax as number) : undefined;
@@ -219,7 +221,7 @@ export async function planProduction(opts: {
   const vn = isObject(pack.vn) ? pack.vn : {};
   const declared = { credits: declaredSteps(vn.credit_steps), uploads: declaredSteps(vn.uploads_user_media) };
   if (!scriptDriven) {
-    let facts = placeholderFacts({ slicing, mode, clips: clipCount, explainer });
+    let facts = placeholderFacts({ slicing, mode, clips: clipCount, explainer, video });
     for (const stage of PRODUCTION_STAGES) {
       try {
         const seq = buildSequence({

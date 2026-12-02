@@ -222,3 +222,88 @@ describe("vn-design captions group", () => {
     expect(b.err.join("")).toContain("--max-words");
   });
 });
+
+describe("follow_callouts: a picture that moves to a new place at each callout", () => {
+  const S0 = { x: 0.5, y: 0.5, scale: 1 };
+  const LEFT = { x: 0.75, y: 0.44, scale: 0.75 };
+  const LEFT2 = { x: 0.75, y: 0.42, scale: 0.8 };
+  const RIGHT = { x: 0.25, y: 0.44, scale: 0.75 };
+  const END = { x: 0.5, y: 0.5, scale: 1.5 };
+  const block = (extra: Record<string, unknown> = {}) => ({
+    block: "follow_callouts",
+    ref: "aroll",
+    start: S0,
+    states: { panel: [LEFT, LEFT2], side: [RIGHT] },
+    move_sec: 0.25,
+    easing: "quart-out",
+    ...extra,
+  });
+  const facts = (callouts: Facts["callouts"]): Facts => ({ callouts, items: { aroll: ["a1"] } });
+  const frames = (out: ReturnType<typeof run>) =>
+    ((out.steps[0]?.args.keyframes ?? []) as Array<Record<string, unknown>>).map((f) => [
+      f.atSec,
+      f.x,
+      f.y,
+      f.scale,
+      f.easing,
+    ]);
+
+  it("holds the place until a callout starts, then moves to the place of its kind in move_sec", () => {
+    const out = run(
+      [block()],
+      facts({ panel: [callout("c1", 2, 5), callout("c2", 6, 9)], side: [callout("s1", 10, 12)] }),
+    );
+    expect(out.steps.map((s) => s.tool)).toEqual(["set_keyframes"]);
+    expect(frames(out)).toEqual([
+      [0, 0.5, 0.5, 1, undefined],
+      [2, 0.5, 0.5, 1, undefined],
+      [2.25, 0.75, 0.44, 0.75, "quart-out"],
+      [6, 0.75, 0.44, 0.75, undefined],
+      [6.25, 0.75, 0.42, 0.8, "quart-out"],
+      [10, 0.75, 0.42, 0.8, undefined],
+      [10.25, 0.25, 0.44, 0.75, "quart-out"],
+    ]);
+  });
+
+  it("goes to the end place after the last callout, when one is given", () => {
+    const out = run([block({ end: END })], facts({ panel: [callout("c1", 2, 5)] }));
+    expect(frames(out).slice(-2)).toEqual([
+      [5, 0.75, 0.44, 0.75, undefined],
+      [5.25, 0.5, 0.5, 1.5, "quart-out"],
+    ]);
+  });
+
+  it("uses the places of a kind in turn, and a kind without places is skipped", () => {
+    const out = run(
+      [block({ states: { panel: [LEFT, LEFT2] } })],
+      facts({ panel: [callout("c1", 1, 2), callout("c2", 3, 4), callout("c3", 5, 6)], side: [callout("s1", 7, 8)] }),
+    );
+    const places = frames(out)
+      .filter((f) => f[4] === "quart-out")
+      .map((f) => f[3]);
+    expect(places).toEqual([0.75, 0.8, 0.75]);
+  });
+
+  it("moves each callout in order of time whatever its kind, and never two keyframes within 0.05 s", () => {
+    const out = run([block()], facts({ panel: [callout("c1", 4, 5)], side: [callout("s1", 1, 3.9)] }));
+    const times = frames(out).map((f) => f[0] as number);
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+    for (let i = 1; i < times.length; i++)
+      expect((times[i] as number) - (times[i - 1] as number)).toBeGreaterThan(0.05);
+    // two callouts that start right after each other: the second move waits for the first
+    const close = run([block()], facts({ panel: [callout("c1", 1, 1.1), callout("c2", 1.1, 2)] }));
+    const t2 = frames(close).map((f) => f[0] as number);
+    for (let i = 1; i < t2.length; i++) expect((t2[i] as number) - (t2[i - 1] as number)).toBeGreaterThan(0.05);
+  });
+
+  it("with no callouts only the first place is set", () => {
+    expect(frames(run([block()], facts({})))).toEqual([[0, 0.5, 0.5, 1, undefined]]);
+  });
+
+  it("refuses a kind that is not a callout kind, a bad place and the wrong number of items", () => {
+    expect(() => run([block({ states: { banner: [LEFT] } })], facts({}))).toThrow("follow_callouts.states.banner");
+    expect(() => run([block({ start: { x: 0.5 } })], facts({}))).toThrow("follow_callouts.start");
+    expect(() => run([block({ states: { panel: [] } })], facts({}))).toThrow("follow_callouts.states.panel");
+    expect(() => run([block()], { callouts: {}, items: {} })).toThrow("facts.items.aroll");
+  });
+});
