@@ -1,6 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import type { PageFact } from "../../sequence/types.js";
+import { estimateWidth } from "../../text/width.js";
 import type { BlockSpec } from "../types.js";
 import { VN_COLORS } from "../vn.js";
 import { EDGE_ARGS, edgeOf } from "./edge.js";
@@ -111,11 +112,13 @@ export const pageTitlesBlock: BlockSpec = {
     // Break a long title into lines of this width (VN does not wrap a title).
     wrap: { type: "number", min: 2 },
     // What each page shows: its title (default), its text (a page without text shows nothing), or its number (1, 2, ...;
-    // with prefix, suffix and numbering: "Chapter " and "roman" give Chapter I, Chapter II, ...).
+    // with prefix, suffix and numbering: "Chapter " and "roman" give Chapter I, Chapter II, ...; "padded" gives 01, 02, ...;
+    // "total" gives the number of pages, padded, on every page, for a "01 / 04" made of two texts; "none" gives no number,
+    // so prefix and suffix are the whole text: the same small line on every page).
     field: { type: "string", enum: ["title", "text", "number"] },
     prefix: { type: "string" },
     suffix: { type: "string" },
-    numbering: { type: "string", enum: ["digits", "roman"] },
+    numbering: { type: "string", enum: ["digits", "roman", "padded", "total", "none"] },
     opacity: { type: "number", min: 0, max: 1 },
     ...EDGE_ARGS,
     ...TEXT_LOOK_ARGS,
@@ -134,10 +137,84 @@ export const pageTitlesBlock: BlockSpec = {
       ctx.notes.push("page_titles: no page has text, so nothing is added.");
       return;
     }
-    const numberLabel = (i: number) => `${prefix ?? ""}${numbering === "roman" ? roman(i + 1) : i + 1}${suffix ?? ""}`;
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const numeral = (i: number) =>
+      numbering === "roman"
+        ? roman(i + 1)
+        : numbering === "padded"
+          ? pad(i + 1)
+          : numbering === "total"
+            ? pad(pages.length)
+            : numbering === "none"
+              ? ""
+              : i + 1;
+    const numberLabel = (i: number) => `${prefix ?? ""}${numeral(i)}${suffix ?? ""}`;
     for (const [i, p] of shown.entries()) {
       const content = field === "text" ? p.text.trim() : field === "number" ? numberLabel(i) : p.title;
       titleTextBlock.run({ ...rest, content, at: p.startSec, duration: p.durationSec }, ctx);
+    }
+  },
+};
+
+/**
+ * The titles of all the pages in a row on every page, right-aligned, the one of the page lit and the others dim: the
+ * breadcrumb of a promo of sections. It adds one text for each title on each page, page by page.
+ */
+export const pageNavBlock: BlockSpec = {
+  name: "page_nav",
+  kind: "output",
+  needsAs: true,
+  args: {
+    pages: { type: "array", requiredUnlessOptional: true, ownLimit: true },
+    optional: { type: "boolean" },
+    // Where the row ends (0 to 1, a fraction of the picture's width) and the space between two titles (same unit).
+    right: { type: "number", required: true, min: 0, max: 1 },
+    gap: { type: "number", required: true, min: 0, max: 1 },
+    // The colour of the title of the page and of the others; their opacity.
+    active_color: { type: "string", required: true },
+    active_opacity: { type: "number", min: 0, max: 1 },
+    dim_opacity: { type: "number", min: 0, max: 1 },
+    em: { type: "number", positive: true },
+    ...TEXT_LOOK_ARGS,
+  },
+  run(a, ctx) {
+    const { pages: raw, optional, right, gap, active_color, active_opacity, dim_opacity, em, ...look } = a;
+    if (raw === undefined && optional === true) return;
+    const at = `${ctx.where} page_nav`;
+    if (typeof look.font_size !== "number") {
+      throw new UsageError(`${at}.font_size: needed, to estimate the width of each title`);
+    }
+    const pages = pagesOf(raw, `${at}.pages`);
+    colorOf(active_color, `${at}.active_color`, { alpha: true });
+    // The right edge of each title: the last ends at `right`, each other a gap before the one after it starts.
+    const width = (s: string) =>
+      estimateWidth(s, {
+        size: look.font_size as number,
+        em: (em as number | undefined) ?? 0.0029,
+        letterSpacing: look.letter_spacing as number | undefined,
+        textCase: look.text_case as string | undefined,
+      });
+    const edges: number[] = [];
+    let edge = right as number;
+    for (const p of [...pages].reverse()) {
+      edges.unshift(edge);
+      edge -= width(p.title) + (gap as number);
+    }
+    for (const [i, p] of pages.entries()) {
+      for (const [j, q] of pages.entries()) {
+        titleTextBlock.run(
+          {
+            ...look,
+            em,
+            content: q.title,
+            right: edges[j],
+            at: p.startSec,
+            duration: p.durationSec,
+            ...(i === j ? { color: active_color, opacity: active_opacity ?? 1 } : { opacity: dim_opacity ?? 0.35 }),
+          },
+          ctx,
+        );
+      }
     }
   },
 };
@@ -230,4 +307,10 @@ export const pageBlocksBlock: BlockSpec = {
   },
 };
 
-export const PAGE_BLOCKS: BlockSpec[] = [pageClipsBlock, pageTitlesBlock, narrationAudioBlock, pageBlocksBlock];
+export const PAGE_BLOCKS: BlockSpec[] = [
+  pageClipsBlock,
+  pageTitlesBlock,
+  pageNavBlock,
+  narrationAudioBlock,
+  pageBlocksBlock,
+];

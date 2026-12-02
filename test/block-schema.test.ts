@@ -183,6 +183,19 @@ const SAMPLES: Record<string, Json> = {
       { at: 1, opacity: 1, scale: 1.2, easing: "ease-out" },
     ],
   },
+  page_nav: {
+    as: "nav",
+    pages: [
+      { id: "p1", title: "One", text: "a", startSec: 0, endSec: 3, durationSec: 3 },
+      { id: "p2", title: "Two", text: "b", startSec: 3, endSec: 6, durationSec: 3 },
+    ],
+    right: 0.95,
+    gap: 0.015,
+    y: 0.1,
+    font_size: 6,
+    color: "#FFFFFF",
+    active_color: "#FF5722",
+  },
   follow_callouts: {
     ref: "shots",
     index: 0,
