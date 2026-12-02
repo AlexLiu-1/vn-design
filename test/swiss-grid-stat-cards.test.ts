@@ -324,15 +324,4 @@ describe("the rounded frame of the talking head", () => {
       }
     }
   });
-
-  it("keeps the boxes in step with the frame of the talking head: the shadow box is the frame and a margin of dy + blur", () => {
-    const params = (pack.build?.params ?? {}) as Record<string, Record<string, number>>;
-    const frame = params.roll_frame as Record<string, number>;
-    const shadow = params.roll_shadow as Record<string, number>;
-    const margin = (shadow.dy ?? 0) + (shadow.blur ?? 0);
-    expect(params.roll_box?.width).toBeCloseTo(frame.width ?? 0, 4);
-    expect(params.roll_box?.height).toBeCloseTo(frame.height ?? 0, 4);
-    expect(params.roll_shadow_box?.width).toBeCloseTo((frame.width ?? 0) + (2 * margin) / 1920, 4);
-    expect(params.roll_shadow_box?.height).toBeCloseTo((frame.height ?? 0) + (2 * margin) / 1080, 4);
-  });
 });

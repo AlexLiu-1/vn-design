@@ -4,7 +4,19 @@ import { isObject } from "../../pack/types.js";
 import { KEYFRAME_SAME_TIME, movesPicture } from "../../sequence/invariants.js";
 import { CALLOUT_KINDS, type PageFact } from "../../sequence/types.js";
 import type { BlockSpec } from "../types.js";
-import { adjustOf, colorOf, inRange, MAX_SECONDS, oneItem, oneOf, outline, round3, round5 } from "./shared.js";
+import {
+  adjustOf,
+  checkFrame,
+  colorOf,
+  inRange,
+  MAX_SECONDS,
+  oneItem,
+  oneOf,
+  outline,
+  round3,
+  round5,
+} from "./shared.js";
+import { boxFrame, canvasOf, type Frame as RectFrame, shadowMargin, shadowOf } from "./svg.js";
 
 /** set_keyframes takes at most this many keyframes per call. */
 const MAX_FRAMES = 50;
@@ -372,18 +384,6 @@ function placeOf(value: unknown, at: string): Place {
   return out as Place;
 }
 
-/** The box of an svg overlay at scale 1: { width, height }, fractions of the canvas. */
-function boxOf(value: unknown, at: string): { width: number; height: number } {
-  if (!isObject(value)) throw new UsageError(`${at}: must be { "width", "height" }`);
-  for (const k of Object.keys(value)) {
-    if (k !== "width" && k !== "height") throw new UsageError(`${at}.${k}: unknown field`);
-  }
-  for (const k of ["width", "height"] as const) {
-    if (!inRange(value[k], 0.001, 10)) throw new UsageError(`${at}.${k}: must be a number from 0.001 to 10`);
-  }
-  return { width: value.width as number, height: value.height as number };
-}
-
 /** Keyframes of one picture that make it move to a new place at each callout of the facts, as the layout asks. */
 export const followCalloutsBlock: BlockSpec = {
   name: "follow_callouts",
@@ -396,9 +396,14 @@ export const followCalloutsBlock: BlockSpec = {
     // For each kind of callout, the places the picture goes to, one for each callout of the kind in turn (a list that
     // is shorter than the callouts is used over again); a kind that is not here does not move the picture.
     states: { type: "object", required: true },
-    // For a plain svg overlay (add_svg): the size of its box as fractions of the canvas at scale 1. The box is then keyframed
-    // with width and height in place of scale.
-    box: { type: "object" },
+    // For a plain svg overlay (add_svg) that follows a picture: the frame of that picture (as its overlay has it). The
+    // overlay's box is then keyframed with width and height in place of scale, as large as the frame at scale 1.
+    box_frame: { type: "object" },
+    // With box_frame, for the drop shadow of rounded_frame: its { dy, blur, ... }; the box is the frame and the margin
+    // rounded_frame gives the shadow, so the two stay in step.
+    box_shadow: { type: "object" },
+    // The canvas in pixels (default 1920 x 1080), for box_shadow's margin.
+    canvas: { type: "object" },
     // How long a move takes, and its easing (a preset of keyframes).
     move_sec: { type: "number", min: MIN_GAP + 0.01 },
     easing: { type: "string" },
@@ -422,7 +427,17 @@ export const followCalloutsBlock: BlockSpec = {
         list.map((p, i) => placeOf(p, `${at}.states.${kind}[${i}]`)),
       );
     }
-    const box = a.box === undefined ? undefined : boxOf(a.box, `${at}.box`);
+    if (a.box_frame === undefined) {
+      for (const k of ["box_shadow", "canvas"]) {
+        if (a[k] !== undefined) throw new UsageError(`${at}.${k}: needs box_frame`);
+      }
+    }
+    let box: { width: number; height: number } | undefined;
+    if (a.box_frame !== undefined) {
+      checkFrame(a.box_frame, `${at}.box_frame`);
+      const margin = a.box_shadow === undefined ? 0 : shadowMargin(shadowOf(a.box_shadow, `${at}.box_shadow`));
+      box = boxFrame(a.box_frame as RectFrame, canvasOf(a.canvas, `${at}.canvas`), margin);
+    }
     // The keyframe values of a place: a picture is sized by scale, an svg overlay by its box.
     const placeFields = (p: Place) =>
       box

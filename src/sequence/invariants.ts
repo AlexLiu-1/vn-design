@@ -10,7 +10,6 @@ export const SUPPORTED_TOOLS = new Set([
   "set_beats",
   "add_overlay",
   "add_svg",
-  "update_svg",
   "update_overlay",
   "set_animation",
   "add_text",
@@ -82,7 +81,6 @@ export const REVISION_TOOLS = new Set([
   "add_audio",
   "add_overlay",
   "add_svg",
-  "update_svg",
   "update_overlay",
   "set_animation",
   "add_text",
@@ -539,9 +537,21 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
     }
     if (
       (s.tool === "freeze_frame" || s.tool === "reverse_clip") &&
-      (targetOrigin === "add_overlay" || targetOrigin === "add_text")
+      (targetOrigin === "add_overlay" || targetOrigin === "add_svg" || targetOrigin === "add_text")
     ) {
       v("seq.main_track_only", `${s.tool} is for main-track video clips, not overlays or texts`);
+    }
+    if (s.tool === "set_keyframes" && targetOrigin !== undefined && targetOrigin !== "known") {
+      const frames = (Array.isArray(s.args.keyframes) ? s.args.keyframes : []) as Record<string, unknown>[];
+      if (targetOrigin === "add_svg" && frames.some((f) => "scale" in f)) {
+        v("seq.svg_keyframe_scale", "a plain svg overlay is sized by width and height keyframes, not scale");
+      }
+      if (targetOrigin !== "add_svg" && frames.some((f) => "width" in f || "height" in f)) {
+        v(
+          "seq.keyframe_box",
+          "width and height keyframes are for a plain svg overlay (add_svg): use scale for other items",
+        );
+      }
     }
 
     if (BURN_TOOLS.has(s.tool)) v("seq.burn_tool", `${s.tool} burns content into media; keep it as project parameters`);
@@ -559,6 +569,9 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
         "seq.update_overlay_target",
         "update_overlay is for overlays: move main-track clips with move_clip, texts with update_text",
       );
+    }
+    if (s.tool === "set_crop" && targetOrigin === "add_svg") {
+      v("seq.svg_set_crop", "an svg overlay keeps its own shape and is not cropped");
     }
     if (s.tool === "set_crop" && targetOrigin === "add_overlay") {
       v("seq.overlay_set_crop", "crop overlays with update_overlay frame and crop, not set_crop");

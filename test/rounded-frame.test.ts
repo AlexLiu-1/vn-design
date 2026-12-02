@@ -85,7 +85,7 @@ describe("rounded_frame", () => {
   });
 });
 
-describe("follow_callouts with a box (an svg overlay)", () => {
+describe("follow_callouts with box_frame (an svg overlay)", () => {
   const callouts = {
     panel: [{ id: "c1", title: "t", text: "x", startSec: 2, endSec: 4, durationSec: 2 }],
   };
@@ -105,12 +105,27 @@ describe("follow_callouts with a box (an svg overlay)", () => {
       "style",
     ).steps.find((s) => s.tool === "set_keyframes")?.args.keyframes as Array<Record<string, number>>;
 
-  it("keyframes the width and height of the box in place of the scale", () => {
-    const frames = follow({ box: { width: 0.5625, height: 0.88891 } });
-    expect(frames[0]).toEqual({ atSec: 0, x: 0.5, y: 0.5, width: 0.5625, height: 0.88891 });
-    const last = frames.at(-1) as Record<string, number>;
-    expect(last).toMatchObject({ x: 0.75, y: 0.4444, width: 0.42188, height: 0.66668 });
+  it("keyframes the frame's width and height in place of the scale", () => {
+    const frames = follow({ box_frame: frame });
+    expect(frames[0]).toEqual({ atSec: 0, x: 0.5, y: 0.5, width: 0.5, height: 0.7778 });
+    expect(frames.at(-1)).toMatchObject({ x: 0.75, y: 0.4444, width: 0.375, height: 0.58335 });
     expect(frames.every((f) => f.scale === undefined)).toBe(true);
+  });
+
+  it("gives a shadow the frame and the margin rounded_frame gives it, so the two cannot drift", () => {
+    const shadowFrame = (steps([shadow])[1]?.args.frame ?? {}) as Record<string, number>;
+    const frames = follow({ box_frame: frame, box_shadow: { dy: 20, blur: 40 } });
+    expect(frames[0]).toMatchObject({ width: shadowFrame.width, height: shadowFrame.height });
+    // another frame and shadow move both together
+    const big = { ...frame, width: 0.6 };
+    const own = run([{ ...shadow, frame: big, shadow: { dy: 10, blur: 30 } }]).steps[1]?.args.frame as Record<
+      string,
+      number
+    >;
+    expect(follow({ box_frame: big, box_shadow: { dy: 10, blur: 30 } })[0]).toMatchObject({
+      width: own.width,
+      height: own.height,
+    });
   });
 
   it("keeps the scale for a picture", () => {
@@ -119,8 +134,10 @@ describe("follow_callouts with a box (an svg overlay)", () => {
     expect(frames.every((f) => f.width === undefined)).toBe(true);
   });
 
-  it("refuses a box that is not a width and a height", () => {
-    expect(() => follow({ box: { width: 0.5 } })).toThrow("box.height");
-    expect(() => follow({ box: { width: 0.5, height: 0.5, depth: 1 } })).toThrow("box.depth: unknown field");
+  it("refuses a box_shadow or a canvas without box_frame, and a bad frame", () => {
+    expect(() => follow({ box_shadow: { dy: 1 } })).toThrow("box_shadow: needs box_frame");
+    expect(() => follow({ canvas: { width: 1920, height: 1080 } })).toThrow("canvas: needs box_frame");
+    expect(() => follow({ box_frame: { x: 0 } })).toThrow("box_frame");
+    expect(() => follow({ box_frame: frame, box_shadow: { spread: 1 } })).toThrow("box_shadow.spread: unknown field");
   });
 });

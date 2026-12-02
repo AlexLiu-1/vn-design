@@ -17,11 +17,28 @@ type Mode = (typeof MODES)[number];
 /** Numbers of an svg, shortest form, at most 2 decimals. */
 const num = (v: number) => String(Math.round(v * 100) / 100);
 
-type Frame = { x: number; y: number; width: number; height: number };
-type Shadow = typeof DEFAULT_SHADOW;
+export type Frame = { x: number; y: number; width: number; height: number };
+export type Shadow = typeof DEFAULT_SHADOW;
+type Canvas = { width: number; height: number };
+
+/** The room a shadow needs around the picture, in pixels: the shadow is dy lower and blur wide. */
+export const shadowMargin = (shadow: Shadow) => Math.ceil(shadow.dy + shadow.blur);
+
+/**
+ * The rectangle an svg overlay fills for a picture in `frame`: the frame itself, or for a shadow the frame and a margin
+ * of `margin` pixels on every side. Its width and height are the box that follow_callouts keyframes.
+ */
+export function boxFrame(frame: Frame, canvas: Canvas, margin = 0): Frame {
+  return {
+    x: round5(frame.x - margin / canvas.width),
+    y: round5(frame.y - margin / canvas.height),
+    width: round5(frame.width + (2 * margin) / canvas.width),
+    height: round5(frame.height + (2 * margin) / canvas.height),
+  };
+}
 
 /** The pixels of a frame on the canvas. */
-const pixels = (f: Frame, c: { width: number; height: number }) => ({
+const pixels = (f: Frame, c: Canvas) => ({
   width: f.width * c.width,
   height: f.height * c.height,
 });
@@ -30,8 +47,8 @@ const pixels = (f: Frame, c: { width: number; height: number }) => ({
  * The svg of a drop shadow of a rounded frame: a white rounded rectangle with feDropShadow, in a canvas that is the frame
  * and a margin on every side wide enough for the shadow.
  */
-export function shadowSvg(frame: Frame, canvas: { width: number; height: number }, radius: number, shadow: Shadow) {
-  const margin = Math.ceil(shadow.dy + shadow.blur);
+export function shadowSvg(frame: Frame, canvas: Canvas, radius: number, shadow: Shadow) {
+  const margin = shadowMargin(shadow);
   const px = pixels(frame, canvas);
   const w = px.width + 2 * margin;
   const h = px.height + 2 * margin;
@@ -42,22 +59,14 @@ export function shadowSvg(frame: Frame, canvas: { width: number; height: number 
     `</filter></defs>` +
     `<rect id="shadow" x="${margin}" y="${margin}" width="${num(px.width)}" height="${num(px.height)}" rx="${num(radius)}" ry="${num(radius)}" fill="#FFFFFF" filter="url(#shadow_filter)"/>` +
     `</svg>`;
-  return {
-    svg,
-    frame: {
-      x: round5(frame.x - margin / canvas.width),
-      y: round5(frame.y - margin / canvas.height),
-      width: round5(w / canvas.width),
-      height: round5(h / canvas.height),
-    },
-  };
+  return { svg, frame: boxFrame(frame, canvas, margin) };
 }
 
 /**
  * The svg that makes the square corners of a picture look round: the four corners drawn in the colour of what is
  * behind the picture (the area outside a rounded rectangle of the picture's size), on a canvas of the picture's size.
  */
-export function cornersSvg(frame: Frame, canvas: { width: number; height: number }, radius: number, color: string) {
+export function cornersSvg(frame: Frame, canvas: Canvas, radius: number, color: string) {
   const px = pixels(frame, canvas);
   const w = num(px.width);
   const h = num(px.height);
@@ -70,7 +79,7 @@ export function cornersSvg(frame: Frame, canvas: { width: number; height: number
   return { svg, frame };
 }
 
-function canvasOf(value: unknown, at: string): { width: number; height: number } {
+export function canvasOf(value: unknown, at: string): Canvas {
   if (value === undefined) return DEFAULT_CANVAS;
   if (!isObject(value)) throw new UsageError(`${at}: must be { "width", "height" } in pixels`);
   for (const k of Object.keys(value)) {
@@ -82,7 +91,7 @@ function canvasOf(value: unknown, at: string): { width: number; height: number }
   return { width: value.width as number, height: value.height as number };
 }
 
-function shadowOf(value: unknown, at: string): Shadow {
+export function shadowOf(value: unknown, at: string): Shadow {
   if (value === undefined) return DEFAULT_SHADOW;
   if (!isObject(value)) throw new UsageError(`${at}: must be an object`);
   for (const k of Object.keys(value)) {

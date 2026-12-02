@@ -1,6 +1,6 @@
 {
   "pack": "swiss-grid-stat-cards",
-  "version": "0.1",
+  "version": "0.2",
   "spec_version": "2.1",
   "kind": [
     "video-style"
@@ -140,14 +140,6 @@
         "blur": 40,
         "opacity": 0.3,
         "color": "#000000"
-      },
-      "roll_box": {
-        "width": 0.5,
-        "height": 0.7778
-      },
-      "roll_shadow_box": {
-        "width": 0.5625,
-        "height": 0.88891
       },
       "roll_start": {
         "x": 0.5,
@@ -1718,8 +1710,11 @@
             "end": {
               "$param": "roll_end"
             },
-            "box": {
-              "$param": "roll_shadow_box"
+            "box_frame": {
+              "$param": "roll_frame"
+            },
+            "box_shadow": {
+              "$param": "roll_shadow"
             }
           },
           {
@@ -1787,8 +1782,8 @@
             "end": {
               "$param": "roll_end"
             },
-            "box": {
-              "$param": "roll_box"
+            "box_frame": {
+              "$param": "roll_frame"
             }
           },
           {

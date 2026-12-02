@@ -516,6 +516,39 @@ describe("review round 2 rules", () => {
     expect(rules(forward)).toEqual([]);
   });
 
+  it("an svg overlay (add_svg): sized by width and height keyframes, never scale, never cropped, not a main-track clip", () => {
+    const svg = (): Sequence => {
+      const s = valid();
+      s.steps.splice(
+        3,
+        0,
+        step("add_svg", { projectId: project, svg: "<svg viewBox='0 0 1 1'/>", atSec: 0 }, { saveAs: "frame_svg" }),
+      );
+      return s;
+    };
+    const withStep = (s: Sequence, extra: Step) => {
+      s.steps.splice(4, 0, extra);
+      return rules(s);
+    };
+    const keyframes = (ref: string, frame: Record<string, number>) =>
+      onItem("set_keyframes", ref, { keyframes: [{ atSec: 0, x: 0.5, y: 0.5, ...frame }] });
+    expect(withStep(svg(), keyframes("frame_svg", { width: 0.5, height: 0.5 }))).toEqual([]);
+    expect(withStep(svg(), keyframes("frame_svg", { scale: 0.5 }))).toEqual(["seq.svg_keyframe_scale"]);
+    // width and height are for an svg overlay only: an add_overlay item and a main-track clip take scale
+    expect(withStep(svg(), keyframes("grid", { width: 0.5, height: 0.5 }))).toEqual(["seq.keyframe_box"]);
+    expect(withStep(svg(), keyframes("background", { width: 0.5 }))).toEqual(["seq.keyframe_box"]);
+    expect(withStep(svg(), keyframes("grid", { scale: 0.5 }))).toEqual([]);
+    expect(withStep(svg(), onItem("set_crop", "frame_svg", { crop: { x: 0, y: 0, width: 1, height: 1 } }))).toEqual([
+      "seq.svg_set_crop",
+    ]);
+    expect(withStep(svg(), onItem("freeze_frame", "frame_svg", { atSec: 1 }))).toEqual(["seq.main_track_only"]);
+    expect(withStep(svg(), onItem("reverse_clip", "frame_svg", { reversed: true }))).toEqual(["seq.main_track_only"]);
+    // an item read from the facts has an unknown kind: not judged
+    const known = svg();
+    known.steps.splice(4, 0, keyframes("facts_item", { width: 0.5 }));
+    expect(rules(known, ["facts_item"])).toEqual([]);
+  });
+
   it("seq.main_track_only: freeze_frame and reverse_clip are for main-track clips", () => {
     for (const bad of [
       onItem("freeze_frame", "grid", { atSec: 1 }),
