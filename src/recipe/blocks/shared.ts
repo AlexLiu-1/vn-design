@@ -399,8 +399,19 @@ export function colorOf(
   throw new UsageError(`${at}: must be ${parts.length > 0 ? `${parts.join(", ")} or ${last}` : last}`);
 }
 
-/** Outline styles of the cut-out tools (paper and dotted are not in VN). */
-const STROKE_STYLES = ["none", "outline", "solid", "offset", "glow", "solid-glow", "outline-glow", "shadow"];
+/** Outline styles of the cut-out tools (dotted and paper came with the VN of 2026-12-02; older builds refuse them). */
+const STROKE_STYLES = [
+  "none",
+  "outline",
+  "solid",
+  "offset",
+  "glow",
+  "solid-glow",
+  "outline-glow",
+  "shadow",
+  "dotted",
+  "paper",
+];
 /** The size and distance each outline style takes, with VN's ranges. */
 const STROKE_RANGES: Record<string, Record<string, [number, number]>> = {
   outline: { size: [0, 100] },
@@ -409,8 +420,14 @@ const STROKE_RANGES: Record<string, Record<string, [number, number]>> = {
   "outline-glow": { size: [0, 100] },
   glow: { size: [0, 60] },
   offset: { size: [-50, 50], distance: [-50, 50] },
+  // dotted: size is the dashes, distance how far out they run; paper: size is the torn rim, distance how much of the
+  // background shows inside it, texture the grain of the paper.
+  dotted: { size: [0, 100], distance: [0, 100] },
+  paper: { size: [0, 100], distance: [0, 100], texture: [0, 100] },
 };
-const STROKE_FIELDS = ["color", "distance", "opacity", "size", "style"];
+const STROKE_FIELDS = ["color", "distance", "opacity", "size", "style", "texture"];
+/** The paper has its own colour and opacity. */
+const OWN_COLOUR = ["paper"];
 
 /** The outline around a cut-out subject (set_cutout_video, set_cutout_image) as VN takes it, checked; `at` names it. */
 export function strokeOf(value: unknown, at: string): Record<string, unknown> {
@@ -419,13 +436,18 @@ export function strokeOf(value: unknown, at: string): Record<string, unknown> {
     if (!STROKE_FIELDS.includes(k)) throw new UsageError(`${at}.${k}: unknown field`);
   }
   oneOf(value.style, STROKE_STYLES, `${at}.style`);
+  for (const k of ["color", "opacity"]) {
+    if (value[k] !== undefined && OWN_COLOUR.includes(value.style as string)) {
+      throw new UsageError(`${at}.${k}: not used with the style ${String(value.style)}`);
+    }
+  }
   if (value.color !== undefined) colorOf(value.color, `${at}.color`);
   if (value.opacity !== undefined && !inRange(value.opacity, 0, 100)) {
     throw new UsageError(`${at}.opacity: must be a number from 0 to 100`);
   }
   // Size and distance exist only for some styles, each with its own range (the panel's units).
   const ranges = STROKE_RANGES[value.style as string] ?? {};
-  for (const k of ["size", "distance"]) {
+  for (const k of ["size", "distance", "texture"]) {
     if (value[k] === undefined) continue;
     const range = ranges[k];
     if (!range) throw new UsageError(`${at}.${k}: not used with the style ${value.style}`);

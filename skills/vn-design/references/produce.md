@@ -155,6 +155,21 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   VN stores it. A custom `set_mask` outline (3 to
   64 corners, straight edges, one closed outline without holes) can only approximate a letter such
   as 1, 7 or L; tell the user it is an approximation.
+- `add_svg` adds an SVG you write as one editable overlay (a progress bar, a rounded card with a drop
+  shadow, an arrow with a label; vectors, sharp at any size, at most 256 KB, a `viewBox` or `width` and
+  `height` is required). It draws shapes, paths, gradients, clip paths, masks, `feDropShadow`, text (one
+  `<tspan x dy>` for each line: VN does not wrap text), and SMIL or CSS animation that plays from the
+  overlay's start. A picture in it must be embedded as a `data:` URL (a path or a link is left out); a
+  video cannot be in it. Scripts, event-driven animation and links are not drawn (`ignored` lists them),
+  and a font VN lacks is drawn in a default font (`missingFonts`). Give the parts you will change an
+  `id`: `update_svg` changes them by `edits` (`attributes`, `text`) or replaces the whole `svg`; read the
+  source first with `get_items`. Parts marked `data-vn-resize="x" | "y" | "xy"` grow when `update_overlay`
+  gives it a frame (it is stretched, not fitted), so corners, lines and text are not distorted; a plain SVG
+  animates its box with `width` and `height` keyframes instead of `scale`. Unlike a mask, it can have
+  rounded corners and a shadow while it moves.
+- `set_cutout_video` and `set_cutout_image` take the `dotted` and `paper` outlines in the VN of 2026-12-02
+  and later (an older build refuses them: `invalid_edit`, reason `not_available`); `paper` has its own
+  colour and opacity.
 - `add_mosaic` and `add_magnifier` become overlays: like stickers, the `frame` may
   be ignored with a warning; set the place afterwards with `update_overlay`.
 - `set_cover` with a photo: png, jpg or jpeg only (convert a heic photo first).

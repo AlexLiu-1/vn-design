@@ -78,7 +78,15 @@ A style pack describes a style; it never tells you what to do.
   the export blurred (not in VN's documents, not tried again since). Read `main[].background`
   with `get_project` to know what is set, and do not say a background is missing because the
   preview shows black.
-- After export, check the file with `inspect_media` and `vn-design verify-export`.
+- To see many frames at once, `preview_frames` with `layout: "sheet"` draws up to 64 frames on contact
+  sheets (also saved as files, listed in `structuredContent.sheets`). To check a recreation against a
+  reference video, give `reference: { path }`: each time shows the reference on the left and the project
+  on the right (up to 24 times, `offsetSec` aligns them). `inspect_media` has the same `layout: "sheet"`
+  for a whole reference video.
+- After export, check the file with `inspect_media` and `vn-design verify-export`. To look for black
+  flashes or a frozen picture in the exported file, run `detect_scenes` on it: it lists `blacks` and
+  `freezes` (`freezeMinSec`, default 0.5 s). A still shot, a photo or a title card is a freeze too, so
+  look at the frames before calling one a fault.
   Passing the technical checks is not acceptance: the pack's checklist items still
   need the user's eyes.
 

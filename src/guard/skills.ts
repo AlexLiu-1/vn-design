@@ -12,6 +12,9 @@ const AGENT_TOOLS = new Set([
   "get_resource",
   "get_workspace",
   "get_guide",
+  // an SVG the agent writes as one editable overlay (a progress bar, a rounded card with a shadow, an arrow with a label)
+  "add_svg",
+  "update_svg",
   // project housekeeping the user may ask for while refining; never steps of a built sequence
   "undo",
   "list_projects",

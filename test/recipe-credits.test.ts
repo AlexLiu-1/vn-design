@@ -92,10 +92,34 @@ describe("cutout_image", () => {
     }
   });
 
+  it("takes the dotted and paper outlines VN added, each with its own numbers", () => {
+    expect(
+      cutout({ enabled: true, stroke: { style: "dotted", size: 20, distance: 30, color: "#FFFFFF" } }).steps[0]?.args,
+    ).toMatchObject({
+      stroke: { style: "dotted", size: 20, distance: 30 },
+    });
+    expect(
+      cutout({ enabled: true, stroke: { style: "paper", size: 40, distance: 10, texture: 60 } }).steps[0]?.args,
+    ).toMatchObject({ stroke: { style: "paper", texture: 60 } });
+    // the paper has its own colour and opacity; texture belongs to the paper only; the numbers have their ranges
+    expect(() => cutout({ enabled: true, stroke: { style: "paper", color: "#FFFFFF" } })).toThrow(
+      "cutout_image.stroke.color: not used with the style paper",
+    );
+    expect(() => cutout({ enabled: true, stroke: { style: "paper", opacity: 50 } })).toThrow(
+      "cutout_image.stroke.opacity: not used with the style paper",
+    );
+    expect(() => cutout({ enabled: true, stroke: { style: "dotted", texture: 5 } })).toThrow(
+      "cutout_image.stroke.texture: not used with the style dotted",
+    );
+    expect(() => cutout({ enabled: true, stroke: { style: "paper", texture: 120 } })).toThrow(
+      "cutout_image.stroke.texture: must be a number from 0 to 100",
+    );
+  });
+
   it("needs enabled and checks the outline like cutout_video", () => {
     expect(() => cutout({})).toThrow("cutout_image.enabled: required");
     expect(() => cutout({ enabled: true, method: "slow" })).toThrow("cutout_image.method: must be one of quick, ai");
-    expect(() => cutout({ enabled: true, stroke: { style: "paper" } })).toThrow(
+    expect(() => cutout({ enabled: true, stroke: { style: "chalk" } })).toThrow(
       "cutout_image.stroke.style: must be one of",
     );
     expect(() => cutout({ enabled: true, stroke: { style: "glow", size: 80 } })).toThrow(
