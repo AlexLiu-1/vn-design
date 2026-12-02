@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "question": "Are the sizes right for natively vertical footage? In a run with a 28 s lecture clip cropped to 9:16 the panel, the side note and the takeover read well at the sizes in build.params (VN's font size is about the picture's width / 450 per unit), but that clip is wide footage cut to the middle.",
+      "how_to_confirm": "Make a video from a clip shot vertically, with the face lower or higher in the frame, and look at the rough_cut frames; change the sizes and places in build.params."
+    },
+    {
+      "question": "The recipe now holds each number and label at the example's padding by an estimate of its width (page_titles left and right, text_em 0.003), fitted to a serif face in the film pack: does it hold for Inter Black and for Chinese text?",
+      "how_to_confirm": "Export a video with numbers of different lengths and measure the left edges in the frames; change text_em in build.params if they drift."
+    },
+    {
+      "question": "Does VN accept every in and out animation on colour blocks and texts at these lengths?",
+      "how_to_confirm": "Run the style stage on a real machine; a refused length gets a smaller one in build.params."
+    },
+    {
+      "question": "Is a curtain that fades as it slides close enough to the example's hard wipe?",
+      "how_to_confirm": "Look at the frames around a takeover; if not, use no curtain (set the curtain presets to null)."
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "a card",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips",
+        "args": "one clip of the backdrop picture for each card on the main track, as long as the card (fill)"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "VN has no page (sub-project) tool: a card is a clip, with its texts on the text track"
+    },
+    {
+      "id": "E2",
+      "name": "a wide cinematic frame",
+      "status": "supported",
+      "vn": {
+        "tool": "create_project",
+        "args": "aspectRatio 2.35:1 (VN's menu has it); export short side 1080"
+      },
+      "alternative": "16:9 with black bars made by two colour overlays",
+      "ref": "",
+      "deviation": "the nearest ratio of VN's menu to the 2.39:1 letterbox of the example; a project in this ratio was made and exported at 2538 x 1080"
+    },
+    {
+      "id": "E3",
+      "name": "the warm glow backdrop",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips",
+        "args": "a picture made for this pack (reusable/glow-warm.jpg), the same for every card, scaled to fill"
+      },
+      "alternative": "a dark brown colour card",
+      "ref": "",
+      "deviation": "the example's glow is drawn in code and moves; this is one still picture made with the same colours"
+    },
+    {
+      "id": "E4",
+      "name": "a serif italic title on the left",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "font Lora-MediumItalic, cream, fontSize 18, left edge at 8%, y 0.68, alignment left"
+      },
+      "alternative": "a regular serif face",
+      "ref": "",
+      "deviation": "the template's title is 5.5vw, at most 84 px of a 1600 px frame, so about 5.25% of the width for an em; VN's Lora italic takes 0.29% of the width for each unit of size, so 18. VN places a text box by its middle, so the recipe puts the middle at 8% plus half the estimated width of the text (title_text left and em; a per-letter width table, within about 2% of the widths measured in a run), which holds every title at 8% from the left as the template does. The template's title is in two lines; the recipe sets one line unless the title is longer than title_wrap, and then the box grows both ways from y"
+    },
+    {
+      "id": "E5",
+      "name": "an italic line under the title, a little fainter",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "font Lora-Italic, cream, fontSize 5, opacity 0.8, left edge at 8%, y 0.8"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the template's line is 22 px of 1600, about 1.4% of the width, so size 5; opacity 0.8 as the template; its left edge is held at 8% like the title's"
+    },
+    {
+      "id": "E6",
+      "name": "the title fades in and out",
+      "status": "supported",
+      "vn": {
+        "tool": "set_animation",
+        "args": "in and out animation fade, 0.6 s, on each title and each small line above it; the line under the title has none, because a card may have no such line and the recipe cannot count them"
+      },
+      "alternative": "no animation",
+      "ref": "",
+      "deviation": "the template is a still frame and has no fade; this is the pack's own extension; seen in a run: VN accepted the fade as in and out animation of a text and the frames show the title half faded; the line under the title stays while the title fades"
+    },
+    {
+      "id": "E7",
+      "name": "the user's own music under the cards",
+      "status": "supported",
+      "vn": {
+        "tool": "add_audio",
+        "args": "the file, kind music, as long as the cards, volume from build.params; no beat analysis"
+      },
+      "alternative": "no music",
+      "ref": "",
+      "deviation": "added the same way as a recording in another pack of this repository"
+    },
+    {
+      "id": "E8",
+      "name": "small mono captions: three along the top, three along the foot, and one above each title",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "font SpecialElite-Regular (VN's typewriter face), capitals, fontSize 2, letterSpacing 1, cream; top ones at y 0.05 and opacity 0.7, foot ones at y 0.95 and opacity 0.5, left ones from 2.5%, right ones to 97.5%, the middle one centred; the one above each title says CHAPTER I, II, ... at opacity 0.7, left edge at 8%"
+      },
+      "alternative": "none",
+      "ref": "",
+      "deviation": "VN has no monospaced face (the template uses IBM Plex Mono); Special Elite's letters are all as wide, with a worn typewriter look. VN's letter spacing is a whole number and does not follow the size: one step is 0.268% of the width, so 1 (the template's 0.22em is about 0.5 of a step) is a little wide. The widths were measured in VN (0.135% of the width for a letter for each unit of size) and the recipe holds each caption's edge by them. The texts are the pack's own: the top middle one is the project title; the others are build.params and can be changed"
+    },
+    {
+      "id": "E9",
+      "name": "a light leak that moves",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "the still backdrop",
+      "ref": "",
+      "deviation": "the template's leak is drawn by a code gradient; VN has no way to move a gradient except keyframes on a picture, which this pack does not do"
+    },
+    {
+      "id": "E10",
+      "name": "three thin scratches",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "three cream colour blocks, 0.07% of the width wide: at 14% from the top to 38%, at 42% from 20% to 80% (opacity 0.12), at 71% from 55% to 85%; each for the whole video, opacity 0.18"
+      },
+      "alternative": "none",
+      "ref": "",
+      "deviation": "the template's scratches are 1 px lines of a 1600 px frame; a block this narrow was accepted by VN and drawn in the preview"
+    },
+    {
+      "id": "E11",
+      "name": "film grain over the picture",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips",
+        "args": "the grain is in the backdrop picture reusable/glow-warm.jpg: a fine noise laid over it at 14% in overlay blend, as the template does with its SVG noise"
+      },
+      "alternative": "a clean backdrop",
+      "ref": "",
+      "deviation": "baked into the picture, so it does not move and is not there when the user brings another backdrop; VN has a Noise effect for a clip that could be set by hand"
+    }
+  ]
+}

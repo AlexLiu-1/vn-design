@@ -26,6 +26,8 @@ The output is always an editable VN project, never a burned-in video.
 | A short styled video | `city-grid-beat` | a photo, a title, optionally music | one photo cut into a 3x3 grid whose cells appear on the beat |
 | Short clips from a long video | `panel-talk-clips` | a long talking video and its transcript | 20 to 60 s vertical clips that start and end on a sentence, cropped around the speaker, with captions and a title: one VN project for each clip, or one project that holds them all |
 | An explainer video | `science-explainer` | a script of `# Title` pages, and your recording of it (or VN's voice) | one page for each step on the main track, timed by the narration, with a title, captions and a dissolve into the next page |
+| A talking-head video with stat callouts | `swiss-stat-callouts` | an upright video of someone speaking, its captions (grouped by `captions group`), and when each number is said | the speaker full screen with callouts that slide in (a white panel with a red bar, a full-screen charcoal takeover, a side note), black-on-white captions of a few words, curtain wipes and a brand line, in the Vignelli look (not yet run on a real VN) |
+| Film title cards | `film-chapter-cards` | a few titles, each with one short line, and optionally your music | wide 2.35:1 cards on a warm grainy light-leak backdrop with thin scratches, small typewriter captions along the top and the foot, and a cream serif italic title on the left with a CHAPTER line above and an italic line under it; every card the same length, fading in and out (one run on VN for Windows, see its `verification.json`) |
 | A stick-figure explainer | `stickman-svg-layers` | a storyboard (a JSON file) | layered SVG scenes drawn by the pack's Python engine, with one line of captions, sound effects and VN's voice (spends credits); the pack's documents and sample are in Chinese |
 | Highlight clips from a long interview or live stream | `talk-highlight-clipper` | a local video you have the right to use | vertical clips found by chapter and score, with two-line captions, an optional title and a QA list; needs Python 3, and cloud transcription spends credits |
 
@@ -60,7 +62,7 @@ npm run bundle          # writes skills/vn-design/scripts/vn-design.mjs
 
 Copy the folder `skills/vn-design` into your agent's skills folder (for Claude
 Code: `~/.claude/skills/`), copy the packs in `packs/` you want (`city-grid-beat`,
-`panel-talk-clips`, `science-explainer`, `stickman-svg-layers`, `talk-highlight-clipper`) into your style packs folder (`vn-design doctor`
+`panel-talk-clips`, `science-explainer`, `swiss-stat-callouts`, `film-chapter-cards`, `stickman-svg-layers`, `talk-highlight-clipper`) into your style packs folder (`vn-design doctor`
 shows where it is), turn on the MCP server in VN Desktop, and ask the agent for a video in
 the style of a pack, for example `city-grid-beat`.
 

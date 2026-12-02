@@ -1,0 +1,1014 @@
+{
+  "pack": "swiss-stat-callouts",
+  "version": "0.4",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-12-02",
+  "summary": "A talking-head video in the Vignelli look: the speaker full screen, with stat callouts that slide in (a white panel with a red bar, a full-screen charcoal takeover with a red column, a side note), captions in white boxes of a few words, curtain wipes and a closing brand line.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": "0.6.4",
+    "verified_on": "0.7.0.287",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "title",
+      "role": "the name of the project",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 40
+      }
+    },
+    {
+      "id": "a_roll",
+      "role": "the talking-head video: one person speaking to the camera, upright (9:16)",
+      "type": "video",
+      "count": 1
+    },
+    {
+      "id": "captions",
+      "role": "the captions of what is said, in groups of at most three words (vn-design captions group)",
+      "type": "subtitles",
+      "count": 1,
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from a third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "assets": [
+    {
+      "path": "example/script.md",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example input"
+      ],
+      "shows": "what the example speaker says, written for this pack",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/captions.srt",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example input"
+      ],
+      "shows": "the example captions in groups of at most three words, from `captions group`",
+      "origin": "made with vn-design captions group from captions written for the example script",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/callouts.json",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example input"
+      ],
+      "shows": "the example callouts: one panel, one takeover, one side note and the brand line, timed on the example captions",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    }
+  ],
+  "build": {
+    "name": "stat-callouts",
+    "params": {
+      "aspect": "9:16",
+      "export_resolution": 1080,
+      "caption_y": 0.624,
+      "caption_size": 27,
+      "panel_frame": {
+        "x": 0,
+        "y": 0.7708,
+        "width": 0.5,
+        "height": 0.125
+      },
+      "panel_bar_frame": {
+        "x": 0,
+        "y": 0.7708,
+        "width": 0.0185,
+        "height": 0.125
+      },
+      "take_frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "take_column_frame": {
+        "x": 0.8333,
+        "y": 0,
+        "width": 0.1667,
+        "height": 1
+      },
+      "side_frame": {
+        "x": 0.6667,
+        "y": 0.2083,
+        "width": 0.3333,
+        "height": 0.135
+      },
+      "side_bar_frame": {
+        "x": 0.7037,
+        "y": 0.2292,
+        "width": 0.0093,
+        "height": 0.094
+      },
+      "text_em": 0.003,
+      "brand_line_frame": {
+        "x": 0.083,
+        "y": 0.9437,
+        "width": 0.833,
+        "height": 0.0042
+      },
+      "curtain_frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "curtain_sec": 0.8,
+      "curtain_before_takeover": -0.4,
+      "curtain_after_takeover": -0.3,
+      "slide_in_sec": 0.8,
+      "slide_out_sec": 0.6,
+      "takeover_text_in_sec": 1.0,
+      "brand_in_sec": 0.6,
+      "brand_line_in_sec": 0.8,
+      "curtain_in_sec": 0.2,
+      "curtain_out_sec": 0.4,
+      "preview_times": [
+        1,
+        4
+      ],
+      "panel_value_left": 0.0556,
+      "panel_value_y": 0.81,
+      "panel_value_size": 50,
+      "panel_label_left": 0.0556,
+      "panel_label_y": 0.87,
+      "panel_label_size": 13,
+      "take_value_left": 0.0833,
+      "take_value_y": 0.4,
+      "take_value_size": 167,
+      "take_label_left": 0.0833,
+      "take_label_y": 0.555,
+      "take_label_size": 33,
+      "take_label_wrap": 6,
+      "side_value_right": 0.963,
+      "side_value_y": 0.245,
+      "side_value_size": 27,
+      "side_label_right": 0.963,
+      "side_label_y": 0.3,
+      "side_label_size": 20,
+      "side_label_wrap": 5.5,
+      "brand_name_x": 0.5,
+      "brand_name_y": 0.922,
+      "brand_name_size": 27,
+      "brand_name_spacing": 10
+    },
+    "expect": {
+      "aspect": {
+        "$param": "aspect"
+      },
+      "resolution": {
+        "$param": "export_resolution"
+      }
+    },
+    "stages": {
+      "setup": {
+        "requires": [],
+        "record": [
+          "projectId"
+        ],
+        "blocks": [
+          {
+            "block": "create_project",
+            "title": {
+              "$input": "title"
+            },
+            "aspect": {
+              "$param": "aspect"
+            }
+          }
+        ]
+      },
+      "rough": {
+        "requires": [
+          "projectId"
+        ],
+        "record": [
+          "items.aroll",
+          "items.panel_bg",
+          "items.panel_bar",
+          "items.panel_value",
+          "items.panel_label",
+          "items.take_bg",
+          "items.take_column",
+          "items.take_value",
+          "items.take_label",
+          "items.side_bg",
+          "items.side_bar",
+          "items.side_value",
+          "items.side_label",
+          "items.brand_name",
+          "items.brand_line",
+          "items.curtain_in",
+          "items.curtain_out"
+        ],
+        "blocks": [
+          {
+            "block": "media_clips",
+            "as": "aroll",
+            "paths": {
+              "$input": "a_roll"
+            },
+            "scale": "fill"
+          },
+          {
+            "block": "captions_srt",
+            "as": "captions",
+            "srt_paths": {
+              "$input": "captions"
+            },
+            "optional": true,
+            "font": {
+              "$preset": "caption_font"
+            },
+            "color": {
+              "$token": "colors.black.value"
+            },
+            "background_color": {
+              "$token": "colors.white.value"
+            },
+            "stroke_color": "none",
+            "text_case": "upper",
+            "y": {
+              "$param": "caption_y"
+            },
+            "font_size": {
+              "$param": "caption_size"
+            },
+            "alignment": "center"
+          },
+          {
+            "block": "page_blocks",
+            "as": "panel_bg",
+            "pages": {
+              "$fact": "callouts.panel"
+            },
+            "optional": true,
+            "color": {
+              "$token": "colors.white.value"
+            },
+            "frame": {
+              "$param": "panel_frame"
+            }
+          },
+          {
+            "block": "page_blocks",
+            "as": "panel_bar",
+            "pages": {
+              "$fact": "callouts.panel"
+            },
+            "optional": true,
+            "color": {
+              "$token": "colors.red.value"
+            },
+            "frame": {
+              "$param": "panel_bar_frame"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "panel_value",
+            "pages": {
+              "$fact": "callouts.panel"
+            },
+            "optional": true,
+            "font": {
+              "$preset": "value_font"
+            },
+            "color": {
+              "$token": "colors.black.value"
+            },
+            "alignment": "left",
+            "letter_spacing": -1,
+            "left": {
+              "$param": "panel_value_left"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "y": {
+              "$param": "panel_value_y"
+            },
+            "font_size": {
+              "$param": "panel_value_size"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "panel_label",
+            "pages": {
+              "$fact": "callouts.panel"
+            },
+            "optional": true,
+            "font": {
+              "$preset": "label_font"
+            },
+            "color": {
+              "$token": "colors.black.value"
+            },
+            "field": "text",
+            "alignment": "left",
+            "text_case": "upper",
+            "left": {
+              "$param": "panel_label_left"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "y": {
+              "$param": "panel_label_y"
+            },
+            "font_size": {
+              "$param": "panel_label_size"
+            }
+          },
+          {
+            "block": "page_blocks",
+            "as": "take_bg",
+            "pages": {
+              "$fact": "callouts.takeover"
+            },
+            "optional": true,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "frame": {
+              "$param": "take_frame"
+            }
+          },
+          {
+            "block": "page_blocks",
+            "as": "take_column",
+            "pages": {
+              "$fact": "callouts.takeover"
+            },
+            "optional": true,
+            "color": {
+              "$token": "colors.red.value"
+            },
+            "frame": {
+              "$param": "take_column_frame"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "take_value",
+            "pages": {
+              "$fact": "callouts.takeover"
+            },
+            "optional": true,
+            "font": {
+              "$preset": "value_font"
+            },
+            "color": {
+              "$token": "colors.white.value"
+            },
+            "alignment": "left",
+            "letter_spacing": -4,
+            "left": {
+              "$param": "take_value_left"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "y": {
+              "$param": "take_value_y"
+            },
+            "font_size": {
+              "$param": "take_value_size"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "take_label",
+            "pages": {
+              "$fact": "callouts.takeover"
+            },
+            "optional": true,
+            "font": {
+              "$preset": "label_font"
+            },
+            "color": {
+              "$token": "colors.white.value"
+            },
+            "field": "text",
+            "alignment": "left",
+            "text_case": "upper",
+            "wrap": {
+              "$param": "take_label_wrap"
+            },
+            "left": {
+              "$param": "take_label_left"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "y": {
+              "$param": "take_label_y"
+            },
+            "font_size": {
+              "$param": "take_label_size"
+            }
+          },
+          {
+            "block": "page_blocks",
+            "as": "side_bg",
+            "pages": {
+              "$fact": "callouts.side"
+            },
+            "optional": true,
+            "color": {
+              "$token": "colors.white.value"
+            },
+            "frame": {
+              "$param": "side_frame"
+            }
+          },
+          {
+            "block": "page_blocks",
+            "as": "side_bar",
+            "pages": {
+              "$fact": "callouts.side"
+            },
+            "optional": true,
+            "color": {
+              "$token": "colors.black.value"
+            },
+            "frame": {
+              "$param": "side_bar_frame"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "side_value",
+            "pages": {
+              "$fact": "callouts.side"
+            },
+            "optional": true,
+            "font": {
+              "$preset": "value_font"
+            },
+            "color": {
+              "$token": "colors.red.value"
+            },
+            "alignment": "right",
+            "right": {
+              "$param": "side_value_right"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "y": {
+              "$param": "side_value_y"
+            },
+            "font_size": {
+              "$param": "side_value_size"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "side_label",
+            "pages": {
+              "$fact": "callouts.side"
+            },
+            "optional": true,
+            "font": {
+              "$preset": "label_font"
+            },
+            "color": {
+              "$token": "colors.black.value"
+            },
+            "field": "text",
+            "alignment": "right",
+            "wrap": {
+              "$param": "side_label_wrap"
+            },
+            "right": {
+              "$param": "side_label_right"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "y": {
+              "$param": "side_label_y"
+            },
+            "font_size": {
+              "$param": "side_label_size"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "brand_name",
+            "pages": {
+              "$fact": "callouts.brand"
+            },
+            "optional": true,
+            "font": {
+              "$preset": "value_font"
+            },
+            "color": {
+              "$token": "colors.black.value"
+            },
+            "alignment": "center",
+            "text_case": "upper",
+            "letter_spacing": {
+              "$param": "brand_name_spacing"
+            },
+            "x": {
+              "$param": "brand_name_x"
+            },
+            "y": {
+              "$param": "brand_name_y"
+            },
+            "font_size": {
+              "$param": "brand_name_size"
+            }
+          },
+          {
+            "block": "page_blocks",
+            "as": "brand_line",
+            "pages": {
+              "$fact": "callouts.brand"
+            },
+            "optional": true,
+            "color": {
+              "$token": "colors.red.value"
+            },
+            "frame": {
+              "$param": "brand_line_frame"
+            }
+          },
+          {
+            "block": "page_blocks",
+            "as": "curtain_in",
+            "pages": {
+              "$fact": "callouts.takeover"
+            },
+            "optional": true,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "frame": {
+              "$param": "curtain_frame"
+            },
+            "offset": {
+              "$param": "curtain_before_takeover"
+            },
+            "duration": {
+              "$param": "curtain_sec"
+            }
+          },
+          {
+            "block": "page_blocks",
+            "as": "curtain_out",
+            "pages": {
+              "$fact": "callouts.takeover"
+            },
+            "optional": true,
+            "color": {
+              "$token": "colors.red.value"
+            },
+            "frame": {
+              "$param": "curtain_frame"
+            },
+            "from": "end",
+            "offset": {
+              "$param": "curtain_after_takeover"
+            },
+            "duration": {
+              "$param": "curtain_sec"
+            }
+          },
+          {
+            "block": "preview",
+            "times": {
+              "$param": "preview_times"
+            },
+            "checkpoint": "rough_cut"
+          }
+        ]
+      },
+      "style": {
+        "requires": [
+          "projectId"
+        ],
+        "record": [],
+        "blocks": [
+          {
+            "block": "length_of",
+            "as": "n_panel",
+            "list": {
+              "$fact": "callouts.panel"
+            },
+            "optional": true
+          },
+          {
+            "block": "length_of",
+            "as": "n_takeover",
+            "list": {
+              "$fact": "callouts.takeover"
+            },
+            "optional": true
+          },
+          {
+            "block": "length_of",
+            "as": "n_side",
+            "list": {
+              "$fact": "callouts.side"
+            },
+            "optional": true
+          },
+          {
+            "block": "length_of",
+            "as": "n_brand",
+            "list": {
+              "$fact": "callouts.brand"
+            },
+            "optional": true
+          },
+          {
+            "block": "animate_items",
+            "ref": "panel_bg",
+            "count": {
+              "$var": "n_panel"
+            },
+            "animation": {
+              "$preset": "wipe_in_left",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "slide_in_sec"
+            },
+            "out_animation": {
+              "$preset": "wipe_out_left",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "slide_out_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "panel_bar",
+            "count": {
+              "$var": "n_panel"
+            },
+            "animation": {
+              "$preset": "wipe_in_left",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "slide_in_sec"
+            },
+            "out_animation": {
+              "$preset": "wipe_out_left",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "slide_out_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "panel_value",
+            "count": {
+              "$var": "n_panel"
+            },
+            "animation": {
+              "$preset": "in_left",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "slide_in_sec"
+            },
+            "out_animation": {
+              "$preset": "out_left",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "slide_out_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "panel_label",
+            "count": {
+              "$var": "n_panel"
+            },
+            "animation": {
+              "$preset": "in_left",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "slide_in_sec"
+            },
+            "out_animation": {
+              "$preset": "out_left",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "slide_out_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "take_bg",
+            "count": {
+              "$var": "n_takeover"
+            },
+            "animation": {
+              "$preset": "wipe_in_right",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "slide_in_sec"
+            },
+            "out_animation": {
+              "$preset": "wipe_out_left",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "slide_in_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "take_column",
+            "count": {
+              "$var": "n_takeover"
+            },
+            "animation": {
+              "$preset": "wipe_in_right",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "slide_in_sec"
+            },
+            "out_animation": {
+              "$preset": "wipe_out_left",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "slide_in_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "take_value",
+            "count": {
+              "$var": "n_takeover"
+            },
+            "animation": {
+              "$preset": "in_up",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "takeover_text_in_sec"
+            },
+            "out_animation": {
+              "$preset": "out_left",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "slide_in_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "take_label",
+            "count": {
+              "$var": "n_takeover"
+            },
+            "animation": {
+              "$preset": "in_up",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "takeover_text_in_sec"
+            },
+            "out_animation": {
+              "$preset": "out_left",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "slide_in_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "side_bg",
+            "count": {
+              "$var": "n_side"
+            },
+            "animation": {
+              "$preset": "wipe_in_right",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "slide_in_sec"
+            },
+            "out_animation": {
+              "$preset": "wipe_out_right",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "slide_out_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "side_bar",
+            "count": {
+              "$var": "n_side"
+            },
+            "animation": {
+              "$preset": "wipe_in_right",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "slide_in_sec"
+            },
+            "out_animation": {
+              "$preset": "wipe_out_right",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "slide_out_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "side_value",
+            "count": {
+              "$var": "n_side"
+            },
+            "animation": {
+              "$preset": "in_right",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "slide_in_sec"
+            },
+            "out_animation": {
+              "$preset": "out_right",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "slide_out_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "side_label",
+            "count": {
+              "$var": "n_side"
+            },
+            "animation": {
+              "$preset": "in_right",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "slide_in_sec"
+            },
+            "out_animation": {
+              "$preset": "out_right",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "slide_out_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "brand_name",
+            "count": {
+              "$var": "n_brand"
+            },
+            "animation": {
+              "$preset": "in_up",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "brand_in_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "brand_line",
+            "count": {
+              "$var": "n_brand"
+            },
+            "animation": {
+              "$preset": "in_wipe",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "brand_line_in_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "curtain_in",
+            "count": {
+              "$var": "n_takeover"
+            },
+            "animation": {
+              "$preset": "wipe_in_left",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "curtain_in_sec"
+            },
+            "out_animation": {
+              "$preset": "wipe_out_right",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "curtain_out_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "curtain_out",
+            "count": {
+              "$var": "n_takeover"
+            },
+            "animation": {
+              "$preset": "wipe_in_left",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "curtain_in_sec"
+            },
+            "out_animation": {
+              "$preset": "wipe_out_right",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "curtain_out_sec"
+            }
+          },
+          {
+            "block": "preview",
+            "times": {
+              "$param": "preview_times"
+            },
+            "checkpoint": "styled"
+          }
+        ]
+      },
+      "export": {
+        "requires": [
+          "projectId"
+        ],
+        "record": [],
+        "blocks": [
+          {
+            "block": "preview",
+            "times": [
+              1
+            ],
+            "checkpoint": "pre_export"
+          },
+          {
+            "block": "export_video",
+            "resolution": {
+              "$param": "export_resolution"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

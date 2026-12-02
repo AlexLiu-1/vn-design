@@ -1,0 +1,704 @@
+{
+  "pack": "film-chapter-cards",
+  "version": "0.4",
+  "spec_version": "2.1",
+  "kind": [
+    "courseware"
+  ],
+  "created": "2026-12-02",
+  "summary": "A short video of title cards in a cinematic film look: a wide 2.35:1 frame with a warm grainy light-leak backdrop, thin scratches, small typewriter captions along the top and the foot, a cream serif italic title on the left with a small line above it and an italic line under it, every card the same number of seconds.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": "0.6.4",
+    "verified_on": "0.7.0.287",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "title",
+      "role": "the name of the project",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 40
+      }
+    },
+    {
+      "id": "backdrop",
+      "role": "the picture behind every card; use reusable/glow-warm.jpg for the look (leave it out for a plain dark card)",
+      "type": "image",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "music",
+      "role": "background music, your own file (free); leave it out for none",
+      "type": "audio",
+      "count": 1,
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from a third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "assets": [
+    {
+      "path": "example/cards.md",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example input"
+      ],
+      "shows": "the five cards of the example, each a title and one line",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/pages.json",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example input"
+      ],
+      "shows": "the five cards, each as long as the others, from `explain pages --each-sec 5`",
+      "origin": "made with vn-design explain pages --each-sec from the example cards",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/glow-warm.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "backdrop"
+      ],
+      "shows": "a soft warm light leak with a fine film grain: dark brown, an amber glow at the top right, coral at the foot, 1920 x 817 (2.35:1)",
+      "origin": "made for this pack with numpy and Pillow from the colours of the frame-light-leak-cinema template, with a fine grain laid over it",
+      "license": "CC0-1.0"
+    }
+  ],
+  "build": {
+    "name": "cards",
+    "params": {
+      "aspect": "2.35:1",
+      "text_left": 0.08,
+      "text_em": 0.0029,
+      "title_y": 0.68,
+      "title_size": 18,
+      "title_wrap": 22,
+      "label_y": 0.8,
+      "label_size": 5,
+      "label_opacity": 0.8,
+      "kicker_y": 0.586,
+      "kicker_prefix": "Chapter ",
+      "kicker_opacity": 0.7,
+      "chip_size": 2,
+      "chip_spacing": 1,
+      "chip_em": 0.00135,
+      "chip_left": 0.025,
+      "chip_right": 0.975,
+      "chip_top_y": 0.05,
+      "chip_bottom_y": 0.95,
+      "chip_top_opacity": 0.7,
+      "chip_bottom_opacity": 0.5,
+      "chip_top_left": "Reel I · MMXXVI",
+      "chip_top_right": "Scene 1 · Take 1",
+      "chip_bottom_left": "51.5 N · 0.1 W",
+      "chip_bottom_center": "Shot on 35 mm",
+      "chip_bottom_right": "Chapter cards",
+      "fade_sec": 0.6,
+      "music_volume": 0.4,
+      "export_resolution": 1080
+    },
+    "expect": {
+      "aspect": {
+        "$param": "aspect"
+      },
+      "resolution": {
+        "$param": "export_resolution"
+      }
+    },
+    "stages": {
+      "setup": {
+        "requires": [],
+        "record": [
+          "projectId"
+        ],
+        "blocks": [
+          {
+            "block": "create_project",
+            "title": {
+              "$input": "title"
+            },
+            "aspect": {
+              "$param": "aspect"
+            }
+          }
+        ]
+      },
+      "rough": {
+        "requires": [
+          "projectId",
+          "pages"
+        ],
+        "record": [
+          "items.pages",
+          "items.kickers",
+          "items.titles",
+          "items.labels",
+          "items.scratch_a",
+          "items.scratch_b",
+          "items.scratch_c",
+          "items.chip_tl",
+          "items.chip_tc",
+          "items.chip_tr",
+          "items.chip_bl",
+          "items.chip_bc",
+          "items.chip_br"
+        ],
+        "blocks": [
+          {
+            "block": "span_of",
+            "as": "total_sec",
+            "list": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "page_clips",
+            "as": "pages",
+            "pages": {
+              "$fact": "pages"
+            },
+            "color": {
+              "$token": "colors.dark.value"
+            },
+            "scale": "fill",
+            "media": {
+              "$input": "backdrop"
+            },
+            "repeat_media": true
+          },
+          {
+            "block": "overlays",
+            "as": "scratch_a",
+            "color": {
+              "$token": "colors.cream.value"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "opacity": 0.18,
+            "frame": {
+              "x": 0.14,
+              "y": 0.0,
+              "width": 0.0007,
+              "height": 0.38
+            }
+          },
+          {
+            "block": "overlays",
+            "as": "scratch_b",
+            "color": {
+              "$token": "colors.cream.value"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "opacity": 0.12,
+            "frame": {
+              "x": 0.42,
+              "y": 0.2,
+              "width": 0.0007,
+              "height": 0.6
+            }
+          },
+          {
+            "block": "overlays",
+            "as": "scratch_c",
+            "color": {
+              "$token": "colors.cream.value"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "opacity": 0.18,
+            "frame": {
+              "x": 0.71,
+              "y": 0.55,
+              "width": 0.0007,
+              "height": 0.3
+            }
+          },
+          {
+            "block": "title_text",
+            "as": "chip_tl",
+            "content": {
+              "$param": "chip_top_left"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "font": {
+              "$preset": "chip_font"
+            },
+            "color": {
+              "$token": "colors.cream.value"
+            },
+            "y": {
+              "$param": "chip_top_y"
+            },
+            "font_size": {
+              "$param": "chip_size"
+            },
+            "letter_spacing": {
+              "$param": "chip_spacing"
+            },
+            "text_case": "upper",
+            "em": {
+              "$param": "chip_em"
+            },
+            "monospaced": true,
+            "opacity": {
+              "$param": "chip_top_opacity"
+            },
+            "left": {
+              "$param": "chip_left"
+            }
+          },
+          {
+            "block": "title_text",
+            "as": "chip_tc",
+            "content": {
+              "$input": "title"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "font": {
+              "$preset": "chip_font"
+            },
+            "color": {
+              "$token": "colors.cream.value"
+            },
+            "y": {
+              "$param": "chip_top_y"
+            },
+            "font_size": {
+              "$param": "chip_size"
+            },
+            "letter_spacing": {
+              "$param": "chip_spacing"
+            },
+            "text_case": "upper",
+            "em": {
+              "$param": "chip_em"
+            },
+            "monospaced": true,
+            "opacity": {
+              "$param": "chip_top_opacity"
+            },
+            "x": 0.5,
+            "alignment": "center"
+          },
+          {
+            "block": "title_text",
+            "as": "chip_tr",
+            "content": {
+              "$param": "chip_top_right"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "font": {
+              "$preset": "chip_font"
+            },
+            "color": {
+              "$token": "colors.cream.value"
+            },
+            "y": {
+              "$param": "chip_top_y"
+            },
+            "font_size": {
+              "$param": "chip_size"
+            },
+            "letter_spacing": {
+              "$param": "chip_spacing"
+            },
+            "text_case": "upper",
+            "em": {
+              "$param": "chip_em"
+            },
+            "monospaced": true,
+            "opacity": {
+              "$param": "chip_top_opacity"
+            },
+            "right": {
+              "$param": "chip_right"
+            }
+          },
+          {
+            "block": "title_text",
+            "as": "chip_bl",
+            "content": {
+              "$param": "chip_bottom_left"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "font": {
+              "$preset": "chip_font"
+            },
+            "color": {
+              "$token": "colors.cream.value"
+            },
+            "y": {
+              "$param": "chip_bottom_y"
+            },
+            "font_size": {
+              "$param": "chip_size"
+            },
+            "letter_spacing": {
+              "$param": "chip_spacing"
+            },
+            "text_case": "upper",
+            "em": {
+              "$param": "chip_em"
+            },
+            "monospaced": true,
+            "opacity": {
+              "$param": "chip_bottom_opacity"
+            },
+            "left": {
+              "$param": "chip_left"
+            }
+          },
+          {
+            "block": "title_text",
+            "as": "chip_bc",
+            "content": {
+              "$param": "chip_bottom_center"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "font": {
+              "$preset": "chip_font"
+            },
+            "color": {
+              "$token": "colors.cream.value"
+            },
+            "y": {
+              "$param": "chip_bottom_y"
+            },
+            "font_size": {
+              "$param": "chip_size"
+            },
+            "letter_spacing": {
+              "$param": "chip_spacing"
+            },
+            "text_case": "upper",
+            "em": {
+              "$param": "chip_em"
+            },
+            "monospaced": true,
+            "opacity": {
+              "$param": "chip_bottom_opacity"
+            },
+            "x": 0.5,
+            "alignment": "center"
+          },
+          {
+            "block": "title_text",
+            "as": "chip_br",
+            "content": {
+              "$param": "chip_bottom_right"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "font": {
+              "$preset": "chip_font"
+            },
+            "color": {
+              "$token": "colors.cream.value"
+            },
+            "y": {
+              "$param": "chip_bottom_y"
+            },
+            "font_size": {
+              "$param": "chip_size"
+            },
+            "letter_spacing": {
+              "$param": "chip_spacing"
+            },
+            "text_case": "upper",
+            "em": {
+              "$param": "chip_em"
+            },
+            "monospaced": true,
+            "opacity": {
+              "$param": "chip_bottom_opacity"
+            },
+            "right": {
+              "$param": "chip_right"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "kickers",
+            "pages": {
+              "$fact": "pages"
+            },
+            "color": {
+              "$token": "colors.cream.value"
+            },
+            "left": {
+              "$param": "text_left"
+            },
+            "field": "number",
+            "prefix": {
+              "$param": "kicker_prefix"
+            },
+            "numbering": "roman",
+            "font": {
+              "$preset": "chip_font"
+            },
+            "y": {
+              "$param": "kicker_y"
+            },
+            "font_size": {
+              "$param": "chip_size"
+            },
+            "letter_spacing": {
+              "$param": "chip_spacing"
+            },
+            "text_case": "upper",
+            "em": {
+              "$param": "chip_em"
+            },
+            "monospaced": true,
+            "opacity": {
+              "$param": "kicker_opacity"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "titles",
+            "pages": {
+              "$fact": "pages"
+            },
+            "color": {
+              "$token": "colors.cream.value"
+            },
+            "left": {
+              "$param": "text_left"
+            },
+            "wrap": {
+              "$param": "title_wrap"
+            },
+            "font": {
+              "$preset": "title_font"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "y": {
+              "$param": "title_y"
+            },
+            "font_size": {
+              "$param": "title_size"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "labels",
+            "pages": {
+              "$fact": "pages"
+            },
+            "color": {
+              "$token": "colors.cream.value"
+            },
+            "left": {
+              "$param": "text_left"
+            },
+            "field": "text",
+            "font": {
+              "$preset": "label_font"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "y": {
+              "$param": "label_y"
+            },
+            "font_size": {
+              "$param": "label_size"
+            },
+            "opacity": {
+              "$param": "label_opacity"
+            }
+          },
+          {
+            "block": "music",
+            "as": "music",
+            "optional": true,
+            "own_path": {
+              "$input": "music"
+            },
+            "library_id": null,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "at": 0,
+            "volume": {
+              "$param": "music_volume"
+            },
+            "analyze": false
+          },
+          {
+            "block": "preview",
+            "times": [
+              1,
+              {
+                "$div": [
+                  {
+                    "$var": "total_sec"
+                  },
+                  2
+                ]
+              }
+            ],
+            "checkpoint": "rough_cut"
+          }
+        ]
+      },
+      "style": {
+        "requires": [
+          "projectId",
+          "pages",
+          "items.pages",
+          "items.kickers",
+          "items.titles"
+        ],
+        "record": [],
+        "blocks": [
+          {
+            "block": "span_of",
+            "as": "total_sec",
+            "list": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "length_of",
+            "as": "page_count",
+            "list": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "kickers",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "text_in",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "fade_sec"
+            },
+            "out_animation": {
+              "$preset": "text_out",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "fade_sec"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "titles",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "text_in",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "fade_sec"
+            },
+            "out_animation": {
+              "$preset": "text_out",
+              "field": "tool_value"
+            },
+            "out_duration": {
+              "$param": "fade_sec"
+            }
+          },
+          {
+            "block": "preview",
+            "times": [
+              1,
+              {
+                "$div": [
+                  {
+                    "$var": "total_sec"
+                  },
+                  2
+                ]
+              }
+            ],
+            "checkpoint": "styled"
+          }
+        ]
+      },
+      "export": {
+        "requires": [
+          "projectId"
+        ],
+        "record": [],
+        "blocks": [
+          {
+            "block": "preview",
+            "times": [
+              1
+            ],
+            "checkpoint": "pre_export"
+          },
+          {
+            "block": "export_video",
+            "resolution": {
+              "$param": "export_resolution"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

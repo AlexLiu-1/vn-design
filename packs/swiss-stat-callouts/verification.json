@@ -1,0 +1,30 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-02",
+      "platform": "windows",
+      "vn_version": "0.7.0.287",
+      "inputs": "a 28 s clip of a lecture (one man at a desk speaking Chinese, 16:9 footage cut to 9:16 around the middle) with its own sound, local transcription grouped by three words (25 captions), and five callouts written from the captions: two panels, a side note, a takeover and a brand line",
+      "checked": [
+        "plan: no credit step and no upload; the stages setup, rough, style and export planned with the three stops",
+        "setup, rough and style ran through the VN MCP tools and VN refused no call: create_project (9:16), add_clips (fill), import_srt (25 captions, black capitals on white, outline off), 9 add_overlay (colour blocks and frames), 9 add_text, 20 set_animation (reveal in and out on the colour blocks, slide on the texts)",
+        "an earlier version slid the colour blocks and VN faded them while they moved (the takeover and the curtains were half transparent); the pack now uses VN's reveal for colour blocks and the preview and the exported file show them solid",
+        "VN's caption preset outlines its text (black, width 10); with black type that bloated the letters, so the recipe turns the outline off (strokeColor none) and the captions are clean in the preview and in the export",
+        "the takeover's label sat on the captions at first; moving the number to y 0.4 and the label to y 0.555 clears them",
+        "export_project at 1080: 1080x1920, 30 fps, h264 with sound, 28 s; inspect_media and verify-export passed (aspect, resolution, audio)",
+        "frames of the exported file at 4 s (panel in), 9.5 s (side note with its black bar), 11.5 s (charcoal curtain, takeover coming in), 13 s (takeover settled, label clear of the caption), 15 s (red curtain) and 26.5 s (brand rule) match the preview frames",
+        "no tool that spends credits was called and nothing was uploaded (the transcription ran locally with whisper_base)"
+      ],
+      "not_checked": [
+        "acceptance checklist C1 to C10 looked at by the user",
+        "natively vertical footage (the clip is wide footage cut to the middle)",
+        "motion: the slides and wipes were seen only as single frames, not played",
+        "the brand name's own entrance (it was drawn over the source's burned-in subtitle) and the rule's draw-in",
+        "captions in a language written with spaces (the groups here are Chinese and break between characters of one word at times)",
+        "a cloud transcription, macOS"
+      ],
+      "result": "partial",
+      "notes": "VN's whisper_turbo found no speech in this clip (zero segments, also on a part of it) while whisper_base transcribed it, with some wrong characters that were corrected by hand; the transcript is not part of the pack. The caption box is one wide bar and has no red top edge (VN gives a caption one background colour). Text sizes were converted from the example's pixels with a factor inferred from earlier runs and looked right for this clip."
+    }
+  ]
+}
