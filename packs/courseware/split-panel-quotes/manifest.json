@@ -1,0 +1,681 @@
+{
+  "pack": "split-panel-quotes",
+  "version": "0.1",
+  "spec_version": "2.1",
+  "kind": [
+    "courseware"
+  ],
+  "created": "2026-12-02",
+  "summary": "A short video of quote cards on two panels, white above and blue below, with a large quote across the seam (black on the white, white on the blue), the name of the speaker at the bottom left and two small marks at the right; every card the same number of seconds.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": "0.5.2",
+    "verified_on": "0.5.2.230",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "title",
+      "role": "the name of the project",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 40
+      }
+    },
+    {
+      "id": "music",
+      "role": "background music, your own file (free); leave it out for none",
+      "type": "audio",
+      "count": 1,
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from a third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "assets": [
+    {
+      "path": "example/cards.md",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example input"
+      ],
+      "shows": "the four cards of the example, each a name and a quote",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/pages.json",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example input"
+      ],
+      "shows": "the four cards, each as long as the others, from `explain pages --each-sec 5`",
+      "origin": "made with vn-design explain pages --each-sec from the example cards",
+      "license": "CC0-1.0"
+    }
+  ],
+  "build": {
+    "name": "split-panel-quotes",
+    "params": {
+      "aspect": "16:9",
+      "export_resolution": 1080,
+      "text_em": 0.003,
+      "panel_frame": {
+        "x": 0.0,
+        "y": 0.5,
+        "width": 1.0,
+        "height": 0.5
+      },
+      "panel_delay": 0.1,
+      "seam_frame": {
+        "x": 0.05,
+        "y": 0.4963,
+        "width": 0.1667,
+        "height": 0.0074
+      },
+      "seam_delay": 0.9,
+      "quote_left": 0.05,
+      "quote_em": 0.0033,
+      "quote_overhang": -0.0102,
+      "quote_size": 18,
+      "quote_wrap": 7.2,
+      "quote_line_height": 0.1079,
+      "quote_line_spacing": 6,
+      "seam_y": 0.5,
+      "quote_above_delay": 1.0,
+      "quote_below_delay": 1.3,
+      "name_left": 0.05,
+      "name_y": 0.8528,
+      "name_size": 5,
+      "role_left": 0.05,
+      "role_y": 0.8875,
+      "role_size": 3,
+      "role_opacity": 0.7,
+      "role_text": "Guest",
+      "attr_delay": 2.2,
+      "brand_right": 0.95,
+      "brand_size": 3,
+      "brand_top_y": 0.0713,
+      "brand_top_text": "Quotes",
+      "brand_top_delay": 2.5,
+      "brand_bottom_y": 0.9287,
+      "brand_bottom_text": "Split panel",
+      "brand_bottom_opacity": 0.6,
+      "brand_bottom_delay": 2.6,
+      "panel_in_sec": 0.9,
+      "seam_in_sec": 0.8,
+      "quote_in_sec": 0.7,
+      "attr_in_sec": 0.7,
+      "brand_in_sec": 0.6,
+      "music_volume": 0.4
+    },
+    "expect": {
+      "aspect": {
+        "$param": "aspect"
+      },
+      "resolution": {
+        "$param": "export_resolution"
+      }
+    },
+    "stages": {
+      "setup": {
+        "requires": [],
+        "record": [
+          "projectId"
+        ],
+        "blocks": [
+          {
+            "block": "create_project",
+            "title": {
+              "$input": "title"
+            },
+            "aspect": {
+              "$param": "aspect"
+            }
+          }
+        ]
+      },
+      "rough": {
+        "requires": [
+          "projectId",
+          "pages"
+        ],
+        "record": [
+          "items.pages",
+          "items.panel",
+          "items.seam",
+          "items.quote_above",
+          "items.quote_below",
+          "items.name",
+          "items.role",
+          "items.brand_top",
+          "items.brand_bottom"
+        ],
+        "blocks": [
+          {
+            "block": "span_of",
+            "as": "total_sec",
+            "list": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "page_clips",
+            "as": "pages",
+            "pages": {
+              "$fact": "pages"
+            },
+            "color": {
+              "$token": "colors.white.value"
+            }
+          },
+          {
+            "block": "page_blocks",
+            "as": "panel",
+            "pages": {
+              "$fact": "pages"
+            },
+            "color": {
+              "$token": "colors.blue.value"
+            },
+            "frame": {
+              "$param": "panel_frame"
+            },
+            "offset": {
+              "$param": "panel_delay"
+            }
+          },
+          {
+            "block": "page_blocks",
+            "as": "seam",
+            "pages": {
+              "$fact": "pages"
+            },
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "frame": {
+              "$param": "seam_frame"
+            },
+            "offset": {
+              "$param": "seam_delay"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "quote_above",
+            "pages": {
+              "$fact": "pages"
+            },
+            "field": "text",
+            "wrap": {
+              "$param": "quote_wrap"
+            },
+            "left": {
+              "$param": "quote_left"
+            },
+            "em": {
+              "$param": "quote_em"
+            },
+            "alignment": "left",
+            "line_spacing": {
+              "$param": "quote_line_spacing"
+            },
+            "split": {
+              "at_y": {
+                "$param": "seam_y"
+              },
+              "line_height": {
+                "$param": "quote_line_height"
+              },
+              "part": "above",
+              "overhang": {
+                "$param": "quote_overhang"
+              }
+            },
+            "delay": {
+              "$param": "quote_above_delay"
+            },
+            "font": {
+              "$preset": "title_font"
+            },
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "font_size": {
+              "$param": "quote_size"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "quote_below",
+            "pages": {
+              "$fact": "pages"
+            },
+            "field": "text",
+            "wrap": {
+              "$param": "quote_wrap"
+            },
+            "left": {
+              "$param": "quote_left"
+            },
+            "em": {
+              "$param": "quote_em"
+            },
+            "alignment": "left",
+            "line_spacing": {
+              "$param": "quote_line_spacing"
+            },
+            "split": {
+              "at_y": {
+                "$param": "seam_y"
+              },
+              "line_height": {
+                "$param": "quote_line_height"
+              },
+              "part": "below",
+              "overhang": {
+                "$param": "quote_overhang"
+              }
+            },
+            "delay": {
+              "$param": "quote_below_delay"
+            },
+            "font": {
+              "$preset": "title_font"
+            },
+            "color": {
+              "$token": "colors.white.value"
+            },
+            "font_size": {
+              "$param": "quote_size"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "name",
+            "pages": {
+              "$fact": "pages"
+            },
+            "field": "title",
+            "left": {
+              "$param": "name_left"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "alignment": "left",
+            "y": {
+              "$param": "name_y"
+            },
+            "delay": {
+              "$param": "attr_delay"
+            },
+            "font": {
+              "$preset": "label_font"
+            },
+            "color": {
+              "$token": "colors.white.value"
+            },
+            "font_size": {
+              "$param": "name_size"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "role",
+            "pages": {
+              "$fact": "pages"
+            },
+            "field": "number",
+            "numbering": "none",
+            "prefix": {
+              "$param": "role_text"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "alignment": "left",
+            "y": {
+              "$param": "role_y"
+            },
+            "text_case": "upper",
+            "delay": {
+              "$param": "attr_delay"
+            },
+            "font": {
+              "$preset": "label_font"
+            },
+            "color": {
+              "$token": "colors.white.value"
+            },
+            "font_size": {
+              "$param": "role_size"
+            },
+            "left": {
+              "$param": "role_left"
+            },
+            "letter_spacing": 1,
+            "opacity": {
+              "$param": "role_opacity"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "brand_top",
+            "pages": {
+              "$fact": "pages"
+            },
+            "field": "number",
+            "numbering": "none",
+            "prefix": {
+              "$param": "brand_top_text"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "alignment": "left",
+            "y": {
+              "$param": "brand_top_y"
+            },
+            "text_case": "upper",
+            "delay": {
+              "$param": "brand_top_delay"
+            },
+            "font": {
+              "$preset": "label_font"
+            },
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "font_size": {
+              "$param": "brand_size"
+            },
+            "right": {
+              "$param": "brand_right"
+            },
+            "letter_spacing": 1
+          },
+          {
+            "block": "page_titles",
+            "as": "brand_bottom",
+            "pages": {
+              "$fact": "pages"
+            },
+            "field": "number",
+            "numbering": "none",
+            "prefix": {
+              "$param": "brand_bottom_text"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "alignment": "left",
+            "y": {
+              "$param": "brand_bottom_y"
+            },
+            "text_case": "upper",
+            "delay": {
+              "$param": "brand_bottom_delay"
+            },
+            "font": {
+              "$preset": "label_font"
+            },
+            "color": {
+              "$token": "colors.white.value"
+            },
+            "font_size": {
+              "$param": "brand_size"
+            },
+            "right": {
+              "$param": "brand_right"
+            },
+            "letter_spacing": 1,
+            "opacity": {
+              "$param": "brand_bottom_opacity"
+            }
+          },
+          {
+            "block": "music",
+            "as": "music",
+            "optional": true,
+            "own_path": {
+              "$input": "music"
+            },
+            "library_id": null,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "at": 0,
+            "volume": {
+              "$param": "music_volume"
+            },
+            "analyze": false
+          },
+          {
+            "block": "preview",
+            "times": [
+              0.5,
+              3
+            ],
+            "checkpoint": "rough_cut"
+          }
+        ]
+      },
+      "style": {
+        "requires": [
+          "projectId",
+          "pages",
+          "items.pages",
+          "items.panel",
+          "items.seam",
+          "items.quote_above",
+          "items.quote_below",
+          "items.name",
+          "items.role",
+          "items.brand_top",
+          "items.brand_bottom"
+        ],
+        "record": [],
+        "blocks": [
+          {
+            "block": "span_of",
+            "as": "total_sec",
+            "list": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "length_of",
+            "as": "page_count",
+            "list": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "panel",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "reveal_in_up",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "panel_in_sec"
+            },
+            "pages": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "seam",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "reveal_in_left",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "seam_in_sec"
+            },
+            "pages": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "quote_above",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "rise_in",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "quote_in_sec"
+            },
+            "pages": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "quote_below",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "rise_in",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "quote_in_sec"
+            },
+            "pages": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "name",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "fade_in",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "attr_in_sec"
+            },
+            "pages": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "role",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "fade_in",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "attr_in_sec"
+            },
+            "pages": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "brand_top",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "fade_in",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "brand_in_sec"
+            },
+            "pages": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "brand_bottom",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "fade_in",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "brand_in_sec"
+            },
+            "pages": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "preview",
+            "times": [
+              1.5,
+              3.5
+            ],
+            "checkpoint": "styled"
+          }
+        ]
+      },
+      "export": {
+        "requires": [
+          "projectId"
+        ],
+        "record": [],
+        "blocks": [
+          {
+            "block": "preview",
+            "times": [
+              1
+            ],
+            "checkpoint": "pre_export"
+          },
+          {
+            "block": "export_video",
+            "resolution": {
+              "$param": "export_resolution"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "a card of the video",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips",
+        "args": "one white colour card for each quote on the main track, as long as the quote"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "VN has no page (sub-project) tool: a card is a clip, with its other parts on the overlay and text tracks"
+    },
+    {
+      "id": "E2",
+      "name": "the blue lower panel",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "a blue colour block over the lower half of each card, entrance reveal-from-bottom 0.9 s starting 0.1 s into the card"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the template opens both panels from the seam (white down, blue up); the white panel is the card itself, so only the blue one moves, and a slide would fade a colour block, so it is revealed"
+    },
+    {
+      "id": "E3",
+      "name": "the bar on the seam",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "a near black block of 320 x 8 px at the left of the seam, entrance reveal-from-left 0.8 s, from 0.9 s into the card"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "none"
+    },
+    {
+      "id": "E4",
+      "name": "the quote across the seam",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "page_titles with split: the quote is wrapped, the lines whose middle is above the seam are one black text and those below it one white text; each side keeps at least one line"
+      },
+      "alternative": "one colour for the whole quote",
+      "ref": "",
+      "deviation": "a text has one colour, so the colour changes by line in two texts; the line height of VN (1.06 of the size) is matched to the template's 1.12 with a line spacing of +6, measured in a run"
+    },
+    {
+      "id": "E5",
+      "name": "the lines rise one after another",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_animation",
+        "args": "the upper lines slide in from the bottom 0.7 s from 1.0 s, the lower lines from 1.3 s"
+      },
+      "alternative": "fade",
+      "ref": "",
+      "deviation": "the template raises each line by 26 px while it fades, 0.15 s after the one before; here two groups, and VN's slide-from-bottom moves farther"
+    },
+    {
+      "id": "E6",
+      "name": "the name and its line",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "Inter Bold 28 px white and, under it, capitals at 70% opacity, both from 2.2 s into the card, left edges held by the estimated width"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "none"
+    },
+    {
+      "id": "E7",
+      "name": "the two marks at the right",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "Inter Bold capitals, one near black at the top, one white at 60% at the bottom, right edges held, from 2.5 s and 2.6 s into the card"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the template's marks say nexu.io and Electric Studio; here the words are in build.params"
+    },
+    {
+      "id": "E8",
+      "name": "the user's own music under the cards",
+      "status": "supported",
+      "vn": {
+        "tool": "add_audio",
+        "args": "the file, kind music, as long as the cards, volume from build.params; no beat analysis"
+      },
+      "alternative": "no music",
+      "ref": "",
+      "deviation": "added the same way as in the other card packs of this repository"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-02",
+      "platform": "windows",
+      "vn_version": "0.5.2.230",
+      "inputs": "the example files of the pack: the four cards of example/cards.md at 5 s each; no music in this run",
+      "checked": [
+        "plan: no credit step and no upload; the stages setup, rough, style and export planned with the three stops",
+        "the layers were compared with the template's source (index.html of frame-electric-studio): the white and blue panels, the bar on the seam, the quote across it, the name, the small line and the two marks, with the sizes in px of its 1920 x 1080 frame",
+        "setup, rough and style ran through the VN MCP tools and VN refused no call: create_project (16:9), add_clips with four white colour cards, add_overlay (four blue panels and four bars in one call), 24 add_text, 32 set_animation",
+        "VN has the reveal-from-bottom entrance (search_resources kind clip_animation); the blue panel is revealed from the bottom",
+        "the first render showed three things that the recipe now accounts for: Inter Black is about 10% wider than the 0.003 em of the other texts (the quote's left edge was at 3.7% instead of 5%, so the quote uses an em of 0.0033); VN's line height for Inter Black is 1.06 of the size (a line spacing of +6 gives the template's 1.12); and the cut of a quote is put between two lines, so a quote of four lines no longer has a line across the seam (page_titles split)",
+        "the last upper line sat on the bar like an underline with the template's 11 px overhang; the quote is lifted 11 px (overhang -11 px) so that there is a gap above the bar",
+        "preview and exported frames of all four cards: the quote left at 5%, the upper lines black above the seam and the lower lines white below it, the bar at the seam, the name and the small line at the bottom left, the marks at the right edge, the blue panel rising at the start of each card",
+        "export_project at 1080: 1920x1080, 30 fps, h264, 20 s",
+        "no tool that spends credits was called and nothing was uploaded"
+      ],
+      "not_checked": [
+        "acceptance checklist C1 to C11 looked at by the user",
+        "motion: the panel, the bar and the lines were seen as single frames, not played",
+        "music (not used in this run)",
+        "a quote of the longest length the pack allows (four lines of 13 letters), and names longer than 18 letters",
+        "macOS"
+      ],
+      "result": "partial",
+      "notes": "Inter Black and Bold stand in for Manrope, which VN does not have. Only the blue panel opens (the white one is the card itself), and the lines of the quote rise in two groups. The run was on VN 0.5.2.230; the pack's min_version is set to the version it was run on."
+    }
+  ]
+}

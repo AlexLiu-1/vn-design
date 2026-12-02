@@ -174,7 +174,8 @@ const placeholderPages = (): PageFact[] =>
   Array.from({ length: PLACEHOLDER_PAGES }, (_, i) => ({
     id: `p${i + 1}`,
     title: "planned",
-    text: "planned",
+    // long enough to wrap to a few lines, so that a block that splits a text by lines can be dry-run
+    text: "planned text for a dry run",
     startSec: i * 5,
     endSec: i * 5 + 5,
     durationSec: 5,

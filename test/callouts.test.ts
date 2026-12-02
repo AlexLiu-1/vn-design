@@ -103,6 +103,15 @@ describe("page_blocks", () => {
     expect(before.map((o) => o.atSec)).toEqual([0.9, 7.02]);
   });
 
+  it("a block that starts later than its page and has no length of its own ends with the page", () => {
+    const overlays = blocks({ offset: 0.5 }).steps[0]?.args.overlays as Array<Record<string, unknown>>;
+    expect(overlays.map((o) => [o.atSec, o.durationSec])).toEqual([
+      [1.7, 2.06],
+      [7.82, 4.42],
+    ]);
+    expect(() => blocks({ offset: 2.55 })).toThrow("page_blocks.offset");
+  });
+
   it("never starts before 0", () => {
     const out = blocks({ offset: -5, duration: 0.6 });
     const overlays = (out.steps[0]?.args.overlays ?? []) as Array<Record<string, unknown>>;

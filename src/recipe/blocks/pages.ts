@@ -1,7 +1,9 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
+import { isObject } from "../../pack/types.js";
 import type { PageFact } from "../../sequence/types.js";
 import { estimateWidth } from "../../text/width.js";
+import { wrapTitle } from "../../text/wrap.js";
 import type { BlockSpec } from "../types.js";
 import { VN_COLORS } from "../vn.js";
 import { EDGE_ARGS, edgeOf } from "./edge.js";
@@ -11,7 +13,9 @@ import {
   checkFrame,
   colorOf,
   given,
+  inRange,
   MAX_CLIPS_PER_CALL,
+  MAX_SECONDS,
   MIN_DURATION,
   pathList,
   round3,
@@ -120,11 +124,18 @@ export const pageTitlesBlock: BlockSpec = {
     suffix: { type: "string" },
     numbering: { type: "string", enum: ["digits", "roman", "padded", "total", "none"] },
     opacity: { type: "number", min: 0, max: 1 },
+    // The text starts this many seconds after its page and lasts to the end of the page.
+    delay: { type: "number", min: 0, max: MAX_SECONDS },
+    // Only the upper or the lower half of the wrapped lines, as one text of their own, with the cut between the halves
+    // put at a line across the picture (a quote across the seam of two panels that shows in a colour on each). Needs
+    // `wrap`, takes no `y`: { at_y, line_height (a fraction of the picture's height), part, overhang (how far the last
+    // upper line reaches below the line, default 0, negative to stop short of it) }.
+    split: { type: "object" },
     ...EDGE_ARGS,
     ...TEXT_LOOK_ARGS,
   },
   run(a, ctx) {
-    const { pages: raw, field, optional, prefix, suffix, numbering, ...rest } = a;
+    const { pages: raw, field, optional, prefix, suffix, numbering, delay, split: rawSplit, ...rest } = a;
     if (raw === undefined && optional === true) return;
     const at = `${ctx.where} page_titles`;
     for (const k of ["prefix", "suffix", "numbering"]) {
@@ -149,12 +160,60 @@ export const pageTitlesBlock: BlockSpec = {
               ? ""
               : i + 1;
     const numberLabel = (i: number) => `${prefix ?? ""}${numeral(i)}${suffix ?? ""}`;
+    const split = rawSplit === undefined ? undefined : splitOf(rawSplit, rest, `${at}.split`);
+    const wait = (delay as number | undefined) ?? 0;
     for (const [i, p] of shown.entries()) {
+      if (p.durationSec - wait < MIN_DURATION) {
+        throw new UsageError(`${at}.delay: ${wait} s leaves page ${p.id} shorter than ${MIN_DURATION} s`);
+      }
       const content = field === "text" ? p.text.trim() : field === "number" ? numberLabel(i) : p.title;
-      titleTextBlock.run({ ...rest, content, at: p.startSec, duration: p.durationSec }, ctx);
+      const place = { at: round3(p.startSec + wait), duration: round3(p.durationSec - wait) };
+      if (!split) {
+        titleTextBlock.run({ ...rest, content, ...place }, ctx);
+        continue;
+      }
+      const part = linesOf(wrapTitle(content, rest.wrap as number), split, `${at}.split (page ${p.id})`);
+      const { wrap: _wrap, ...look } = rest;
+      titleTextBlock.run({ ...look, content: part.text, y: part.y, ...place }, ctx);
     }
   },
 };
+
+type Split = { at_y: number; line_height: number; part: "above" | "below"; overhang: number };
+
+/** The split of a page_titles block, checked. */
+function splitOf(value: unknown, rest: Record<string, unknown>, at: string): Split {
+  if (!isObject(value)) throw new UsageError(`${at}: must be { "at_y", "line_height", "part" }`);
+  for (const k of Object.keys(value)) {
+    if (!["at_y", "line_height", "part", "overhang"].includes(k)) throw new UsageError(`${at}.${k}: unknown field`);
+  }
+  if (!inRange(value.at_y, 0, 1)) throw new UsageError(`${at}.at_y: must be a number from 0 to 1`);
+  if (!inRange(value.line_height, 0.001, 1))
+    throw new UsageError(`${at}.line_height: must be a number from 0.001 to 1`);
+  if (value.overhang !== undefined && !inRange(value.overhang, -1, 1)) {
+    throw new UsageError(`${at}.overhang: must be a number from -1 to 1`);
+  }
+  if (value.part !== "above" && value.part !== "below") throw new UsageError(`${at}.part: must be above or below`);
+  if (rest.y !== undefined) throw new UsageError(`${at}: y is not used with split (the place comes from at_y)`);
+  if (typeof rest.wrap !== "number") throw new UsageError(`${at}: needs wrap`);
+  return { ...(value as Omit<Split, "overhang">), overhang: (value.overhang as number | undefined) ?? 0 };
+}
+
+/**
+ * Half of the wrapped lines (the first half when they are odd) go above the line at_y and the rest below it: the text is
+ * put so that the cut falls between two lines, the last line above reaching `overhang` below the line. Returns the lines of
+ * one part as one text and the middle of those lines.
+ */
+function linesOf(wrapped: string, split: Split, where: string): { text: string; y: number } {
+  const lines = wrapped.split("\n");
+  if (lines.length < 2)
+    throw new UsageError(`${where}: a text of one line cannot be split: it needs at least two lines`);
+  const cut = Math.ceil(lines.length / 2);
+  const top = split.at_y + split.overhang - cut * split.line_height;
+  const [from, to] = split.part === "above" ? [0, cut] : [cut, lines.length];
+  const middle = top + ((from + to) / 2) * split.line_height;
+  return { text: lines.slice(from, to).join("\n"), y: Math.round(middle * 1e5) / 1e5 };
+}
 
 /**
  * The titles of all the pages in a row on every page, right-aligned, the one of the page lit and the others dim: the
@@ -296,10 +355,17 @@ export const pageBlocksBlock: BlockSpec = {
     colorOf(a.color, `${at}.color`, { names: VN_COLORS });
     checkFrame(a.frame, at);
     const offset = (a.offset as number | undefined) ?? 0;
+    // A block that starts later than its page, without a length of its own, ends with the page (not after it).
+    const delay = a.from === "end" ? 0 : Math.max(0, offset);
+    for (const p of pages) {
+      if (a.duration === undefined && p.durationSec - delay < MIN_DURATION) {
+        throw new UsageError(`${at}.offset: ${offset} s leaves page ${p.id} shorter than ${MIN_DURATION} s`);
+      }
+    }
     const overlays = pages.map((p) => ({
       color: a.color,
       atSec: round3(Math.max(0, (a.from === "end" ? p.endSec : p.startSec) + offset)),
-      durationSec: round3((a.duration as number | undefined) ?? p.durationSec),
+      durationSec: round3((a.duration as number | undefined) ?? p.durationSec - delay),
       frame: a.frame,
       ...given(a, { opacity: "opacity" }),
     }));
