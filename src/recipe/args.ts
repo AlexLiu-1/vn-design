@@ -60,7 +60,9 @@ export function validateArgs(spec: BlockSpec, args: Record<string, unknown>, whe
     const v = args[name];
     const at = `${where} ${spec.name}.${name}`;
     if (v === undefined) {
-      if (arg.required) throw new UsageError(`${at}: required`);
+      if (arg.required || (arg.requiredUnlessOptional && args.optional !== true)) {
+        throw new UsageError(`${at}: required`);
+      }
       continue;
     }
     if (v === null && arg.nullable) continue;

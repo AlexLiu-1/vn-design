@@ -173,8 +173,29 @@ export const lengthOfBlock: BlockSpec = {
   name: "length_of",
   kind: "compute",
   needsAs: true,
+  args: {
+    list: { type: "array", requiredUnlessOptional: true, ownLimit: true },
+    // true: a list the facts may not have counts as 0 (a block sized by it then does nothing).
+    optional: { type: "boolean" },
+  },
+  run: (a) => (a.list === undefined ? 0 : (a.list as unknown[]).length),
+};
+
+/**
+ * Where the last of a list of time ranges ends: the length of a video made of pages, with or without narration, for a
+ * block that runs over the whole video (a rule, a music track, the half-way preview).
+ */
+export const spanOfBlock: BlockSpec = {
+  name: "span_of",
+  kind: "compute",
+  needsAs: true,
   args: { list: { type: "array", required: true, ownLimit: true } },
-  run: (a) => (a.list as unknown[]).length,
+  run(a, ctx) {
+    const list = a.list as unknown[];
+    const at = `${ctx.where} span_of.list`;
+    if (list.length === 0) throw new UsageError(`${at}: needs at least one item`);
+    return Math.max(...list.map((item, i) => spanOf(item, `${at}[${i}]`).endSec));
+  },
 };
 
 export const COMPUTE_BLOCKS: BlockSpec[] = [
@@ -185,4 +206,5 @@ export const COMPUTE_BLOCKS: BlockSpec[] = [
   cropWindowBlock,
   offsetsBlock,
   lengthOfBlock,
+  spanOfBlock,
 ];

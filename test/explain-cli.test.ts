@@ -120,6 +120,44 @@ describe("explain commands", () => {
     expect(b.err.join("")).toContain("--tail-sec");
   });
 
+  it("explain pages --each-sec makes pages of the same length from the script alone, headings may stand alone", async () => {
+    const { dir } = await setup(false);
+    const cards = path.join(dir, "cards.md");
+    await writeFile(cards, "# One\n\n# Two\nA small line.\n\n# Three\n");
+    const out = path.join(dir, "cards.json");
+    const io = memoryIo();
+    expect(await main(["explain", "pages", "--script", cards, "--each-sec", "4", "--out", out], io)).toBe(0);
+    const file = JSON.parse(await readFile(out, "utf8"));
+    expect(file.format).toBe("vn-design.pages/1");
+    expect(file.pages.map((p: { startSec: number; endSec: number }) => [p.startSec, p.endSec])).toEqual([
+      [0, 4],
+      [4, 8],
+      [8, 12],
+    ]);
+    expect(file.pages[1].text).toBe("A small line.");
+    expect(JSON.parse(io.out.join(""))).toMatchObject({ wrote: out, pages: 3, durationSec: 12 });
+  });
+
+  it("explain pages takes a timing or --each-sec, not both and not neither, and --tail-sec only with a timing", async () => {
+    const { scriptFile, timingFile } = await setup();
+    const both = memoryIo();
+    expect(
+      await main(["explain", "pages", "--script", scriptFile, "--timing", timingFile, "--each-sec", "3"], both),
+    ).toBe(2);
+    expect(both.err.join("")).toContain("--each-sec");
+    const none = memoryIo();
+    expect(await main(["explain", "pages", "--script", scriptFile], none)).toBe(2);
+    expect(none.err.join("")).toContain("--each-sec");
+    const tail = memoryIo();
+    expect(await main(["explain", "pages", "--script", scriptFile, "--each-sec", "3", "--tail-sec", "1"], tail)).toBe(
+      2,
+    );
+    expect(tail.err.join("")).toContain("--tail-sec");
+    const bad = memoryIo();
+    expect(await main(["explain", "pages", "--script", scriptFile, "--each-sec", "0"], bad)).toBe(2);
+    expect(bad.err.join("")).toContain("--each-sec");
+  });
+
   it("explain captions writes an SRT", async () => {
     const { dir, timingFile } = await setup();
     const out = path.join(dir, "captions.srt");

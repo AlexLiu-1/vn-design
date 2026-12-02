@@ -50,6 +50,23 @@ with no gap and no overlap; the last page ends `--tail-sec` (default 0.5) after 
 sentences of the script and of the timing must be the same: otherwise the command fails and names both numbers.
 The `pages` list goes into `facts.json` (see [Production files](production-files.md)).
 
+## Cards without narration
+
+A pack whose recipe makes the narration optional (`narration_audio` with `optional: true`, `music` optional, and
+`span_of` for the length of the video) can also make cards: pages with a title and no voice, each as long as the
+others. Write the pages as headings; a heading may stand alone, and a line of text under it is kept in `pages.json`
+but a recipe does not show it.
+
+```sh
+vn-design explain pages --script cards.md --each-sec 4 --out pages.json
+```
+
+`--each-sec` takes the place of `--timing`: give one of them, not both and not neither. The pages start at 0 and each
+lasts the given number of seconds (above 0, rounded to thousandths), one after another, with no tail, so
+`--tail-sec` is a usage error with it. The file is the same as the one above. Record its `pages` in `facts.json`
+and leave out `narration`: a recipe that does not need one asks for `pages` only. Captions and the narration are not
+made; the user's own music, if any, plays under all the pages, as long as the last page ends.
+
 ## Captions
 
 `vn-design explain captions --timing timing.json --out captions.srt [--max-chars 84]` writes one cue per

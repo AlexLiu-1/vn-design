@@ -10,6 +10,10 @@ export type Stage = (typeof STAGES)[number];
 export const MODES = ["per-clip", "single-project"] as const;
 export type Mode = (typeof MODES)[number];
 
+/** The kinds of callout a video can carry (facts.callouts). */
+export const CALLOUT_KINDS = ["panel", "takeover", "side", "brand"] as const;
+export type CalloutKind = (typeof CALLOUT_KINDS)[number];
+
 /** The mode named by a --mode flag; per-clip when it is not given. */
 export function parseMode(value: unknown): Mode {
   const mode = value ?? "per-clip";
@@ -78,6 +82,11 @@ export interface Facts {
   clips?: ClipFact[];
   /** The pages of an explainer video, from `explain pages`: they tile the narration. */
   pages?: PageFact[];
+  /**
+   * Timed callouts over a video, by kind (a panel, a full-screen takeover, a side note, a closing brand line): each is
+   * shaped like a page (a title, a text and its time), so the page blocks can draw them.
+   */
+  callouts?: Partial<Record<CalloutKind, PageFact[]>>;
   /** The narration of an explainer video: the recording (when the user made one) and its length. */
   narration?: NarrationFact;
 }

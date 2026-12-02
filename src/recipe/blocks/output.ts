@@ -1,12 +1,14 @@
 import { UsageError } from "../../cli/errors.js";
 import type { Cell } from "../../flows/geometry.js";
 import { PROJECT } from "../../flows/steps.js";
-import { MAX_OVERLAYS_PER_CALL, PREVIEW_MAX_SIZE } from "../../sequence/invariants.js";
+import { PREVIEW_MAX_SIZE } from "../../sequence/invariants.js";
 import { wrapTitle } from "../../text/wrap.js";
 import { spanOf, startsOf } from "../../util/spans.js";
 import type { BlockContext, BlockSpec } from "../types.js";
 import { VN_BLEND_MODES, VN_CANVAS_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
+import { EDGE_ARGS, EDGE_KEYS, edgeOf, placeByEdge } from "./edge.js";
 import {
+  addOverlays,
   checkTextLength,
   checkTrim,
   colorOf,
@@ -159,12 +161,18 @@ export const musicBlock: BlockSpec = {
     volume: { type: "number", min: 0, max: 1 },
     // false: a plain background track, no beat analysis and no upload question.
     analyze: { type: "boolean" },
+    // true: music is a choice of the user: nothing is added without a file or a preset.
+    optional: { type: "boolean" },
   },
   run(a, ctx) {
     const own = a.own_path as string | undefined;
     const library = a.library_id as string | null | undefined;
     if (!own && !library) {
-      throw new UsageError(`stage ${ctx.stage} needs a music preset id in vn-presets.json or inputs.music`);
+      if (a.optional !== true) {
+        throw new UsageError(`stage ${ctx.stage} needs a music preset id in vn-presets.json or inputs.music`);
+      }
+      ctx.notes.push("music: no file and no preset, so the video has no music.");
+      return;
     }
     // The user's own music wins; the pack's library track is the default when they bring none.
     const source = own ? { path: own } : { musicId: library };
@@ -229,13 +237,7 @@ export const overlayCellsBlock: BlockSpec = {
         crop: c.crop,
       };
     });
-    for (let i = 0; i < overlays.length; i += MAX_OVERLAYS_PER_CALL) {
-      ctx.steps.add(
-        "add_overlay",
-        { projectId: PROJECT, overlays: overlays.slice(i, i + MAX_OVERLAYS_PER_CALL) },
-        { saveAs: ctx.as ?? null, rebase: "bound" },
-      );
-    }
+    addOverlays(ctx, overlays);
   },
 };
 
@@ -262,7 +264,8 @@ export const animateItemsBlock: BlockSpec = {
   kind: "output",
   args: {
     ref: { type: "string", required: true },
-    count: { type: "integer", required: true, min: 1 },
+    // 0: nothing to animate (a kind of callout the video does not have), so the block does nothing.
+    count: { type: "integer", required: true, min: 0 },
     // The entrance; null skips it until the preset is chosen.
     // VN: an entrance or an exit lasts 0.1 s up to half of the item (the upper bound is checked by VN when the call runs).
     animation: { type: "string", nullable: true },
@@ -279,6 +282,7 @@ export const animateItemsBlock: BlockSpec = {
   run(a, ctx) {
     const ref = a.ref as string;
     const count = a.count as number;
+    if (count === 0) return;
     requireItems(ctx, ref, count);
     for (const [animation, length] of [
       ["animation", "duration"],
@@ -331,11 +335,13 @@ export const titleTextBlock: BlockSpec = {
     blend_mode: { type: "string", enum: VN_BLEND_MODES },
     // VN's defaults put a title small at the bottom: give y and font_size.
     ...TEXT_LOOK_ARGS,
+    // Hold the left or right edge of the text at a place instead of its middle (see edge.ts).
+    ...EDGE_ARGS,
   },
   run(a, ctx) {
     const template = typeof a.template_id === "string" && a.template_id !== "" ? a.template_id : undefined;
     if (template) {
-      for (const k of ["content", "wrap", ...Object.keys(TEXT_LOOK_ARGS)]) {
+      for (const k of ["content", "wrap", ...Object.keys(TEXT_LOOK_ARGS), ...EDGE_KEYS]) {
         if (a[k] !== undefined && a[k] !== null)
           throw new UsageError(`${ctx.where} title_text.${k}: not used with template_id`);
       }
@@ -345,6 +351,14 @@ export const titleTextBlock: BlockSpec = {
     const content = typeof a.content === "string" ? wrapTitle(a.content, a.wrap as number | undefined) : a.content;
     checkTextLength(content, `${ctx.where} title_text.content`);
     const look = template ? {} : textLook(a, ctx.where, "title_text");
+    const edge = template ? undefined : edgeOf(a, `${ctx.where} title_text`);
+    const { past, ...place } = edge === undefined ? {} : placeByEdge(a, edge, content as string);
+    if (past) {
+      const shown = String(content).split("\n")[0];
+      ctx.notes.push(
+        `title_text: "${shown}" runs past the ${past} edge of the picture by the estimated width: shorten it, make it smaller or wrap it.`,
+      );
+    }
     const duration = a.duration as number;
     if (duration < 0 || (duration > 0 && duration < MIN_DURATION)) {
       throw new UsageError(`${ctx.where} title_text.duration: must be 0 (no title) or at least ${MIN_DURATION}`);
@@ -363,6 +377,7 @@ export const titleTextBlock: BlockSpec = {
         durationSec: a.duration,
         ...given(a, { opacity: "opacity", blend_mode: "blendMode" }),
         ...look,
+        ...place,
       },
       { saveAs: ctx.as ?? null },
     );

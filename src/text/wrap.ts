@@ -1,13 +1,12 @@
 import { UsageError } from "../cli/errors.js";
-import { charSet, isCjk } from "./chars.js";
+import { charSet, isCjk, isFullWidth } from "./chars.js";
 
 /** Width of a character in lines: 1 for a Chinese, Japanese, Korean or full-width character or an emoji, 0.55 for any other. */
 function charWidth(ch: string): number {
   const c = ch.codePointAt(0) as number;
   const wide =
     isCjk(ch) ||
-    (c >= 0x3000 && c <= 0x303f) ||
-    (c >= 0xff00 && c <= 0xffef) ||
+    isFullWidth(ch) ||
     (c >= 0x1100 && c <= 0x115f) ||
     (c >= 0x1f300 && c <= 0x1faff) ||
     (c >= 0x20000 && c <= 0x3fffd);

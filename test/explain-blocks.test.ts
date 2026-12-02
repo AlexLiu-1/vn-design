@@ -6,6 +6,7 @@ import type { BuildRecipe } from "../src/recipe/types.js";
 import { validateFacts } from "../src/sequence/facts.js";
 import { checkSequence, newSequenceState, REVISION_TOOLS } from "../src/sequence/invariants.js";
 import { type Facts, SEQUENCE_FORMAT, type Sequence, type Stage, type Step } from "../src/sequence/types.js";
+import { estimateWidth, LETTER_SPACING_UNIT, textUnits } from "../src/text/width.js";
 
 const pack = {
   name: "demo",
@@ -16,6 +17,8 @@ const pack = {
     { id: "narration_text", role: "text", type: "text", count: 1, optional: true },
     { id: "page_media", role: "pictures", type: "image", count: "any", optional: true },
     { id: "captions", role: "subtitles", type: "subtitles", count: 1, optional: true },
+    { id: "music", role: "music", type: "audio", count: 1, optional: true },
+    { id: "backdrop", role: "picture", type: "image", count: 1, optional: true },
   ],
   tokens: {},
   checklist: [],
@@ -117,6 +120,26 @@ describe("page_clips", () => {
     );
     expect(() => clips({ color: "not-a-colour" })).toThrow("page_clips.color");
   });
+
+  it("repeat_media puts the one picture given on every page, as a backdrop shared by all the cards", () => {
+    const out = clips({ media: { $input: "backdrop" }, repeat_media: true }, { backdrop: "glow.png" });
+    expect(out.steps[0]?.args.clips).toEqual([
+      { path: "glow.png", durationSec: 4 },
+      { path: "glow.png", durationSec: 5.5 },
+      { path: "glow.png", durationSec: 2.5 },
+    ]);
+    // without a picture the cards are colour cards as before
+    const none = clips({ media: { $input: "backdrop" }, repeat_media: true });
+    const noClips = (none.steps[0]?.args.clips ?? []) as object[];
+    expect(noClips.length).toBeGreaterThan(0);
+    expect(noClips.every((c) => "color" in c)).toBe(true);
+  });
+
+  it("repeat_media wants exactly one file", () => {
+    expect(() =>
+      clips({ media: { $input: "page_media" }, repeat_media: true }, { page_media: ["a.png", "b.png"] }),
+    ).toThrow("page_clips.repeat_media: needs one file");
+  });
 });
 
 describe("page_titles", () => {
@@ -132,6 +155,112 @@ describe("page_titles", () => {
       ["Page 3", 9.5, 2.5],
     ]);
     expect(out.steps[0]).toMatchObject({ saveAs: "titles", args: { y: 0.12, fontSize: 40 } });
+  });
+
+  it("field text shows the text of each page instead of its title, and skips a page that has none", () => {
+    const pages = [{ ...page(1, 0, 4), text: "" }, page(2, 4, 9.5), page(3, 9.5, 12)];
+    const out = run(
+      [{ block: "page_titles", as: "labels", pages: { $fact: "pages" }, field: "text", y: 0.8, font_size: 14 }],
+      {},
+      { pages },
+    );
+    expect(out.steps.map((s) => [s.args.content, s.args.atSec, s.args.durationSec])).toEqual([
+      ["Text of page 2.", 4, 5.5],
+      ["Text of page 3.", 9.5, 2.5],
+    ]);
+    expect(out.steps[0]?.saveAs).toBe("labels");
+    // the default is still the title
+    expect(titles().steps[0]?.args.content).toBe("Page 1");
+  });
+
+  it("field text with no text on any page adds nothing and says so", () => {
+    const pages = [{ ...page(1, 0, 4), text: "" }];
+    const out = run(
+      [{ block: "page_titles", as: "labels", pages: { $fact: "pages" }, field: "text", y: 0.8, font_size: 14 }],
+      {},
+      { pages },
+    );
+    expect(out.steps).toEqual([]);
+    expect(out.notes.join(" ")).toContain("no page has text");
+  });
+
+  describe("holding a text by its left or right edge (VN places a text box by its middle)", () => {
+    const edge = (extra: Record<string, unknown>, facts: Facts = {}) =>
+      run([{ block: "page_titles", as: "t", pages: { $fact: "pages" }, y: 0.6, font_size: 36, ...extra }], {}, facts);
+    const pages = [
+      { ...page(1, 0, 4), title: "A Quiet Year" },
+      { ...page(2, 4, 8), title: "The Return" },
+    ];
+    const widthOf = (s: string, size = 36, em = 0.0029) => textUnits(s) * size * em;
+
+    it("left puts the middle of the box half a text width right of the left edge, so every title starts at the same place", () => {
+      const out = edge({ left: 0.08 }, { pages });
+      const xs = out.steps.map((s) => s.args.x as number);
+      expect(xs[0]).toBeCloseTo(0.08 + widthOf("A Quiet Year") / 2, 3);
+      expect(xs[1]).toBeCloseTo(0.08 + widthOf("The Return") / 2, 3);
+      // the left edges, middle minus half the width, are the same (x is rounded to thousandths)
+      expect((xs[0] as number) - widthOf("A Quiet Year") / 2).toBeCloseTo(
+        (xs[1] as number) - widthOf("The Return") / 2,
+        2,
+      );
+      expect(out.steps.every((s) => s.args.alignment === "left")).toBe(true);
+    });
+
+    it("right does the same from the right edge, and sets the text right", () => {
+      const out = edge({ right: 0.95 }, { pages });
+      expect(out.steps[0]?.args.x).toBeCloseTo(0.95 - widthOf("A Quiet Year") / 2, 3);
+      expect(out.steps.every((s) => s.args.alignment === "right")).toBe(true);
+    });
+
+    it("em is how much of the picture's width one em takes for one size unit", () => {
+      const out = edge({ left: 0.1, em: 0.004 }, { pages });
+      expect(out.steps[0]?.args.x).toBeCloseTo(0.1 + widthOf("A Quiet Year", 36, 0.004) / 2, 3);
+    });
+
+    it("uses the widest line of a title that is wrapped", () => {
+      const out = edge({ left: 0.08, wrap: 6 }, { pages: [{ ...page(1, 0, 4), title: "The Long Road" }] });
+      const content = String(out.steps[0]?.args.content);
+      expect(content).toContain("\n");
+      expect(out.steps[0]?.args.x).toBeCloseTo(0.08 + estimateWidth(content, { size: 36, em: 0.0029 }) / 2, 3);
+    });
+
+    it("works on the text of a page too", () => {
+      const out = edge({ left: 0.08, field: "text", font_size: 12 }, { pages });
+      expect(out.steps[0]?.args.x).toBeCloseTo(0.08 + widthOf("Text of page 1.", 12) / 2, 3);
+    });
+
+    it("needs a size, is not given with x or with both edges, and the edge is inside the picture", () => {
+      expect(() => edge({ left: 0.08, font_size: undefined }, { pages })).toThrow("page_titles.font_size");
+      expect(() => edge({ left: 0.08, x: 0.3 }, { pages })).toThrow("page_titles.left");
+      expect(() => edge({ left: 0.08, right: 0.9 }, { pages })).toThrow("page_titles.right");
+      expect(() => edge({ left: 1.2 }, { pages })).toThrow("page_titles.left");
+    });
+  });
+
+  describe("opacity and a running number of the page", () => {
+    it("opacity is passed to each text", () => {
+      const out = titles({ opacity: 0.8 });
+      expect(out.steps.every((s) => s.args.opacity === 0.8)).toBe(true);
+    });
+
+    it("field number shows the number of the page, in Roman numerals or digits, with a prefix and a suffix", () => {
+      const roman = titles({ field: "number", prefix: "Chapter ", numbering: "roman" });
+      expect(roman.steps.map((s) => s.args.content)).toEqual(["Chapter I", "Chapter II", "Chapter III"]);
+      const digits = titles({ field: "number", suffix: " / 3" });
+      expect(digits.steps.map((s) => s.args.content)).toEqual(["1 / 3", "2 / 3", "3 / 3"]);
+      const big = run(
+        [{ block: "page_titles", as: "n", pages: { $fact: "pages" }, field: "number", numbering: "roman", y: 0.5 }],
+        {},
+        { pages: many(14) },
+      );
+      expect(big.steps.map((s) => s.args.content).slice(3, 4)).toEqual(["IV"]);
+      expect(big.steps.map((s) => s.args.content).slice(13)).toEqual(["XIV"]);
+    });
+
+    it("prefix, suffix and numbering are only for field number", () => {
+      expect(() => titles({ prefix: "No. " })).toThrow("page_titles.prefix");
+      expect(() => titles({ numbering: "roman" })).toThrow("page_titles.numbering");
+    });
   });
 
   it("says once, not for every page, that no title font is chosen", () => {
@@ -307,6 +436,75 @@ describe("length_of", () => {
   });
 });
 
+describe("span_of", () => {
+  it("gives where the last item of a list ends, to size a block that runs over the whole video", () => {
+    const out = run([
+      { block: "span_of", as: "total", list: { $fact: "pages" } },
+      { block: "preview", times: [{ $var: "total" }] },
+    ]);
+    expect(out.steps[0]?.args.timesSec).toEqual([12]);
+  });
+
+  it("refuses what is not a list of spans, or an empty one", () => {
+    expect(() => run([{ block: "span_of", as: "t", list: 5 }])).toThrow("span_of.list");
+    expect(() => run([{ block: "span_of", as: "t", list: [] }])).toThrow("span_of.list");
+    expect(() => run([{ block: "span_of", as: "t", list: [{ title: "x" }] }])).toThrow("span_of.list");
+  });
+});
+
+describe("a video without a voice", () => {
+  const voice = (inputs: Record<string, unknown> = {}) =>
+    run(
+      [
+        {
+          block: "narration_audio",
+          as: "voice",
+          optional: true,
+          own_path: { $input: "narration" },
+          tts_text: { $input: "narration_text" },
+          voice_id: "voice-1",
+          duration: { $fact: "narration.durationSec" },
+        },
+      ],
+      inputs,
+    );
+
+  it("narration_audio does nothing when it is optional and there is no recording and no text", () => {
+    const out = voice();
+    expect(out.steps).toEqual([]);
+    expect(out.notes.join(" ")).toContain("no voice");
+  });
+
+  it("narration_audio still works when one is given", () => {
+    expect(voice({ narration_text: "Hello." }).steps.map((s) => s.tool)).toEqual(["generate_tts"]);
+  });
+
+  it("music does nothing when it is optional and there is no file and no preset", () => {
+    const music = (extra: Record<string, unknown> = {}, inputs: Record<string, unknown> = {}) =>
+      run(
+        [
+          {
+            block: "music",
+            as: "m",
+            optional: true,
+            analyze: false,
+            own_path: { $input: "music" },
+            library_id: null,
+            duration: 12,
+            ...extra,
+          },
+        ],
+        inputs,
+      );
+    const none = music();
+    expect(none.steps).toEqual([]);
+    expect(none.notes.join(" ")).toContain("no music");
+    const own = music({}, { music: "song.mp3" });
+    expect(own.steps.map((s) => s.tool)).toEqual(["add_audio"]);
+    expect(own.steps[0]?.args).toMatchObject({ path: "song.mp3", durationSec: 12, kind: "music" });
+  });
+});
+
 describe("transitions between the pages", () => {
   // The pages are made in rough; the transitions and the titles come in style, when the ids of the clips are known.
   const style = (extra: Record<string, unknown> = {}, facts: Facts = {}) =>
@@ -353,5 +551,69 @@ describe("transitions between the pages", () => {
 
   it("needs the ids of the page clips from the rough stage", () => {
     expect(() => style({}, { items: {} })).toThrow("facts.items.pages");
+  });
+});
+
+describe("title_text held by an edge, for a label that lasts the whole video", () => {
+  const label = (extra: Record<string, unknown>) =>
+    run([{ block: "title_text", as: "chip", content: "REEL I", at: 0, duration: 10, y: 0.05, ...extra }]);
+  const arg = (extra: Record<string, unknown>, key: string) => label(extra).steps[0]?.args[key];
+
+  it("left and right put the edge at the given place, by the estimated width, and set the alignment", () => {
+    const width = estimateWidth("REEL I", { size: 12, em: 0.0029 });
+    expect(arg({ left: 0.03, font_size: 12 }, "x")).toBeCloseTo(0.03 + width / 2, 3);
+    expect(arg({ left: 0.03, font_size: 12 }, "alignment")).toBe("left");
+    expect(arg({ right: 0.97, font_size: 12 }, "x")).toBeCloseTo(0.97 - width / 2, 3);
+    expect(arg({ right: 0.97, font_size: 12 }, "alignment")).toBe("right");
+  });
+
+  it("counts the letter spacing and the letter case in the width", () => {
+    const spaced = arg({ left: 0.03, font_size: 12, letter_spacing: 2 }, "x") as number;
+    const plain = arg({ left: 0.03, font_size: 12 }, "x") as number;
+    expect(spaced).toBeGreaterThan(plain);
+    expect(spaced - plain).toBeCloseTo((5 * 2 * LETTER_SPACING_UNIT) / 2, 3);
+    const upper = run([
+      {
+        block: "title_text",
+        as: "c",
+        content: "mmm",
+        at: 0,
+        duration: 4,
+        left: 0.1,
+        font_size: 10,
+        text_case: "upper",
+      },
+    ]);
+    const lower = run([{ block: "title_text", as: "c", content: "mmm", at: 0, duration: 4, left: 0.1, font_size: 10 }]);
+    expect(upper.steps[0]?.args.x as number).toBeGreaterThan(lower.steps[0]?.args.x as number);
+  });
+
+  it("monospaced counts one em for each letter, whatever the letter", () => {
+    const a = arg({ left: 0, font_size: 3, em: 0.00137, monospaced: true, content: "IIIIII" }, "x");
+    const b = arg({ left: 0, font_size: 3, em: 0.00137, monospaced: true, content: "MMMMMM" }, "x");
+    expect(a).toBeCloseTo(b as number, 5);
+    expect(a).toBeCloseTo((6 * 3 * 0.00137) / 2, 3);
+  });
+
+  it("monospaced needs em, and an edge needs a size, no x and one edge only", () => {
+    expect(() => label({ left: 0.03, font_size: 3, monospaced: true })).toThrow("title_text.em");
+    expect(() => label({ left: 0.03 })).toThrow("title_text.font_size");
+    expect(() => label({ left: 0.03, font_size: 3, x: 0.2 })).toThrow("title_text.left");
+    expect(() => label({ left: 0.03, right: 0.9, font_size: 3 })).toThrow("title_text.right");
+  });
+
+  it("says so when the held text runs past the picture, by the estimate", () => {
+    const long = "A title far too long to fit in one line of the picture at this size";
+    const wide = label({ left: 0.08, font_size: 30, content: long });
+    expect(wide.notes.join(" ")).toContain("runs past the right edge");
+    const wideRight = label({ right: 0.9, font_size: 30, content: long });
+    expect(wideRight.notes.join(" ")).toContain("runs past the left edge");
+    expect(label({ left: 0.03, font_size: 12 }).notes.join(" ")).not.toContain("runs past");
+  });
+
+  it("opacity and the other look still go through", () => {
+    const args = label({ left: 0.03, font_size: 3, opacity: 0.7, text_case: "upper", letter_spacing: 1 }).steps[0]
+      ?.args;
+    expect(args).toMatchObject({ opacity: 0.7, textCase: "upper", letterSpacing: 1, fontSize: 3, y: 0.05 });
   });
 });

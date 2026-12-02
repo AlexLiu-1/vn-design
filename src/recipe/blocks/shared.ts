@@ -1,6 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
+import { MAX_OVERLAYS_PER_CALL } from "../../sequence/invariants.js";
 import type { ArgSpec, BlockContext } from "../types.js";
 
 /** Shortest item VN accepts (durationSec in add_clips, add_overlay, add_text). */
@@ -18,6 +19,17 @@ export function checkTextLength(content: unknown, where: string): void {
 
 /** add_clips takes at most this many clips per call. */
 export const MAX_CLIPS_PER_CALL = 30;
+
+/** The overlays as add_overlay calls of at most MAX_OVERLAYS_PER_CALL each, saved under the block's `as`. */
+export function addOverlays(ctx: BlockContext, overlays: unknown[]): void {
+  for (let i = 0; i < overlays.length; i += MAX_OVERLAYS_PER_CALL) {
+    ctx.steps.add(
+      "add_overlay",
+      { projectId: PROJECT, overlays: overlays.slice(i, i + MAX_OVERLAYS_PER_CALL) },
+      { saveAs: ctx.as ?? null, rebase: "bound" },
+    );
+  }
+}
 
 /** One path (a single file input) or a list of paths (a list input) as a list; a usage error otherwise. */
 export function pathList(value: unknown, at: string): string[] {

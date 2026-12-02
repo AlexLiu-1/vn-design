@@ -12,6 +12,19 @@ export interface TimedSentence {
 
 export type Page = PageFact;
 
+/** Pages of cards without narration: every page lasts `eachSec`, one after another from 0. */
+export function pagesEvenly(script: ScriptPage[], eachSec: number): Page[] {
+  if (!(eachSec > 0)) throw new UsageError("--each-sec: give a number of seconds above 0");
+  return script.map((p, i) => ({
+    id: p.id,
+    title: p.title,
+    text: p.sentences.join(" "),
+    startSec: round3(i * eachSec),
+    endSec: round3((i + 1) * eachSec),
+    durationSec: round3(eachSec),
+  }));
+}
+
 /**
  * The time of each page: the first starts at 0, every other where its first sentence starts, so the pages tile the
  * narration with no gap and no overlap, and the last ends `tailSec` (default 0.5) after the last sentence.

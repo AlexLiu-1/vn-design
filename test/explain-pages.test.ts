@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pagesFromTiming } from "../src/explain/pages.js";
+import { pagesEvenly, pagesFromTiming } from "../src/explain/pages.js";
 import { parseScript, scriptSentences } from "../src/explain/script.js";
 
 const script = [
@@ -102,5 +102,36 @@ describe("pagesFromTiming", () => {
     const bad = times.map((t) => ({ ...t }));
     (bad[3] as { startSec: number }).startSec = 1;
     expect(() => pagesFromTiming(pages, bad)).toThrow("out of order");
+  });
+});
+
+describe("cards without narration", () => {
+  it("a script may have headings with no text when asked to", () => {
+    const pages = parseScript("# One\n# Two\nA line.\n# Three", { bodyOptional: true });
+    expect(pages.map((p) => p.sentences)).toEqual([[], ["A line."], []]);
+    expect(() => parseScript("# One\n# Two\nA line.")).toThrow('page "One" has no sentence');
+  });
+
+  it("pagesEvenly gives every page the same length, one after another from 0", () => {
+    const pages = pagesEvenly(parseScript("# A\nFirst. Second.\n# B\n# C\nThird.", { bodyOptional: true }), 2.5);
+    expect(pages.map((p) => [p.startSec, p.endSec, p.durationSec])).toEqual([
+      [0, 2.5, 2.5],
+      [2.5, 5, 2.5],
+      [5, 7.5, 2.5],
+    ]);
+    expect(pages.map((p) => p.text)).toEqual(["First. Second.", "", "Third."]);
+    expect(pages.map((p) => p.id)).toEqual(["p1", "p2", "p3"]);
+  });
+
+  it("rounds to thousandths so the pages still tile", () => {
+    const pages = pagesEvenly(parseScript("# A\n# B\n# C", { bodyOptional: true }), 0.1 + 0.2);
+    expect(pages.map((p) => p.startSec)).toEqual([0, 0.3, 0.6]);
+    expect(pages.at(-1)?.endSec).toBe(0.9);
+  });
+
+  it("refuses a length that is not above 0", () => {
+    const one = parseScript("# A", { bodyOptional: true });
+    expect(() => pagesEvenly(one, 0)).toThrow("each-sec");
+    expect(() => pagesEvenly(one, Number.NaN)).toThrow("each-sec");
   });
 });

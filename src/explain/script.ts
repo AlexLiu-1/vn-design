@@ -35,9 +35,10 @@ export function splitScriptSentences(text: string): string[] {
 
 /**
  * A script is pages: a line starting with "# " is a page title, and the text after it, up to the next title, is what
- * the narration says on that page. Blank lines are ignored.
+ * the narration says on that page. Blank lines are ignored. A page of cards without narration may be a heading alone
+ * (`bodyOptional`); a narrated page must say something.
  */
-export function parseScript(text: string): ScriptPage[] {
+export function parseScript(text: string, opts: { bodyOptional?: boolean } = {}): ScriptPage[] {
   if (!/^#\s+\S/m.test(text))
     throw new UsageError('script: no page heading: start each page with a line like "# Title"');
   const pages: { title: string; body: string[] }[] = [];
@@ -52,7 +53,7 @@ export function parseScript(text: string): ScriptPage[] {
   }
   return pages.map((p, i) => {
     const sentences = splitScriptSentences(p.body.join(" "));
-    if (sentences.length === 0) throw new UsageError(`script: page "${p.title}" has no sentence`);
+    if (sentences.length === 0 && !opts.bodyOptional) throw new UsageError(`script: page "${p.title}" has no sentence`);
     return { id: `p${i + 1}`, title: p.title, sentences };
   });
 }

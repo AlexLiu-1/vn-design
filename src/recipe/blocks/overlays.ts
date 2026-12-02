@@ -1,11 +1,11 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
-import { MAX_OVERLAYS_PER_CALL } from "../../sequence/invariants.js";
 import type { BlockSpec } from "../types.js";
 import { VN_COLORS } from "../vn.js";
 import { magnifierOf, mosaicOf } from "./patches.js";
 import {
+  addOverlays,
   checkFrame,
   checkTrim,
   colorOf,
@@ -132,13 +132,7 @@ export const overlaysBlock: BlockSpec = {
     ctx.notes.push(
       "overlays: without VN's Sub-Track Extension an overlay must start inside the main track, so add the main-track clips first.",
     );
-    for (let i = 0; i < list.length; i += MAX_OVERLAYS_PER_CALL) {
-      ctx.steps.add(
-        "add_overlay",
-        { projectId: PROJECT, overlays: list.slice(i, i + MAX_OVERLAYS_PER_CALL) },
-        { saveAs: ctx.as ?? null, rebase: "bound" },
-      );
-    }
+    addOverlays(ctx, list);
   },
 };
 

@@ -1,6 +1,7 @@
 // Importing a command module registers its commands with the dispatcher.
 import "./flows/commands.js";
 import "./analyze/commands.js";
+import "./captions/commands.js";
 import "./compare/commands.js";
 import "./evals/commands.js";
 import "./explain/commands.js";

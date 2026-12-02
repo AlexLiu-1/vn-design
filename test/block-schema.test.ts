@@ -129,6 +129,16 @@ const SAMPLES: Record<string, Json> = {
   export_video: { resolution: 1080, fps: 30, bitrate_kbps: 8000 },
   page_clips: { as: "pg", pages: { $fact: "pages" }, media: { $input: "photos" }, color: "navy", scale: "fit" },
   page_titles: { as: "pt", pages: { $fact: "pages" }, y: 0.1, font_size: 40, color: "#FFD400", wrap: 9 },
+  page_blocks: {
+    as: "pb",
+    pages: { $fact: "pages" },
+    color: "#CC0000",
+    frame: { x: 0, y: 0.77, width: 0.02, height: 0.125 },
+    opacity: 0.9,
+    from: "end",
+    offset: -0.2,
+    duration: 0.6,
+  },
   narration_audio: { as: "nar", own_path: { $input: "sfx" }, duration: 12, volume: 0.9 },
   split_exported: {
     clips: [

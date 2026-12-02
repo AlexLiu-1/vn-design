@@ -103,6 +103,10 @@ When the user says to go on:
 Each sequence lists them in `needsFacts`; the ones packs use most:
 
 - `image`: `{ path, width, height }` of the main photo, from `inspect_media`.
+- `callouts` (a talking-head pack with callouts): you write them, by kind (`panel`, `takeover`, `side`, `brand`),
+  each `{ id, title, text, startSec, endSec, durationSec }`, from when the words are said in the captions; show the
+  list to the user before the rough stage. Group the captions first: `vn-design captions group --srt <file>
+  --max-words 3 --out captions.srt`. Format in the repository's `docs/formats/production-files.md`.
 - `items.<name>`: the ids a step saved with `saveAs <name>`, in order. A block
   that works on clips already on the track (transitions, zoom, speed, effects)
   needs one id per clip, so keep every id, including those of later batches.

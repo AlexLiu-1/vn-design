@@ -1,7 +1,7 @@
 import { UsageError } from "../cli/errors.js";
 import { isObject } from "../pack/types.js";
 import { spanOf } from "../util/spans.js";
-import type { Facts } from "./types.js";
+import { CALLOUT_KINDS, type Facts } from "./types.js";
 
 export const BEAT_SOURCES = ["vn", "vn-auto", "bpm", "interval"] as const;
 
@@ -19,11 +19,11 @@ function checkClip(c: unknown, at: string): void {
 }
 
 /** The pages of an explainer video: each has an id (unique), a title, its text and a time range of the narration. */
-function checkPages(list: unknown): void {
-  if (!Array.isArray(list) || list.length === 0) throw new UsageError("facts.pages must be a non-empty list of pages");
+function checkPages(list: unknown, where = "facts.pages"): void {
+  if (!Array.isArray(list) || list.length === 0) throw new UsageError(`${where} must be a non-empty list of pages`);
   const seen = new Set<string>();
   for (const [i, p] of list.entries()) {
-    const at = `facts.pages[${i}]`;
+    const at = `${where}[${i}]`;
     const span = spanOf(p, at);
     const v = p as Record<string, unknown>;
     if (
@@ -88,6 +88,15 @@ export function validateFacts(raw: unknown): Facts {
     for (const [i, c] of (raw.clips as unknown[]).entries()) checkClip(c, `facts.clips[${i}]`);
   }
   if (raw.pages !== undefined) checkPages(raw.pages);
+  if (raw.callouts !== undefined) {
+    if (!isObject(raw.callouts)) bad(`facts.callouts must be an object of lists by kind (${CALLOUT_KINDS.join(", ")})`);
+    for (const [kind, list] of Object.entries(raw.callouts as Record<string, unknown>)) {
+      if (!(CALLOUT_KINDS as readonly string[]).includes(kind)) {
+        bad(`facts.callouts.${kind}: not a kind of callout (${CALLOUT_KINDS.join(", ")})`);
+      }
+      checkPages(list, `facts.callouts.${kind}`);
+    }
+  }
   if (raw.narration !== undefined) {
     const n = raw.narration;
     const ok = isObject(n) && positive(n.durationSec) && (n.path === undefined || typeof n.path === "string");

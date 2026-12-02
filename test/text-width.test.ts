@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import { estimateWidth, LETTER_SPACING_UNIT, textUnits } from "../src/text/width.js";
+
+describe("textUnits: how wide a text is, in ems", () => {
+  it("is the sum of what each letter takes: narrow letters little, wide letters much", () => {
+    expect(textUnits("i")).toBeLessThan(textUnits("n"));
+    expect(textUnits("n")).toBeLessThan(textUnits("m"));
+    expect(textUnits("I")).toBeLessThan(textUnits("M"));
+    expect(textUnits("il")).toBeLessThan(textUnits("mw"));
+  });
+
+  it("matches the widths measured in a run of an italic serif face, within a few percent", () => {
+    // Title width / (size 36 x units) was 0.00293 to 0.00301 for four titles: the same ratio for all of them.
+    const measured: Array<[string, number]> = [
+      ["The Harbour", 0.553],
+      ["The Return", 0.484],
+      ["A Quiet Year", 0.554],
+      ["The Market", 0.497],
+    ];
+    const ratios = measured.map(([s, w]) => w / (36 * textUnits(s)));
+    const mean = ratios.reduce((a, b) => a + b, 0) / ratios.length;
+    for (const r of ratios) expect(Math.abs(r - mean) / mean).toBeLessThan(0.03);
+  });
+
+  it("counts a Chinese, Japanese or Korean character as one em and a digit as half", () => {
+    const zh = String.fromCodePoint(0x6cd5, 0x76ca);
+    expect(textUnits(zh)).toBe(2);
+    expect(textUnits("12")).toBeCloseTo(1, 5);
+  });
+
+  it("counts a full-width mark of a Chinese text as one em, like the characters around it", () => {
+    const marks = String.fromCodePoint(0xff0c, 0x3002, 0x300c, 0x300d, 0xff08, 0xff09);
+    expect(textUnits(marks)).toBe(6);
+  });
+
+  it("gives a space and a mark a small width, and an unknown character half an em", () => {
+    expect(textUnits(" ")).toBeLessThan(textUnits("n"));
+    expect(textUnits(",")).toBeLessThan(textUnits("n"));
+    expect(textUnits("é")).toBeGreaterThan(0);
+  });
+
+  it("an empty text has no width", () => {
+    expect(estimateWidth("", { size: 10, em: 0.003 })).toBe(0);
+  });
+});
+
+describe("estimateWidth: the width of a text in VN, as a fraction of the picture's width", () => {
+  it("is the width in ems of the widest line, times the size and the width of one em", () => {
+    expect(estimateWidth("The Harbour", { size: 36, em: 0.0029 })).toBeCloseTo(
+      textUnits("The Harbour") * 36 * 0.0029,
+      6,
+    );
+    expect(estimateWidth("An\nAnother one", { size: 10, em: 0.003 })).toBeCloseTo(
+      textUnits("Another one") * 10 * 0.003,
+      6,
+    );
+  });
+
+  it("adds the letter spacing between the letters: VN's unit is the same at every size, measured at 0.00268", () => {
+    const base = estimateWidth("REEL", { size: 3, em: 0.0029 });
+    expect(estimateWidth("REEL", { size: 3, em: 0.0029, letterSpacing: 10 }) - base).toBeCloseTo(
+      3 * 10 * LETTER_SPACING_UNIT,
+      6,
+    );
+    expect(LETTER_SPACING_UNIT).toBeCloseTo(0.00268, 5);
+  });
+
+  it("measures capitals when the text is shown in capitals, and small letters when in small letters", () => {
+    expect(estimateWidth("mm", { size: 10, em: 0.003, textCase: "upper" })).toBeCloseTo(
+      textUnits("MM") * 10 * 0.003,
+      6,
+    );
+    expect(estimateWidth("MM", { size: 10, em: 0.003, textCase: "lower" })).toBeCloseTo(
+      textUnits("mm") * 10 * 0.003,
+      6,
+    );
+  });
+
+  it("monospaced: every letter is one em, so the widest line is the longest", () => {
+    expect(estimateWidth("iiii\nMM", { size: 4, em: 0.001, monospaced: true })).toBeCloseTo(4 * 4 * 0.001, 6);
+  });
+});

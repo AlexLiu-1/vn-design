@@ -112,6 +112,27 @@ An explainer video (kind `courseware`) uses these instead:
 `startSec` is before `endSec`. `narration.path` is the user's recording and is left out when VN's voice reads the
 text; `durationSec` is its length.
 
+A talking-head video with callouts (the sample pack `swiss-stat-callouts`) uses `callouts`: timed callouts over
+the video, by kind, each shaped like a page (its number or name in `title`, its label in `text`):
+
+```json
+{
+  "callouts": {
+    "panel": [{ "id": "c1", "title": "40%", "text": "Jump cuts", "startSec": 2.8, "endSec": 4.6, "durationSec": 1.8 }],
+    "takeover": [{ "id": "c2", "title": "12 s", "text": "Average shot", "startSec": 4.8, "endSec": 7.4, "durationSec": 2.6 }],
+    "side": [{ "id": "c3", "title": "3 of 10", "text": "had no captions", "startSec": 7.5, "endSec": 10.2, "durationSec": 2.7 }],
+    "brand": [{ "id": "c4", "title": "Our studio", "text": "", "startSec": 10.5, "endSec": 12.4, "durationSec": 1.9 }]
+  }
+}
+```
+
+The kinds are `panel`, `takeover`, `side` and `brand`; a video may leave any of them out, and the blocks of that
+kind then do nothing. Ids are unique within a kind and `startSec` is before `endSec`. The agent writes the
+callouts from the captions: a callout starts when its words are said. Captions for such a video come in short
+groups: `vn-design captions group --srt <file.srt> --max-words 3 --out <file.srt>` cuts each caption into groups of
+at most that many words (a Chinese, Japanese or Korean character counts as a third of a word), ending a group
+after a comma or a sentence end, and shares the caption's time among its groups by their letters.
+
 `clip` is used in mode `per-clip`, `clips` (in playing order) in mode `single-project`;
 `startSec` is at least 0 and before `endSec`. `export.outputPath` is the file the export step wrote,
 used by `split_exported`.

@@ -6,6 +6,9 @@ export function charSet(...items: Array<string | number>): Set<string> {
 /** Marks that close a quotation or a bracket after the end mark of a sentence. */
 export const CLOSERS = charSet('"', "'", ")", "]", 0x201d, 0x2019, 0x300d, 0x300f, 0xff09, 0x3011, 0xff3d);
 
+/** Marks that open a quotation or a bracket in Chinese, Japanese and Korean text, and curly quotes. */
+export const OPENERS = charSet(0x300c, 0x300e, 0x300a, 0x3008, 0x3010, 0xff08, 0x201c, 0x2018);
+
 /** Marks inside a sentence where a speaker pauses: commas, semicolons, colons. */
 export const COMMA = charSet(",", ";", ":", 0x3001, 0xff0c, 0xff1b, 0xff1a);
 
@@ -20,4 +23,10 @@ const CJK_RANGES: [number, number][] = [
 export function isCjk(ch: string): boolean {
   const c = ch.codePointAt(0) as number;
   return CJK_RANGES.some(([a, b]) => c >= a && c <= b);
+}
+
+/** The marks and forms of Chinese, Japanese and Korean text: CJK punctuation and the full-width forms. */
+export function isFullWidth(ch: string): boolean {
+  const c = ch.codePointAt(0) as number;
+  return (c >= 0x3000 && c <= 0x303f) || (c >= 0xff00 && c <= 0xffef);
 }

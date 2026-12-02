@@ -45,6 +45,8 @@ export type ArgType =
 export interface ArgSpec {
   type: ArgType;
   required?: boolean;
+  /** Required unless the block is called with `optional: true` (a list the facts may not have, such as one kind of callout). */
+  requiredUnlessOptional?: boolean;
   nullable?: boolean;
   min?: number;
   max?: number;

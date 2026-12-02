@@ -54,6 +54,17 @@ for that you may make an audio-only export (tell the user it is not the final vi
 2. With a recording: `vn-design explain captions --timing timing.json --out captions.srt`. With VN's voice there
    is no `captions` input: its voiced captions are the captions.
 
+## 3a. Cards without a voice
+
+Some packs (`pack brief` says: the narration and the music are optional inputs) also make cards with no narration:
+pages with a title, each as long as the others, and music of the user's own if they have it. Ask which they want
+when the pack allows both. For cards, skip steps 2 and the captions: write each card as a heading (`# Title`; text
+under it is not shown), ask how long a card lasts (3 to 6 seconds suit a headline) and run
+`vn-design explain pages --script cards.md --each-sec <seconds> --out pages.json`. Then `inputs.json` has `title`,
+`music` if they bring some, and `page_media` if there are pictures; `facts.json` has `projectId` and `pages` and **no
+`narration`**. Run `plan` and the stages as below; the `setup` stage is only `create_project`. There is no voice, so
+nothing is uploaded and no credits are spent.
+
 ## 3b. Pictures
 
 Pictures go to the first pages in order, one for a page (`page_media`), and a page without one is a colour card.

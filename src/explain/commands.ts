@@ -6,11 +6,11 @@ import type { Io } from "../cli/io.js";
 import { registerCommand } from "../cli/main.js";
 import { isObject } from "../pack/types.js";
 import { type CaptionSentence, captionsFromTiming } from "./captions.js";
-import { pagesFromTiming } from "./pages.js";
+import { pagesEvenly, pagesFromTiming } from "./pages.js";
 import { parseScript, type ScriptPage, scriptSentences } from "./script.js";
 
-async function readScript(io: Io, value: unknown): Promise<ScriptPage[]> {
-  return parseScript((await readInputFile(io, value, "give --script <file>", "script")).text);
+async function readScript(io: Io, value: unknown, opts: { bodyOptional?: boolean } = {}): Promise<ScriptPage[]> {
+  return parseScript((await readInputFile(io, value, "give --script <file>", "script")).text, opts);
 }
 
 /** The file `analyze timing --out` writes: its sentences have `text`, `start` and `end` (`startSec` and `endSec` work too). */
@@ -50,12 +50,28 @@ registerCommand("explain sentences", async (args, io) => {
 registerCommand("explain pages", async (args, io) => {
   const { values } = parseCommandArgs(
     args,
-    { script: { type: "string" }, timing: { type: "string" }, "tail-sec": { type: "string" }, out: { type: "string" } },
+    {
+      script: { type: "string" },
+      timing: { type: "string" },
+      "each-sec": { type: "string" },
+      "tail-sec": { type: "string" },
+      out: { type: "string" },
+    },
     0,
   );
-  const script = await readScript(io, values.script);
-  const times = await readTiming(io, values.timing);
-  const pages = pagesFromTiming(script, times, { tailSec: numberFlag(values, "tail-sec") });
+  // Narrated pages follow a timing; cards without narration last the same number of seconds each.
+  const eachSec = numberFlag(values, "each-sec", { positive: true });
+  if ((eachSec === undefined) === (values.timing === undefined)) {
+    throw new UsageError("give --timing <file> (a narrated video) or --each-sec <seconds> (cards without narration)");
+  }
+  if (eachSec !== undefined && values["tail-sec"] !== undefined) {
+    throw new UsageError("--tail-sec goes with --timing: cards without narration have no tail");
+  }
+  const script = await readScript(io, values.script, { bodyOptional: eachSec !== undefined });
+  const pages =
+    eachSec !== undefined
+      ? pagesEvenly(script, eachSec)
+      : pagesFromTiming(script, await readTiming(io, values.timing), { tailSec: numberFlag(values, "tail-sec") });
   const file = { format: "vn-design.pages/1", pages };
   const lines = pages.map((p) => `${p.id}  ${p.startSec.toFixed(2)}-${p.endSec.toFixed(2)}  ${p.title}`);
   if (typeof values.out !== "string") return { exit: 0, result: file, text: lines.join("\n") };

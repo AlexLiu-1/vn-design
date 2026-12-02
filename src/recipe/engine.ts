@@ -4,6 +4,7 @@ import type { Inputs, LoadedPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
 import { checkSequence, type SequenceState } from "../sequence/invariants.js";
 import {
+  CALLOUT_KINDS,
   type ClipFact,
   type Facts,
   type Mode,
@@ -177,6 +178,15 @@ const placeholderPages = (): PageFact[] =>
     durationSec: 5,
   }));
 
+/** One callout of every kind, 3 s each and 4 s apart, for a dry run: the real ones are the agent's (facts.callouts). */
+const placeholderCallouts = (): NonNullable<Facts["callouts"]> =>
+  Object.fromEntries(
+    CALLOUT_KINDS.map((kind, i) => [
+      kind,
+      [{ id: `${kind}1`, title: "planned", text: "planned", startSec: 1 + i * 4, endSec: 4 + i * 4, durationSec: 3 }],
+    ]),
+  );
+
 /**
  * Facts that let a recipe be dry-run before anything exists in VN. A slicing pack also gets the long video and what its
  * mode needs: one clip (per-clip) or `clips` clips (single-project).
@@ -189,6 +199,7 @@ export function placeholderFacts(
     image: { path: "planned.png", width: 1080, height: 1920 },
     music: { beatSource: "interval" },
     items: {},
+    callouts: placeholderCallouts(),
   };
   if (opts.explainer) {
     facts.pages = placeholderPages();
