@@ -25,8 +25,11 @@ export function isCjk(ch: string): boolean {
   return CJK_RANGES.some(([a, b]) => c >= a && c <= b);
 }
 
-/** The marks and forms of Chinese, Japanese and Korean text: CJK punctuation and the full-width forms. */
+/**
+ * The marks and forms of Chinese, Japanese and Korean text that are as wide as a character: CJK punctuation and the
+ * full-width forms (not the half-width ones, such as half-width katakana, U+FF61 to U+FFDC).
+ */
 export function isFullWidth(ch: string): boolean {
   const c = ch.codePointAt(0) as number;
-  return (c >= 0x3000 && c <= 0x303f) || (c >= 0xff00 && c <= 0xffef);
+  return (c >= 0x3000 && c <= 0x303f) || (c >= 0xff01 && c <= 0xff60) || (c >= 0xffe0 && c <= 0xffe6);
 }

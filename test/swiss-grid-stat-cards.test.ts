@@ -245,6 +245,14 @@ describe("how the pieces move", () => {
     expect(animation(seq, "intro_line")?.in).toEqual({ id: "reveal-from-left", durationSec: 0.4 });
   });
 
+  it("refuses a takeover card that is too short for the fill of its bar, before any VN call", () => {
+    const short = {
+      ...callouts,
+      takeover: [{ id: "c2", title: "61%", text: "x", startSec: 4.68, endSec: 6.68, durationSec: 2 }],
+    };
+    expect(() => style(short as Callouts)).toThrow("animate_items.duration: 1.5 s is more than half of c2 (2 s)");
+  });
+
   it("moves the talking head to the side that is free at each card, and to the middle at the end", () => {
     const keyframes = style().steps.find((s) => s.tool === "set_keyframes")?.args.keyframes as Array<
       Record<string, number>

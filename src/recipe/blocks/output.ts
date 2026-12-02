@@ -2,6 +2,7 @@ import { UsageError } from "../../cli/errors.js";
 import type { Cell } from "../../flows/geometry.js";
 import { PROJECT } from "../../flows/steps.js";
 import { PREVIEW_MAX_SIZE } from "../../sequence/invariants.js";
+import type { PageFact } from "../../sequence/types.js";
 import { wrapTitle } from "../../text/wrap.js";
 import { spanOf, startsOf } from "../../util/spans.js";
 import type { BlockContext, BlockSpec } from "../types.js";
@@ -241,6 +242,29 @@ export const overlayCellsBlock: BlockSpec = {
   },
 };
 
+/** An entrance or an exit of VN lasts half of its item at most: the items of each page are as long as the page. */
+function checkFitsItems(a: Record<string, unknown>, count: number, ctx: BlockContext): void {
+  if (a.pages === undefined) return;
+  const at = `${ctx.where} animate_items`;
+  const pages = a.pages as PageFact[];
+  const per = (a.per_page as number | undefined) ?? 1;
+  if (pages.length * per !== count) {
+    throw new UsageError(`${at}.pages: ${pages.length} pages with ${per} item(s) each, but count is ${count}`);
+  }
+  for (const [name, length] of [
+    ["duration", a.duration],
+    ["out_duration", a.out_duration],
+  ] as const) {
+    if (typeof length !== "number") continue;
+    const short = pages.find((p) => length > p.durationSec / 2 + 1e-9);
+    if (short) {
+      throw new UsageError(
+        `${at}.${name}: ${length} s is more than half of ${short.id} (${short.durationSec} s): VN allows an entrance or an exit of half the item at most`,
+      );
+    }
+  }
+}
+
 /** VN refuses a text animation together with a non-none entrance, exit or loop, and a length for `none`. */
 function checkTextAnimation(a: Record<string, unknown>, ctx: BlockContext): void {
   const text = a.text_animation;
@@ -278,12 +302,17 @@ export const animateItemsBlock: BlockSpec = {
     text_animation: { type: "string", nullable: true },
     // VN: a tunable text animation takes 0.1 s up to the length of the text.
     text_duration: { type: "number", min: 0.1 },
+    // The pages (or callouts) the items belong to, one page for each `per_page` items in a row (default 1), in order: an
+    // entrance or an exit longer than half of its page is refused here, as VN would refuse it when the call runs.
+    pages: { type: "array", ownLimit: true },
+    per_page: { type: "integer", min: 1 },
   },
   run(a, ctx) {
     const ref = a.ref as string;
     const count = a.count as number;
     if (count === 0) return;
     requireItems(ctx, ref, count);
+    checkFitsItems(a, count, ctx);
     for (const [animation, length] of [
       ["animation", "duration"],
       ["out_animation", "out_duration"],
@@ -296,14 +325,14 @@ export const animateItemsBlock: BlockSpec = {
     }
     const page = (id: unknown, length: unknown) =>
       id ? { id, ...(length !== undefined ? { durationSec: length } : {}) } : undefined;
-    const pages = {
+    const looks = {
       in: page(a.animation, a.duration),
       out: page(a.out_animation, a.out_duration),
       combo: page(a.loop_animation, a.loop_duration),
       textAnimation: page(a.text_animation, a.text_duration),
     };
     checkTextAnimation(a, ctx);
-    const given = Object.entries(pages).filter(([, v]) => v !== undefined);
+    const given = Object.entries(looks).filter(([, v]) => v !== undefined);
     if (given.length === 0) {
       ctx.notes.push("No animation preset: animations skipped.");
       return;

@@ -151,6 +151,23 @@ describe("what the frame-bold-signal template measures, rebuilt", () => {
     expect(seq.steps.map((s) => s.tool)).not.toContain("analyze_music");
   });
 
+  it("refuses cards that are too short for their entrances, before any VN call", () => {
+    const short = pages.map((p, i) => ({ ...p, startSec: i * 1.5, endSec: (i + 1) * 1.5, durationSec: 1.5 }));
+    const n = pages.length;
+    const items = {
+      pages: pages.map((_, i) => `c${i}`),
+      card: pages.map((_, i) => `k${i}`),
+      number: pages.map((_, i) => `n${i}`),
+      number_total: pages.map((_, i) => `t${i}`),
+      nav: Array.from({ length: n * n }, (_, i) => `v${i}`),
+      label: pages.map((_, i) => `l${i}`),
+      title: pages.map((_, i) => `h${i}`),
+    };
+    expect(() =>
+      buildSequence({ pack, inputs: inputs(), facts: { projectId: "p", pages: short, items }, stage: "style" }),
+    ).toThrow("more than half");
+  });
+
   it("fades the texts in, slides the card in from the right, and animates every item of a kind", () => {
     const n = pages.length;
     const items = {

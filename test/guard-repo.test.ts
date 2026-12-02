@@ -67,6 +67,22 @@ describe("runGuard", () => {
     );
   });
 
+  it("reports a pack of a kind folder that has no manifest on the pack, not on the folders inside it", async () => {
+    const root = await repo({
+      "packs/video-style/broken/README.md": "# broken\n",
+      "packs/video-style/broken/example/a.txt": "a\n",
+    });
+    const r = await runGuard(root, memoryIo());
+    const files = r.findings.filter((f) => f.rule.startsWith("pack.")).map((f) => f.file);
+    expect(files).toContain("packs/video-style/broken");
+    expect(files.some((f) => f.startsWith("packs/video-style/broken/"))).toBe(false);
+  });
+
+  it("reports a flat pack that has no manifest on the pack", async () => {
+    const r = await runGuard(await repo({ "packs/flat/README.md": "# flat\n" }), memoryIo());
+    expect(r.findings.filter((f) => f.rule.startsWith("pack.")).map((f) => f.file)).toContain("packs/flat");
+  });
+
   it("flags sample packs whose sequence snapshots are missing or stale", async () => {
     const root = await repo({});
     const pack = await makeGridPack();

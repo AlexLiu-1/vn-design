@@ -132,12 +132,22 @@ const subdirs = async (dir: string) =>
     .map((e) => e.name)
     .sort((a, b) => a.localeCompare(b));
 
-/** The sample packs: packs/<kind>/<pack>, or packs/<pack> (a folder with a manifest is a pack, any other is a kind). */
+/** What a pack folder has and a folder of kind never has: files of its own, or one of the pack's own folders. */
+const PACK_FOLDERS = new Set(["example", "reusable", "source", "tokens", "pages"]);
+async function looksLikePack(dir: string): Promise<boolean> {
+  const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
+  return entries.some((e) => !e.isDirectory() || PACK_FOLDERS.has(e.name));
+}
+
+/**
+ * The sample packs: packs/<kind>/<pack>, or packs/<pack>. A folder with a manifest is a pack; so is one that has files or
+ * a pack's own folders (a pack whose manifest is missing is reported as that pack); any other is a kind of packs.
+ */
 async function samplePacks(root: string): Promise<Array<{ dir: string; file: string }>> {
   const out: Array<{ dir: string; file: string }> = [];
   for (const name of await subdirs(path.join(root, "packs"))) {
     const dir = path.join(root, "packs", name);
-    if (await stat(path.join(dir, "manifest.json")).catch(() => undefined)) {
+    if ((await stat(path.join(dir, "manifest.json")).catch(() => undefined)) || (await looksLikePack(dir))) {
       out.push({ dir, file: `packs/${name}` });
       continue;
     }

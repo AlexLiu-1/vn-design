@@ -431,6 +431,11 @@ export const followCalloutsBlock: BlockSpec = {
       goTo(c.startSec, places[turn % places.length] as Place);
     }
     if (end && callouts.length > 0) goTo(Math.max(...callouts.map(({ c }) => c.endSec)), end);
+    if (frames.length > MAX_FRAMES) {
+      throw new UsageError(
+        `${at}: ${callouts.length} callouts make ${frames.length} keyframes, at most ${MAX_FRAMES} in one set_keyframes call: use fewer callouts of the kinds in states`,
+      );
+    }
     keyframesBlock.run({ ref: a.ref, index: a.index, frames }, ctx);
   },
 };
