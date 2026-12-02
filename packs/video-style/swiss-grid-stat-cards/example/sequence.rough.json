@@ -1,0 +1,971 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "swiss-grid-stat-cards",
+  "packVersion": "0.1",
+  "flow": "swiss-grid",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "path": "<pack>/example/../reusable/grid-bg.png",
+            "durationSec": 16.04
+          }
+        ],
+        "scaleMode": "fill"
+      },
+      "saveAs": "backdrop",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/example/a-roll.mp4",
+            "atSec": 0,
+            "trimStartSec": 0,
+            "trimEndSec": 16.04,
+            "frame": {
+              "x": 0.25,
+              "y": 0.1111,
+              "width": 0.5,
+              "height": 0.7778
+            },
+            "fit": "fill"
+          }
+        ]
+      },
+      "saveAs": "aroll",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#F5F5F5",
+            "atSec": 0,
+            "durationSec": 1.86,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            }
+          }
+        ]
+      },
+      "saveAs": "intro_cover",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#0A1E3D",
+            "atSec": 0.2,
+            "durationSec": 1.66,
+            "frame": {
+              "x": 0.0833,
+              "y": 0.3333,
+              "width": 0.625,
+              "height": 0.0111
+            }
+          }
+        ]
+      },
+      "saveAs": "intro_line",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Ten Videos",
+        "atSec": 0,
+        "durationSec": 1.86,
+        "font": "Inter-Black",
+        "color": "#0A1E3D",
+        "y": 0.455,
+        "fontSize": 31,
+        "alignment": "left",
+        "letterSpacing": -1,
+        "textCase": "upper",
+        "x": 0.331
+      },
+      "saveAs": "intro_title",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "What viewers told us",
+        "atSec": 0,
+        "durationSec": 1.86,
+        "font": "Inter-Light",
+        "color": "#0A1E3D",
+        "y": 0.583,
+        "fontSize": 11,
+        "alignment": "left",
+        "letterSpacing": 1,
+        "textCase": "upper",
+        "x": 0.296
+      },
+      "saveAs": "intro_subtitle",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#0A1E3D",
+            "atSec": 1.86,
+            "durationSec": 2.64,
+            "frame": {
+              "x": 0.1293,
+              "y": 0.2377,
+              "width": 0.2986,
+              "height": 0.2716
+            },
+            "opacity": 0.1
+          }
+        ]
+      },
+      "saveAs": "panel_shadow",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#F2F2F2",
+            "atSec": 1.86,
+            "durationSec": 2.64,
+            "frame": {
+              "x": 0.1189,
+              "y": 0.2191,
+              "width": 0.2986,
+              "height": 0.2716
+            }
+          }
+        ]
+      },
+      "saveAs": "panel_card",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s09",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#D4A017",
+            "atSec": 1.86,
+            "durationSec": 2.64,
+            "frame": {
+              "x": 0.1189,
+              "y": 0.2191,
+              "width": 0.0052,
+              "height": 0.2716
+            }
+          }
+        ]
+      },
+      "saveAs": "panel_edge",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s10",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#0A1E3D",
+            "atSec": 4.68,
+            "durationSec": 3.92,
+            "frame": {
+              "x": 0.1293,
+              "y": 0.2377,
+              "width": 0.2986,
+              "height": 0.2716
+            },
+            "opacity": 0.1
+          }
+        ]
+      },
+      "saveAs": "takeover_shadow",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s11",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#F2F2F2",
+            "atSec": 4.68,
+            "durationSec": 3.92,
+            "frame": {
+              "x": 0.1189,
+              "y": 0.2191,
+              "width": 0.2986,
+              "height": 0.2716
+            }
+          }
+        ]
+      },
+      "saveAs": "takeover_card",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s12",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#D4A017",
+            "atSec": 4.68,
+            "durationSec": 3.92,
+            "frame": {
+              "x": 0.1189,
+              "y": 0.2191,
+              "width": 0.0052,
+              "height": 0.2716
+            }
+          }
+        ]
+      },
+      "saveAs": "takeover_edge",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s13",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#0A1E3D",
+            "atSec": 8.88,
+            "durationSec": 5.32,
+            "frame": {
+              "x": 0.5156,
+              "y": 0.2377,
+              "width": 0.3759,
+              "height": 0.2716
+            },
+            "opacity": 0.1
+          }
+        ]
+      },
+      "saveAs": "side_shadow",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s14",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#F2F2F2",
+            "atSec": 8.88,
+            "durationSec": 5.32,
+            "frame": {
+              "x": 0.5052,
+              "y": 0.2191,
+              "width": 0.3759,
+              "height": 0.2716
+            }
+          }
+        ]
+      },
+      "saveAs": "side_card",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s15",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#D4A017",
+            "atSec": 8.88,
+            "durationSec": 5.32,
+            "frame": {
+              "x": 0.5052,
+              "y": 0.2191,
+              "width": 0.0052,
+              "height": 0.2716
+            }
+          }
+        ]
+      },
+      "saveAs": "side_edge",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s16",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#0A1E3D",
+            "atSec": 4.68,
+            "durationSec": 3.92,
+            "frame": {
+              "x": 0.145,
+              "y": 0.4349,
+              "width": 0.2517,
+              "height": 0.0222
+            }
+          }
+        ]
+      },
+      "saveAs": "bar_edge",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s17",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#E0E0E0",
+            "atSec": 4.68,
+            "durationSec": 3.92,
+            "frame": {
+              "x": 0.146,
+              "y": 0.4367,
+              "width": 0.2497,
+              "height": 0.0185
+            }
+          }
+        ]
+      },
+      "saveAs": "bar_track",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s18",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#D4A017",
+            "atSec": 4.68,
+            "durationSec": 3.92,
+            "frame": {
+              "x": 0.146,
+              "y": 0.4367,
+              "width": 0.1548,
+              "height": 0.0185
+            }
+          }
+        ]
+      },
+      "saveAs": "bar_fill",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s19",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#0A1E3D",
+            "atSec": 8.88,
+            "durationSec": 5.32,
+            "frame": {
+              "x": 0.5312,
+              "y": 0.4349,
+              "width": 0.0417,
+              "height": 0.0741
+            }
+          }
+        ]
+      },
+      "saveAs": "square_0_edge",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s20",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#0A1E3D",
+            "atSec": 8.88,
+            "durationSec": 5.32,
+            "frame": {
+              "x": 0.5833,
+              "y": 0.4349,
+              "width": 0.0417,
+              "height": 0.0741
+            }
+          }
+        ]
+      },
+      "saveAs": "square_1_edge",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s21",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#0A1E3D",
+            "atSec": 8.88,
+            "durationSec": 5.32,
+            "frame": {
+              "x": 0.6354,
+              "y": 0.4349,
+              "width": 0.0417,
+              "height": 0.0741
+            }
+          }
+        ]
+      },
+      "saveAs": "square_2_edge",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s22",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#0A1E3D",
+            "atSec": 8.88,
+            "durationSec": 5.32,
+            "frame": {
+              "x": 0.6875,
+              "y": 0.4349,
+              "width": 0.0417,
+              "height": 0.0741
+            }
+          }
+        ]
+      },
+      "saveAs": "square_3_edge",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s23",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#D4A017",
+            "atSec": 8.88,
+            "durationSec": 5.32,
+            "frame": {
+              "x": 0.5328,
+              "y": 0.4377,
+              "width": 0.0385,
+              "height": 0.0685
+            }
+          }
+        ]
+      },
+      "saveAs": "square_0_fill",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s24",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#D4A017",
+            "atSec": 8.88,
+            "durationSec": 5.32,
+            "frame": {
+              "x": 0.5849,
+              "y": 0.4377,
+              "width": 0.0385,
+              "height": 0.0685
+            }
+          }
+        ]
+      },
+      "saveAs": "square_1_fill",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s25",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#D4A017",
+            "atSec": 8.88,
+            "durationSec": 5.32,
+            "frame": {
+              "x": 0.637,
+              "y": 0.4377,
+              "width": 0.0385,
+              "height": 0.0685
+            }
+          }
+        ]
+      },
+      "saveAs": "square_2_fill",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s26",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "52%",
+        "atSec": 1.86,
+        "durationSec": 2.64,
+        "font": "Inter-Black",
+        "color": "#D4A017",
+        "y": 0.308,
+        "fontSize": 24,
+        "alignment": "left",
+        "letterSpacing": -1,
+        "x": 0.196
+      },
+      "saveAs": "panel_value",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s27",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Watch on mute",
+        "atSec": 1.86,
+        "durationSec": 2.64,
+        "font": "Inter-Light",
+        "color": "#0A1E3D",
+        "y": 0.3895,
+        "fontSize": 4.2,
+        "alignment": "left",
+        "textCase": "upper",
+        "x": 0.195
+      },
+      "saveAs": "panel_label",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s28",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "61%",
+        "atSec": 4.68,
+        "durationSec": 3.92,
+        "font": "Inter-Black",
+        "color": "#D4A017",
+        "y": 0.308,
+        "fontSize": 24,
+        "alignment": "left",
+        "letterSpacing": -1,
+        "x": 0.196
+      },
+      "saveAs": "takeover_value",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s29",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Skip long intros",
+        "atSec": 4.68,
+        "durationSec": 3.92,
+        "font": "Inter-Light",
+        "color": "#0A1E3D",
+        "y": 0.3895,
+        "fontSize": 4.2,
+        "alignment": "left",
+        "textCase": "upper",
+        "x": 0.2
+      },
+      "saveAs": "takeover_label",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s30",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "3 OF 5",
+        "atSec": 8.88,
+        "durationSec": 5.32,
+        "font": "Inter-Black",
+        "color": "#D4A017",
+        "y": 0.308,
+        "fontSize": 24,
+        "alignment": "left",
+        "letterSpacing": -1,
+        "x": 0.626
+      },
+      "saveAs": "side_value",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s31",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Reread the captions",
+        "atSec": 8.88,
+        "durationSec": 5.32,
+        "font": "Inter-Light",
+        "color": "#0A1E3D",
+        "y": 0.3895,
+        "fontSize": 4.2,
+        "alignment": "left",
+        "textCase": "upper",
+        "x": 0.599
+      },
+      "saveAs": "side_label",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s32",
+      "tool": "import_srt",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "srtPaths": [
+          "<pack>/example/captions.srt"
+        ],
+        "font": "Inter-Bold",
+        "color": "#F2F2F2",
+        "y": 0.837,
+        "fontSize": 12,
+        "alignment": "center",
+        "strokeColor": "none",
+        "textCase": "upper",
+        "backgroundColor": "#0A1E3D"
+      },
+      "saveAs": "captions",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s33",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1,
+          1.86
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.aroll",
+    "items.intro_cover",
+    "items.intro_line",
+    "items.intro_title",
+    "items.intro_subtitle",
+    "items.panel_shadow",
+    "items.panel_card",
+    "items.panel_edge",
+    "items.panel_value",
+    "items.panel_label",
+    "items.takeover_shadow",
+    "items.takeover_card",
+    "items.takeover_edge",
+    "items.takeover_value",
+    "items.takeover_label",
+    "items.side_shadow",
+    "items.side_card",
+    "items.side_edge",
+    "items.side_value",
+    "items.side_label",
+    "items.bar_edge",
+    "items.bar_track",
+    "items.bar_fill",
+    "items.square_0_edge",
+    "items.square_1_edge",
+    "items.square_2_edge",
+    "items.square_3_edge",
+    "items.square_0_fill",
+    "items.square_1_fill",
+    "items.square_2_fill",
+    "items.backdrop",
+    "items.captions",
+    "revision"
+  ],
+  "notes": [
+    "overlays: without VN's Sub-Track Extension an overlay must start inside the main track, so add the main-track clips first."
+  ]
+}

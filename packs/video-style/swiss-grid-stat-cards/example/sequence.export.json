@@ -1,0 +1,52 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "swiss-grid-stat-cards",
+  "packVersion": "0.1",
+  "flow": "swiss-grid",
+  "stage": "export",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "pre_export",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    },
+    {
+      "id": "s02",
+      "tool": "export_project",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "resolution": 1080
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "export_video waits for the file; a long export returns status running with a jobId: follow it with get_job and never start the export again. While it runs every edit of the project is project_busy."
+  ]
+}
