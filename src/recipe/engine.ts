@@ -170,8 +170,8 @@ const placeholderClips = (count: number) =>
 export const PLACEHOLDER_PAGES = 3;
 
 /** Pages of 5 s one after another, for a dry run: the real number comes from `explain pages`. */
-const placeholderPages = (): PageFact[] =>
-  Array.from({ length: PLACEHOLDER_PAGES }, (_, i) => ({
+const placeholderPages = (count = PLACEHOLDER_PAGES): PageFact[] =>
+  Array.from({ length: count }, (_, i) => ({
     id: `p${i + 1}`,
     title: "planned",
     // long enough to wrap to a few lines, so that a block that splits a text by lines can be dry-run
@@ -195,7 +195,15 @@ const placeholderCallouts = (): NonNullable<Facts["callouts"]> =>
  * mode needs: one clip (per-clip) or `clips` clips (single-project).
  */
 export function placeholderFacts(
-  opts: { slicing?: boolean; mode?: Mode; clips?: number; explainer?: boolean; video?: boolean } = {},
+  opts: {
+    slicing?: boolean;
+    mode?: Mode;
+    clips?: number;
+    explainer?: boolean;
+    video?: boolean;
+    /** How many pages a dry run assumes (default PLACEHOLDER_PAGES). */
+    pages?: number;
+  } = {},
 ): Facts {
   const facts: Facts = {
     projectId: "planned",
@@ -207,8 +215,9 @@ export function placeholderFacts(
   // The video a video-style project is made around (a slicing pack gets its own, below).
   if (opts.video) facts.source = { path: "planned.mp4", width: 1920, height: 1080, durationSec: 30 };
   if (opts.explainer) {
-    facts.pages = placeholderPages();
-    facts.narration = { durationSec: PLACEHOLDER_PAGES * 5 };
+    const count = Math.max(1, opts.pages ?? PLACEHOLDER_PAGES);
+    facts.pages = placeholderPages(count);
+    facts.narration = { durationSec: count * 5 };
   }
   if (!opts.slicing) return facts;
   const list = placeholderClips(opts.mode === "single-project" ? Math.max(1, opts.clips ?? 2) : 1);

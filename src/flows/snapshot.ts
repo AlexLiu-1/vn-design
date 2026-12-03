@@ -1,6 +1,6 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { readJson } from "../pack/files.js";
+import { readJson, readText } from "../pack/files.js";
 import { type Inputs, isMediaInput, type LoadedPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
 import type { Facts, Sequence, Stage } from "../sequence/types.js";
@@ -18,15 +18,28 @@ const snapshotStages = (pack: LoadedPack): Stage[] => [
   ...(pack.build?.stages.replace ? (["replace"] as Stage[]) : []),
 ];
 
-const exampleFile = (pack: LoadedPack, name: string) => path.join(pack.dir, "example", name);
+/** An example file of the pack; a variant keeps its own in example/<variant>/ (inputs and facts fall back to the shared ones). */
+const exampleDir = (pack: LoadedPack) =>
+  pack.variant === undefined ? path.join(pack.dir, "example") : path.join(pack.dir, "example", pack.variant);
+const exampleFile = (pack: LoadedPack, name: string) => path.join(exampleDir(pack), name);
+const exampleRel = (pack: LoadedPack, name: string) =>
+  pack.variant === undefined ? `example/${name}` : `example/${pack.variant}/${name}`;
+async function readExample(pack: LoadedPack, name: string): Promise<unknown> {
+  // only a file that is not there is replaced by the shared one: a broken file of the style is not hidden
+  if (pack.variant !== undefined && (await readText(exampleFile(pack, name))) === undefined) {
+    return readJson(path.join(pack.dir, "example", name));
+  }
+  return readJson(exampleFile(pack, name));
+}
 const serialize = (seq: Sequence) => `${JSON.stringify(seq, null, 2)}\n`;
 
 async function exampleInputs(pack: LoadedPack): Promise<Inputs> {
-  const raw = await readJson(exampleFile(pack, "inputs.json"));
+  const raw = await readExample(pack, "inputs.json");
   const media = new Set(pack.inputs.filter(isMediaInput).map((i) => i.id));
   const inputs: Inputs = {};
   for (const [k, v] of Object.entries(isObject(raw) ? raw : {})) {
-    const place = (x: string) => (media.has(k) ? `${PACK_PLACEHOLDER}/example/${x}` : x);
+    const place = (x: string) =>
+      media.has(k) ? path.posix.normalize(`${PACK_PLACEHOLDER}/${exampleRel(pack, x)}`) : x;
     if (typeof v === "string") inputs[k] = place(v);
     else if (Array.isArray(v)) inputs[k] = v.filter((x): x is string => typeof x === "string").map(place);
   }
@@ -34,7 +47,7 @@ async function exampleInputs(pack: LoadedPack): Promise<Inputs> {
 }
 
 async function exampleSequence(pack: LoadedPack, inputs: Inputs, stage: Stage): Promise<Sequence> {
-  const facts = await readJson(exampleFile(pack, `facts.${stage}.json`));
+  const facts = await readExample(pack, `facts.${stage}.json`);
   return buildSequence({ pack, inputs, facts: (isObject(facts) ? facts : {}) as Facts, stage });
 }
 
@@ -51,7 +64,7 @@ export async function snapshotProblems(pack: LoadedPack): Promise<string[]> {
   const problems: string[] = [];
   const inputs = await exampleInputs(pack);
   for (const stage of snapshotStages(pack)) {
-    const rel = `example/sequence.${stage}.json`;
+    const rel = exampleRel(pack, `sequence.${stage}.json`);
     let seq: Sequence;
     try {
       seq = await exampleSequence(pack, inputs, stage);
@@ -70,6 +83,7 @@ export async function snapshotProblems(pack: LoadedPack): Promise<string[]> {
 /** Regenerate the example sequence snapshots of a pack. */
 export async function writeSnapshots(pack: LoadedPack): Promise<string[]> {
   const written: string[] = [];
+  await mkdir(exampleDir(pack), { recursive: true });
   for (const [stage, seq] of Object.entries(await exampleSequences(pack))) {
     const file = exampleFile(pack, `sequence.${stage}.json`);
     await writeFile(file, serialize(seq));

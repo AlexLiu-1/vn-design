@@ -1,0 +1,532 @@
+{
+  "pack": "stickman-director-styles",
+  "version": "0.2",
+  "spec_version": "2.1",
+  "kind": [
+    "courseware"
+  ],
+  "created": "2026-12-03",
+  "summary": "Stickman explainer videos in one of eight styles chosen for the whole video, after the directing-stickman-videos skill: minimal, colorful, retro-tv, classic-light, classic-dark, whiteboard (drawn stroke by stroke), pixel (crisp pixel art) or modern-studio (a bright white studio with glowing glass). Each scene is an animated SVG (figures and objects that move) over a card of the style, with one caption line at a time.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": "0.5.2",
+    "verified_on": "0.5.2.230",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "title",
+      "role": "the name of the project",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 40
+      }
+    },
+    {
+      "id": "scene_svgs",
+      "role": "the animated SVG of each scene, in order: 1280 x 720, transparent, moving parts with SMIL (see the style card)",
+      "type": "image",
+      "count": "any number"
+    },
+    {
+      "id": "page_media",
+      "role": "a picture behind the SVG of each scene, in order, 16:9 (a scene without one is a card of the style's colour)",
+      "type": "image",
+      "count": "any number",
+      "optional": true
+    },
+    {
+      "id": "captions",
+      "role": "the caption lines as an SRT file, one line at a time",
+      "type": "subtitles",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "music",
+      "role": "background music, your own file (free); leave it out for none",
+      "type": "audio",
+      "count": 1,
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from a third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "assets": [
+    {
+      "path": "example/cards.md",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example input"
+      ],
+      "shows": "the four scenes of the example story, each a title and a line",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/pages.json",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example input"
+      ],
+      "shows": "the four scenes, each 6 s, from `explain pages --each-sec 6`",
+      "origin": "made with vn-design explain pages --each-sec from the example cards",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/captions.srt",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example input"
+      ],
+      "shows": "four caption lines, one for each scene",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/minimal/scene-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 1 of the example story as an animated stickman SVG in the style minimal, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/minimal/scene-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 2 of the example story as an animated stickman SVG in the style minimal, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/minimal/scene-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 3 of the example story as an animated stickman SVG in the style minimal, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/minimal/scene-4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 4 of the example story as an animated stickman SVG in the style minimal, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/colorful/scene-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 1 of the example story as an animated stickman SVG in the style colorful, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/colorful/scene-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 2 of the example story as an animated stickman SVG in the style colorful, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/colorful/scene-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 3 of the example story as an animated stickman SVG in the style colorful, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/colorful/scene-4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 4 of the example story as an animated stickman SVG in the style colorful, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/classic-light/scene-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 1 of the example story as an animated stickman SVG in the style classic-light, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/classic-light/scene-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 2 of the example story as an animated stickman SVG in the style classic-light, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/classic-light/scene-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 3 of the example story as an animated stickman SVG in the style classic-light, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/classic-light/scene-4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 4 of the example story as an animated stickman SVG in the style classic-light, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/classic-dark/scene-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 1 of the example story as an animated stickman SVG in the style classic-dark, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/classic-dark/scene-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 2 of the example story as an animated stickman SVG in the style classic-dark, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/classic-dark/scene-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 3 of the example story as an animated stickman SVG in the style classic-dark, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/classic-dark/scene-4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 4 of the example story as an animated stickman SVG in the style classic-dark, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/whiteboard/scene-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 1 of the example story as an animated stickman SVG in the style whiteboard, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/whiteboard/scene-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 2 of the example story as an animated stickman SVG in the style whiteboard, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/whiteboard/scene-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 3 of the example story as an animated stickman SVG in the style whiteboard, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/whiteboard/scene-4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 4 of the example story as an animated stickman SVG in the style whiteboard, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/pixel/scene-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 1 of the example story as an animated stickman SVG in the style pixel, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/pixel/scene-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 2 of the example story as an animated stickman SVG in the style pixel, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/pixel/scene-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 3 of the example story as an animated stickman SVG in the style pixel, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/pixel/scene-4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 4 of the example story as an animated stickman SVG in the style pixel, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/modern-studio/scene-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 1 of the example story as an animated stickman SVG in the style modern-studio, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/modern-studio/scene-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 2 of the example story as an animated stickman SVG in the style modern-studio, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/modern-studio/scene-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 3 of the example story as an animated stickman SVG in the style modern-studio, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/modern-studio/scene-4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 4 of the example story as an animated stickman SVG in the style modern-studio, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/retro-tv/scene-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 1 of the example story as an animated stickman SVG in the style retro-tv, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/retro-tv/scene-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 2 of the example story as an animated stickman SVG in the style retro-tv, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/retro-tv/scene-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 3 of the example story as an animated stickman SVG in the style retro-tv, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/retro-tv/scene-4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scene SVG"
+      ],
+      "shows": "scene 4 of the example story as an animated stickman SVG in the style retro-tv, 1280 x 720, SMIL loops",
+      "origin": "written for this pack",
+      "license": "CC0-1.0"
+    }
+  ],
+  "variants": [
+    {
+      "id": "minimal",
+      "use": "a stickman explainer on near-white paper: slim black-ink figures, a few warm marker colours, one plain caption line at the foot",
+      "build": "builds/minimal.json"
+    },
+    {
+      "id": "colorful",
+      "use": "a stickman explainer on warm paper with colour: round-headed figures, muted coloured props, a dark caption on a small ivory label",
+      "build": "builds/colorful.json"
+    },
+    {
+      "id": "classic-light",
+      "use": "a stickman explainer on pure white: black line figures with a hollow round head and no face, accent colours for meaning (red, blue, golden yellow), one plain caption line",
+      "build": "builds/classic-light.json"
+    },
+    {
+      "id": "classic-dark",
+      "use": "a stickman explainer on pure black: white line figures with a hollow round head and no face, accent colours for meaning (violet, red, gold), one plain caption line",
+      "build": "builds/classic-dark.json"
+    },
+    {
+      "id": "whiteboard",
+      "use": "a stickman explainer drawn stroke by stroke on a white board: fine black pen lines that grow one after another, a little red, one grey caption line, clean cuts between scenes",
+      "build": "builds/whiteboard.json"
+    },
+    {
+      "id": "pixel",
+      "use": "a stickman story in crisp pixel art on a 320 x 180 grid: a white pixel figure with a one-pixel shadow, cream captions with a dark shadow, no CRT effects",
+      "build": "builds/pixel.json"
+    },
+    {
+      "id": "modern-studio",
+      "use": "a tech or methods explainer in a bright white studio: a red-beanie, yellow-shirt stickman on a pale perspective floor grid, glowing cyan glass panels and ripples, one plain dark caption line",
+      "build": "builds/modern-studio.json"
+    },
+    {
+      "id": "retro-tv",
+      "use": "a stickman explainer on a dark field: white and grey silhouettes, white capital captions, a restrained analog-broadcast finish",
+      "build": "builds/retro-tv.json"
+    }
+  ]
+}

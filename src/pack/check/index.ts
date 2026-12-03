@@ -8,6 +8,7 @@ import { checkAssets, checkDocs, checkGeneration, generationPaths } from "./base
 import { checkAssetOrigin, checkDataFiles, checkUnlistedFiles } from "./data.js";
 import { checkPublic } from "./public.js";
 import { checkStructure } from "./structure.js";
+import { checkVariants } from "./variants.js";
 
 /** Validate a style pack against spec 2 or 2.1; with public, also check it is safe to publish. */
 export async function checkPack(packDir: string, opts: { public: boolean }): Promise<CheckResult> {
@@ -37,6 +38,7 @@ export async function checkPack(packDir: string, opts: { public: boolean }): Pro
   const data = await checkDataFiles(packDir, manifest, version);
   problems.push(...data.problems);
   if (manifest.build !== undefined) problems.push(...checkRecipe(await loadPack(packDir), manifest.build));
+  problems.push(...(await checkVariants(packDir, manifest)));
   warnings.push(...data.warnings);
   if (opts.public) {
     problems.push(

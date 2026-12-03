@@ -38,7 +38,9 @@ Design tokens, independent of output format. Allowed top-level groups:
 
 ## checklist.json
 
-Acceptance checklist with stable ids, 8 to 12 items.
+Acceptance checklist with stable ids, 8 to 12 items. In a pack with variants an item may
+have `"variant": "<id>"` (the style it is for): the 8 to 12 then count, for each style, its own
+items and those with no `variant`.
 
 ```json
 {

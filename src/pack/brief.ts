@@ -40,7 +40,12 @@ export function packBrief(pack: LoadedPack): string {
 
   out.push("", "## Tokens", ...tokenLines(pack.tokens));
 
-  if (pack.rules.length) out.push("", "## Rules", ...pack.rules.map((r) => `- ${r.id}: ${r.text}`));
+  // Items marked with a style: only those of the chosen style show; with none chosen, they show with their style's name.
+  const items = (list: Array<{ id: string; text: string; variant?: string }>) =>
+    list
+      .filter((i) => !pack.variant || !i.variant || i.variant === pack.variant)
+      .map((i) => `- ${i.id}: ${!pack.variant && i.variant ? `[${i.variant}] ` : ""}${i.text}`);
+  if (pack.rules.length) out.push("", "## Rules", ...items(pack.rules));
 
   out.push("", "## Inputs");
   for (const i of pack.inputs) {
@@ -66,7 +71,7 @@ export function packBrief(pack: LoadedPack): string {
     `- CawCut: ${pack.cawcut ? "on (optional, quote first)" : "off"}`,
   );
 
-  out.push("", "## Acceptance", ...pack.checklist.map((c) => `- ${c.id}: ${c.text}`));
+  out.push("", "## Acceptance", ...items(pack.checklist));
 
   if (pack.unrecovered.length) {
     out.push("", "## Open questions", ...pack.unrecovered.map((u) => `- ${String(u.question)}`));
@@ -76,8 +81,16 @@ export function packBrief(pack: LoadedPack): string {
   if (toChoose.length)
     out.push("", "## Presets still to choose", ...toChoose.map(([role, p]) => `- ${role} (${p.kind})`));
 
-  if (pack.build) {
+  if (pack.variants.length && !pack.variant) {
+    out.push(
+      "",
+      "## Styles (variants)",
+      "- This pack has several styles, each with its own recipe. Choose one for the video, say which, and give `--variant <id>` to `plan`, `build` and `verify`.",
+      ...pack.variants.map((v) => `- ${v.id}: ${v.use}`),
+    );
+  } else if (pack.build) {
     out.push("", "## Build", `- name: ${pack.build.name}`);
+    if (pack.variant) out.push(`- variant: ${pack.variant}`);
     for (const [k, v] of Object.entries(pack.build.params)) out.push(`- ${k}: ${String(v)}`);
   } else {
     out.push(

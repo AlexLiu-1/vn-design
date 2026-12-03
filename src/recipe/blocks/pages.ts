@@ -26,7 +26,7 @@ import {
 import { voiceOverBlock } from "./voice.js";
 
 /** The pages of the facts, each long enough for VN; a usage error naming the block otherwise. */
-function pagesOf(value: unknown, at: string): PageFact[] {
+export function pagesOf(value: unknown, at: string): PageFact[] {
   const pages = value as PageFact[];
   if (pages.length === 0) throw new UsageError(`${at}: needs at least one page`);
   const short = pages.find((p) => p.durationSec < MIN_DURATION);

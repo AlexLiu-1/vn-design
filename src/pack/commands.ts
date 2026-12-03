@@ -77,8 +77,9 @@ const packMerge: Command = async (args, io) => {
 };
 
 const packBriefCommand: Command = async (args, io) => {
-  const { positionals } = parse(args, {}, 1);
-  const brief = packBrief(await loadPack(await packDir(positionals[0] as string, io)));
+  const { values, positionals } = parse(args, { variant: { type: "string" } }, 1);
+  const variant = typeof values.variant === "string" ? values.variant : undefined;
+  const brief = packBrief(await loadPack(await packDir(positionals[0] as string, io), variant));
   return { exit: 0, result: { brief, chars: brief.length }, text: brief };
 };
 

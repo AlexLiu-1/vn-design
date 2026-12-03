@@ -162,10 +162,13 @@ async function scanPacks(root: string): Promise<Finding[]> {
     const r = await checkPack(dir, { public: true });
     for (const p of r.problems) findings.push({ rule: `pack.${p.rule}`, file, message: p.message });
     if (r.problems.length) continue;
-    const pack = await loadPack(dir);
-    if (!pack.build) continue;
-    for (const message of await snapshotProblems(pack))
-      findings.push({ rule: "pack.sequence_snapshot", file, message });
+    const first = await loadPack(dir);
+    const packs = first.variants.length ? await Promise.all(first.variants.map((v) => loadPack(dir, v.id))) : [first];
+    for (const pack of packs) {
+      if (!pack.build) continue;
+      for (const message of await snapshotProblems(pack))
+        findings.push({ rule: "pack.sequence_snapshot", file, message });
+    }
   }
   return findings;
 }

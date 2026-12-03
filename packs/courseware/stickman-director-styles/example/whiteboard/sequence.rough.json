@@ -1,0 +1,186 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "stickman-director-styles",
+  "packVersion": "0.2",
+  "flow": "stickman-whiteboard",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "#FFFFFF",
+            "durationSec": 6
+          },
+          {
+            "color": "#FFFFFF",
+            "durationSec": 6
+          },
+          {
+            "color": "#FFFFFF",
+            "durationSec": 6
+          },
+          {
+            "color": "#FFFFFF",
+            "durationSec": 6
+          }
+        ],
+        "scaleMode": "fit"
+      },
+      "saveAs": "pages",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "set_background",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "type": "color",
+        "color": "#FFFFFF"
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/example/whiteboard/scene-1.svg",
+            "atSec": 0,
+            "durationSec": 6,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "path": "<pack>/example/whiteboard/scene-2.svg",
+            "atSec": 6,
+            "durationSec": 6,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "path": "<pack>/example/whiteboard/scene-3.svg",
+            "atSec": 12,
+            "durationSec": 6,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "path": "<pack>/example/whiteboard/scene-4.svg",
+            "atSec": 18,
+            "durationSec": 6,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "scenes",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "import_srt",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "srtPaths": [
+          "<pack>/example/captions.srt"
+        ],
+        "font": "Inter-Bold",
+        "color": "#565656",
+        "x": 0.5,
+        "y": 0.92,
+        "fontSize": 9,
+        "alignment": "center",
+        "strokeColor": "none",
+        "shadowColor": "none"
+      },
+      "saveAs": "captions",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1,
+          7
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.pages",
+    "items.scenes",
+    "revision"
+  ],
+  "notes": [
+    "page_clips: each page is a clip on the main track as long as the page; VN has no page tool; set the transitions between the pages in the style stage with transitions, when the ids of the clips are known.",
+    "overlays: without VN's Sub-Track Extension an overlay must start inside the main track, so add the main-track clips first.",
+    "music: no file and no preset, so the video has no music."
+  ]
+}

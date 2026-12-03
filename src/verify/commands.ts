@@ -34,13 +34,17 @@ export function checkSpec(spec: unknown): ExportSpec {
 }
 
 const verify: Command = async (args, io) => {
-  const { values } = parseCommandArgs(args, { spec: { type: "string" }, pack: { type: "string" } }, 0);
+  const { values } = parseCommandArgs(
+    args,
+    { spec: { type: "string" }, pack: { type: "string" }, variant: { type: "string" } },
+    0,
+  );
   if (typeof values.spec !== "string" || typeof values.pack !== "string") {
     throw new UsageError("--spec <file> and --pack <pack> are required");
   }
   const specFile = path.resolve(io.cwd, values.spec);
   const spec = checkSpec(await readJson(specFile));
-  const pack = await packAt(values.pack, io);
+  const pack = await packAt(values.pack, io, { variant: values.variant });
   const expect = expectations(pack);
   const r = verifyExport({ spec, expect });
   const text = [

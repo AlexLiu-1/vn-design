@@ -17,7 +17,13 @@ the SKILL.md one folder up says how to run them.
    only shows what the pack declares (credits, uploads): `ok: true` there means only that the
    inputs are fine, `permissions.credits` and `uploads` are true when the pack declares any,
    and `permissions.complete` is false. Show the declared steps and get the go-ahead as usual.
-4. Run `vn-design plan <pack> --inputs inputs.json`. Fix every `inputProblems`
+   A pack whose brief has a **Styles (variants)** section offers several styles, each with
+   its own recipe: choose one for the whole video from the `use` line of each (tell the user
+   which and why, and let them change it), then give `--variant <id>` to `plan`, `build` and
+   `verify`, and read the brief again with `pack brief <pack> --variant <id>`. Do not mix
+   styles in one video.
+4. Run `vn-design plan <pack> --inputs inputs.json` (with `--variant <id>` for a pack with
+   styles). Fix every `inputProblems`
    entry with the user. For each `agentChecks` entry, call `inspect_media` and
    check it; a photo whose `rotation` is not 0 cannot be cropped by VN, so ask the
    user for an upright copy. A `warnings` entry saying a list input has no files
@@ -44,6 +50,7 @@ the SKILL.md one folder up says how to run them.
 Stages in order: `setup`, `rough`, `style`, `export`. For each:
 
 1. `vn-design build <pack> --stage <stage> --inputs inputs.json --facts facts.json --out sequence.<stage>.json`
+   (add `--variant <id>` for a pack with styles)
    (no `--facts` for setup).
 2. Run its steps in order, one VN call per step, exactly as written:
    - Replace `{"$ref": "project"}` with `facts.projectId` and
@@ -167,6 +174,11 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   gives it a frame (it is stretched, not fitted), so corners, lines and text are not distorted; a plain SVG
   animates its box with `width` and `height` keyframes instead of `scale`. Unlike a mask, it can have
   rounded corners and a shadow while it moves.
+  An SVG with SMIL animation can make a figure or an object move by itself: give each moving part an `id`,
+  animate it (`animateTransform` rotate about a joint or translate, or `animate` on an attribute, looping), and put
+  the file on a page with the recipe block `overlays` (`paths` and `pages`): it plays from the start of its overlay.
+  A pack of scenes (the pack `stickman-director-styles`) is one SVG for each scene over a card of the style.
+  An effect (`clip_fx`) can be set on that overlay like on a clip: VN's grain effect over an SVG scene was checked.
   A video that moves cannot take a mask, so a pack makes it look like a rounded card with two svg overlays
   that follow it (the recipe block `rounded_frame`): a drop shadow added before the video, which puts it
   below, and the four corners in the colour of the page added after it. A `frame` given to `add_svg` was

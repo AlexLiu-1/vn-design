@@ -3,6 +3,7 @@ import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import type { BlockSpec } from "../types.js";
 import { VN_COLORS } from "../vn.js";
+import { pagesOf } from "./pages.js";
 import { magnifierOf, mosaicOf } from "./patches.js";
 import {
   addOverlays,
@@ -41,9 +42,18 @@ export const overlaysBlock: BlockSpec = {
   needsAs: true,
   args: {
     paths: { type: "any", fromInput: true },
+    // true: nothing is added when there is no file (an input the user may leave out).
+    optional: { type: "boolean" },
     color: { type: "string" },
     count: { type: "integer", min: 1, max: 100 },
-    at: { type: "any", required: true },
+    // When each overlay starts: one time, or one for each; or `pages`.
+    at: { type: "any" },
+    // The pages of the video (`$fact pages`): the overlays go on the pages, each from the start of its page for as long
+    // as the page: the first file on the first page and so on (a page after the last file gets none, more files than
+    // pages is refused); instead of `at` and `duration`.
+    pages: { type: "array", ownLimit: true },
+    // With pages and one file: that file on every page.
+    repeat_media: { type: "boolean" },
     gap: { type: "number", min: 0 },
     duration: { type: "number", min: MIN_DURATION, max: MAX_SECONDS },
     trim_start: { type: "number", min: 0, max: MAX_SECONDS },
@@ -56,7 +66,17 @@ export const overlaysBlock: BlockSpec = {
   },
   run(a, ctx) {
     const at = `${ctx.where} overlays`;
+    if (a.optional === true && a.paths === undefined && a.color === undefined) {
+      ctx.notes.push("overlays: no file was given, so none is added.");
+      return;
+    }
     exactlyOne(ctx, "overlays", a, "paths", "color");
+    if ((a.at === undefined) === (a.pages === undefined))
+      throw new UsageError(`${at}: give at or pages (one of the two)`);
+    if (a.pages !== undefined && (a.duration !== undefined || a.gap !== undefined || a.color !== undefined)) {
+      throw new UsageError(`${at}.pages: goes with files only, and instead of at, gap and duration`);
+    }
+    const pages = a.pages === undefined ? undefined : pagesOf(a.pages, `${at}.pages`);
     let sources: Record<string, unknown>[];
     let svg = false;
     if (a.paths !== undefined) {
@@ -86,10 +106,23 @@ export const overlaysBlock: BlockSpec = {
       }
       sources = Array.from({ length: (a.count as number | undefined) ?? 1 }, () => ({ color }));
     }
+    // A file for each page (the first files on the first pages), or one file for all the pages.
+    if (a.repeat_media !== undefined && !pages) throw new UsageError(`${at}.repeat_media: only with pages`);
+    if (pages) {
+      if (a.repeat_media === true) {
+        if (sources.length !== 1) throw new UsageError(`${at}.repeat_media: needs one file, got ${sources.length}`);
+        sources = pages.map(() => ({ ...(sources[0] as Record<string, unknown>) }));
+      }
+      if (sources.length > pages.length) {
+        throw new UsageError(`${at}.paths: ${sources.length} files for ${pages.length} pages`);
+      }
+    }
     const n = sources.length;
-    // One start time for all (spaced by gap), or one per overlay.
+    // One start time for all (spaced by gap), one per overlay, or the start of each page.
     let times: number[];
-    if (Array.isArray(a.at)) {
+    if (pages) {
+      times = pages.slice(0, n).map((p) => round3(p.startSec));
+    } else if (Array.isArray(a.at)) {
       for (const [i, t] of a.at.entries()) {
         const problem = timeProblem(t);
         if (problem) throw new UsageError(`${at}.at[${i}]: ${problem}`);
@@ -128,7 +161,12 @@ export const overlaysBlock: BlockSpec = {
       fit: "fit",
       crop: "crop",
     });
-    const list = sources.map((s, k) => ({ ...s, atSec: times[k], ...look }));
+    const list = sources.map((s, k) => ({
+      ...s,
+      atSec: times[k],
+      ...(pages ? { durationSec: round3((pages[k] as { durationSec: number }).durationSec) } : {}),
+      ...look,
+    }));
     ctx.notes.push(
       "overlays: without VN's Sub-Track Extension an overlay must start inside the main track, so add the main-track clips first.",
     );

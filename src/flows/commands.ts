@@ -53,10 +53,32 @@ export async function readFacts(file: string | undefined): Promise<Facts> {
   return validateFacts(await loadJson(file, "facts"));
 }
 
-export async function packAt(arg: string, io: Io): Promise<LoadedPack> {
+/**
+ * The pack at a folder, for one of its variants when it has any (`--variant`). A pack with variants needs one for every
+ * command that builds or plans, unless the command takes them all (`allVariants`).
+ */
+export async function packAt(
+  arg: string,
+  io: Io,
+  opts: { variant?: unknown; allVariants?: boolean } = {},
+): Promise<LoadedPack> {
   const dir = path.resolve(io.cwd, arg);
   if (!(await isDir(dir))) throw new UsageError(`not a folder: ${dir}`);
-  return loadPack(dir);
+  const variant = typeof opts.variant === "string" ? opts.variant : undefined;
+  const pack = await loadPack(dir, variant);
+  if (variant === undefined && pack.variants.length > 0 && !opts.allVariants) {
+    throw new UsageError(
+      `pack ${pack.name} has several styles: give --variant <id> (${pack.variants.map((v) => v.id).join(", ")})`,
+    );
+  }
+  return pack;
+}
+
+/** The pack for each of its variants, or the pack itself when it has none (or the one variant asked for). */
+export async function packsAt(arg: string, io: Io, variant?: unknown): Promise<LoadedPack[]> {
+  const pack = await packAt(arg, io, { variant, allVariants: true });
+  if (pack.variant !== undefined || pack.variants.length === 0) return [pack];
+  return Promise.all(pack.variants.map((v) => loadPack(pack.dir, v.id)));
 }
 
 export function sequenceText(seq: Sequence): string {
@@ -84,6 +106,7 @@ const build: Command = async (args, io) => {
       facts: { type: "string" },
       out: { type: "string" },
       mode: { type: "string" },
+      variant: { type: "string" },
     },
     1,
   );
@@ -93,7 +116,7 @@ const build: Command = async (args, io) => {
   }
   const mode = parseMode(values.mode);
   if (typeof values.inputs !== "string") throw new UsageError("--inputs <file> is required");
-  const pack = await packAt(positionals[0] as string, io);
+  const pack = await packAt(positionals[0] as string, io, { variant: values.variant });
   const inputs = await readInputs(path.resolve(io.cwd, values.inputs), pack);
   const facts = await readFacts(typeof values.facts === "string" ? path.resolve(io.cwd, values.facts) : undefined);
   const seq = buildSequence({ pack, inputs, facts, stage, mode });
@@ -106,13 +129,17 @@ const build: Command = async (args, io) => {
 
 /** Maintainer command: check or rewrite a sample pack's example sequence snapshots. */
 const devSequences: Command = async (args, io) => {
-  const { values, positionals } = parseCommandArgs(args, { write: { type: "boolean", default: false } }, 1);
-  const pack = await packAt(positionals[0] as string, io);
+  const { values, positionals } = parseCommandArgs(
+    args,
+    { write: { type: "boolean", default: false }, variant: { type: "string" } },
+    1,
+  );
+  const packs = await packsAt(positionals[0] as string, io, values.variant);
   if (values.write === true) {
-    const written = await writeSnapshots(pack);
+    const written = (await Promise.all(packs.map(writeSnapshots))).flat();
     return { exit: 0, result: { written }, text: written.map((f) => `wrote ${f}`).join("\n") };
   }
-  const problems = await snapshotProblems(pack);
+  const problems = (await Promise.all(packs.map(snapshotProblems))).flat();
   return { exit: problems.length ? 1 : 0, result: { problems }, text: problems.join("\n") || "OK" };
 };
 

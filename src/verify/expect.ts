@@ -48,7 +48,10 @@ export function expectOf(pack: LoadedPack, recipe: BuildRecipe): ExportExpectati
     ...(e.duration_sec !== undefined ? { durationSec: e.duration_sec as number } : {}),
     ...(e.aspect !== undefined ? { aspect: e.aspect as string } : {}),
     ...(e.resolution !== undefined ? { resolution: e.resolution as number } : {}),
-    checklistIds: pack.checklist.map((c) => c.id),
+    // a style of the pack has only its own acceptance items and the ones for every style
+    checklistIds: pack.checklist
+      .filter((c) => !pack.variant || !c.variant || c.variant === pack.variant)
+      .map((c) => c.id),
   };
 }
 

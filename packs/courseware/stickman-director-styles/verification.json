@@ -1,0 +1,92 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-03",
+      "platform": "windows",
+      "vn_version": "0.5.2.230",
+      "inputs": "version 0.1 of the pack (a picture for each scene, not yet an animated SVG): the example files of the pack, the four scene pictures of the style and the caption file, 6 s a scene; no music in this run; styles minimal, colorful and retro-tv, each run on its own",
+      "checked": [
+        "plan: no credit step and no upload; each style planned on its own with --variant",
+        "create_project (16:9), add_clips (four pictures, scaleMode fit), set_background, import_srt (with strokeColor and shadowColor none and the style's colours), set_clip_appearance (adjust) and set_clip_fx (a body-less effect with startSec and durationSec) ran through the VN MCP tools and VN refused no call",
+        "set_background does nothing on a project without clips (appliedCount 0): the recipe adds the clips first and the background after",
+        "minimal and colorful: preview frames of the four scenes show the picture whole on the style's paper colour and the caption line at the foot; in colorful the caption background is a plain bar across the picture, not a compact label",
+        "retro-tv: a vignette with a negative value lightens the corners (white), a positive one darkens them, so the recipe uses 30; VN's effect lasts 3 s by default, so the recipe gives it the length of a scene (finish_sec)",
+        "retro-tv: VN's effect noise_01 (scan lines, colour fringes, a vertical roll) in an export is far too strong for a restrained finish; Retro 04 (20250609_retro_05: faint film grain and slightly darkened corners) in an export fits, and is the preset analog_fx",
+        "exports of retro-tv at 1080: 1920x1080, 30 fps, 24 s",
+        "no tool that spends credits was called and nothing was uploaded"
+      ],
+      "not_checked": [
+        "acceptance checklist C1 to C19 looked at by the user",
+        "exports of minimal and colorful (preview frames only)",
+        "music and a caption file with more than one line in a scene",
+        "the pack with the user's own scene pictures, in the portrait shape (9:16) or with a different picture size",
+        "macOS"
+      ],
+      "result": "partial",
+      "notes": "The pack arranges the user's pictures and captions on the style's colours: it does not draw or move the figures and has no voice. The colours of colorful and retro-tv are the pack's own choices (the references give no values)."
+    },
+    {
+      "date": "2026-12-03",
+      "platform": "windows",
+      "vn_version": "0.5.2.230",
+      "inputs": "version 0.2 of the pack (an animated SVG for each scene): the example scenes scene-1.svg to scene-4.svg and the caption file, 6 s a scene; no music; the styles minimal and retro-tv, each run on its own",
+      "checked": [
+        "create_project (16:9), add_clips (four colour cards of the style), add_overlay (the four .svg files with a frame of the whole picture, fit, atSec 0, 6, 12 and 18, durationSec 6), import_srt, set_clip_appearance on a card and set_clip_fx on an SVG overlay ran through the VN MCP tools and VN refused no call",
+        "VN plays the SMIL of an SVG overlay from the start of the overlay and goes on looping for the whole 6 s, longer than one period: in preview frames of the first scene the arms swing, the lamp beam brightens and dims, in later scenes the arm waves and the question mark bobs; the next scene's SVG starts from its first frame at its own start",
+        "an effect (VN's Retro 04) set on an SVG overlay shows in an export of retro-tv as faint grain over the figures and props, and a vignette set on the colour card under it is taken",
+        "an SVG with a transparent background lies over the card of the style and the card's colour shows through",
+        "a pole drawn before the beam showed through the beam: the example now draws the beam first",
+        "the export of retro-tv at 1080: 1920x1080, 30 fps, 24 s (only the first scene has the effect in that run)",
+        "no tool that spends credits was called and nothing was uploaded"
+      ],
+      "not_checked": [
+        "the colorful style with SVG scenes",
+        "the effect and the vignette on all four scenes in one run (the recipe sets them on all of them)",
+        "the motion played in VN's editor (preview frames and an export were looked at, not the playback)",
+        "scene SVGs written by an agent from the prompts (only the example scenes were run)",
+        "music; macOS"
+      ],
+      "result": "partial",
+      "notes": "The motion is looped inside each scene's SVG: it does not follow the voice or other events, and the figures do not walk or turn."
+    },
+    {
+      "date": "2026-12-03",
+      "platform": "windows",
+      "vn_version": "0.5.2.230",
+      "inputs": "version 0.2 of the pack with seven styles: the example scenes of whiteboard and pixel (four SVGs each), colour cards of the style's paper, 4 to 6 s a scene; no caption file, no music",
+      "checked": [
+        "whiteboard: the pen draws every stroke once, one after another, in preview frames at 0.3 to 3.6 s (the ground line, then the head, body, arms and legs, then the lamp); the finished picture stays to the end of the scene; VN does not take pathLength, so every stroke carries its real length as stroke-dasharray and animates stroke-dashoffset",
+        "pixel: a 320 x 180 grid enlarged to 1280 x 720 with shape-rendering crispEdges stays crisp in VN; the hand, the cursor and the lamp beam flicker as the discrete opacity animation says",
+        "no tool that spends credits was called and nothing was uploaded"
+      ],
+      "not_checked": [
+        "classic-light and classic-dark in VN (their scenes share the code of minimal and retro-tv with other colours)",
+        "captions, music, exports of the four new styles",
+        "the motion played in VN's editor",
+        "macOS"
+      ],
+      "result": "partial",
+      "notes": "Whiteboard and pixel were looked at in preview frames of the first and last scenes only."
+    },
+    {
+      "date": "2026-12-03",
+      "platform": "windows",
+      "vn_version": "0.5.2.230",
+      "inputs": "the style modern-studio: four colour cards (#FFFFFF, 6 s each), the four example scenes as overlays (whole picture, fit), the example caption file in dark ink (#1F2933, Inter Bold)",
+      "checked": [
+        "create_project, add_clips, add_overlay (the four .svg files) and import_srt ran through the VN MCP tools and VN refused no call",
+        "in preview frames the pale perspective grid, the red-beanie yellow-shirt figure with a hollow round head, the cyan glass shapes (lamp, screen, ring, sun) and the caption all draw as designed; the translucent fills show the white card through them",
+        "the loops play in VN across a scene: the lamp beam dims and brightens (frames at 1 s and 2.2 s), the cursor blinks and the hand moves (7 s and 8.5 s), the ring bobs (13 s and 14.5 s), the waving arm moves and the cyan ripple grows and fades under the tapping sneaker (19 s to 23 s); the next scene starts from its first frame",
+        "no tool that spends credits was called and nothing was uploaded"
+      ],
+      "not_checked": [
+        "an export of the style (preview frames only)",
+        "music; a caption file with more than one line in a scene",
+        "the motion played in VN's editor (preview frames were looked at, not the playback)",
+        "macOS"
+      ],
+      "result": "partial",
+      "notes": "The glass is flat: no real glow, depth of field or reflections (the reference's video model renders those). The figure is small on the 1280 x 720 plane, as in the other styles."
+    }
+  ]
+}

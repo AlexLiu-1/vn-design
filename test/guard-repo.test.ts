@@ -220,7 +220,8 @@ describe("runGuard", () => {
     const r = await runGuard(repoRoot, memoryIo());
     expect(r.findings).toEqual([]);
     expect(r.ok).toBe(true);
-  });
+    // every sample pack is checked and its snapshots rebuilt: a minute is room under a loaded machine
+  }, 60000);
 
   it("guard command exits 1 with findings and 0 when clean", async () => {
     const dirty = memoryIo({ cwd: await repo({ "plans/x.md": "x" }) });

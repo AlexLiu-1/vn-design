@@ -1,6 +1,7 @@
 import path from "node:path";
+import { UsageError } from "../cli/errors.js";
 import type { BuildRecipe } from "../recipe/types.js";
-import { readJson } from "./files.js";
+import { isPackJsonPath, readJson } from "./files.js";
 import { readManifest } from "./manifest.js";
 import { isObject, type Json } from "./types.js";
 
@@ -35,6 +36,8 @@ export function isMediaInput(input: PackInput): boolean {
 export interface ChecklistItem {
   id: string;
   text: string;
+  /** For a pack with variants: the style this item is for (none: all of them). */
+  variant?: string;
 }
 
 export interface Preset {
@@ -42,6 +45,15 @@ export interface Preset {
   id: string | null;
   tool_value?: string | null;
   pro?: boolean;
+}
+
+/** One of the styles a pack offers: its own build recipe (a file in the pack), sharing the pack's inputs, tokens and assets. */
+export interface PackVariant {
+  id: string;
+  /** When to use it, in a sentence: what the agent reads to choose one. */
+  use: string;
+  /** The recipe file, relative to the pack folder (it has the shape of a manifest's build block). */
+  build: string;
 }
 
 /** A style pack parsed into the shape every other module reads. Run `checkPack` for validation. */
@@ -62,15 +74,39 @@ export interface LoadedPack {
   rules: ChecklistItem[];
   presets: Record<string, Preset>;
   build: BuildRecipe | null;
+  /** The styles the pack offers (manifest variants); empty for a pack with one recipe. */
+  variants: PackVariant[];
+  /** The variant this pack was loaded for: `build` is its recipe. */
+  variant?: string;
   /** The manifest has a build block but it has the wrong shape (a pack without any build block is script-driven). */
   buildInvalid?: boolean;
   warnings: string[];
 }
 
 const list = (v: unknown): Json[] => (Array.isArray(v) ? v.filter(isObject) : []);
+const itemOf = (c: Json): ChecklistItem => ({
+  id: String(c.id),
+  text: String(c.text),
+  ...(typeof c.variant === "string" ? { variant: c.variant } : {}),
+});
 
-/** Load a pack; missing or unreadable data files become empty values plus a warning. */
-export async function loadPack(dir: string): Promise<LoadedPack> {
+/** The well-formed entries of manifest.variants; pack check reports the others. */
+export function variantsOf(value: unknown): PackVariant[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(isObject)
+    .flatMap((v) =>
+      typeof v.id === "string" && typeof v.use === "string" && typeof v.build === "string"
+        ? [{ id: v.id, use: v.use, build: v.build }]
+        : [],
+    );
+}
+
+/**
+ * Load a pack; missing or unreadable data files become empty values plus a warning. A pack with variants is loaded for
+ * one of them (`variant`): its `build` is that variant's recipe; without one, `build` is the manifest's own (none).
+ */
+export async function loadPack(dir: string, variant?: string): Promise<LoadedPack> {
   const { manifest, problems } = await readManifest(dir);
   if (!manifest) throw new Error(problems[0]?.message ?? "manifest.json is not usable");
   const warnings: string[] = [];
@@ -86,7 +122,17 @@ export async function loadPack(dir: string): Promise<LoadedPack> {
   const unrecovered = (await data("unrecovered.json"))?.items;
   const presetsFile = await data("reusable/vn-presets.json", true);
   // Only the shape is checked here; checkRecipe (pack check) validates the recipe itself.
-  const b = manifest.build;
+  const variants = variantsOf(manifest.variants);
+  let b: unknown = manifest.build;
+  if (variant !== undefined) {
+    const chosen = variants.find((v) => v.id === variant);
+    if (!chosen) {
+      const known = variants.length ? `variants: ${variants.map((v) => v.id).join(", ")}` : "it has no variants";
+      throw new UsageError(`pack ${String(manifest.pack ?? path.basename(dir))} has no variant ${variant} (${known})`);
+    }
+    // a recipe file outside the pack is not read (pack check names the problem)
+    b = isPackJsonPath(chosen.build) ? await readJson(path.join(dir, ...chosen.build.split("/"))) : undefined;
+  }
   const build = isObject(b) && typeof b.name === "string" && isObject(b.params) && isObject(b.stages) ? b : null;
 
   return {
@@ -99,13 +145,15 @@ export async function loadPack(dir: string): Promise<LoadedPack> {
     vn: isObject(manifest.vn) ? manifest.vn : {},
     cawcut: isObject(manifest.cawcut) && manifest.cawcut.enabled === true,
     tokens,
-    checklist: list(checklist).map((c) => ({ id: String(c.id), text: String(c.text) })),
+    checklist: list(checklist).map(itemOf),
     feasibility: list(feasibility),
     unrecovered: list(unrecovered),
-    rules: list((await data("rules.json", true))?.items).map((r) => ({ id: String(r.id), text: String(r.text) })),
+    rules: list((await data("rules.json", true))?.items).map(itemOf),
     presets: (isObject(presetsFile?.presets) ? presetsFile.presets : {}) as Record<string, Preset>,
     build: build as unknown as BuildRecipe | null,
-    buildInvalid: b !== undefined && build === null,
+    variants,
+    ...(variant !== undefined ? { variant } : {}),
+    buildInvalid: variant !== undefined ? build === null : b !== undefined && build === null,
     warnings,
   };
 }

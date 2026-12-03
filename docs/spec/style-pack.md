@@ -208,6 +208,39 @@ Packs that ship sample inputs keep, in `example/`, the facts and the sequences
 `build` generates for each stage (`facts.<stage>.json`,
 `sequence.<stage>.json`); `vn-design guard` regenerates and compares them.
 
+### 4.7 Variants: several styles in one pack
+
+A pack may offer several styles instead of one: each style is a **variant** with its
+own recipe, and the pack's inputs, tokens, presets and assets are shared. Instead of
+a `build` block the manifest has `variants`:
+
+```json
+"variants": [
+  { "id": "glitch", "use": "a short title on each card, in a broken-signal mood", "build": "builds/glitch.json" },
+  { "id": "typed",  "use": "a sentence typed out letter by letter",               "build": "builds/typed.json" }
+]
+```
+
+- `id`: lower case letters, digits and dashes, unique in the pack.
+- `use`: one sentence on when to use the style. The agent reads it in `pack brief` and
+  chooses a style for the whole video, says which, and lets the user change it.
+- `build`: a `.json` file inside the pack with the content of a `build` block.
+
+A pack has `variants` or `build`, not both. The commands that build or plan take
+`--variant <id>` (`build`, `plan`, `verify`, `pack brief`); for a pack with variants
+`build`, `plan` and `verify` need it. `pack check` checks every recipe, naming the
+variant in a problem, and `dev sequences` checks or writes the snapshots of all of
+them (or of the one asked for with `--variant`).
+
+A variant keeps its example files in `example/<id>/` (`inputs.json`, `facts.<stage>.json`,
+`sequence.<stage>.json`); a file it does not have there is read from `example/`. Colour
+tokens used by only one style are named with its id (`typed_pink`), because styles may name
+different colours alike. Items of `checklist.json` and `rules.json` may carry `"variant": "<id>"`:
+the limits (8 to 12 checklist items, 30 rules) then count, for each style, its own items and
+the ones with no `variant`; `pack brief` shows only the items of the chosen style.
+
+A video has one style: mixing styles card by card is not supported.
+
 ## 5. Style card
 
 Written for people, in the user's language, keeping only what helps make a new

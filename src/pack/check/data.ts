@@ -143,14 +143,38 @@ function checkCard(tokens: unknown, card: string | undefined): Problem[] {
   return out;
 }
 
-function checkChecklist(data: unknown): Problem[] {
+/**
+ * How many items each style of the pack has: the items with no `variant` count for every style. A pack without variants
+ * is one style (no name).
+ */
+function perVariant(items: unknown[], variants: string[]): Array<[string | null, number]> {
+  const own = (v: string) => items.filter((i) => isObject(i) && i.variant === v).length;
+  const general = items.filter((i) => !(isObject(i) && typeof i.variant === "string")).length;
+  return variants.length === 0 ? [[null, items.length]] : variants.map((v) => [v, general + own(v)]);
+}
+
+/** Items that name a style the pack does not have: they would never show. */
+function unknownStyles(items: unknown[], variants: string[]): string[] {
+  return items.flatMap((item, i) =>
+    isObject(item) && typeof item.variant === "string" && !variants.includes(item.variant)
+      ? [
+          `items[${i}].variant: ${item.variant} is not a style of this pack${variants.length ? ` (${variants.join(", ")})` : " (it has no variants)"}`,
+        ]
+      : [],
+  );
+}
+
+function checkChecklist(data: unknown, variants: string[]): Problem[] {
   const c = (d: string) => p("checklist.invalid", `checklist.json: ${d}`);
   if (!isObject(data) || !Array.isArray(data.items)) return [c(NOT_JSON)];
   const items = data.items;
   const out: Problem[] = [];
-  if (items.length < CHECKLIST_MIN || items.length > CHECKLIST_MAX) {
-    out.push(c(`needs ${CHECKLIST_MIN}-${CHECKLIST_MAX} items, found ${items.length}`));
+  for (const [v, n] of perVariant(items, variants)) {
+    if (n < CHECKLIST_MIN || n > CHECKLIST_MAX) {
+      out.push(c(`${v ? `style ${v}: ` : ""}needs ${CHECKLIST_MIN}-${CHECKLIST_MAX} items, found ${n}`));
+    }
   }
+  out.push(...unknownStyles(items, variants).map((m) => c(m)));
   const seen = new Set<string>();
   items.forEach((item, i) => {
     if (!isObject(item) || typeof item.id !== "string" || !/^C\d+$/.test(item.id) || !nonEmpty(item.text)) {
@@ -192,8 +216,8 @@ function checkUnrecovered(data: unknown): Problem[] {
   );
 }
 
-function checkExample(m: Json, data: unknown): Problem[] {
-  const e = (d: string) => p("example.invalid", `example/inputs.json: ${d}`);
+function checkExample(m: Json, data: unknown, file = "example/inputs.json"): Problem[] {
+  const e = (d: string) => p("example.invalid", `${file}: ${d}`);
   if (!isObject(data)) return [e(NOT_JSON)];
   const ids = new Set(Array.isArray(m.inputs) ? m.inputs.filter(isObject).map((i) => i.id) : []);
   return Object.keys(data)
@@ -226,11 +250,13 @@ function checkVerification(present: boolean, data: unknown): Problem[] {
 const MAX_RULES = 30;
 const MAX_RULE_CHARS = 200;
 
-function checkRules(data: unknown): Problem[] {
+function checkRules(data: unknown, variants: string[]): Problem[] {
   const r = (d: string) => p("rules.invalid", `rules.json: ${d}`);
   if (!isObject(data) || !Array.isArray(data.items)) return [r(NOT_JSON)];
-  const out: Problem[] = [];
-  if (data.items.length > MAX_RULES) out.push(r(`at most ${MAX_RULES} items, found ${data.items.length}`));
+  const out: Problem[] = unknownStyles(data.items, variants).map((m) => r(m));
+  for (const [v, n] of perVariant(data.items, variants)) {
+    if (n > MAX_RULES) out.push(r(`${v ? `style ${v}: ` : ""}at most ${MAX_RULES} items, found ${n}`));
+  }
   const seen = new Set<string>();
   data.items.forEach((item, i) => {
     const ok =
@@ -271,11 +297,25 @@ export async function checkDataFiles(
   await route(null, [...checkInputConstraints(m), ...checkProFallback(m)]);
   await route("tokens/tokens.json", checkTokens(tokens));
   await route(null, checkCard(tokens, await readText(at("style-card.md"))));
-  await route("checklist.json", checkChecklist(await readJson(at("checklist.json"))), true);
+  const variants = Array.isArray(m.variants)
+    ? m.variants.filter(isObject).flatMap((v) => (typeof v.id === "string" ? [v.id] : []))
+    : [];
+  await route("checklist.json", checkChecklist(await readJson(at("checklist.json")), variants), true);
   await route("feasibility.json", checkFeasibility(await readJson(at("feasibility.json"))));
   await route("unrecovered.json", checkUnrecovered(await readJson(at("unrecovered.json"))));
-  await route("example/inputs.json", checkExample(m, await readJson(at("example/inputs.json"))));
-  if (await exists(at("rules.json"))) await route("rules.json", checkRules(await readJson(at("rules.json"))));
+  // A pack with variants has the example inputs of each style in example/<style>/; a style without its own file uses the
+  // shared example/inputs.json, which is then the file checked (once).
+  const exampleFiles = new Set<string>();
+  for (const v of variants.length ? variants : [null]) {
+    const own = v === null ? "example/inputs.json" : `example/${v}/inputs.json`;
+    exampleFiles.add(
+      v !== null && !(await exists(at(own))) && (await exists(at("example/inputs.json"))) ? "example/inputs.json" : own,
+    );
+  }
+  for (const file of exampleFiles) await route(file, checkExample(m, await readJson(at(file)), file));
+  if (await exists(at("rules.json"))) {
+    await route("rules.json", checkRules(await readJson(at("rules.json")), variants));
+  }
   await route(null, checkVerification(await exists(at("verification.json")), await readJson(at("verification.json"))));
   return { problems, warnings };
 }
@@ -293,7 +333,8 @@ const SHIPPED_DIRS = ["reusable", "example"];
 const DATA_FILES = [
   /^reusable\/vn-presets\.json$/,
   /^example\/inputs\.json$/,
-  /^example\/(facts|sequence)\.[a-z]+\.json$/,
+  /^example\/([a-z0-9-]+\/)?(facts|sequence)\.[a-z]+\.json$/,
+  /^example\/[a-z0-9-]+\/inputs\.json$/,
 ];
 
 /** Public packs: every shipped media file is listed in assets, so it carries origin and license. */

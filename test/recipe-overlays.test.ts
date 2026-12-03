@@ -229,3 +229,46 @@ describe("review fixes", () => {
     );
   });
 });
+
+describe("overlays on the pages of the video", () => {
+  const pages = [
+    { id: "a", title: "A", text: "", startSec: 0, endSec: 6, durationSec: 6 },
+    { id: "b", title: "B", text: "", startSec: 6, endSec: 10, durationSec: 4 },
+  ];
+  const svgs = { $input: "photos" };
+
+  it("puts one file on each page, from the start of the page for as long as the page", () => {
+    const out = sent({ paths: svgs, pages, frame: { x: 0, y: 0, width: 1, height: 1 }, fit: "fit" });
+    expect(out).toHaveLength(2);
+    expect(out[0]).toMatchObject({ path: "/a.png", atSec: 0, durationSec: 6, fit: "fit" });
+    expect(out[1]).toMatchObject({ path: "/b.png", atSec: 6, durationSec: 4 });
+  });
+
+  it("puts one file on every page when asked to repeat it", () => {
+    const out = sent({ paths: { $input: "logo" }, pages, repeat_media: true });
+    expect(out.map((o) => [o.path, o.atSec, o.durationSec])).toEqual([
+      ["/logo.svg", 0, 6],
+      ["/logo.svg", 6, 4],
+    ]);
+  });
+
+  it("leaves the pages after the last file without one, and refuses more files than pages", () => {
+    const three = [...pages, { id: "c", title: "C", text: "", startSec: 10, endSec: 12, durationSec: 2 }];
+    expect(sent({ paths: svgs, pages: three })).toHaveLength(2);
+    expect(() => overlays({ paths: svgs, pages: pages.slice(0, 1) })).toThrow("2 files for 1 pages");
+    expect(() => overlays({ paths: svgs, pages, repeat_media: true })).toThrow("repeat_media: needs one file, got 2");
+    expect(() => overlays({ paths: svgs, at: 0, repeat_media: true })).toThrow("repeat_media: only with pages");
+  });
+
+  it("refuses at or a length together with pages, and neither at nor pages", () => {
+    expect(() => overlays({ paths: svgs, pages, at: 0 })).toThrow("give at or pages (one of the two)");
+    expect(() => overlays({ paths: svgs, pages, duration: 3 })).toThrow("instead of at, gap and duration");
+    expect(() => overlays({ paths: svgs })).toThrow("give at or pages (one of the two)");
+  });
+
+  it("does nothing for an optional input that was not given, and a missing file is an error otherwise", () => {
+    const none = run({ block: "overlays", as: "pips", paths: { $input: "logo" }, pages, optional: true }, {});
+    expect(none.steps).toEqual([]);
+    expect(none.notes.join(" ")).toContain("no file was given");
+  });
+});

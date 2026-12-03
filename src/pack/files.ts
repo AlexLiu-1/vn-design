@@ -10,6 +10,11 @@ export interface PackFile {
   abs: string;
 }
 
+/** A file path that stays inside the pack folder: relative, forward slashes, no "..", and a .json file. */
+export function isPackJsonPath(file: string): boolean {
+  return !path.isAbsolute(file) && !file.includes("\\") && !file.split("/").includes("..") && file.endsWith(".json");
+}
+
 /** Remove a leading UTF-8 byte order mark, which Windows editors often write. */
 export function stripBom(text: string): string {
   return text.replace(/^\uFEFF/, "");
