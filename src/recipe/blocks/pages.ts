@@ -135,18 +135,35 @@ export const pageTitlesBlock: BlockSpec = {
     // `wrap`, takes no `y`: { at_y, line_height (a fraction of the picture's height), part, overhang (how far the last
     // upper line reaches below the line, default 0, negative to stop short of it) }.
     split: { type: "object" },
+    // With field text: a page without text is refused (instead of getting no text), for a video whose later stages need
+    // one text for every page.
+    require_text: { type: "boolean" },
     ...EDGE_ARGS,
     ...TEXT_LOOK_ARGS,
   },
   run(a, ctx) {
-    const { pages: raw, field, optional, prefix, suffix, numbering, delay, split: rawSplit, ...rest } = a;
+    const {
+      pages: raw,
+      field,
+      optional,
+      prefix,
+      suffix,
+      numbering,
+      delay,
+      split: rawSplit,
+      require_text: requireText,
+      ...rest
+    } = a;
     if (raw === undefined && optional === true) return;
     const at = `${ctx.where} page_titles`;
     for (const k of ["prefix", "suffix", "numbering"]) {
       if (a[k] !== undefined && field !== "number") throw new UsageError(`${at}.${k}: only with field number`);
     }
+    if (requireText === true && field !== "text") throw new UsageError(`${at}.require_text: only with field text`);
     edgeOf(rest, at);
     const pages = pagesOf(raw, `${at}.pages`);
+    const empty = requireText === true ? pages.find((p) => p.text.trim() === "") : undefined;
+    if (empty) throw new UsageError(`${at}.require_text: page ${empty.id} has no text: give every page a text`);
     const shown = pages.filter((p) => field !== "text" || p.text.trim() !== "");
     if (shown.length === 0) {
       ctx.notes.push("page_titles: no page has text, so nothing is added.");

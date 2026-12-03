@@ -1,0 +1,100 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "a card of the video",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips",
+        "args": "one clip of the backdrop picture for each card on the main track, as long as the card (fill)"
+      },
+      "alternative": "a dark colour card",
+      "ref": "",
+      "deviation": "VN has no page (sub-project) tool: a card is a clip, with its other parts on the text track"
+    },
+    {
+      "id": "E2",
+      "name": "the backdrop: light rays, vignette and grain",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "the picture reusable/cursor-bg.jpg, the same for every card"
+      },
+      "alternative": "a plain near black card",
+      "ref": "",
+      "deviation": "the template draws them in CSS; the picture is made for the pack with the same values; the rays are still"
+    },
+    {
+      "id": "E3",
+      "name": "the text typed out letter by letter",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_animation",
+        "args": "textAnimation typewriter-cursor on the text, with a durationSec (build.params typing_sec)"
+      },
+      "alternative": "the whole text from the start",
+      "ref": "",
+      "deviation": "the template has no typing code (its text is a still frame); VN's cursor is a wide block in the colour of the text that goes when the typing ends, not the thin pink bar of the template"
+    },
+    {
+      "id": "E4",
+      "name": "the soft pink glow of the text",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "no glow",
+      "ref": "",
+      "deviation": "VN's shadow is offset down and to the right and hard-edged: shadowColor and shadowBlur on the text gave a pink drop shadow, not a glow; it is left out"
+    },
+    {
+      "id": "E5",
+      "name": "the pink and cyan edges of the text, the pink blinking cursor",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "the plain white text",
+      "ref": "",
+      "deviation": "stacking three typed copies of the text (a pink and a cyan one behind the pale one) and a colour block for the cursor was tried: in VN's editor the copies do not type in step, so two extra blocks show; it is not in the pack"
+    },
+    {
+      "id": "E6",
+      "name": "the one word in pink",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "the whole text pale",
+      "ref": "",
+      "deviation": "a text has one colour in VN"
+    },
+    {
+      "id": "E7",
+      "name": "the small mono texts",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "Inter Bold in capitals, held at their edges by the estimated width"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the template sets them in JetBrains Mono, which VN does not have"
+    },
+    {
+      "id": "E8",
+      "name": "the user's own music under the cards",
+      "status": "supported",
+      "vn": {
+        "tool": "add_audio",
+        "args": "the file, kind music, as long as the cards, volume from build.params; no beat analysis"
+      },
+      "alternative": "no music",
+      "ref": "",
+      "deviation": "added the same way as in the other card packs of this repository"
+    }
+  ]
+}

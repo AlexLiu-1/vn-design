@@ -119,3 +119,55 @@ describe("the active word colour", () => {
     );
   });
 });
+
+describe("animate_items with the pages of the video", () => {
+  const pages = [
+    { id: "a", title: "A", text: "One", startSec: 0, endSec: 5, durationSec: 5 },
+    { id: "b", title: "B", text: "Two", startSec: 5, endSec: 7, durationSec: 2 },
+  ];
+
+  it("refuses a text animation that is longer than the page of its text, before VN is called", () => {
+    expect(() => animate({ pages, text_animation: "typewriter-cursor", text_duration: 3 })).toThrow(
+      "animate_items.text_duration: 3 s is longer than b (2 s)",
+    );
+  });
+
+  it("takes a text animation as long as the shortest page", () => {
+    expect(animate({ pages, text_animation: "typewriter-cursor", text_duration: 2 }).steps).toHaveLength(2);
+  });
+});
+
+describe("page_titles with require_text", () => {
+  const titles = (pages: unknown[], extra: Record<string, unknown> = {}) =>
+    run({
+      block: "page_titles",
+      as: "t",
+      pages,
+      field: "text",
+      font_size: 22,
+      x: 0.5,
+      y: 0.5,
+      require_text: true,
+      ...extra,
+    });
+  const page = (id: string, text: string, i: number) => ({
+    id,
+    title: id,
+    text,
+    startSec: i * 5,
+    endSec: i * 5 + 5,
+    durationSec: 5,
+  });
+
+  it("adds a text for every page when all of them have one", () => {
+    expect(titles([page("a", "One", 0), page("b", "Two", 1)]).steps).toHaveLength(2);
+  });
+
+  it("refuses a page without text, naming it, instead of leaving it without a text", () => {
+    expect(() => titles([page("a", "One", 0), page("b", "  ", 1)])).toThrow("require_text: page b has no text");
+  });
+
+  it("is only for the field text", () => {
+    expect(() => titles([page("a", "One", 0)], { field: "title" })).toThrow("require_text: only with field text");
+  });
+});

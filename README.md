@@ -85,6 +85,7 @@ want to make:
 | [`signal-card-promo`](packs/courseware/signal-card-promo) | a name and a headline for each of 3 to 6 cards, optionally music | a dark stage, a section number, a row of names with the lit one, an orange card with a very large title |
 | [`split-panel-quotes`](packs/courseware/split-panel-quotes) | a name and a one-sentence quote for each of 3 to 6 cards, optionally music | white above and blue below, a large quote across the seam: black on the white, white on the blue |
 | [`glitch-title-cards`](packs/courseware/glitch-title-cards) | a title and a line for each of 3 to 6 cards, optionally music | a near black screen with a faint grid and scanlines, a large title in a pale, a cyan and a magenta copy, small status texts around it, and three glitch bursts in each card |
+| [`typed-cursor-cards`](packs/courseware/typed-cursor-cards) | a small line and a sentence for each of 3 to 6 cards, optionally music | a near black screen with soft light rays, a large white text typed out letter by letter with a block cursor, a small line under it |
 | [`film-chapter-cards`](packs/courseware/film-chapter-cards) | a few titles, each with one short line, optionally music | wide 2.35:1 cards on a grainy light-leak backdrop with scratches, typewriter captions and a cream serif title |
 | [`city-grid-beat`](packs/video-style/city-grid-beat) | a photo, a title, optionally music | one photo cut into a 3x3 grid whose cells appear on the beat |
 

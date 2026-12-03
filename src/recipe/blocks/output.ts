@@ -263,6 +263,16 @@ function checkFitsItems(a: Record<string, unknown>, count: number, ctx: BlockCon
       );
     }
   }
+  // A text animation (typing, ...) takes at most the length of its text, and the text lasts as long as its page.
+  if (typeof a.text_duration === "number") {
+    const length = a.text_duration;
+    const short = pages.find((p) => length > p.durationSec + 1e-9);
+    if (short) {
+      throw new UsageError(
+        `${at}.text_duration: ${length} s is longer than ${short.id} (${short.durationSec} s): VN allows a text animation up to the length of its text`,
+      );
+    }
+  }
 }
 
 /** VN refuses a text animation together with a non-none entrance, exit or loop, and a length for `none`. */
