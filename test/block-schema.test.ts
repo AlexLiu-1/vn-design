@@ -205,6 +205,21 @@ const SAMPLES: Record<string, Json> = {
     easing: "ease-out",
     end: { x: 0.5, y: 0.5, scale: 1.5 },
   },
+  glitch_keyframes: {
+    ref: "shots",
+    pages: [
+      { id: "p1", title: "One", text: "a", startSec: 0, endSec: 5, durationSec: 5 },
+      { id: "p2", title: "Two", text: "b", startSec: 5, endSec: 10, durationSec: 5 },
+    ],
+    x: 0.5,
+    y: 0.4,
+    shakes: [
+      { dx: -0.003, dy: 0.001 },
+      { dx: 0.004, dy: -0.002 },
+    ],
+    at: [3.5],
+    step_sec: 0.06,
+  },
   rounded_frame: {
     as: "shadow",
     mode: "shadow",

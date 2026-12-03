@@ -5,8 +5,9 @@ import type { PageFact } from "../../sequence/types.js";
 import { estimateWidth } from "../../text/width.js";
 import { wrapTitle } from "../../text/wrap.js";
 import type { BlockSpec } from "../types.js";
-import { VN_COLORS } from "../vn.js";
+import { VN_BLEND_MODES, VN_COLORS } from "../vn.js";
 import { EDGE_ARGS, edgeOf } from "./edge.js";
+import { keyframesBlock } from "./keyframes.js";
 import { musicBlock, titleTextBlock } from "./output.js";
 import {
   addOverlays,
@@ -19,6 +20,7 @@ import {
   MIN_DURATION,
   pathList,
   round3,
+  round5,
   TEXT_LOOK_ARGS,
 } from "./shared.js";
 import { voiceOverBlock } from "./voice.js";
@@ -124,6 +126,8 @@ export const pageTitlesBlock: BlockSpec = {
     suffix: { type: "string" },
     numbering: { type: "string", enum: ["digits", "roman", "padded", "total", "none"] },
     opacity: { type: "number", min: 0, max: 1 },
+    // How the text mixes with what is under it (screen on a coloured layer, for a title split in colours).
+    blend_mode: { type: "string", enum: VN_BLEND_MODES },
     // The text starts this many seconds after its page and lasts to the end of the page.
     delay: { type: "number", min: 0, max: MAX_SECONDS },
     // Only the upper or the lower half of the wrapped lines, as one text of their own, with the cut between the halves
@@ -373,10 +377,83 @@ export const pageBlocksBlock: BlockSpec = {
   },
 };
 
+/** Smallest step between the keyframes of a burst: VN wants keyframes of one call more than 0.05 s apart. */
+const GLITCH_MIN_STEP = 0.06;
+
+/**
+ * A glitch: at some moments of each page its text jumps about its place in a few quick shakes and comes back. One set of
+ * keyframes for each page's text (x and y), in the style stage: a burst is a keyframe at rest, a keyframe for each shake
+ * 0.06 s or more apart, and a keyframe at rest again.
+ */
+export const glitchKeyframesBlock: BlockSpec = {
+  name: "glitch_keyframes",
+  kind: "output",
+  args: {
+    ref: { type: "string", required: true },
+    pages: { type: "array", requiredUnlessOptional: true, ownLimit: true },
+    optional: { type: "boolean" },
+    // The place of the text at rest (its middle, fractions of the picture) and, for each shake, how far it is from there.
+    x: { type: "number", required: true, min: 0, max: 1 },
+    y: { type: "number", required: true, min: 0, max: 1 },
+    shakes: { type: "array", required: true },
+    // When each burst starts, in seconds from the start of the page, and the time between two shakes.
+    at: { type: "number[]", required: true },
+    step_sec: { type: "number", min: GLITCH_MIN_STEP },
+  },
+  run(a, ctx) {
+    const at = `${ctx.where} glitch_keyframes`;
+    if (a.pages === undefined && a.optional === true) return;
+    const pages = pagesOf(a.pages, `${at}.pages`);
+    const shakes = a.shakes as unknown[];
+    if (shakes.length === 0) throw new UsageError(`${at}.shakes: needs at least one shake`);
+    const moves = shakes.map((raw, i) => {
+      const here = `${at}.shakes[${i}]`;
+      if (!isObject(raw)) throw new UsageError(`${here}: must be { "dx", "dy" }`);
+      for (const k of Object.keys(raw))
+        if (k !== "dx" && k !== "dy") throw new UsageError(`${here}.${k}: unknown field`);
+      for (const k of ["dx", "dy"] as const) {
+        if (!inRange(raw[k], -1, 1)) throw new UsageError(`${here}.${k}: must be a number from -1 to 1`);
+      }
+      return { dx: raw.dx as number, dy: raw.dy as number };
+    });
+    const bursts = a.at as number[];
+    if (bursts.length === 0) throw new UsageError(`${at}.at: needs at least one time`);
+    const step = (a.step_sec as number | undefined) ?? GLITCH_MIN_STEP;
+    const length = (moves.length + 1) * step;
+    for (const [i, t] of bursts.entries()) {
+      const later = bursts[i + 1];
+      if (later !== undefined && later - t < length + GLITCH_MIN_STEP) {
+        throw new UsageError(
+          `${at}.at[${i + 1}]: a burst is ${round3(length)} s long, so the next one starts at least ${round3(length + GLITCH_MIN_STEP)} s later`,
+        );
+      }
+    }
+    const [x, y] = [a.x as number, a.y as number];
+    for (const [i, p] of pages.entries()) {
+      const frames: Array<Record<string, number>> = [{ at: round3(p.startSec), x, y }];
+      for (const t of bursts) {
+        if (t < 0 || t + length >= p.durationSec) {
+          throw new UsageError(
+            `${at}.at: the burst at ${t} s does not end before page ${p.id} ends (${p.durationSec} s)`,
+          );
+        }
+        const from = p.startSec + t;
+        if (t > 0) frames.push({ at: round3(from), x, y });
+        for (const [k, m] of moves.entries()) {
+          frames.push({ at: round3(from + (k + 1) * step), x: round5(x + m.dx), y: round5(y + m.dy) });
+        }
+        frames.push({ at: round3(from + length), x, y });
+      }
+      keyframesBlock.run({ ref: a.ref, index: i, frames }, ctx);
+    }
+  },
+};
+
 export const PAGE_BLOCKS: BlockSpec[] = [
   pageClipsBlock,
   pageTitlesBlock,
   pageNavBlock,
   narrationAudioBlock,
   pageBlocksBlock,
+  glitchKeyframesBlock,
 ];

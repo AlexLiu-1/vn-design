@@ -1,0 +1,88 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "a card of the video",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips",
+        "args": "one clip of the backdrop picture for each card on the main track, as long as the card (fill)"
+      },
+      "alternative": "a dark colour card",
+      "ref": "",
+      "deviation": "VN has no page (sub-project) tool: a card is a clip, with its other parts on the text track"
+    },
+    {
+      "id": "E2",
+      "name": "the backdrop: grid, scanlines, grain and vignette",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "the picture reusable/signal-lost-bg.jpg, the same for every card"
+      },
+      "alternative": "a plain near black card",
+      "ref": "",
+      "deviation": "the template draws them in CSS; the picture is made for the pack with the same values"
+    },
+    {
+      "id": "E3",
+      "name": "the title split in cyan and magenta",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "three texts of the same words: pale, cyan and magenta, the last two shifted by 3 px (left/up and right/down) and mixed with screen"
+      },
+      "alternative": "one pale text",
+      "ref": "",
+      "deviation": "the template mixes the copies with screen on a transparent layer: the same blend mode on a text; the fringe is where the copies do not overlap"
+    },
+    {
+      "id": "E4",
+      "name": "the glitch: the title jumps for a moment",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "glitch_keyframes: x and y keyframes on each copy: at rest, four shakes 0.06 s apart (the template's -6, 8, -4 and 4 px), at rest"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the template shakes in steps of 0.04 s and splits the colours further with an SVG filter while it does; VN's keyframes are 0.05 s apart at least, and a filter on a text is not available"
+    },
+    {
+      "id": "E5",
+      "name": "the small mono texts and the shaded blocks",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "Inter Bold in capitals, held at their edges by the estimated width; the blocks as two texts of the characters █▓▒░"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the template sets them in JetBrains Mono, which VN does not have; whether the block characters show depends on the font VN falls back to, see unrecovered.json"
+    },
+    {
+      "id": "E6",
+      "name": "the line under the title",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "the text of the card in amber capitals"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the template strikes through part of the line with combining characters: not made"
+    },
+    {
+      "id": "E7",
+      "name": "the user's own music under the cards",
+      "status": "supported",
+      "vn": {
+        "tool": "add_audio",
+        "args": "the file, kind music, as long as the cards, volume from build.params; no beat analysis"
+      },
+      "alternative": "no music",
+      "ref": "",
+      "deviation": "added the same way as in the other card packs of this repository"
+    }
+  ]
+}
