@@ -1,0 +1,83 @@
+# Animated SVG scenes
+
+Read `vn-constraints.md` first. An animated SVG is the way to draw moving graphics in VN: figures, icons, props,
+diagrams, a growing chart, a progress bar, a pen that draws. It is added as an **overlay**, so the user can move it,
+retime it, recolour it, keyframe it or delete it in VN. Nothing is rendered outside VN and nothing is burned in.
+
+Use VN's own items for what they do better: words are VN captions or text items (not SVG text), changes between
+scenes are VN transitions, a film finish is a VN effect. Search VN's stickers, shapes and frames
+(`search_resources`) before you draw something VN already has.
+
+## What VN draws
+
+Measured in a run, not only read from the tool description:
+
+- Shapes, paths, groups, gradients, clip paths, masks, `tspan` text lines, `feGaussianBlur` and `feDropShadow`.
+- SMIL: `animate` on any attribute (opacity, width, `r`, colour, `stroke-dashoffset`), `animateTransform` (rotate,
+  translate, scale), `animateMotion` along a path, `set`, and `begin` chained on another animation (`a1.end+0.3s`).
+- CSS `@keyframes` in a `<style>` element.
+- Many elements: 800 separate circles, each with its own animation (160 KB) played smoothly in the preview.
+
+## What VN does not draw
+
+- Scripts, links, animation that waits for a click or another event, CSS filter animation, `<foreignObject>` (HTML
+  inside an SVG): `add_svg` lists these in `ignored`.
+- An `<image>` that is not a `data:` URL. Video inside an SVG. Shaders, 3D and WebGL: say so to the user; do not fake
+  them with something else.
+- Fonts VN does not have (`missingFonts` names them). Text wrapping: write each line as its own `<tspan x=... dy=...>`.
+- `pathLength`: VN's renderer ignores it. Draw a stroke on with its real length: `stroke-dasharray="L L"` and an
+  `animate` of `stroke-dashoffset` from `L` to 0 (a line: its length; a circle: 2 x pi x r; a polyline: the sum of its segments).
+
+## How to add one
+
+- `add_svg` with the whole document, `atSec`, `durationSec` and, to place it, a `frame`; it answers with `ids`,
+  `loops` / `loopSec` or `animationEndSec`, `ignored` and `missingFonts`. The `frame` is taken and the element sits
+  there (checked in VN 0.5.2.230). If a VN refuses it, add the SVG without and set the place with `update_overlay`.
+- An `.svg` file with `add_overlay` (a `frame` of the whole picture with `fit` is accepted) is the way for a file the
+  agent wrote with a script; it is a plain SVG overlay that `update_svg` and `update_overlay` can change too.
+- Size: `add_svg` and `update_svg` take at most 256 KB of SVG text (VN's limit). A bigger file goes in as a file with
+  `add_overlay`: a 295 KB animated SVG was drawn and animated in the frame given (VN 0.5.2.230). Then `update_svg` cannot
+  change its parts by `id` (it answers that the SVG is over the size it handles), only replace it whole with a document of
+  at most 256 KB. `get_project` with `view=items` lists SVG source, so with a big SVG it answers with some 200,000
+  characters: read the summary, then `get_items` for the ids you need. A drawn scene is usually a few KB; what makes one
+  big is an embedded bitmap or a traced picture with thousands of paths, so keep those out or simplify them first.
+- `update_svg` changes parts by `id` (attributes, text) or replaces the whole SVG. Give every part you may want to change
+  an `id`.
+- The overlay must start inside the main track: add the main-track clips first (a colour clip of the scene's paper is
+  the usual card), then the SVG on it.
+- An SVG can also be a scene of its own on the main track, and both ways work in VN 0.5.2.230 and keep the animation:
+  `add_clips` with an `.svg` path (`durationSec` sets its length), or `move_to_track` with target `main` on an overlay.
+  The move puts it at the main-track boundary next to its start and pushes the later clips back; its `frame` is gone (it
+  is a picture of the main track now) and `update_svg` refuses it (not a plain SVG overlay). So finish its text and colours
+  before the move.
+
+## Timing
+
+- The animation starts when the overlay starts, so a scene's motion starts with the scene. Give the overlay the length
+  of the scene (`durationSec`).
+- A finite animation holds its last picture. One that repeats forever lasts one period if you give no length, and loops
+  for the whole length if you do: for a long scene, make the period long enough that nothing resets in the middle of
+  it, or fix the length of the scene to a few periods.
+- `begin` can be an absolute time. When the voice is made first and its sentences are timed (`explain pages`,
+  `analyze timing`), write each `begin` from those times: an object can pop when its word is said. The SVG cannot
+  react to sound; it plays what you scheduled.
+
+## Writing them
+
+1. Keep a script, not a drawing program: a few functions (a figure, a panel, an arrow, a ripple) that return strings,
+   and one function for each scene. The result is a plain `.svg` file for each scene; regenerate when the user asks for
+   a change.
+2. `viewBox="0 0 1280 720"` for 16:9 (the canvas of the project), transparent, a few kilobytes to about 100 KB.
+3. Keep the picture away from where captions sit: for 16:9 with two caption lines, nothing important below about 76 % of
+   the height.
+4. One kind of motion at a time and every motion means something: a hand that types, a light that breathes, a pen that
+   draws. Loop with periods of 0.5 to 3 s, or draw once and hold.
+5. A part that has its own timing and that the user may want to move alone gets its own overlay; parts that move
+   together stay in one SVG.
+
+## Look before you say it is done
+
+- `preview_frames` at several times of the same scene (the loop shows only when frames differ), at 480 px.
+- The preview can differ from the export where a picture does not fill the canvas: an SVG on the main track shows on
+  black in the preview and on the background colour in the export. Trust the export, and say so.
+- After an export, `inspect_media` frames of every scene.

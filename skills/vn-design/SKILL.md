@@ -1,6 +1,6 @@
 ---
 name: vn-design
-description: Make and edit VN video projects through the VN MCP server using style packs. Use when the user wants a video "in the style of" a style pack, asks which packs exist, wants to change an existing project (swap the photo, retime, restyle, re-export) without overwriting their own edits, wants a new style pack from a reference video ("a style like this video, saved for reuse"), wants short vertical clips cut from a long video (a panel, an interview, a lecture), wants an explainer video from an outline and a narration, or wants to check their setup.
+description: Make and edit VN video projects through the VN MCP server, as an editable project and not a flat file. Use when the user gives an idea, a topic or a script and wants a video (you design the look, draw the scenes as animated SVG and build the project in VN), wants a video "in the style of" a style pack, asks which packs exist, wants to change an existing project (swap the photo, retime, restyle, re-export) without overwriting their own edits, wants a new style pack from a reference video ("a style like this video, saved for reuse"), wants short vertical clips cut from a long video (a panel, an interview, a lecture), wants an explainer video from an outline and a narration, or wants to check their setup.
 vn:
   kinds: [video-style, courseware, clip-slicing]
   tools: [add_audio, add_clips, add_magnifier, add_mosaic, add_overlay, add_sticker, add_svg, add_text, analyze_audio, analyze_music, cancel_job, change_voice, create_project, detect_beats, detect_scenes, duplicate_items, duplicate_project, export_project, extract_frame, freeze_frame, generate_captions_in_project, generate_tts, get_guide, get_items, get_job, get_project, get_project_changes, get_resource, get_workspace, import_fonts, import_srt, inspect_media, list_projects, move_clip, move_to_track, preview_frames, remove_items, rename_project, replace_media, restore_project, reverse_clip, search_resources, set_animation, set_aspect_ratio, set_audio_denoise, set_background, set_beats, set_caption_style, set_clip_appearance, set_clip_audio, set_clip_extract_audio, set_clip_fx, set_clip_speed, set_clip_zoom, set_cover, set_crop, set_cutout_image, set_cutout_video, set_keyframes, set_locked, set_mask, set_text_voice, set_transition, set_video_quality, split_item, transcribe_media, trash_project, trim_clip, trim_media, undo, update_audio, update_overlay, update_svg, update_text]
@@ -11,11 +11,11 @@ vn:
 
 # vn-design
 
-vn-design turns a **style pack** (a reusable description of a video style) plus the
-user's own media into an **editable VN project**. You make every VN MCP call
-yourself, one step at a time; the `vn-design` command line only computes plans and
-call sequences from local files. The user watches and edits the same project in
-VN Desktop while you work.
+vn-design makes **editable VN projects** with you as the designer: from an idea you decide the look, draw the scenes
+as animated SVG and build the project with VN's own captions, transitions and effects; from a **style pack** (a saved,
+reusable look) you follow its recipe. You make every VN MCP call yourself, one step at a time; the `vn-design` command
+line only computes plans and call sequences from local files. The user watches and edits the same project in VN Desktop
+while you work. The project is the result; a saved style is optional.
 
 ## Running the command line
 
@@ -44,8 +44,8 @@ Read the brief, not the whole style card, unless you need a detail.
 
 ## Always plan first
 
-Before any production: collect the inputs, run `vn-design plan <pack> --inputs
-<file>`, and show the user the number of VN calls, where you will stop for them,
+Before any production: collect the inputs, run `vn-design plan <pack> --inputs <file>` (with no pack, write the same
+plan yourself, see `references/create.md`), and show the user the number of VN calls, where you will stop for them,
 what costs credits and what uploads their media. Start only after they agree.
 That one go-ahead covers every upload the plan lists, so do not ask about those
 again while you run; credits are still quoted per call.
@@ -61,6 +61,7 @@ first in every mode.
 
 | The user wants | Read | Cost and uploads |
 |---|---|---|
+| A new video from an idea, a topic or a script, with no pack: you design the look and draw the scenes | `references/create.md` (also read `references/vn-svg.md`) | May spend credits (a voice: quoted per call) or upload text (a voice); the plan you write lists them, and the go-ahead on it covers the uploads it lists |
 | A new video from a style pack and their own media | `references/produce.md` | May spend credits or upload media (voice, AI transitions, AI cutout, cloud captions, beats of their own music): `plan` lists them; credits are quoted per call, and the go-ahead on the plan covers the uploads it lists |
 | To change a project that exists: swap the photo, retime, restyle, re-export | `references/refine.md` | Free by default; never spend credits without asking |
 | Short clips cut from a long video (a panel, an interview, a lecture), each its own project | `references/slice.md` | A cloud transcript spends credits and uploads audio: quoted first; VN copies the long video into every project, so it needs disk space |
@@ -69,5 +70,12 @@ first in every mode.
 
 Asking which packs exist, or checking the setup, needs no mode file: use "Finding
 packs" and "First time in a session" above. If the request is about a video or a
-project but does not say which, ask one question: a new video, short clips from a long
+project but does not say which, ask one question: a new video (from an idea, or in a style pack), short clips from a long
 video, an explainer video, a change to a project that exists, or a new style pack.
+
+## Bundled open-source skills
+
+`skills/` in this folder holds other people's skills, kept as they are, each with its licence and a `SOURCE.md`, as
+Open Design bundles them: `huashu-art-motion` (MIT) gives art-style recipes, explainer grammars and a storyboard
+workflow. Read them as craft reference, only the part you need; they were written for other hosts, so where they
+disagree with this skill or `references/vn-constraints.md`, this skill wins, and their code is not run.

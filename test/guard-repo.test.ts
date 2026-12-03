@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import "../src/commands.js";
 import { main } from "../src/cli/main.js";
-import { runGuard } from "../src/guard/index.js";
+import { keptAsIsFolders, runGuard } from "../src/guard/index.js";
 import { makeGridPack } from "./helpers/grid-pack.js";
 import { memoryIo } from "./helpers/io.js";
 import { makePack } from "./helpers/pack.js";
@@ -18,7 +18,7 @@ async function repo(files: Record<string, string>): Promise<string> {
   execFileSync("git", ["init", "-q"], { cwd: root });
   await writeFile(
     path.join(root, "guard.config.json"),
-    JSON.stringify({ allowEmails: [], languageAllow: [], internalNames: [] }),
+    JSON.stringify({ allowEmails: [], englishOnly: ["src/**"], internalNames: [] }),
   );
   for (const [rel, text] of Object.entries(files)) {
     await mkdir(path.dirname(path.join(root, rel)), { recursive: true });
@@ -31,6 +31,16 @@ describe("runGuard", () => {
   it("clean repository passes", async () => {
     const r = await runGuard(await repo({ "README.md": "# hello\n", "src/a.ts": "export const a = 1;\n" }), memoryIo());
     expect(r).toEqual({ ok: true, findings: [] });
+  });
+
+  it("without englishOnly in the config every file is checked, and the old languageAllow key is reported", async () => {
+    const root = await repo({ "docs/a.md": `${String.fromCodePoint(0x4e2d, 0x6587)}\n` });
+    await writeFile(path.join(root, "guard.config.json"), JSON.stringify({ languageAllow: ["packs/**"] }));
+    const r = await runGuard(root, memoryIo());
+    expect(r.findings.map((f) => [f.rule, f.file])).toEqual([
+      ["config.language_allow", "guard.config.json"],
+      ["content.cjk", "docs/a.md"],
+    ]);
   });
 
   it("flags an internal doc even when untracked", async () => {
@@ -53,6 +63,79 @@ describe("runGuard", () => {
     await import("node:fs/promises").then((fs) => fs.cp(pack, dest, { recursive: true }));
     const r = await runGuard(root, memoryIo());
     expect(r.findings).toContainEqual(expect.objectContaining({ rule: "pack.public.local_json", file: "packs/demo" }));
+  });
+
+  it("a skill bundled in skills/vn-design/skills/<name> is kept as it is: it needs its licence and a SOURCE.md", async () => {
+    const dir = "skills/vn-design/skills/some-skill";
+    const nl = String.fromCharCode(10);
+    const zh = String.fromCodePoint(0x4e2d, 0x6587);
+    const source = ["Source: https://example.com/x", "License: MIT", "Commit: abc1234", ""].join(nl);
+    const noLicence = await runGuard(
+      await repo({ [`${dir}/SKILL.md`]: `# a skill${nl}`, [`${dir}/SOURCE.md`]: source }),
+      memoryIo(),
+    );
+    expect(noLicence.findings.map((f) => [f.rule, f.file, f.message])).toEqual([
+      ["thirdparty.provenance", dir, "no licence file (LICENSE, LICENCE or COPYING): a bundled skill keeps its own"],
+    ]);
+    const without = await runGuard(
+      await repo({ [`${dir}/SKILL.md`]: `# a skill${nl}`, [`${dir}/LICENSE`]: `MIT${nl}` }),
+      memoryIo(),
+    );
+    expect(without.findings.map((f) => [f.rule, f.file])).toEqual([["thirdparty.provenance", dir]]);
+    const thin = await runGuard(
+      await repo({
+        [`${dir}/SKILL.md`]: `# a skill${nl}`,
+        [`${dir}/LICENSE`]: `MIT${nl}`,
+        // an empty value does not borrow the next line
+        [`${dir}/SOURCE.md`]: ["Source: x", "Commit:", "License:   ", ""].join(nl),
+      }),
+      memoryIo(),
+    );
+    expect(thin.findings.map((f) => f.message)).toEqual([
+      "SOURCE.md has no License: line",
+      "SOURCE.md has no Commit: line",
+    ]);
+    const full = await runGuard(
+      await repo({
+        [`${dir}/SKILL.md`]: ["---", "name: other", "---", `# ${zh}`, ""].join(nl),
+        [`${dir}/references/a.md`]: `${zh}${nl}`,
+        [`${dir}/LICENSE`]: `MIT${nl}`,
+        [`${dir}/SOURCE.md`]: source,
+      }),
+      memoryIo(),
+    );
+    // any language, and its frontmatter is its own
+    expect(full).toEqual({ ok: true, findings: [] });
+  });
+
+  it("a licence file anywhere else does not make a folder somebody else's work", async () => {
+    const nl = String.fromCharCode(10);
+    const source = ["Source: https://example.com/x", "License: MIT", "Commit: abc1234", ""].join(nl);
+    const r = await runGuard(
+      await repo({
+        "src/foo/LICENSE": `MIT${nl}`,
+        "src/foo/SOURCE.md": source,
+        "src/foo/a.md": `${String.fromCodePoint(0x4e2d, 0x6587)}${nl}`,
+        // a font shipped with its licence next to it needs no SOURCE.md
+        "docs/fonts/LICENSE.txt": `OFL${nl}`,
+      }),
+      memoryIo(),
+    );
+    expect(r.findings.map((f) => [f.rule, f.file])).toEqual([["content.cjk", "src/foo/a.md"]]);
+  });
+
+  it("the bundled skill folders are the folders under skills/<skill>/skills/", () => {
+    expect(
+      keptAsIsFolders([
+        "LICENSE",
+        "skills/vn-design/SKILL.md",
+        "skills/vn-design/skills/a/LICENSE",
+        "skills/vn-design/skills/a/references/license.md",
+        "skills/vn-design/skills/b/SKILL.md",
+        "skills/vn-design/skills/loose.md",
+        "c/LICENSE.txt",
+      ]),
+    ).toEqual(["skills/vn-design/skills/a", "skills/vn-design/skills/b"]);
   });
 
   it("finds sample packs in a folder for their kind, packs/<kind>/<pack>", async () => {

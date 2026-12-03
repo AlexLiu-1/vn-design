@@ -1,30 +1,29 @@
 <h1 align="center" style="text-align:center">VN-Design</h1>
 
 <p align="center" style="text-align:center">
-  <b>Style packs that let an AI agent make real, editable video in VN.</b>
-</p>
-
-<p align="center" style="text-align:center">
-  VN-Design turns a <i>style pack</i>, a checked and reusable description of a video look, plus your own media into a
-  normal <a href="#get-vn-and-turn-on-its-mcp-server">VN</a> project. An agent such as Claude Code or Codex builds it
-  step by step through <a href="https://vlognow.me/mcp">VN MCP</a>: clips, overlays, texts, animations and audio land on
-  the timeline of VN, not in a flat file. You see the plan before anything starts, stop and look at each checkpoint, and
-  change anything in VN while the agent works. Nothing is burned in, so every part stays yours to move, restyle or delete.
+  <b>AI-made video that stays editable in VN.</b>
 </p>
 
 <p align="center">
-  <img src="docs/assets/readme-hero.webp" alt="VN-Design: style packs for AI-made video that stays editable. A style pack goes to an agent, the agent works through VN MCP, and the result is a VN project." width="100%">
+  <img src="docs/assets/readme-hero.webp" alt="VN-Design: AI-made video that stays editable in VN. A dark cinematic picture with light streaks and translucent panels." width="100%">
 </p>
 
 <p align="center" style="text-align:center">
-  <a href="#get-vn-and-turn-on-its-mcp-server">Get VN</a> ·
-  <a href="#platform-compatibility">Compatibility</a> ·
-  <a href="#quick-start">Quick start</a> ·
   <a href="#what-it-can-make">What it can make</a> ·
+  <a href="#platform-compatibility">Compatibility</a> ·
+  <a href="#why-vn-design">Why</a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#get-vn-and-turn-on-its-mcp-server">Get VN</a> ·
   <a href="#commands">Commands</a> ·
   <a href="#documentation">Documentation</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-Apache%202.0-blue.svg?style=flat"></a>
+  <img alt="status" src="https://img.shields.io/badge/status-pre--alpha-orange.svg?style=flat">
+  <img alt="agents" src="https://img.shields.io/badge/agents-any%20MCP%20agent-green.svg?style=flat">
 </p>
 
 > **Pre-alpha.** Interfaces and file formats will change. VN-Design is not published to npm; you run it from source, see [Install VN-Design](#install-vn-design).
@@ -33,33 +32,58 @@
 
 ## What is VN-Design
 
-AI video tools usually hand you a flat file. VN-Design hands the agent a **recipe** instead,
-so the result is a normal VN project: clips, overlays, texts, animations and audio on the
-timeline, every one of them still yours to move, restyle or delete.
+VN-Design is an open-source skill that lets an AI agent make video in VN. Give it an idea, a topic or a script: the
+agent decides a look, draws animated SVG scenes and builds the project step by step through
+[VN MCP](https://vlognow.me/mcp), with VN's own captions, transitions, effects and voice. Clips, overlays, texts,
+animations and audio land on the timeline of VN, not in a flat file, so every part stays yours to move, restyle or
+delete. You see the plan before anything starts, stop at each checkpoint and change anything in VN while the agent works.
 
-- 🎞️ **Style packs**: reusable, checkable descriptions of a video style: tokens, inputs, an
-  acceptance checklist, and an honest list of what VN can and cannot reproduce.
-- 🧰 **A command-line tool** (`vn-design`, alias `vnd`): local, deterministic helpers that
-  check packs, plan a production and generate the sequence of VN MCP calls. It never calls VN
-  itself; the agent does.
-- 🤖 **An agent skill**: tells the agent when to run which command and how to share a VN
-  project with you without overwriting your edits.
-
-The output is always an editable VN project, never a burned-in video.
+That way of working is open and extensible. VN-Design is Apache-2.0 and gives you an agent skill, the animated SVG that
+VN plays, bundled open-source skills, style packs to keep a look and share it, and a small command-line tool
+(`vn-design`, alias `vnd`) with local helpers that check packs, plan a production and generate the sequence of VN MCP
+calls. The command line never calls VN itself; the agent does.
 
 ## What it can make
 
-The sample packs live in [`packs/`](packs), one folder for each kind of pack. Pick by what you
-want to make:
+### From an idea
 
-### Talking-head videos
+Tell the agent what the video should say, how long it is and which shape it has (16:9, 9:16, 1:1), and, if you like, a
+voice and music. For example: *"Make a 45 second tutorial about how tides form, 16:9, in a clean white studio look,
+English voice, captions in English and Chinese."* The agent writes down the look (palette, type, caption style, what
+moves), shows it to you, draws one animated SVG for each scene, and builds the project in VN: a card for each scene, the
+SVG over it, VN's captions and, if you chose VN's voice, the voice. It asks before it spends credits and it stops after the
+rough cut, after styling and before export. The skill is [`skills/vn-design`](skills/vn-design); the file the agent reads
+for this is [`references/create.md`](skills/vn-design/references/create.md).
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/assets/demo-tides-explainer.webp" alt="An explainer frame: the Earth inside a stretched ring of ocean, the Moon to the right, a caption in English and Chinese"><br>
+      <sub><b>How tides form</b>: a 60 s explainer from one sentence, VN's English voice, captions in English and Chinese</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/assets/demo-vn-design-tutorial.webp" alt="A tutorial frame: a stickman in a red beanie points at a glass timeline with coloured clips, a caption in English and Chinese"><br>
+      <sub><b>VN-Design tutorial</b>: 45 s in a white studio look, the voice at 1.5x speed</sub>
+    </td>
+  </tr>
+</table>
+
+<sub>Frames of videos made from an idea, exported from VN. Every scene is an animated SVG over a VN clip.</sub>
+
+### From a style pack
+
+The sample packs live in [`packs/`](packs), one folder for each kind of pack. A pack saves a look, with the files, the
+recipe and the honest list of what VN can and cannot reproduce, so the next video is made the same way and others can use
+it. Pick by what you want to make:
+
+#### Talking-head videos
 
 | Sample pack | You give it | You get |
 |---|---|---|
 | [`swiss-grid-stat-cards`](packs/video-style/swiss-grid-stat-cards) | a wide video of someone speaking, a title, captions, when each number is said | a light grid page, the speaker in a rounded frame with a shadow that moves to the free side at each stat card, an off-white intro, navy captions |
 | [`swiss-stat-callouts`](packs/video-style/swiss-stat-callouts) | an upright video of someone speaking, captions, when each number is said | the speaker full screen with callouts that slide in, black-on-white captions, curtain wipes (not yet run on a real VN) |
 
-### Cards and titles
+#### Cards and titles
 
 <table>
   <tr>
@@ -89,7 +113,7 @@ want to make:
 | [`film-chapter-cards`](packs/courseware/film-chapter-cards) | a few titles, each with one short line, optionally music | wide 2.35:1 cards on a grainy light-leak backdrop with scratches, typewriter captions and a cream serif title |
 | [`city-grid-beat`](packs/video-style/city-grid-beat) | a photo, a title, optionally music | one photo cut into a 3x3 grid whose cells appear on the beat |
 
-### Clips and explainers
+#### Clips and explainers
 
 | Sample pack | You give it | You get |
 |---|---|---|
@@ -100,8 +124,8 @@ want to make:
 | [`stickman-svg-layers`](packs/video-style/stickman-svg-layers) | a storyboard (a JSON file) | layered SVG scenes drawn by the pack's Python engine, captions, sound effects and VN's voice (spends credits); its documents are in Chinese |
 
 A pack may
-be written in any language (the code and documents of this repository are English only), and a
-pack of your own comes from a reference video (see [the skill table](#use-it-from-your-agent)).
+be written in any language. A pack of your own comes from a
+reference video or from a video you made from an idea (see [the skill table](#use-it-from-your-agent)).
 
 ## Platform compatibility
 
@@ -135,15 +159,36 @@ pack of your own comes from a reference video (see [the skill table](#use-it-fro
 
 ## Why VN-Design
 
-- **You stay in control.** The plan lists the calls, the checkpoints, what spends credits and
-  what uploads your media before anything starts. You stop and look at each checkpoint in VN.
-- **It tells the truth about VN.** Each effect in a pack is marked supported, approximate or
-  impossible, with how VN makes it. A pack never pretends a deviation away.
-- **Local and checkable.** Packs, sequences and exports are plain files with a spec. Every
-  sample pack passes `pack check --public`, and its example sequences are generated and
-  compared by tests.
-- **Your edits survive.** After you touch the project in VN, the agent reads what changed and
-  works around it instead of rebuilding.
+- **Agent-native, model-agnostic.** We do not ship an agent. Claude Code, Codex, Cursor or any other agent that supports
+  MCP and can read a skills folder is the design engine; VN is the editor.
+- **The result is a VN project.** Every clip, overlay, text, caption and animated SVG is an item on the timeline that you
+  can move, retime, recolour or delete. Nothing is rendered outside VN and nothing is burned in. Not stuck on
+  the desktop: open it in VN's mobile apps too.
+- **It draws motion as vectors.** VN plays SMIL and CSS animation inside an SVG: figures that move, a pen that draws, a
+  chart that grows, objects scheduled to the words of a voice. The agent writes the SVG, often from a small script, and
+  VN keeps it editable. What VN does not draw (shaders, 3D, HTML inside an SVG) the agent tells you instead of faking.
+- **You stay in control.** The plan lists the calls, the checkpoints, what spends credits and what uploads your media
+  before anything starts. You stop and look at each checkpoint in VN.
+- **It tells the truth about VN.** Each effect is marked supported, approximate or impossible, with how VN makes it. A
+  style pack never pretends a deviation away.
+- **Local and checkable.** Packs, sequences and exports are plain files with a spec. Every sample pack passes
+  `pack check --public`, and its example sequences are generated and compared by tests.
+- **Your edits survive.** After you touch the project in VN, the agent reads what changed and works around it instead of
+  rebuilding.
+
+## How it works
+
+1. **Say what you want.** An idea, a topic or a script, or a style pack and your own media. For an idea the agent writes
+   down the look it will use (palette, type, captions, motion) and you change it; for a pack it reads the pack's short
+   brief, not the whole style card.
+2. **Plan.** With a pack, `vn-design plan` prints the calls, the stops, what costs credits and what uploads your media.
+   From an idea the agent writes the same plan itself. Nothing starts until you agree.
+3. **Build, stage by stage.** The agent draws the scenes as animated SVG and makes each VN call, recording the ids it
+   gets back. With a pack, `vn-design build` turns its recipe into the calls of one stage.
+4. **Look and adjust.** At each checkpoint the agent shows preview frames; you open the project in VN, change what you
+   like, and say go on.
+5. **Export** from VN, and check the file with `verify-export`.
+6. **Keep the look, if you want to.** Only when you ask, the agent saves what it made as a style pack.
 
 ## Quick start
 
@@ -155,8 +200,11 @@ and edit VN projects and use VN's media tools. VN-Design needs both.
 
 | Platform | Download |
 |---|---|
-| macOS | [VN on the Mac App Store](https://apps.apple.com/us/app/id1494451650) |
-| Windows | [VN for PC](https://vlognow.me/download/pc/) |
+| macOS | [VN for Mac](https://vlognow.me/download/) |
+| Windows | [VN for PC](https://vlognow.me/download/) |
+
+Your projects are not stuck on the desktop: open them in VN's mobile apps for Android and iOS, from the same
+[download page](https://vlognow.me/download/), to try them and keep editing.
 
 1. Install VN and open it.
 2. Open **Auto Edit**, then **Config**, and turn on **MCP Server**. Keep VN open while the agent works.
@@ -189,23 +237,34 @@ uploaded zip, gets a `vn-design.zip` to upload (Customize, Skills). Other flags:
 that is not in the list, `--packs a,b` for some packs only (or `none`), `--dry-run` to see what it would do, `--force`
 to replace what is already there.
 
-Then [turn on the MCP server in VN](#get-vn-and-turn-on-its-mcp-server) and ask the agent for a
-video in the style of a pack, for example `city-grid-beat`.
+Then [turn on the MCP server in VN](#get-vn-and-turn-on-its-mcp-server) and ask the agent for a video: describe one
+("a 30 second explainer about how tides form") or name a pack ("a video in the style of `city-grid-beat`").
 
 ### Use it from your agent
 
-One skill covers five things; its `SKILL.md` sends the agent to the file for what you asked:
+One skill covers six things; its `SKILL.md` sends the agent to the file for what you asked:
 
 | You ask for | The agent reads |
 |---|---|
+| a new video from an idea, a topic or a script | `references/create.md` and `references/vn-svg.md` |
 | a new video from a style pack and your media | `references/produce.md` |
 | short clips cut from a long video | `references/slice.md` |
 | an explainer video from a script and a narration | `references/explain.md` |
 | a change to a project that exists | `references/refine.md` |
-| a new style pack from a reference video | `references/make-pack.md` |
+| a new style pack, from a reference video or from a video you made | `references/make-pack.md` |
 
 The skill is a folder of Markdown files and one bundled script, so it works with any agent
 that can read a skills folder and run a command. It has been used with Claude Code.
+
+**Bundled open-source skills.** As Open Design does, VN-Design ships other people's skills as they are, each with its
+own licence and a `SOURCE.md` that names the source and the commit, in
+[`skills/vn-design/skills/`](skills/vn-design/skills). They are part of the `vn-design` skill and installed with it:
+
+| Skill | Licence | What the agent takes from it |
+|---|---|---|
+| [`huashu-art-motion`](skills/vn-design/skills/huashu-art-motion) | MIT | 35 art-style recipes, nine explainer grammars and a storyboard workflow, for a video made from an idea (in Chinese, as upstream) |
+
+They are craft reference: where they disagree with VN-Design's own rules, VN-Design's rules win, and their code is not run.
 
 ## Commands
 
@@ -218,12 +277,12 @@ that can read a skills folder and run a command. It has been used with Claude Co
 | `setup [--agent <ids>\|all] [--target <skills folder>] [--packs <names>\|all\|none] [--force] [--dry-run] [--list]` | installs the skill for your agents (one copy where agents share a folder, a zip for Claude Desktop) and the sample packs into your style packs folder; `--list` shows each agent's folder |
 | `pack init <name>` | creates an empty style pack |
 | `pack check <pack> [--public]` | checks a pack against the spec; `--public` also checks it is safe to share |
-| `pack brief <pack>` | short, stable summary of a pack for the agent |
+| `pack brief <pack> [--variant <id>]` | short, stable summary of a pack for the agent |
 | `pack merge <pack> <entries.json>` | adds or updates asset entries |
-| `plan <pack> --inputs <file> [--mode single-project [--clips n]]` | steps, checkpoints, credits and uploads before anything starts; `--mode single-project` plans one project that holds every clip |
-| `build <pack> --stage <stage> --inputs <file> [--facts <file>] [--mode per-clip\|single-project]` | the VN calls of one stage |
+| `plan <pack> --inputs <file> [--variant <id>] [--mode single-project [--clips n]]` | steps, checkpoints, credits and uploads before anything starts; `--mode single-project` plans one project that holds every clip |
+| `build <pack> --stage <stage> --inputs <file> [--facts <file>] [--variant <id>] [--mode per-clip\|single-project]` | the VN calls of one stage |
 | `session classify` / `session overlap` | what to do after a VN error; which steps to skip after the user's edits |
-| `verify-export --spec <file> --pack <pack>` | technical checks of the exported video |
+| `verify-export --spec <file> --pack <pack> [--variant <id>]` | technical checks of the exported video |
 | `metrics add <record>` / `metrics summary` | records and sums up production runs |
 | `analyze transcript <srt>` / `analyze cuts <cuts.json>` | word rate and sentences of a transcript; shot lengths from cut times |
 | `analyze colors <image>` / `analyze motion <video>` | colors at points and regions; whether a video ever changes (needs ffmpeg) |
@@ -241,22 +300,6 @@ that can read a skills folder and run a command. It has been used with Claude Co
 Every command prints JSON; add `--format text` for a short human-readable view. Exit code 0 is
 success, 1 a failed check, 2 a usage or input error.
 
-## How it works
-
-```text
-  style pack ──► plan ──► build (one stage) ──► agent runs the VN MCP calls ──► VN project
-  (files you      │          │                          │                          you edit
-   can read)      │          │                          └─ you stop at each checkpoint
-                  │          └─ rough cut → style → export, as a list of calls
-                  └─ the number of calls, credits and uploads, before anything starts
-```
-
-1. **Pick a pack and give it your media.** The agent reads the pack's short brief, not the whole style card.
-2. **Plan.** `vn-design plan` prints the calls, the stops, what costs credits and what uploads your media. Nothing starts until you agree.
-3. **Build, stage by stage.** `vn-design build` turns the pack's recipe into the VN MCP calls of one stage. The agent makes each call and records the ids it gets back as facts.
-4. **Look and adjust.** At each checkpoint the agent shows preview frames; you open the project in VN, change what you like, and say go on.
-5. **Export** from VN, and check the file with `verify-export`.
-
 ## Permissions
 
 VN-Design runs only on your computer and never runs files from a style pack. In Claude Code,
@@ -266,12 +309,15 @@ command, and do not "always allow" anything inside a style pack's folder.
 
 ## Status
 
-Pre-alpha. The sample packs are built from the source of public templates or from our own designs; the
+Pre-alpha. Making a video from an idea is new: it is a skill file (`references/create.md`) and the agent writes
+its own plan, because `vn-design plan` and `build` still need a pack. Checking such a plan with the command line, and
+packs that hold only a look (tokens, rules, examples) with no recipe, are next. The sample packs are built from the source of public templates or from our own designs; the
 `verification.json` in each pack lists what was checked and what was not, and known gaps are written down in each pack's
 README and `feasibility.json`, not hidden.
 
 ## Documentation
 
+- [The skill](skills/vn-design/SKILL.md) and its files: [make a video from an idea](skills/vn-design/references/create.md), [animated SVG scenes](skills/vn-design/references/vn-svg.md), [from a style pack](skills/vn-design/references/produce.md)
 - [Style pack specification](docs/spec/style-pack.md)
 - [Recipes](docs/spec/recipes.md): the build block and its building blocks
 - [Pack data files](docs/formats/pack-files.md)
@@ -290,15 +336,22 @@ VN could not do.
 
 ## Credits and lineage
 
-- Several sample packs rebuild the layout, sizes and colours of templates of
-  [html-video](https://github.com/nexu-io/html-video) (Apache-2.0) with VN's tools; no code,
-  text or media of those templates was copied. Each pack's README and `source/source.json` name
-  its source and licence.
-- The background of the hero image was generated with CawCut; the VN logo in it belongs to VN (VlogNow)
-  and is used only to show what VN-Design works with. The frames in "What it can make" were exported
-  from VN videos made with the sample packs.
+| Project | Role |
+|---|---|
+| [`nexu-io/open-design`](https://github.com/nexu-io/open-design) (Apache-2.0) | The model for this README and for bundling open-source skills as they are; the copy of `huashu-art-motion` comes from its 0.27.2 release |
+| [`alchaincyf/huashu-art-motion`](https://github.com/alchaincyf/huashu-art-motion) (MIT) | Art-style recipes, explainer grammars and a storyboard workflow, bundled as [`skills/vn-design/skills/huashu-art-motion`](skills/vn-design/skills/huashu-art-motion) |
+| [`nexu-io/html-video`](https://github.com/nexu-io/html-video) (Apache-2.0) | Several sample packs rebuild the layout, sizes and colours of its templates with VN's tools; no code, text or media was copied |
+| [`kaomei/stickman-video-director`](https://github.com/kaomei/stickman-video-director) (MIT) | The styles of the sample pack `stickman-director-styles` are described from its references; no code, text or artwork was copied |
+| [Agent Skills](https://docs.anthropic.com/en/docs/claude-code/skills) | The `SKILL.md` convention we follow |
+
+Each pack's README and `source/source.json` name its source and licence. The background of the hero image was generated
+with CawCut; the VN logo in it belongs to VN (VlogNow) and is used only to show what VN-Design works with. The frames in
+"What it can make" were exported from VN videos made with VN-Design.
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). VN and CawCut are closed-source
-products and are not covered by this license.
+Apache-2.0. See [LICENSE](LICENSE). Bundled skills with their own `LICENSE` files keep those
+licenses, including `skills/vn-design/skills/huashu-art-motion/` (MIT). VN and CawCut are closed-source
+products and are not covered by this license; vn-design does not include, modify or redistribute them. "VN" and
+"CawCut" are trademarks of their respective owners, used here only to name the products vn-design works with, and do
+not imply endorsement.

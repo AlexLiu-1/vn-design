@@ -4,11 +4,11 @@ import { type GuardConfig, scanContent, scanPaths, scanVnFixture } from "../src/
 // Sample violations are assembled at runtime so this file itself passes the guard.
 const cfg: GuardConfig = {
   allowEmails: ["maintainers" + "@vn-design.dev"],
-  languageAllow: ["test/fixtures/i18n/**", "packs/**"],
+  englishOnly: ["src/**", "scripts/**"],
   internalNames: ["acme-" + "private-repo"],
 };
 const rules = (findings: { rule: string }[]) => findings.map((f) => f.rule);
-const scan = (text: string, file = "docs/a.md") => rules(scanContent(file, text, cfg));
+const scan = (text: string, file = "src/a.ts") => rules(scanContent(file, text, cfg));
 
 describe("scanPaths", () => {
   it("flags internal folders and private files", () => {
@@ -91,13 +91,20 @@ describe("scanContent", () => {
     expect(scan("moved to acme-" + "private-repo/plans")).toEqual(["content.internal_name"]);
   });
 
-  it("flags CJK text outside allowed fixtures", () => {
+  it("flags CJK text in our code", () => {
     expect(scan("title \u4e2d\u6587")).toEqual(["content.cjk"]);
     expect(scan("kana \u30ab\u30ca")).toEqual(["content.cjk"]);
-    expect(rules(scanContent("test/fixtures/i18n/captions.srt", "\u4e2d\u6587", cfg))).toEqual([]);
+    expect(scan("title \u4e2d\u6587", "scripts/bundle.mjs")).toEqual(["content.cjk"]);
   });
 
-  it("a style pack may be written in another language, but the other rules still apply to it", () => {
+  it("only our code must be in English: docs, packs and bundled skills may be in any language", () => {
+    const zh = String.fromCodePoint(0x4e2d, 0x6587);
+    for (const file of ["docs/a.md", "README.zh-CN.md", "packs/demo/README.md", "skills/vn-design/skills/x/SKILL.md"]) {
+      expect(rules(scanContent(file, zh, cfg)), file).toEqual([]);
+    }
+  });
+
+  it("outside our code any language passes, but the other rules still apply", () => {
     const word = String.fromCodePoint(0x41f, 0x440, 0x438, 0x432, 0x435, 0x442);
     expect(rules(scanContent("packs/demo/README.md", `${String.fromCodePoint(0x4e2d, 0x6587)} ${word}`, cfg))).toEqual(
       [],

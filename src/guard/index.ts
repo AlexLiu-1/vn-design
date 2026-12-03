@@ -43,15 +43,28 @@ async function gitFiles(root: string): Promise<string[]> {
   return [...new Set(stdout.split("\0").filter(Boolean))].sort();
 }
 
-async function loadConfig(root: string): Promise<GuardConfig> {
+/**
+ * The guard's settings. Without `englishOnly` every file is checked for language, so a missing or misspelt key never turns
+ * the check off; the key it replaced, `languageAllow`, is reported so that an old config is noticed.
+ */
+async function loadConfig(root: string): Promise<{ cfg: GuardConfig; findings: Finding[] }> {
   const raw = await readJson(path.join(root, "guard.config.json"));
   const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
   const c = isObject(raw) ? raw : {};
-  return {
+  const findings: Finding[] = [];
+  if ("languageAllow" in c) {
+    findings.push({
+      rule: "config.language_allow",
+      file: "guard.config.json",
+      message: "languageAllow was replaced by englishOnly: list the globs of code that must be in English",
+    });
+  }
+  const cfg = {
     allowEmails: list(c.allowEmails),
-    languageAllow: list(c.languageAllow),
+    englishOnly: Array.isArray(c.englishOnly) ? list(c.englishOnly) : ["**"],
     internalNames: list(c.internalNames),
   };
+  return { cfg, findings };
 }
 
 async function scanFile(root: string, file: string, cfg: GuardConfig): Promise<Finding[]> {
@@ -76,7 +89,10 @@ async function scanFile(root: string, file: string, cfg: GuardConfig): Promise<F
   return findings;
 }
 
-/** Every committed skills/<name>/SKILL.md has valid frontmatter, including the vn block. */
+/**
+ * Every committed skills/<name>/SKILL.md has valid frontmatter, including the vn block. A skill bundled inside one
+ * (skills/<name>/skills/<other>) is somebody else's, follows its own conventions and is not matched here.
+ */
 async function scanSkills(root: string, files: string[]): Promise<Finding[]> {
   const findings: Finding[] = [];
   for (const file of files) {
@@ -95,6 +111,45 @@ async function scanSkills(root: string, files: string[]): Promise<Finding[]> {
     );
     for (const message of checkSkill(m[1] as string, text, references)) {
       findings.push({ rule: "skill.frontmatter", file, message });
+    }
+  }
+  return findings;
+}
+
+/** A licence file, as upstream projects name it. */
+export const LICENSE_FILE = /^(LICENSE|LICENCE|COPYING)(\.[A-Za-z]+)?$/i;
+
+/**
+ * Folders of somebody else's work kept as it is: the skills bundled inside a skill of ours, skills/<skill>/skills/<name>
+ * (as Open Design keeps its skills). Only there; a licence file anywhere else is just a file.
+ */
+export function keptAsIsFolders(files: string[]): string[] {
+  const dirs = new Set<string>();
+  for (const f of files) {
+    const m = /^skills\/[^/]+\/skills\/[^/]+(?=\/)/.exec(f);
+    if (m) dirs.add(m[0]);
+  }
+  return [...dirs].sort();
+}
+
+/**
+ * Such a folder keeps its own licence file and has a SOURCE.md that gives the source, the licence and the commit it was
+ * taken from (lines "Source:", "License:" and "Commit:", each with a value), so that its licence and origin stay known.
+ */
+async function scanKeptAsIs(root: string, files: string[], dirs: string[]): Promise<Finding[]> {
+  const findings: Finding[] = [];
+  const problem = (file: string, message: string) => findings.push({ rule: "thirdparty.provenance", file, message });
+  for (const dir of dirs) {
+    if (!files.some((f) => f.startsWith(`${dir}/`) && LICENSE_FILE.test(f.slice(dir.length + 1)))) {
+      problem(dir, "no licence file (LICENSE, LICENCE or COPYING): a bundled skill keeps its own");
+    }
+    if (!files.includes(`${dir}/SOURCE.md`)) {
+      problem(dir, "no SOURCE.md: say where this comes from (Source:, License:, Commit:)");
+      continue;
+    }
+    const text = await readFile(path.join(root, ...dir.split("/"), "SOURCE.md"), "utf8").catch(() => "");
+    for (const key of ["Source", "License", "Commit"]) {
+      if (!new RegExp(`^${key}:[ \\t]*\\S`, "m").test(text)) problem(dir, `SOURCE.md has no ${key}: line`);
     }
   }
   return findings;
@@ -180,10 +235,16 @@ export async function runGuard(
   listFiles: (root: string) => Promise<string[]> = gitFiles,
 ): Promise<{ ok: boolean; findings: Finding[] }> {
   const files = await listFiles(root);
-  const cfg = await loadConfig(root);
-  const findings = [...scanPaths(files)];
+  const { cfg, findings: configFindings } = await loadConfig(root);
+  const findings = [...configFindings, ...scanPaths(files)];
+  const keptAsIs = keptAsIsFolders(files);
   for (const f of files) findings.push(...(await scanFile(root, f, cfg)));
-  findings.push(...(await scanSkills(root, files)), ...(await scanEvals(root)), ...(await scanPacks(root)));
+  findings.push(
+    ...(await scanSkills(root, files)),
+    ...(await scanKeptAsIs(root, files, keptAsIs)),
+    ...(await scanEvals(root)),
+    ...(await scanPacks(root)),
+  );
   return { ok: findings.length === 0, findings };
 }
 
