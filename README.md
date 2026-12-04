@@ -324,24 +324,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 `vn-design pack check <pack> --public`, ship only files you may license, and say plainly what
 VN could not do.
 
-## Credits and lineage
-
-| Project | Role |
-|---|---|
-| [`nexu-io/open-design`](https://github.com/nexu-io/open-design) (Apache-2.0) | The model for this README and for bundling open-source skills as they are; the copy of `huashu-art-motion` comes from its 0.27.2 release |
-| [`alchaincyf/huashu-art-motion`](https://github.com/alchaincyf/huashu-art-motion) (MIT) | Art-style recipes, explainer grammars and a storyboard workflow, bundled as [`skills/vn-design/skills/huashu-art-motion`](skills/vn-design/skills/huashu-art-motion) |
-| [`nexu-io/html-video`](https://github.com/nexu-io/html-video) (Apache-2.0) | Several sample packs rebuild the layout, sizes and colours of its templates with VN's tools; no code, text or media was copied |
-| [`kaomei/stickman-video-director`](https://github.com/kaomei/stickman-video-director) (MIT) | The styles of the sample pack `stickman-director-styles` are described from its references; no code, text or artwork was copied |
-| [Agent Skills](https://docs.anthropic.com/en/docs/claude-code/skills) | The `SKILL.md` convention we follow |
-
-Each pack's README and `source/source.json` name its source and licence. The background of the hero image was generated
-with CawCut; the VN logo in it belongs to VN (VlogNow) and is used only to show what VN-Design works with. The frames in
-"What it can make" were exported from VN videos made with VN-Design.
-
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE). Bundled skills with their own `LICENSE` files keep those
-licenses, including `skills/vn-design/skills/huashu-art-motion/` (MIT). VN and CawCut are closed-source
-products and are not covered by this license; vn-design does not include, modify or redistribute them. "VN" and
-"CawCut" are trademarks of their respective owners, used here only to name the products vn-design works with, and do
-not imply endorsement.
+Apache-2.0. See [LICENSE](LICENSE). VN and CawCut are closed-source products and are not covered by this license;
+vn-design does not include, modify or redistribute them. "VN" and "CawCut" are trademarks of their respective owners,
+used here only to name the products vn-design works with, and do not imply endorsement. The background of the hero
+image was generated with CawCut; the VN logo in it belongs to VN (VlogNow) and is used only to show what VN-Design works
+with. The frames in "What it can make" were exported from VN videos made with VN-Design.
