@@ -84,3 +84,6 @@ suggest it as the first option. Two ways on:
 
 For each clip: its project (name and id) or its file, its start and end in the long video, and
 what the user still has to do. Mention what was not checked.
+
+When the clips are done, add one sentence: the way they were cut and styled can be kept as a style pack to use again
+or share. Do not offer it before then and do not make one unasked; if the user says yes, follow `make-pack.md`.

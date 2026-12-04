@@ -154,6 +154,13 @@ describe("checkSkill", () => {
     // The repository's own frontmatter reader gives the description back as written, with no escapes in it.
     expect(description).not.toContain("\\");
   });
+
+  it("offers a style pack once the video is done, except when the video was made from a style pack", async () => {
+    const offered = async (name: string) =>
+      (await readFile(path.join(root, "skills", "vn-design", "references", name), "utf8")).includes("make-pack.md");
+    for (const name of ["create.md", "slice.md", "explain.md"]) expect(await offered(name), name).toBe(true);
+    expect(await offered("produce.md")).toBe(false);
+  });
 });
 
 describe("the slicing reference", () => {

@@ -101,3 +101,6 @@ Say what was made (pages, narration, captions), what it cost, what you did not c
 touch what the user asked for (for example, if they wanted a page to fly in, say the pack changes pages with a
 transition; a fade or slide-in with keyframes is possible but not tried here, so offer it as an extra step and
 show the preview).
+
+When the video is done, add one sentence: its look can be kept as a style pack to use again or share. Do not offer it
+before then and do not make one unasked; if the user says yes, follow `make-pack.md`.
