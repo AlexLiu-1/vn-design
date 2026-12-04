@@ -62,9 +62,8 @@ As Open Design does, VN-Design can ship other people's skills as they are:
 - Keep its own licence file, and add a `SOURCE.md` with three lines: `Source:` (the URL), `License:` and `Commit:` (the
   commit or tag you copied). `npm run guard` fails without them.
 - Its licence must let us redistribute it as it is; name the licence in the pull request so a maintainer can check it.
-- Add it to the bundled-skills table and the credits table in `README.md`, and point to it from the reference that uses
-  it.
-  Where it disagrees with VN-Design's own rules, VN-Design's rules win.
+- Add it to the credits table in `README.md`, and point to it from the reference that uses it. Where it disagrees with
+  VN-Design's own rules, VN-Design's rules win.
 
 ## Adding a coding agent
 

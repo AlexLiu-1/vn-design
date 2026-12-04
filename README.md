@@ -256,16 +256,6 @@ One skill covers six things; its `SKILL.md` sends the agent to the file for what
 The skill is a folder of Markdown files and one bundled script, so it works with any agent
 that can read a skills folder and run a command. It has been used with Claude Code.
 
-**Bundled open-source skills.** As Open Design does, VN-Design ships other people's skills as they are, each with its
-own licence and a `SOURCE.md` that names the source and the commit, in
-[`skills/vn-design/skills/`](skills/vn-design/skills). They are part of the `vn-design` skill and installed with it:
-
-| Skill | Licence | What the agent takes from it |
-|---|---|---|
-| [`huashu-art-motion`](skills/vn-design/skills/huashu-art-motion) | MIT | 35 art-style recipes, nine explainer grammars and a storyboard workflow, for a video made from an idea (in Chinese, as upstream) |
-
-They are craft reference: where they disagree with VN-Design's own rules, VN-Design's rules win, and their code is not run.
-
 ## Commands
 
 <details>
