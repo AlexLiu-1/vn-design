@@ -49,6 +49,7 @@ For each transition, the `VN` column of `analysis.md` says one of three things:
   change as an animated SVG overlay on top of the two clips (free, stays editable), or ask VN's AI transition
   (`ai:custom`, spends credits: call without `maxCredits`, tell the user the price, use it only after they agree). Say which you chose.
 - `-`: a hard cut.
+  For a style pack recipe that repeats these boundaries, the `transition_list` block sets a different free transition at each boundary named (`at`, `type`, `duration`); `transitions` stays the block for one transition on every boundary and for AI styles.
 
 For an element that appears, goes or changes, the `VN` column of `sections/<n>.md` names the closest preset: `set_animation in|out <id>` (a
 `clip_animation` preset; for text `search_resources` kind `text_animation` has typewriter, letter by letter, line by line and more),

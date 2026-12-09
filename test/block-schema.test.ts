@@ -153,6 +153,14 @@ const SAMPLES: Record<string, Json> = {
   clip_audio: { ref: "shots", count: 3, volume: 0.5, muted: false, fade_in: 0.2, fade_out: 0.2 },
   stickers: { as: "st", stickers: [{ id: "builtin:1", at: 1, duration: 2, opacity: 0.9, rotation: 5, frame }] },
   transitions: { ref: "shots", count: 3, type: "dissolve", duration: 0.5 },
+  transition_list: {
+    ref: "shots",
+    count: 3,
+    items: [
+      { at: 0, type: "zoom-blur", duration: 0.8 },
+      { at: 1, type: "glitch" },
+    ],
+  },
   clip_zoom: { ref: "shots", count: 3, zoom: "zoom-in" },
   clip_speed: { ref: "shots", count: 3, speed: 1.5 },
   clip_fx: { ref: "shots", count: 3, fx_id: "builtin:fx-1", start: 0, duration: 1 },

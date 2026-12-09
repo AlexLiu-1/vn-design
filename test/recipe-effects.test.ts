@@ -197,3 +197,59 @@ describe("credits", () => {
     expect(checkRecipe(withShots, r).map((p) => p.message)).toEqual([]);
   });
 });
+
+describe("transition_list", () => {
+  it("sets a different transition at each boundary named, and leaves the others", () => {
+    const out = run([
+      {
+        block: "transition_list",
+        ref: "shots",
+        count: 3,
+        items: [
+          { at: 1, type: "shake-left", duration: 0.6 },
+          { at: 0, type: "zoom-blur" },
+        ],
+      },
+    ]);
+    expect(out.steps.map((s) => s.tool)).toEqual(["set_transition", "set_transition"]);
+    expect(out.steps[0]).toMatchObject({
+      args: { itemId: ref(1), type: "shake-left", durationSec: 0.6 },
+      targets: [ref(1)],
+    });
+    expect(out.steps[1]).toMatchObject({ args: { itemId: ref(0), type: "zoom-blur" } });
+    expect("durationSec" in (out.steps[1]?.args ?? {})).toBe(false);
+    // only one boundary named: the other is not touched
+    expect(
+      run([{ block: "transition_list", ref: "shots", count: 3, items: [{ at: 1, type: "glitch" }] }]).steps,
+    ).toHaveLength(1);
+  });
+
+  const list = (items: unknown[]) => () => run([{ block: "transition_list", ref: "shots", count: 3, items }]);
+  it.each([
+    ["an AI style", [{ at: 0, type: "ai:custom" }], "AI styles go through transitions"],
+    [
+      "a clip twice",
+      [
+        { at: 0, type: "dissolve" },
+        { at: 0, type: "blur" },
+      ],
+      "0 is listed twice",
+    ],
+    ["a clip with no next one", [{ at: 2, type: "dissolve" }], "must be a clip from 0 to 1"],
+    ["a bad name", [{ at: 0, type: "Dissolve!" }], "must be a transition name like dissolve"],
+    ["a bad length", [{ at: 0, type: "dissolve", duration: 9 }], "duration: must be a number from 0.2 to 5"],
+    ["an unknown field", [{ at: 0, type: "dissolve", prompt: "x" }], "prompt: unknown field"],
+    ["no entry", [], "needs at least one entry"],
+    [
+      "more entries than boundaries",
+      [
+        { at: 0, type: "dissolve" },
+        { at: 1, type: "blur" },
+        { at: 1, type: "glitch" },
+      ],
+      "at most 2 entries",
+    ],
+  ])("refuses %s", (_name, items, message) => {
+    expect(list(items as unknown[])).toThrow(message);
+  });
+});

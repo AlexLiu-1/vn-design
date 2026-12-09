@@ -20,6 +20,9 @@ import {
   requireItems,
 } from "./shared.js";
 
+/** A free VN transition name: lower case words joined by hyphens (an AI style is `transitions` territory, it spends credits). */
+const FREE_TRANSITION = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
 /** What an AI transition style looks like: ai:custom, ai:<name>. */
 const AI_STYLE = /^ai:[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -89,7 +92,7 @@ export const transitionsBlock: BlockSpec = {
       if (a.only === undefined) {
         throw new UsageError(`${at}.only: AI transitions cost credits for each clip: name the clips`);
       }
-    } else if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(type)) {
+    } else if (!FREE_TRANSITION.test(type)) {
       throw new UsageError(`${at}.type: must be a transition name like dissolve`);
     }
     if (count < 2 && a.allow_single === true) {
@@ -121,6 +124,66 @@ export const transitionsBlock: BlockSpec = {
     eachItem(ctx, "set_transition", a.ref as string, only ?? range(count - 1), fields, {
       rebase: ai ? "bound" : "safe",
     });
+  },
+};
+
+/**
+ * A different free transition at each boundary of a run of main-track clips: `items` is a list of `{ at, type, duration? }`, where
+ * `at` is the clip (0 is the first) whose leaving transition is set. For a reference that changes its way of cutting from boundary
+ * to boundary (what `analyze video` lists); the other boundaries are left as they are. An AI style is not taken here: it spends
+ * credits for each clip, so it goes through `transitions` with its credit rules.
+ */
+/** The fields of one entry of `transition_list.items`. */
+const LIST_ITEM_FIELDS = new Set(["at", "type", "duration"]);
+
+export const transitionListBlock: BlockSpec = {
+  name: "transition_list",
+  kind: "output",
+  args: {
+    ref: { type: "string", required: true },
+    count: { type: "integer", required: true, min: 2 },
+    items: { type: "array", required: true, ownLimit: true },
+  },
+  run(a, ctx) {
+    const at = `${ctx.where} transition_list`;
+    const raw = a.items as unknown[];
+    const count = a.count as number;
+    if (raw.length === 0) throw new UsageError(`${at}.items: needs at least one entry`);
+    if (raw.length > count - 1)
+      throw new UsageError(`${at}.items: at most ${count - 1} entries, one for each boundary`);
+    requireItems(ctx, a.ref as string, count);
+    const seen = new Set<number>();
+    for (const [n, entry] of raw.entries()) {
+      const where = `${at}.items[${n}]`;
+      if (!isObject(entry)) throw new UsageError(`${where}: must be an object with at and type`);
+      for (const k of Object.keys(entry)) {
+        if (!LIST_ITEM_FIELDS.has(k)) throw new UsageError(`${where}.${k}: unknown field`);
+      }
+      const clip = entry.at as number;
+      if (!Number.isInteger(clip) || clip < 0 || clip > count - 2) {
+        throw new UsageError(`${where}.at: must be a clip from 0 to ${count - 2}`);
+      }
+      if (seen.has(clip)) throw new UsageError(`${where}.at: ${clip} is listed twice`);
+      seen.add(clip);
+      const type = entry.type;
+      if (typeof type !== "string" || type.startsWith("ai:")) {
+        throw new UsageError(
+          `${where}.type: must be a free transition name like dissolve (AI styles go through transitions)`,
+        );
+      }
+      if (!FREE_TRANSITION.test(type)) throw new UsageError(`${where}.type: must be a transition name like dissolve`);
+      if (entry.duration !== undefined && !inRange(entry.duration, 0.2, 5)) {
+        throw new UsageError(`${where}.duration: must be a number from 0.2 to 5`);
+      }
+      eachItem(
+        ctx,
+        "set_transition",
+        a.ref as string,
+        [clip],
+        { type, ...given(entry, { duration: "durationSec" }) },
+        { rebase: "safe" },
+      );
+    }
   },
 };
 
@@ -515,6 +578,7 @@ export const EDIT_BLOCKS: BlockSpec[] = [
   clipAudioBlock,
   stickersBlock,
   transitionsBlock,
+  transitionListBlock,
   clipZoomBlock,
   clipSpeedBlock,
   clipFxBlock,
