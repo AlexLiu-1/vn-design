@@ -145,7 +145,7 @@ describe("text_edit", () => {
 describe("title_text without content", () => {
   it("a template that is not chosen yet and no content is an error naming both", () => {
     expect(() => run({ block: "title_text", as: "t", at: 0, duration: 2, template_id: null })).toThrow(
-      "title_text.content: required unless template_id is given",
+      "title_text.content: required unless template_id or text_style_id is given",
     );
   });
 });

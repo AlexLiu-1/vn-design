@@ -114,6 +114,12 @@ export function given(a: Args, names: Record<string, string>): Args {
   return out;
 }
 
+/** The string argument when it is given and not empty (a preset id left empty or null counts as not chosen yet). */
+export function nonEmpty(a: Args, key: string): string | undefined {
+  const v = a[key];
+  return typeof v === "string" && v !== "" ? v : undefined;
+}
+
 /** { [name]: fields } when there is any field, nothing otherwise (VN takes a group such as border only when set). */
 export function group(name: string, fields: Args): Args {
   return Object.keys(fields).length > 0 ? { [name]: fields } : {};

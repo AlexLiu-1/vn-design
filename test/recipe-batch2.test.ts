@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { LoadedPack } from "../src/pack/load.js";
 import { evaluateStage } from "../src/recipe/engine.js";
 import type { BuildRecipe } from "../src/recipe/types.js";
+import { textStyleTakesNoContent, VN_TEXT_STYLES } from "../src/recipe/vn.js";
+import catalog from "./fixtures/vn-text-styles.json" with { type: "json" };
 
 const pack = {
   name: "demo",
@@ -40,7 +42,7 @@ describe("title_text with a text template", () => {
   it("refuses words or a look together with a template, and needs words without one", () => {
     expect(() => title({ template_id: "tpl", content: "Hi" })).toThrow("title_text.content: not used with template_id");
     expect(() => title({ template_id: "tpl", y: 0.4 })).toThrow("title_text.y: not used with template_id");
-    expect(() => title({})).toThrow("title_text.content: required unless template_id is given");
+    expect(() => title({})).toThrow("title_text.content: required unless template_id or text_style_id is given");
   });
 
   it("a template that is not chosen yet falls back to the words", () => {
@@ -57,6 +59,43 @@ describe("title_text with a text template", () => {
     expect(() => title({ content: "a".repeat(2001) })).toThrow("title_text.content: 2001 characters, at most 2000");
     // VN counts UTF-16 units: an emoji is two
     expect(() => title({ content: "\u{1F600}".repeat(1001) })).toThrow("2002 characters, at most 2000");
+  });
+});
+
+describe("title_text with a text style", () => {
+  const title = (extra: Record<string, unknown>) => run({ block: "title_text", as: "t", at: 0, duration: 2, ...extra });
+  const sent = (extra: Record<string, unknown>) => title(extra).steps[0]?.args ?? {};
+  const wordless = VN_TEXT_STYLES.filter(textStyleTakesNoContent);
+
+  it("knows exactly the styles of VN's catalog, in its order (ids copied from knowledge, kind text_style)", () => {
+    expect([...VN_TEXT_STYLES]).toEqual(catalog.ids);
+    expect(wordless).toHaveLength(5);
+    expect(() => title({ text_style_id: "neon" })).toThrow();
+  });
+
+  it("sends textStyleId with the content, or alone for the style's placeholder", () => {
+    expect(sent({ text_style_id: "bubble-left", content: "Hello" })).toMatchObject({
+      textStyleId: "bubble-left",
+      content: "Hello",
+    });
+    const bare = title({ text_style_id: "video-title" });
+    expect(bare.steps[0]?.args).toMatchObject({ textStyleId: "video-title" });
+    expect(bare.steps[0]?.args).not.toHaveProperty("content");
+    expect(bare.notes.join(" ")).toContain("placeholder");
+    expect(bare.notes.join(" ")).toContain("takes textStyleId");
+  });
+
+  it.each(wordless)("refuses content with the %s style, which takes none", (style) => {
+    expect(() => title({ text_style_id: style, content: "x" })).toThrow("takes no content");
+    expect(sent({ text_style_id: style })).toMatchObject({ textStyleId: style });
+  });
+
+  it("is not used with template_id, and holding an edge needs content", () => {
+    expect(() => title({ text_style_id: "film", template_id: "abc" })).toThrow("not with template_id");
+    expect(() => title({ text_style_id: "film", left: 0.1, font_size: 40 })).toThrow("needs content");
+    expect(sent({ text_style_id: "film", content: "Hi", left: 0.1, font_size: 40 })).toMatchObject({
+      textStyleId: "film",
+    });
   });
 });
 

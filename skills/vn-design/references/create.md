@@ -23,7 +23,7 @@ Before you draw, write the brief in the chat (or a file in the work folder) and 
 
 - Palette with hex values: paper, ink, one or two accents.
 - Type: a font VN has (`search_resources` kind font; a font VN lacks needs `import_fonts`), caption size and place.
-  For ready-made type look first at `text_style` (14 default styles: title with subtitle, video title, underline, cutout, frame, film, bubbles, time, date, location), `text_template`, `caption_style` and `text_animation_template`. `add_text` takes a `textStyleId` in a VN that has the text styles (newer than 0.5.2.230): read the tool's parameters before relying on it.
+  For ready-made type look first at `text_style` (14 default styles: title with subtitle, video title, underline, cutout, frame, film, bubbles, time, date, location), `text_template`, `caption_style` and `text_animation_template`. `add_text` takes a `textStyleId` in a VN that has the text styles (newer than 0.5.2.230): read the tool's parameters before relying on it. A style pack's `title_text` block takes it as `text_style_id`.
 - The drawing language: line weight, head and body shapes, how much colour.
 - The motion rules: what moves in every scene, the period of a loop, what is drawn once.
 - The finish, if any: one VN effect or a vignette. Only things VN can do (`vn-constraints.md`, `vn-svg.md`).

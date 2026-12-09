@@ -95,6 +95,41 @@ export const VN_MOSAIC_STRENGTH = { min: 0, max: 100 };
 export const VN_MAGNIFIER_ZOOM = { min: 1, max: 5 };
 export const VN_MAGNIFIER_BORDER_WIDTH = { min: 0, max: 200 };
 
+/**
+ * VN's 14 default text styles (`search_resources` kind `text_style`; add_text's `textStyleId`, in a VN newer than 0.5.2.230). The time and
+ * date styles show the shooting date of the clip under them, and title-subtitle is made of several texts: none of the three takes content.
+ */
+export const VN_TEXT_STYLES = [
+  "title-subtitle",
+  "video-title",
+  "underline",
+  "cutout",
+  "frame",
+  "film",
+  "bubble-left",
+  "bubble-right",
+  "time-horizontal",
+  "time-vertical",
+  "date-vertical",
+  "date-horizontal",
+  "location-horizontal",
+  "location-vertical",
+] as const;
+export type VnTextStyle = (typeof VN_TEXT_STYLES)[number];
+
+/** The text styles that take no content: the date and time ones bake the date, title-subtitle takes its texts afterwards (update_text textIndex). */
+const TEXT_STYLES_WITHOUT_CONTENT: readonly VnTextStyle[] = [
+  "title-subtitle",
+  "time-horizontal",
+  "time-vertical",
+  "date-vertical",
+  "date-horizontal",
+];
+
+/** True for a text style that takes no content (the compiler keeps the list above inside VN_TEXT_STYLES). */
+export const textStyleTakesNoContent = (id: string): boolean =>
+  (TEXT_STYLES_WITHOUT_CONTENT as readonly string[]).includes(id);
+
 /** VN's blend modes of an overlay or a text (none is normal). */
 export const VN_BLEND_MODES = [
   "none",

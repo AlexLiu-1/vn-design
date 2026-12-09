@@ -6,7 +6,14 @@ import type { PageFact } from "../../sequence/types.js";
 import { wrapTitle } from "../../text/wrap.js";
 import { spanOf, startsOf } from "../../util/spans.js";
 import type { BlockContext, BlockSpec } from "../types.js";
-import { VN_BLEND_MODES, VN_CANVAS_RATIOS, VN_CAPTION_STYLES, VN_COLORS } from "../vn.js";
+import {
+  textStyleTakesNoContent,
+  VN_BLEND_MODES,
+  VN_CANVAS_RATIOS,
+  VN_CAPTION_STYLES,
+  VN_COLORS,
+  VN_TEXT_STYLES,
+} from "../vn.js";
 import { EDGE_ARGS, EDGE_KEYS, edgeOf, placeByEdge } from "./edge.js";
 import {
   addOverlays,
@@ -19,6 +26,7 @@ import {
   MAX_CLIPS_PER_CALL,
   MIN_CROP,
   MIN_DURATION,
+  nonEmpty,
   pathList,
   requireItems,
   round3,
@@ -370,6 +378,8 @@ export const titleTextBlock: BlockSpec = {
     duration: { type: "number", required: true },
     // A text template of VN's Text panel (an id from search_resources): it brings its own words and look.
     template_id: { type: "string", nullable: true },
+    // One of VN's 14 default text styles (search_resources kind text_style): it brings its own look; content is optional (a placeholder).
+    text_style_id: { type: "string", nullable: true, enum: VN_TEXT_STYLES },
     opacity: { type: "number", min: 0, max: 1 },
     blend_mode: { type: "string", enum: VN_BLEND_MODES },
     // VN's defaults put a title small at the bottom: give y and font_size.
@@ -386,19 +396,44 @@ export const titleTextBlock: BlockSpec = {
         `title_text: VN takes whole font sizes, so a size of ${String(size)} is set as ${String(a.font_size)}.`,
       );
     }
-    const template = typeof a.template_id === "string" && a.template_id !== "" ? a.template_id : undefined;
-    if (template) {
-      for (const k of ["content", "wrap", ...Object.keys(TEXT_LOOK_ARGS), ...EDGE_KEYS]) {
-        if (a[k] !== undefined && a[k] !== null)
-          throw new UsageError(`${ctx.where} title_text.${k}: not used with template_id`);
+    const template = nonEmpty(a, "template_id");
+    const style = nonEmpty(a, "text_style_id");
+    if (template && style) {
+      throw new UsageError(`${ctx.where} title_text.text_style_id: not with template_id (give one of them)`);
+    }
+    // A style that takes no content (the date and time ones show the shooting date; title-subtitle is several texts) takes no words and
+    // no wrapping or edge, which depend on the words.
+    const wordless = style !== undefined && textStyleTakesNoContent(style);
+    const banned = template
+      ? { keys: ["content", "wrap", ...Object.keys(TEXT_LOOK_ARGS), ...EDGE_KEYS], why: "template_id" }
+      : wordless
+        ? { keys: ["content", "wrap", ...EDGE_KEYS], why: `the ${style} style, which takes no content` }
+        : undefined;
+    for (const k of banned?.keys ?? []) {
+      if (a[k] !== undefined && a[k] !== null) {
+        throw new UsageError(`${ctx.where} title_text.${k}: not used with ${banned?.why}`);
       }
-    } else if (a.content === undefined) {
-      throw new UsageError(`${ctx.where} title_text.content: required unless template_id is given`);
+    }
+    if (!template && a.content === undefined && !style) {
+      throw new UsageError(`${ctx.where} title_text.content: required unless template_id or text_style_id is given`);
+    }
+    if (style && a.content === undefined && !wordless) {
+      ctx.notes.push(`title_text: no content with the ${style} style: VN shows the style's placeholder text.`);
+    }
+    if (style) {
+      ctx.notes.push(
+        "title_text text_style_id needs a VN whose add_text takes textStyleId (newer than 0.5.2.230): read the tool's parameters first. The style brings its own look, and the look fields given are sent on top of it. update_text cannot change the style of a text yet.",
+      );
     }
     const content = typeof a.content === "string" ? wrapTitle(a.content, a.wrap as number | undefined) : a.content;
     checkTextLength(content, `${ctx.where} title_text.content`);
     const look = template ? {} : textLook(a, ctx.where, "title_text");
     const edge = template ? undefined : edgeOf(a, `${ctx.where} title_text`);
+    if (edge !== undefined && content === undefined) {
+      throw new UsageError(
+        `${ctx.where} title_text.${edge}: holding an edge needs content (its width is estimated from the words)`,
+      );
+    }
     const { past, ...place } = edge === undefined ? {} : placeByEdge(a, edge, content as string);
     if (past) {
       const shown = String(content).split("\n")[0];
@@ -414,12 +449,14 @@ export const titleTextBlock: BlockSpec = {
       ctx.notes.push("No title: its duration is 0.");
       return;
     }
-    if (!template && !a.font) ctx.notes.push("No title font preset: VN's default font is used.");
+    if (!template && !style && !a.font) ctx.notes.push("No title font preset: VN's default font is used.");
     ctx.steps.add(
       "add_text",
       {
         projectId: PROJECT,
-        ...(template ? { templateId: template } : { content }),
+        ...(template ? { templateId: template } : {}),
+        ...(content === undefined ? {} : { content }),
+        ...(style ? { textStyleId: style } : {}),
         atSec: a.at,
         durationSec: a.duration,
         ...given(a, { opacity: "opacity", blend_mode: "blendMode" }),

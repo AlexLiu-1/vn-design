@@ -1,7 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import type { BlockSpec } from "../types.js";
-import { exactlyOne, given, itemRefs } from "./shared.js";
+import { exactlyOne, given, itemRefs, nonEmpty } from "./shared.js";
 
 /** generate_tts takes at most this many characters of text. */
 const MAX_TEXT = 20000;
@@ -97,7 +97,7 @@ export const textVoiceBlock: BlockSpec = {
       "items",
       "all_captions",
     );
-    const voice = typeof a.voice_id === "string" && a.voice_id !== "" ? a.voice_id : undefined;
+    const voice = nonEmpty(a, "voice_id");
     if (voice === undefined && a.speed === undefined) {
       if (a.voice_id === null) {
         ctx.notes.push("No voice preset: the voice change is skipped.");
