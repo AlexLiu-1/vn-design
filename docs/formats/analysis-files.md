@@ -109,7 +109,7 @@ so a video longer than about two minutes at 30 fps needs `--start` and `--end` f
 
 - `analysis.md` is the file to read first, about 1 to 2 thousand tokens at most: one line per boundary (the first 60;
   the rest are in the JSON), what it is, and what VN can do about it.
-- `analysis.json` is for programs: `{ file, durationSec, fps, width, height, analysedWidth, boundaries }`. Each boundary has
+- `analysis.json` is for programs: `{ file, durationSec, fps, width, height, analysedWidth, layout, audio, timing, boundaries, sections }`. Each boundary has
   `kind`, `startFrame`, `endFrame`, `startSec`, `endSec`, `durationSec`, `strength` (0 to 1, how different the pictures on
   the two sides are) and `vn`. A transition also has `fit` (0 to 1, how well the reading explains the frames in between),
   and where they apply `direction`, `mode` and `via`. A wipe no preset covers also has `shape` (see below).
@@ -123,6 +123,9 @@ so a video longer than about two minutes at 30 fps needs `--start` and `--end` f
 | `dissolve` | cross-fade: every frame in between is a blend |
 | `wipe` | the new picture replaces the old one region by region; `direction` is `left`, `right`, `up`, `down` (where the edge travels to), `center_out` (a disc opens), `edges_in` (a disc closes) or `diagonal` |
 | `slide` | the pictures move; `mode` is `push` (both together), `cover` (the new one over the old) or `reveal` (the old one away from the new); `direction` is where they move to |
+| `flash` | a burst of light: the in-between frames climb to near white well above both pictures, with the picture still showing through, and fall back (`via` is `white`) |
+| `zoom` | the old picture grows about the centre (`direction` `zoom_in`) or the new one settles from a larger size (`zoom_out`); a quick push-in into the next scene is read this way |
+| `blur` | the in-between frames lose most of their detail although they are not flat |
 | `uncertain` | the frames were not read with confidence: look at them, do not guess |
 
 `analysis.json` also has `sections`: the stretches between boundaries (a stretch starts where the last transition ended, or at the cut, and
@@ -135,6 +138,14 @@ field; or null) and `events`. `sections/<n>.md` holds the same as a small table,
 through it. Elements that overlap in place and time merge into one event: look at the key frames with `analyze range`, and follow one colour with
 `--follow`.
 
+Each section also has `camera`, or null: what the camera does through the section, measured as one global move (scale about the centre and a shift) between pictures a fifth of a second
+apart, chained into a path. `{ kind, moves?, scale, dx, dy, shake, fit, points }`: `kind` is `zoom_in`, `zoom_out`, `pan` (`moves` is the way the content travels), `zoom_pan` or `shake`; `scale` is the net scale
+(above 1 the picture grew), `dx` and `dy` the net shift as shares of the width and height, `shake` the size of the fast jitter, `fit` the share of steps one global move explained (below 0.6
+the stretch is things moving on their own, and there is no camera entry), and `points` the path at up to eight times, to copy into scale, x and y keyframes. Rotation is not measured.
+
+Each section also has `sequences`: runs of three or more like events that start at a steady interval, `{ n, kind, firstAt, interval, each }` (a stagger: give each item its own start, `interval` apart), and `statics`: blocks `{ box, colour }` that
+do not change through the section although they are not its main colour (a rule, a bar, a card, a logo): add them once for the whole section.
+
 Each section also has `tones`: changes of tone where no edge moves, which the events above cannot see (they need a change of more than 12 grey levels): a faint
 ghost fading in or out, a glow that grows, a flicker. A tone is `{ t0, t1, box, kind, from, to, curve }`; `kind` is `brighten` or `darken` (a smooth
 rise or fall; the brightness 0 to 255 of the part at up to eight frames is in `curve`) or `flicker` (up and down at least three times). It is read from the
@@ -146,6 +157,7 @@ left out. A very quick circle that is over in two or three frames can still be r
 
 `vn` says what VN offers: `{ support: "none" }` for a cut; `{ support: "supported", tool: "set_transition", type }`
 with VN's own name (VN names a wipe, push or slide after the edge it comes in from, the opposite of `direction`); or
+`{ support: "effect", tool, id, note }` for a flash, a zoom or a blur, which VN does with an effect or keyframes and not with a transition (`set_clip_fx` flash_white, `set_keyframes` scale, `set_clip_appearance` blur); or
 `{ support: "unsupported", reason, nearest?, overlay, ai }` when no preset matches: draw the change as an SVG overlay
 (free, editable), or ask VN's AI transition (`ai:custom`, which spends credits: quote first). When the shape of the wipe could be
 measured, `vn.file` names a ready cover SVG, `transitions/<n>.svg` (`<n>` is the row number in `analysis.md`).
@@ -164,6 +176,27 @@ travel (-1 far side to 1 near side); `color` is the colour of the new part; `fit
 the way the original wipe did; the new scene's own pictures go on a layer above it. It is a start, not a promise: look at it with
 `preview_frames` against the reference. A disc, a blend or a zoom is not read as a wipe shape and gets no file.
 
+### Bars and frozen blocks: `layout`
+
+`layout = { border, frozen }` is read from frames spread over the whole video. `border` is `{ top, bottom, left, right }`, shares (0 to 1) of the frame
+that are flat bars which never change (letterbox or pillarbox), or null. When there are bars, every boundary and section is measured inside them
+(the bars would bend the wipe fits), and the boxes of events are shares of the picture inside the border; `analysis.md` says so and suggests the
+crop or aspect ratio to set in VN. `frozen` lists blocks `{ box }` (x, y, width, height as shares of the whole frame) that keep their detail and do not move
+while the footage around them changes: candidates for a logo, a watermark, a lower third or a caption lane, to add as an overlay or sticker for the whole video.
+
+### Sound and timing: `audio` and `timing`
+
+`audio` (null for a video with no sound) is `{ transients, bpm, bpmConfidence, cutsOnBeat }`. `transients` are the loudest sudden rises in loudness, at most 12:
+`{ t, rise, kind }` with `rise` in decibels over the half second before and `kind` one of `click`, `pop`, `hit`, `swell` by how fast they fall away. On a mixed track
+these are close to chance, so they are only candidates for a sound effect; look at the picture event nearest each one. `bpm` is the tempo from the repeats of the onset
+curve (60 to 200 beats a minute; null when no pulse stands out) and `bpmConfidence` how far it stands out (above 2 is clear). `cutsOnBeat` is `{ n, share, chance, synced,
+medianOffsetMs }`: the share of cuts and transitions that start within 60 ms of a beat, the share chance alone would give, and `synced` when it is at least half and at least
+1.8 times chance. When it is synced, place the cuts from the beat grid (`detect_beats`, `set_beats`) and not from the measured seconds.
+
+`timing` is `{ holds, sourceFps }`. `holds` are stretches (at least 0.25 s) where the picture does not change at all: natural for a still scene, a freeze frame when the picture moved before and
+after (`freeze_frame`). `sourceFps` is set when single repeated frames come at a steady spacing, which shows the video was made at a lower rate than it plays (24 in a 30 fps file): make the project at that
+rate, or the motion runs at the wrong speed.
+
 ## `analyze range`: pictures and numbers for one stretch
 
 `vn-design analyze range <file> --start <s> --end <s> --out <folder> [options]` reads one stretch of a video (needs ffmpeg).
@@ -181,16 +214,32 @@ It writes only what was asked for and prints a short summary.
 - `--curve`: instead of sheets, `curve-<start>-<end>.json`: for every frame `{ t, luma, r, g, b }`, the mean brightness (0 to 255) and colour of the picture
   or of the `--crop` part. The summary prints the brightness values in a row. Use it for what a picture shows badly: a faint ghost that fades in, a flicker,
   a flash, a glow that grows; a fade is a smooth rise, a flicker goes up and down.
+- `--grade`: the colour grade of the picture or the `--crop` part, pooled over the frames: `saturation` (colourfulness of the lit pixels, 0 to 100), `contrast` (spread of brightness), `black` and `white` (the 2nd and
+  98th percentile of brightness), `shadowTint` and `highlightTint` (red minus blue of the near-neutral pixels in the darkest and lightest fifth; positive is warm). Measure the reference and a VN preview or export the same way and adjust
+  until they agree. `compare video` does this for the whole of both videos and says in words where the output's grade is off (`grade` in its result).
+- `--cue` (needs `--crop x,y,w,h`, the box a caption, title or sticker sits in): reads one cue from every frame of the box, without OCR. `cue = { t0, t1, enter, exit, enterFrom?, exitTo?, dipAt, style }`: the first and last
+  second something is drawn there; how it enters and leaves (`cut`, `fade`, `pop` for a scale from the middle, `slide` with the side it comes from or goes to, `reveal` for growing along one axis); `dipAt`, a dip in the
+  middle of the cue (a keyword bounce or a flicker); and `style = { fill, stroke, box, inkHeightPx, inkHeight }`, the colour of the drawn part, the colour just outside it when it differs (a stroke or shadow; null
+  otherwise), the colour behind it and the height of the drawn part in pixels of the video. Give a box and a rough time (`--start`, `--end` a second either side); use `inkHeightPx` to size the text in VN. A slide that
+  starts outside the box looks like a reveal: make the box wider than the text.
 - `--trace <#RRGGBB>`: `trace-<colour>-<start>-<end>.json`, a list of `{ t, d }` with the outline of the colour in each frame as one SVG
   path in video pixels. It is the reference's own shape: keep it in the work folder, never in a style pack.
 
 ## `compare video`: how close a recreation is
+
+`--retime` is for something else: `--output` is then the user's own clip, not an export. It lines the clip up with the reference shot by dynamic time warping of their motion curves (the clip may advance 0 to 3 frames per
+reference frame) and prints points `{ t, source, speed }`: at reference second `t` play clip second `source` at `speed` (1 as recorded, 0 a freeze, above 1 a speed-up). Copy them into `set_clip_speed` (a speed curve)
+and `freeze_frame`. Only the motion is compared, so it works with different footage, but a clip without distinct motion gives a flat, unreliable answer; `cost` says how well they matched (low is good).
 
 `vn-design compare video --reference <video> --output <video> [--out <folder>] [--every <s>] [--worst <n>] [--max-lag <s>]` compares two videos
 frame by frame (every 0.1 s by default; needs ffmpeg). The output is laid over the reference (resized when its shape differs). The result:
 `score` (0 to 1: 0.4 layout, 0.4 detail, 0.2 colour), the three parts, `offsetSec` (the lag within `--max-lag`, default 3 s, that makes the
 two most alike when that is clearly better than none; negative means the output runs early; the scores are taken after lining up), and
 `worst`, the times in the reference of the frames that agree least. With `--out`, `compare-worst.png` shows those frames (reference left, output right)
-and `compare.json` holds the score of every frame. `dropped` lists the times of single frames of the output that drop out (a picture that vanished
+and `compare.json` holds the score of every frame. `advice` has, for each of the frames that agree least, `{ t, shiftX, shiftY, spread, cover, inkColour, background, lines }`: the output's drawn
+shapes (everything that is not the frame's main colour) against the reference's. `shiftX` and `shiftY` are output minus reference as shares of the width and height (positive: the output is
+further right or further down), `spread` and `cover` are output over reference (how widely it is spread, how much of the frame it fills), `inkColour` and `background` are
+per-channel differences, and `lines` says it in words, largest first ("drawn too far left by 8% of the width", "1.4x as much drawn", "ink colour is off by 14: too dark"). Fix the
+largest line of the earliest frames first and compare again. `dropped` lists the times of single frames of the output that drop out (a picture that vanished
 for one frame, which shows as a flash) while the frames around them track the reference; it reads every frame of both videos, so it is left out for
 a video over the same length limit as `analyze video`, and a busy stretch where the output is far from the reference anyway cannot show one.

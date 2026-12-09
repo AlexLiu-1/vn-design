@@ -159,3 +159,26 @@ describe("using a measured shape", () => {
     expect(presetDirection({ ...base, angle: 0, form: "band" })).toBeNull();
   });
 });
+
+describe("coverSvg with bars", () => {
+  it("draws the cover inside the bars and leaves them uncovered", () => {
+    const shape = {
+      form: "sweep" as const,
+      angle: 90,
+      edge: "straight" as const,
+      jag: 0,
+      steps: [{ lo: -1, hi: 0 }],
+      color: "#e6e1dc",
+      fit: 0.9,
+    };
+    const svg = coverSvg(shape, {
+      width: 720,
+      height: 1280,
+      fps: 30,
+      inset: { top: 0.1, bottom: 0.1, left: 0, right: 0 },
+    });
+    expect(svg).toContain('viewBox="0 0 720 1280"');
+    expect(svg).toContain("translate(0 128)");
+    expect(coverSvg(shape, { width: 720, height: 1280, fps: 30 })).not.toContain("translate(");
+  });
+});

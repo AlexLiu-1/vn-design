@@ -1,6 +1,8 @@
 import { round3 } from "../util/round.js";
+import { type CameraMove, cameraMove } from "./camera.js";
 import type { Frames } from "./frames.js";
 import { components } from "./grid.js";
+import { type Sequence, type StaticElement, sequencesOf, staticElements } from "./groups.js";
 import { luma601 } from "./num.js";
 import { type ToneEvent, toneEvents } from "./tone.js";
 
@@ -46,6 +48,12 @@ export interface MotionAnalysis {
   keyFrames: number[];
   /** Changes of tone with no edge moving: a faint fade, a glow, a flicker. */
   tones: ToneEvent[];
+  /** Runs of like events at a steady interval (a stagger). */
+  sequences: Sequence[];
+  /** Blocks that do not move through the stretch although they are not the background. */
+  statics: StaticElement[];
+  /** What the camera does through the stretch (a zoom, a pan, a shake), or null. */
+  camera: CameraMove | null;
 }
 
 const hex = (r: number, g: number, b: number): string =>
@@ -169,6 +177,9 @@ export function motionEvents(frames: Frames): MotionAnalysis {
     layer: null,
     keyFrames: n ? [frames.timeOf(0)].map(round3) : [],
     tones: [],
+    sequences: [],
+    statics: [],
+    camera: null,
   };
   if (n < 3) return empty;
   const gw = Math.floor(w / CELL);
@@ -367,5 +378,14 @@ export function motionEvents(frames: Frames): MotionAnalysis {
   );
   const top = [...kept].sort((a, b) => b.rank - a.rank).slice(0, MAX_EVENTS);
   const clean = top.sort((a, b) => a.t0 - b.t0 || a.box[1] - b.box[1]).map(({ rank: _rank, ...e }) => e);
-  return { fps, events: clean, layer, keyFrames, tones: toneEvents(frames) };
+  return {
+    fps,
+    events: clean,
+    layer,
+    keyFrames,
+    tones: toneEvents(frames),
+    sequences: sequencesOf(kept),
+    statics: staticElements(frames),
+    camera: cameraMove(frames),
+  };
 }

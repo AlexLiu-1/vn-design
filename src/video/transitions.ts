@@ -1,8 +1,18 @@
 import { round2 } from "../util/round.js";
+import { blurFit, flashFit, zoomFit } from "./moves.js";
 import { mean, meanAbsDiff, std } from "./num.js";
 /** What a run of changing frames between two steady pictures is: a fade, a dissolve, a wipe or a slide, and which way it moves. */
-export type TransitionKind = "fade" | "dissolve" | "wipe" | "slide" | "uncertain";
-export type Direction = "left" | "right" | "up" | "down" | "center_out" | "edges_in" | "diagonal";
+export type TransitionKind = "fade" | "dissolve" | "wipe" | "slide" | "flash" | "zoom" | "blur" | "uncertain";
+export type Direction =
+  | "left"
+  | "right"
+  | "up"
+  | "down"
+  | "center_out"
+  | "edges_in"
+  | "diagonal"
+  | "zoom_in"
+  | "zoom_out";
 /** How a slide moves its pictures: both together (push), the new one over the old (cover), the old one away from the new (reveal). */
 export type SlideMode = "push" | "cover" | "reveal";
 
@@ -321,6 +331,8 @@ export function describeTransition(a: Picture, b: Picture, mids: Picture[]): Des
   if (!mids.length) return { kind: "uncertain", fit: 0 };
   const via = fadeThrough(mids.map((m) => m.gray));
   if (via) return { kind: "fade", via, fit: 1 };
+  const flash = flashFit(a, b, mids);
+  if (flash >= 0.5) return { kind: "flash", via: "white", fit: round2(flash) };
   const dis = dissolveFit(
     a.gray,
     b.gray,
@@ -343,5 +355,9 @@ export function describeTransition(a: Picture, b: Picture, mids: Picture[]): Des
   if (region)
     return { kind: "wipe", ...(region.direction ? { direction: region.direction } : {}), fit: round2(region.pure) };
   if (dis >= 0.4) return { kind: "dissolve", fit: round2(dis) };
+  const zoom = zoomFit(a, b, mids);
+  if (zoom) return { kind: "zoom", direction: zoom.direction, fit: zoom.fit };
+  const blur = blurFit(a, b, mids);
+  if (blur > 0) return { kind: "blur", fit: blur };
   return asEdge() ?? { kind: "uncertain", fit: 0 };
 }

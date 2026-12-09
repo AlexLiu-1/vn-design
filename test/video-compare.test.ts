@@ -123,3 +123,39 @@ describe.skipIf(!ffmpegPath)("compare video drops with different frame rates", (
     expect(Math.abs(r.dropped[0] - 1.0)).toBeLessThan(0.05);
   });
 });
+
+describe.skipIf(!ffmpegPath)("compare video advice", () => {
+  it("says which way a moved shape is off, with the time", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "vnd-ca-"));
+    const clip = (x: number) =>
+      makeFile(dir, `s${x}.mp4`, [
+        "-f",
+        "lavfi",
+        "-i",
+        `color=c=0x12120F:s=160x90:d=2:r=10,drawbox=x=${x}:y=30:w=30:h=30:color=0xF84B1F:t=fill`,
+        "-pix_fmt",
+        "yuv420p",
+      ]);
+    const io = memoryIo({ env: process.env });
+    const code = await main(["compare", "video", "--reference", clip(30), "--output", clip(90)], io);
+    expect(code).toBe(0);
+    const r = JSON.parse(io.out.join(""));
+    expect(r.advice.length).toBeGreaterThan(0);
+    expect(r.advice[0].lines.join(" ")).toContain("too far right");
+  });
+});
+
+describe.skipIf(!ffmpegPath)("compare video --retime", () => {
+  it("lines a clip up with the reference and gives speed points", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "vnd-rt-"));
+    const mk = (name: string) =>
+      makeFile(dir, name, ["-f", "lavfi", "-i", "testsrc2=s=96x54:d=3:r=15", "-pix_fmt", "yuv420p"]);
+    const io = memoryIo({ env: process.env });
+    const code = await main(["compare", "video", "--reference", mk("a.mp4"), "--output", mk("b.mp4"), "--retime"], io);
+    expect(code).toBe(0);
+    const r = JSON.parse(io.out.join(""));
+    expect(r.retime.points.length).toBeGreaterThan(3);
+    expect(r.retime.points[1].speed).toBeGreaterThan(0.5);
+    expect(r.retime.points[1].speed).toBeLessThan(1.6);
+  });
+});

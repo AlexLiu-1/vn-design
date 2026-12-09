@@ -190,27 +190,34 @@ function stairBlocks(list: Sample[], w: number, h: number): { cols: number; rows
 
 /** The most common colour of a picture, `#rrggbb` (16 levels per channel to group near colours, then their mean). */
 export function dominantColour(rgb: Uint8Array): string {
-  const sum = new Map<number, [number, number, number, number]>();
+  const count = new Uint32Array(4096);
+  const sums = [new Float64Array(4096), new Float64Array(4096), new Float64Array(4096)] as const;
   for (let i = 0; i + 2 < rgb.length; i += 3) {
     const r = rgb[i] as number;
     const g = rgb[i + 1] as number;
     const b = rgb[i + 2] as number;
     const k = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
-    const s = sum.get(k) ?? [0, 0, 0, 0];
-    s[0] += r;
-    s[1] += g;
-    s[2] += b;
-    s[3]++;
-    sum.set(k, s);
+    count[k] = (count[k] as number) + 1;
+    sums[0][k] = (sums[0][k] as number) + r;
+    sums[1][k] = (sums[1][k] as number) + g;
+    sums[2][k] = (sums[2][k] as number) + b;
   }
-  let top: [number, number, number, number] = [0, 0, 0, 0];
-  for (const s of sum.values()) if (s[3] > top[3]) top = s;
+  let top = 0;
+  for (let k = 1; k < 4096; k++) if ((count[k] as number) > (count[top] as number)) top = k;
+  const n = Math.max(1, count[top] as number);
   const hex = (v: number) =>
-    Math.round(v / Math.max(1, top[3]))
+    Math.round(v / n)
       .toString(16)
       .padStart(2, "0");
-  return `#${hex(top[0])}${hex(top[1])}${hex(top[2])}`;
+  return `#${hex(sums[0][top] as number)}${hex(sums[1][top] as number)}${hex(sums[2][top] as number)}`;
 }
+
+/** `#rrggbb` as [r, g, b]. */
+export const hexToRgb = (hex: string): [number, number, number] => [
+  Number.parseInt(hex.slice(1, 3), 16),
+  Number.parseInt(hex.slice(3, 5), 16),
+  Number.parseInt(hex.slice(5, 7), 16),
+];
 
 /**
  * Read the shape of a wipe from the steady old picture `a`, the steady new picture `b` and the frames in between.

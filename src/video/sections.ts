@@ -50,6 +50,14 @@ export function analyseSections(frames: Frames, boundaries: Boundary[], startSec
 
 const pct = (n: number): number => Math.round(n * 100);
 
+const CAMERA_WORDS = {
+  zoom_in: "zoom in",
+  zoom_out: "zoom out",
+  zoom_pan: "zoom and pan",
+  pan: "pan",
+  shake: "shake",
+} as const;
+
 /** One section as a small file: the layer, the key frames and one line per event. */
 export function sectionMarkdown(s: Section): string {
   const lines = [`# Section ${s.index}: ${s.startSec} to ${s.endSec} s`, ""];
@@ -74,6 +82,36 @@ export function sectionMarkdown(s: Section): string {
         `| ${e.t0} | ${e.t1} | ${e.box.map(pct).join(",")} | ${e.kind} | ${e.easing} | ${how} | ${e.colour ?? "-"} | ${adviceCell(eventAdvice(e))} |`,
       );
     }
+  }
+  if (s.camera) {
+    const c = s.camera;
+    const what =
+      c.kind === "shake"
+        ? `a shake (jitter ${Math.round(c.shake * 1000) / 10}% of the width): set_clip_fx shake (search_resources kind fx), or small x and y keyframes`
+        : `${CAMERA_WORDS[c.kind]}${c.moves ? ` (content moves ${c.moves})` : ""}: net scale ${c.scale}, shift ${Math.round(c.dx * 100)}% across and ${Math.round(c.dy * 100)}% down; set_keyframes scale, x and y from the path below (set_clip_zoom zoom-in or zoom-out for a plain slow zoom)`;
+    lines.push(
+      "",
+      `Camera over the whole stretch: ${what}. Explained by one global move in ${Math.round(c.fit * 100)}% of the steps.`,
+      "",
+      `Path (s: scale, x, y as shares of the frame): ${c.points.map((p) => `${p.t}: ${p.scale} ${p.x} ${p.y}`).join(" | ")}`,
+    );
+  }
+  if (s.sequences.length) {
+    lines.push(
+      "",
+      "Staggers (like events one after another at a steady interval): give each item its own start, interval apart.",
+      "",
+    );
+    for (const q of s.sequences)
+      lines.push(`- ${q.n} ${q.kind} events from ${q.firstAt} s, every ${q.interval} s, each taking ${q.each} s`);
+  }
+  if (s.statics.length) {
+    lines.push(
+      "",
+      "Blocks that never move in this stretch (box x,y,w,h in % of the picture, colour): add them once for the whole stretch.",
+      "",
+    );
+    for (const b of s.statics) lines.push(`- ${b.box.map(pct).join(",")} ${b.colour}`);
   }
   if (s.tones.length) {
     lines.push(

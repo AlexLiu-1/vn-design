@@ -9,6 +9,7 @@ import type { Direction } from "./transitions.js";
 export type VnAdvice =
   | { support: "none" }
   | { support: "supported"; tool: "set_transition"; type: string }
+  | { support: "effect"; tool: "set_clip_fx" | "set_keyframes" | "set_clip_appearance"; id: string; note: string }
   | { support: "unsupported"; reason: string; nearest?: string; overlay: string; ai: string[]; file?: string };
 
 /** VN names a direction after the edge a picture comes in from; the analysis names it after where the edge travels to. */
@@ -40,6 +41,27 @@ export function vnAdvice(b: Pick<Boundary, "kind" | "direction" | "mode" | "via"
         ai: AI_CUSTOM,
         // a measured shape comes with a cover SVG (written by `analyze video`)
         ...(b.shape ? { file: coverPath(index) } : {}),
+      };
+    case "flash":
+      return {
+        support: "effect",
+        tool: "set_clip_fx",
+        id: "flash_white",
+        note: "a burst of light at the cut (search_resources kind fx); the nearest transition is fade-white",
+      };
+    case "zoom":
+      return {
+        support: "effect",
+        tool: "set_keyframes",
+        id: "scale",
+        note: `scale keyframes on the clips: ${b.direction === "zoom_out" ? "the new picture settles from larger to normal" : "the old picture grows"}; or set_clip_zoom (zoom-in, zoom-out) for a slow zoom over the whole clip`,
+      };
+    case "blur":
+      return {
+        support: "effect",
+        tool: "set_clip_appearance",
+        id: "blur",
+        note: "blur the clips up and down around the cut (blur keyframes; search_resources kind clip_blur: gaussian, radial)",
       };
     case "slide":
       if (entry && b.mode === "push") return { support: "supported", tool: "set_transition", type: `push-${entry}` };

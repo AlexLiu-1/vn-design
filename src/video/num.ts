@@ -24,3 +24,22 @@ export function meanAbsDiff(a: ArrayLike<number>, b: ArrayLike<number>): number 
   for (let i = 0; i < a.length; i++) s += Math.abs((a[i] as number) - (b[i] as number));
   return s / a.length;
 }
+
+/** The middle value of the numbers (the upper one when there is an even count). */
+export const median = (v: ArrayLike<number>): number =>
+  Array.from(v).sort((a, b) => a - b)[Math.floor(v.length / 2)] as number;
+
+/** At most `max` of the items, spread evenly, the first and the last included. */
+export const evenSample = <T>(items: T[], max: number): T[] =>
+  items.length <= max
+    ? items
+    : Array.from({ length: max }, (_, k) => items[Math.floor((k * (items.length - 1)) / Math.max(1, max - 1))] as T);
+
+/** How far two colours are apart: the sum of the differences of their three channels. */
+export const colourGap = (a: ArrayLike<number>, b: ArrayLike<number>): number =>
+  Math.abs((a[0] as number) - (b[0] as number)) +
+  Math.abs((a[1] as number) - (b[1] as number)) +
+  Math.abs((a[2] as number) - (b[2] as number));
+
+/** A pixel is ink when its colour is at least this far from the background (see `colourGap`). */
+export const INK_GAP = 60;

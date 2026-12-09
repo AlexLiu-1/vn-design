@@ -1,7 +1,7 @@
 import { round1, round3 } from "../util/round.js";
 import type { Frames } from "./frames.js";
-import { components } from "./grid.js";
-import { luma601 } from "./num.js";
+import { boxOf, components } from "./grid.js";
+import { luma601, median } from "./num.js";
 
 const CELL = 8;
 /** A cell whose brightness moves less than this over the stretch is still. */
@@ -135,9 +135,8 @@ export function toneEvents(frames: Frames): ToneEvent[] {
         starts.push(Math.max(0, a - 1));
         ends.push(Math.min(n - 1, Math.max(a, b + 1)));
       }
-      const med = (v: number[]) => [...v].sort((p, q) => p - q)[Math.floor(v.length / 2)] as number;
-      const f0 = med(starts);
-      const f1 = Math.max(f0 + 1, med(ends));
+      const f0 = median(starts);
+      const f1 = Math.max(f0 + 1, median(ends));
       const curve: number[] = [];
       const points = Math.min(8, f1 - f0 + 1);
       for (let k = 0; k < points; k++) {
@@ -146,17 +145,11 @@ export function toneEvents(frames: Frames): ToneEvent[] {
         for (const c of group) sum += (series[c] as Float32Array)[f] as number;
         curve.push(round1(sum / group.length));
       }
-      const xs = group.map((c) => c % gw);
-      const ys = group.map((c) => Math.floor(c / gw));
-      const x0 = Math.min(...xs);
-      const y0 = Math.min(...ys);
-      const bw = Math.max(...xs) - x0 + 1;
-      const bh = Math.max(...ys) - y0 + 1;
       const meanRange = group.reduce((s, c) => s + (range[c] as number), 0) / group.length;
       out.push({
         t0: round3(frames.timeOf(f0)),
         t1: round3(frames.timeOf(f1)),
-        box: [round3((x0 * CELL) / w), round3((y0 * CELL) / h), round3((bw * CELL) / w), round3((bh * CELL) / h)],
+        box: boxOf(group, gw, CELL, w, h),
         kind,
         from: curve[0] as number,
         to: curve[curve.length - 1] as number,

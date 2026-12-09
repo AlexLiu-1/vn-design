@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import "../src/commands.js";
 import { analysisMarkdown, estimateTokens, MAX_ROWS, type VideoAnalysis, withAdvice } from "../src/video/report.js";
 import { runCli } from "./helpers/cli.js";
-import { ffmpegPath } from "./helpers/ffmpeg.js";
+import { ffmpegPath, makeFile } from "./helpers/ffmpeg.js";
 import { makeXfade } from "./helpers/video.js";
 
 const tmp = () => mkdtemp(path.join(os.tmpdir(), "vnd-vc-"));
@@ -142,5 +142,30 @@ describe.skipIf(!ffmpegPath)("analyze video sections", () => {
     expect(md).toContain("# Section 1");
     expect(md).toContain("Key frames (s):");
     expect(await readFile(path.join(out, "analysis.md"), "utf8")).toContain("sections/2.md");
+  });
+});
+
+describe.skipIf(!ffmpegPath)("analyze video on a letterboxed clip", () => {
+  it("reports the bars and measures inside them", async () => {
+    const dir = await tmp();
+    // a wipe clip with a 10 percent black bar above and below
+    const file = makeFile(dir, "lb.mp4", [
+      "-f",
+      "lavfi",
+      "-i",
+      "testsrc2=s=160x90:d=2:r=30",
+      "-vf",
+      "drawbox=x=0:y=0:w=160:h=9:color=black:t=fill,drawbox=x=0:y=81:w=160:h=9:color=black:t=fill",
+      "-pix_fmt",
+      "yuv420p",
+    ]);
+    const out = path.join(dir, "lb");
+    const r = await run(["analyze", "video", file, "--out", out, "--format", "text"]);
+    expect(r.code).toBe(0);
+    const json = JSON.parse(await readFile(path.join(out, "analysis.json"), "utf8"));
+    expect(json.layout.border.top).toBeGreaterThan(0.05);
+    expect(json.layout.border.bottom).toBeGreaterThan(0.05);
+    const md = await readFile(path.join(out, "analysis.md"), "utf8");
+    expect(md).toContain("Bars that never change");
   });
 });

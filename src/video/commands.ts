@@ -6,9 +6,12 @@ import { type Command, registerCommand } from "../cli/main.js";
 import { probe } from "../media/ffprobe.js";
 import { writeFileEnsured } from "../pack/files.js";
 import { round1, round3 } from "../util/round.js";
+import { frameAdvice } from "./advice.js";
+import { readAudio, readAudioFeatures } from "./audio.js";
 import { detectBoundaries } from "./boundaries.js";
 import { compareVideos, droppedFrames, resize } from "./compare.js";
 import { coverSvg } from "./cover-svg.js";
+import { readCue } from "./cue.js";
 import {
   colourMask,
   followColour,
@@ -19,15 +22,22 @@ import {
   traceOutlines,
 } from "./follow.js";
 import { readFrames } from "./frames.js";
-import { luma601 } from "./num.js";
+import { gradeAdvice, gradeOf } from "./grade.js";
+import { cropFrames, pictureLayout } from "./layout.js";
+import { evenSample, luma601 } from "./num.js";
 import { changedFrames, evenFrames } from "./range.js";
 import { analysisMarkdown, estimateTokens, type VideoAnalysis, withAdvice } from "./report.js";
+import { retime } from "./retime.js";
 import { analyseSections, sectionMarkdown } from "./sections.js";
 import { makePairSheet, makeSheet, sheetCapacity } from "./sheet.js";
+import { readTiming } from "./timing.js";
 import { buildTrack } from "./track.js";
 
 /** The most frames `analyze video` reads in one go: each is kept as a small picture and its grey copy. */
 const MAX_ANALYSED_FRAMES = 3600;
+
+/** The longest shot `compare video --retime` takes (the time warping is as big as the two lengths multiplied). */
+const MAX_RETIME_SEC = 120;
 
 /** Remove the files with this ending from a folder that may not exist. */
 async function clearFolder(dir: string, ending: string): Promise<void> {
@@ -71,22 +81,42 @@ const video: Command = async (args, io) => {
   const span = end !== undefined ? { duration: end - start } : {};
   // the boundaries are read from small pictures, the motion inside each section from bigger ones at most 15 a second; the two reads
   // do not depend on each other
-  const [{ boundaries, analysedWidth }, motion] = await Promise.all([
-    readFrames(file, io, { width, start, ...span }).then((frames) => ({
-      boundaries: withAdvice(detectBoundaries(frames, buildTrack(frames), maxSec)),
-      analysedWidth: frames.width,
-    })),
+  // the sound is read while the pictures are measured
+  const samplesRead = specs.has_audio ? readAudio(file, io, start, end !== undefined ? end - start : undefined) : null;
+  // a failure is raised where the result is used, not as an unhandled rejection while the pictures are still being read
+  samplesRead?.catch(() => undefined);
+  const [small, big] = await Promise.all([
+    readFrames(file, io, { width, start, ...span }),
     readFrames(file, io, { width: 180, fps: Math.min(15, specs.fps), start, ...span }),
   ]);
+  // bars that never change would bend the wipe fits, so everything is measured inside them
+  const layout = pictureLayout(small);
+  const inside = (f: typeof small) => (layout.border ? cropFrames(f, layout.border) : f);
+  const picture = inside(small);
+  const track = buildTrack(picture);
+  const boundaries = withAdvice(detectBoundaries(picture, track, maxSec));
+  const timing = readTiming(track, picture.timeOf);
+  // the sound, when there is some: tempo, sound candidates, and whether the cuts follow the beat
+  const samples = samplesRead ? await samplesRead : null;
+  const audio = samples
+    ? readAudioFeatures(
+        samples,
+        boundaries.filter((b) => b.kind !== "uncertain").map((b) => b.startSec),
+        start,
+      )
+    : null;
   const analysis: VideoAnalysis = {
     file: path.basename(file),
     durationSec: specs.duration_sec,
     fps: specs.fps,
     width: specs.width,
     height: specs.height,
-    analysedWidth,
+    analysedWidth: small.width,
+    layout,
+    audio,
+    timing,
     boundaries,
-    sections: analyseSections(motion, boundaries, start, end ?? specs.duration_sec),
+    sections: analyseSections(inside(big), boundaries, start, end ?? specs.duration_sec),
   };
   // files of an earlier analysis in the same folder are removed first, so that every file in it belongs to this analysis
   await clearFolder(path.join(out, "transitions"), ".svg");
@@ -96,7 +126,12 @@ const video: Command = async (args, io) => {
     if (b.shape && b.vn.support === "unsupported" && b.vn.file) {
       await writeFileEnsured(
         path.join(out, b.vn.file),
-        coverSvg(b.shape, { width: specs.width, height: specs.height, fps: specs.fps }),
+        coverSvg(b.shape, {
+          width: specs.width,
+          height: specs.height,
+          fps: specs.fps,
+          ...(layout.border ? { inset: layout.border } : {}),
+        }),
       );
     }
   }
@@ -169,6 +204,8 @@ const range: Command = async (args, io) => {
       follow: { type: "string" },
       trace: { type: "string" },
       curve: { type: "boolean" },
+      grade: { type: "boolean" },
+      cue: { type: "boolean" },
       tolerance: { type: "string" },
     },
     1,
@@ -189,7 +226,10 @@ const range: Command = async (args, io) => {
   const trace = values.trace === undefined ? undefined : colourFlag("trace", values.trace);
   const tolerance = numberFlag(values, "tolerance", { positive: true }) ?? 48;
   const curve = values.curve === true;
-  const measuring = follow !== undefined || trace !== undefined || curve;
+  const grade = values.grade === true;
+  const cue = values.cue === true;
+  if (cue && !crop) throw new UsageError("--cue needs --crop x,y,w,h: the box the caption or sticker sits in");
+  const measuring = follow !== undefined || trace !== undefined || curve || grade || cue;
   // measuring needs more pixels than looking does; the numbers are given in the video's own pixels either way
   const frames = await readFrames(file, io, {
     width: measuring ? Math.max(cell, 360) : cell,
@@ -267,6 +307,24 @@ const range: Command = async (args, io) => {
         `all frames, with the colour means: ${path.join(out, name)}`,
       );
     }
+    if (cue && crop) {
+      // one caption, title or sticker in its box: when it is there, how it enters and leaves, how it is drawn
+      const c = readCue(frames, crop.height / frames.height);
+      result.cue = c;
+      lines.push(
+        c
+          ? `cue ${c.t0}-${c.t1} s: enters by ${c.enter}${c.enterFrom ? ` from the ${c.enterFrom}` : ""}, leaves by ${c.exit}${c.exitTo ? ` to the ${c.exitTo}` : ""}${c.dipAt !== null ? `, dips at ${c.dipAt} s` : ""}; fill ${c.style.fill}, stroke ${c.style.stroke ?? "none"}, box ${c.style.box}, drawn part ${c.style.inkHeightPx} px high (${Math.round(c.style.inkHeight * 100)}% of the box)`
+          : "nothing is drawn in that box",
+      );
+    }
+    if (grade) {
+      // the colour of the picture in a few numbers, pooled over the frames
+      const g = gradeOf(evenSample(frames.data, 30));
+      result.grade = g;
+      lines.push(
+        `grade of ${crop ? "the crop" : "the picture"}: saturation ${g.saturation}, contrast ${g.contrast}, black ${g.black}, white ${g.white}, shadow tint ${g.shadowTint}, highlight tint ${g.highlightTint} (tint: red minus blue, positive is warm)`,
+      );
+    }
     if (trace) {
       const outlines = frames.data.map((rgb, i) => {
         const polys = traceOutlines(colourMask(rgb, trace.rgb, tolerance), frames.width, frames.height).map((p) =>
@@ -326,6 +384,7 @@ const compareVideo: Command = async (args, io) => {
       every: { type: "string" },
       worst: { type: "string" },
       "max-lag": { type: "string" },
+      retime: { type: "boolean" },
     },
     0,
   );
@@ -337,6 +396,29 @@ const compareVideo: Command = async (args, io) => {
   const every = numberFlag(values, "every", { positive: true }) ?? 0.1;
   const worst = numberFlag(values, "worst", { positive: true, integer: true }) ?? 8;
   const maxLag = numberFlag(values, "max-lag", { positive: true }) ?? 3;
+  if (values.retime === true) {
+    // the match compares every frame of one with every frame of the other: keep both short enough
+    const [refSpecs, clipSpecs] = await Promise.all([probe(ref, io), probe(outFile, io)]);
+    if ((refSpecs?.duration_sec ?? 0) > MAX_RETIME_SEC || (clipSpecs?.duration_sec ?? 0) > MAX_RETIME_SEC)
+      throw new UsageError(
+        `--retime compares shots of at most ${MAX_RETIME_SEC} s: cut the reference and the clip to the shot first`,
+      );
+    // --output is the user's own clip: how must it play to show the same motion as the reference shot
+    const [ref15, clip15] = await Promise.all([
+      readFrames(ref, io, { width: 48, fps: 15 }),
+      readFrames(outFile, io, { width: 48, fps: 15 }),
+    ]);
+    const r = retime(ref15, clip15);
+    const lines = [
+      `how the clip must play to match the motion of the reference (cost ${r.cost}; low is a good match):`,
+      ...r.points.slice(0, 40).map((p) => `reference ${p.t} s: clip ${p.source} s, speed ${p.speed}`),
+      ...(r.points.length > 40
+        ? [`(the first 40 of ${r.points.length} points; all of them are in the JSON result)`]
+        : []),
+      "A speed near 1 is as recorded, 0 a freeze, above 1 a speed-up: copy them into set_clip_speed (a speed curve) and freeze_frame.",
+    ];
+    return { exit: 0, result: { retime: r }, text: lines.join("\n") };
+  }
   // every read is independent of the others, so they run together; the scores use a sample of frames (every `--every` s), the dropped
   // frame check needs every frame of both videos, read at the reference's rate so that frame i of one is the same moment as frame i of the other
   const [refSpecs, outSpecs] = await Promise.all([probe(ref, io), probe(outFile, io)]);
@@ -371,6 +453,20 @@ const compareVideo: Command = async (args, io) => {
     await writeFileEnsured(sheet, made.png);
     await writeFileEnsured(path.join(folder, "compare.json"), `${JSON.stringify(result, null, 1)}\n`);
   }
+  // for the frames that agree least: what to change, with the sign
+  const advice = refIdx.flatMap((l, i) => {
+    const f = frameAdvice(
+      a.data[l] as Uint8Array,
+      resize(b.data[outIdx[i] as number] as Uint8Array, b.width, b.height, a.width, a.height),
+      a.width,
+      a.height,
+    );
+    return f?.lines.length ? [{ t: round3(a.timeOf(l)), ...f }] : [];
+  });
+  // the grade of the whole of each video, so that a colour grade can be matched by measuring both
+  const gradeRef = gradeOf(evenSample(a.data, 30));
+  const gradeOut = gradeOf(evenSample(b.data, 30));
+  const gradeLines = gradeAdvice(gradeRef, gradeOut);
   const flashes =
     refAll && outAll ? droppedFrames(refAll, outAll, Math.round(result.offsetSec * refAll.fps)) : undefined;
   const lines = [
@@ -384,12 +480,20 @@ const compareVideo: Command = async (args, io) => {
           `frames of the output that drop out for one frame (s, in the reference's time): ${flashes.slice(0, 12).join(", ")}`,
         ]
       : []),
+    ...(gradeLines.length ? [`grade: ${gradeLines.join("; ")}`] : []),
+    ...advice.slice(0, 6).map((x) => `at ${x.t} s: ${x.lines.slice(0, 3).join("; ")}`),
     ...(sheet ? [`reference left, output right: ${sheet}`] : []),
   ];
   const { frames: _frames, ...summary } = result;
   return {
     exit: 0,
-    result: { ...summary, ...(flashes ? { dropped: flashes } : {}), ...(sheet ? { sheet } : {}) },
+    result: {
+      ...summary,
+      advice,
+      grade: { reference: gradeRef, output: gradeOut, advice: gradeLines },
+      ...(flashes ? { dropped: flashes } : {}),
+      ...(sheet ? { sheet } : {}),
+    },
     text: lines.join("\n"),
   };
 };

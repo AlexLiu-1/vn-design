@@ -63,12 +63,21 @@ saw as the query and read `get_resource` before you pick. Where no preset fits, 
 3. `preview_frames` at the times of the events you measured, 480 px, with `reference: { path }` for the pairs. Compare the same event in both,
    not the same second: does it enter on the same frame, with the same pivot and speed, and does it hand off without a one-frame flash?
 4. After an export the user asked for: `vn-design compare video --reference <reference> --output <export> --out <work>`. It gives one
-   score, the timing offset if there is one, and the frames that agree least; fix those first and look again. VN exports carry no colour
+   score, the timing offset if there is one, the frames that agree least, and for each of those what to change with its sign ("drawn too far left by 8%", "1.4x as much
+   drawn", "ink colour too dark"): fix those first and look again without reading sheets. VN exports carry no colour
    tags; the tools read them as BT.709, so a colour score near 1 is expected.
 5. To change a scene that is already in the project: for a small edit use `update_svg` with `edits` by element id (it keeps the layer, time and frame
    and costs only the edit). `update_svg` with a whole `svg` costs the whole document in tokens and takes at most 256 KB, so a bigger or generated file
    goes in as a file instead: remove the overlay, add the file again with `add_overlay` by path, and set its layer with `update_overlay` (a new overlay
    can land on another row and sit under an overlay it should be above).
+
+## What else `analyze video` reads
+
+Read these lines of `analysis.md` before building: bars around the picture and frozen blocks (crop first; logos and lower thirds go on as overlays for the whole video); the tempo and
+whether the cuts follow the beat (if they do, cut to the beat grid); the real frame rate (make the project at it); sound candidates (look at the nearest picture event before adding
+an effect); and in each `sections/<n>.md` the camera path (copy the points into scale, x and y keyframes), staggers (give each item its own start), blocks that never move (add once), and tone changes.
+For one caption or sticker use `analyze range --crop <box> --cue`: its first and last second, how it enters and leaves, its colours and the height of its letters. For the colour grade use `analyze range --grade` on
+the reference and on a VN preview and adjust until the numbers agree. With the user's own clip, `compare video --retime` gives the speed curve that matches the reference shot.
 
 ## Faint or fast effects: measure, do not eyeball
 

@@ -6,6 +6,8 @@ export interface CoverOptions {
   height: number;
   /** Frames per second of the video: the cover changes once per frame, like the original. */
   fps: number;
+  /** Bars around the picture (shares of the frame): the wipe was measured inside them, so it is drawn inside them and the bars stay uncovered. */
+  inset?: { top: number; bottom: number; left: number; right: number };
 }
 
 /** Where the cover of the boundary with this zero-based index is written, relative to the analysis folder. */
@@ -16,7 +18,10 @@ const n4 = (v: number): string => String(Math.round(v * 10000) / 10000);
 
 /** A cover of this colour is drawn the way the measured wipe moved; its first frame is the first in-between frame. */
 export function coverSvg(shape: WipeShape, o: CoverOptions): string {
-  const { width: w, height: h } = o;
+  const left = Math.round((o.inset?.left ?? 0) * o.width);
+  const top = Math.round((o.inset?.top ?? 0) * o.height);
+  const w = o.width - left - Math.round((o.inset?.right ?? 0) * o.width);
+  const h = o.height - top - Math.round((o.inset?.bottom ?? 0) * o.height);
   const r = (shape.angle * Math.PI) / 180;
   const cos = Math.cos(r);
   const sin = Math.sin(r);
@@ -31,7 +36,8 @@ export function coverSvg(shape: WipeShape, o: CoverOptions): string {
     shape.edge === "stairs" && shape.block
       ? stairs(shape, steps, { w, h, cos, sin, half, at, fill: shape.color })
       : band(shape, steps, { w, h, half, across, point, dur, fill: shape.color });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`;
+  const inner = left || top ? `<g transform="translate(${left} ${top})">${body}</g>` : body;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${o.width} ${o.height}" width="${o.width}" height="${o.height}">${inner}</svg>`;
 }
 
 interface StairCtx {

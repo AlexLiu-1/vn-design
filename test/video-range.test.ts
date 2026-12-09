@@ -342,3 +342,82 @@ describe.skipIf(!ffmpegPath)("analyze range --curve", () => {
     expect(r.out).toContain("brightness");
   });
 });
+
+describe.skipIf(!ffmpegPath)("analyze range --grade", () => {
+  it("measures the grade of a picture or a crop", async () => {
+    const dir = await tmp();
+    const file = makeFile(dir, "g.mp4", [
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0xF84B1F:s=64x64:d=0.5:r=10",
+      "-pix_fmt",
+      "yuv420p",
+    ]);
+    const r = await run([
+      "analyze",
+      "range",
+      file,
+      "--start",
+      "0",
+      "--end",
+      "0.5",
+      "--out",
+      path.join(dir, "o"),
+      "--grade",
+    ]);
+    expect(r.code).toBe(0);
+    const g = JSON.parse(r.out).grade;
+    expect(g.saturation).toBeGreaterThan(60);
+    expect(g.contrast).toBeLessThan(5);
+  });
+});
+
+describe.skipIf(!ffmpegPath)("analyze range --cue", () => {
+  it("reads when something is drawn in a box and how it looks", async () => {
+    const dir = await tmp();
+    const file = makeFile(dir, "cue.mp4", [
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0x141414:s=320x180:d=2:r=30,drawbox=x=100:y=70:w=120:h=40:color=0xF84B1F:t=fill:enable='between(t,0.5,1.5)'",
+      "-pix_fmt",
+      "yuv420p",
+    ]);
+    const r = await run([
+      "analyze",
+      "range",
+      file,
+      "--start",
+      "0",
+      "--end",
+      "2",
+      "--out",
+      path.join(dir, "o"),
+      "--crop",
+      "60,40,200,100",
+      "--cue",
+    ]);
+    expect(r.code).toBe(0);
+    const c = JSON.parse(r.out).cue;
+    expect(c.t0).toBeGreaterThan(0.4);
+    expect(c.t0).toBeLessThan(0.6);
+    expect(c.t1).toBeGreaterThan(1.4);
+    expect(c.enter).toBe("cut");
+    expect(c.style.fill.toLowerCase()).toMatch(/^#f[0-9a-f]4[0-9a-f]1[0-9a-f]$/);
+    expect(c.style.inkHeightPx).toBeGreaterThan(30);
+    const bad = await run([
+      "analyze",
+      "range",
+      file,
+      "--start",
+      "0",
+      "--end",
+      "2",
+      "--out",
+      path.join(dir, "o"),
+      "--cue",
+    ]);
+    expect(bad.code).toBe(2);
+  });
+});
