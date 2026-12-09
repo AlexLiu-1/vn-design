@@ -81,3 +81,23 @@ Measured in a run, not only read from the tool description:
 - The preview can differ from the export where a picture does not fill the canvas: an SVG on the main track shows on
   black in the preview and on the background colour in the export. Trust the export, and say so.
 - After an export, `inspect_media` frames of every scene.
+
+## Measured in a run (VN 0.5.2)
+
+- `set` ignores `end`: give it `dur`. Without `dur` it stays until the overlay ends.
+- Every `begin` is measured from the start of the overlay, not from when the group it sits in is shown.
+- A child that is set `visible` shows even inside a group that is `hidden`: never nest one hidden group in another; give each element its own window.
+- An animation that has not begun does nothing: an element animated only by `animateTransform` or `animate` of its position (an entrance
+  that starts at 0.4 s) is drawn at its plain position until then. Hide it first (`opacity="0"` with an `animate` to 1, or `visibility="hidden"`
+  with a `set`) when it must not show before its entrance.
+- Pictures drawn frame by frame (a counter, traced shapes, scrambled text), each in its own `set` window: the windows must meet exactly.
+  Times rounded to 0.01 s leave a gap of a few milliseconds between neighbours, and an exported frame that lands in a gap shows nothing,
+  which looks like a flash. Round to a millisecond, take each window's end from the next one's begin, and check that no two windows leave a gap.
+- `keyTimes` must have as many numbers as `values`, start at 0 and end at 1.
+- `font-family="Inter" font-weight="900"` draws the heavy Inter; names such as `Inter-Black`, `Arial Black` or `Playfair Display` are reported in
+  `missingFonts` and drawn in a default font. Georgia and Consolas are drawn. Check `missingFonts` after every add.
+- A threshold matrix on a blurred group (`feGaussianBlur` then `feColorMatrix`) draws merging blobs; `clipPath` with an animated rectangle width,
+  and an animated `d` between paths with the same commands, both play.
+- `add_svg` answers `texts` with the drawn width of each `<text>` that has an `id`: put a few prefixes of a word in a throwaway SVG to learn where each
+  letter starts, then place the letters yourself for a per-letter entrance.
+- A file given to `add_overlay` that is not well-formed XML fails with `unsupported_format` ("cannot import ... as a video or a picture"): check it first.

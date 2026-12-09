@@ -4,10 +4,8 @@ import { numberFlag, type ParsedArgs, parseCommandArgs } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
 import type { Io } from "../cli/io.js";
 import { type Command, registerCommand } from "../cli/main.js";
-import { contactSheet, regionAverage, samplePixel, sceneChanges, toHex } from "../media/ffmpeg.js";
+import { contactSheet, regionAverage, samplePixel, toHex } from "../media/ffmpeg.js";
 import { isDir, readJson, readText, writeFileEnsured } from "../pack/files.js";
-import { isObject } from "../pack/types.js";
-import { cutStats } from "./cuts.js";
 import { writeDraft } from "./draft.js";
 import { checkMeasurements, type Measurements } from "./measurements.js";
 import { parseSrt, transcriptStats } from "./srt.js";
@@ -26,24 +24,6 @@ const transcript: Command = async (args, io) => {
     `words per minute: ${stats.unitsPerMinute.join(", ") || "none"}`,
   ];
   return { exit: 0, result: { stats }, text: lines.join("\n") };
-};
-
-const cuts: Command = async (args, io) => {
-  const { values, positionals } = parseCommandArgs(args, { duration: { type: "string" } }, 1);
-  const file = path.resolve(io.cwd, positionals[0] as string);
-  if ((await readText(file)) === undefined) throw new UsageError(`cuts file not found: ${file}`);
-  const raw = await readJson(file);
-  if (!isObject(raw) || !Array.isArray(raw.cutsSec) || !raw.cutsSec.every((n) => typeof n === "number")) {
-    throw new UsageError(`cuts file must be {"durationSec": n, "cutsSec": [numbers]}: ${file}`);
-  }
-  const given = values.duration === undefined ? raw.durationSec : Number(values.duration);
-  if (typeof given !== "number" || !Number.isFinite(given) || given <= 0) {
-    throw new UsageError("give the video duration: durationSec in the file or --duration <seconds>");
-  }
-  const stats = cutStats(raw.cutsSec as number[], given);
-  const s = stats.shotSec;
-  const text = `${stats.count} cuts, ${stats.cutsPerMinute} per minute; shots average ${s.avg} s, median ${s.median} s, from ${s.min} to ${s.max} s`;
-  return { exit: 0, result: { stats }, text };
 };
 
 /** Whole numbers written as "a,b" or "a,b,c,d"; anything else is a usage error naming the flag. */
@@ -77,18 +57,6 @@ const colors: Command = async (args, io) => {
   }
   const text = out.map((o) => `${JSON.stringify(o.at ?? o.region)}: ${o.hex}`).join("\n");
   return { exit: 0, result: { colors: out }, text };
-};
-
-const motion: Command = async (args, io) => {
-  const { values, positionals } = parseCommandArgs(args, { threshold: { type: "string" } }, 1);
-  const file = path.resolve(io.cwd, positionals[0] as string);
-  const threshold = numberFlag(values, "threshold", { max: 1 }) ?? 0.0005;
-  const { timesSec } = await sceneChanges(file, threshold, io);
-  const result = { changedFrames: timesSec.length, firstChangeSec: timesSec[0] ?? null, still: timesSec.length === 0 };
-  const text = result.still
-    ? "still: no frame changes"
-    : `${result.changedFrames} changed frames, the first at ${result.firstChangeSec} s`;
-  return { exit: 0, result: { motion: result }, text };
 };
 
 const draft: Command = async (args, io) => {
@@ -221,9 +189,7 @@ const timing: Command = async (args, io) => {
 };
 
 registerCommand("analyze transcript", transcript);
-registerCommand("analyze cuts", cuts);
 registerCommand("analyze colors", colors);
-registerCommand("analyze motion", motion);
 registerCommand("analyze draft", draft);
 registerCommand("analyze sheet", sheet);
 registerCommand("analyze board", board);

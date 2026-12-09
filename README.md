@@ -274,8 +274,11 @@ that can read a skills folder and run a command. It has been used with Claude Co
 | `session classify` / `session overlap` | what to do after a VN error; which steps to skip after the user's edits |
 | `verify-export --spec <file> --pack <pack> [--variant <id>]` | technical checks of the exported video |
 | `metrics add <record>` / `metrics summary` | records and sums up production runs |
-| `analyze transcript <srt>` / `analyze cuts <cuts.json>` | word rate and sentences of a transcript; shot lengths from cut times |
-| `analyze colors <image>` / `analyze motion <video>` | colors at points and regions; whether a video ever changes (needs ffmpeg) |
+| `analyze transcript <srt>` | word rate and sentences of a transcript |
+| `analyze colors <image>` | colors at points and regions (needs ffmpeg) |
+| `analyze range <file> --start <s> --end <s> --out <folder>` | pictures of the frames that change in one stretch of a video, or where a colour is in each frame (`--follow`) or its outline (`--trace`) (needs ffmpeg) |
+| `compare video --reference <video> --output <video>` | how close a recreation is to its reference, frame by frame, with the timing offset and the frames that differ most (needs ffmpeg) |
+| `analyze video <file> --out <folder>` | every cut and transition of a video, with times, kind, direction and what VN can do about it; `analysis.md` is a short file to read first (needs ffmpeg) |
 | `analyze timing --narration <file> --silences <file> [--chunks <file>] [--out <file>]` | when each sentence of a voice-over starts and ends, from its silences and VN's voice chunks |
 | `explain sentences` / `explain pages` / `explain captions` | for an explainer video: the sentences of a script, the time of each page from the timing of the narration, the captions |
 | `slice candidates` / `slice check` / `slice captions` | for a long video and its transcript: whole-sentence clip candidates, a check of the chosen clips, the captions of a clip |

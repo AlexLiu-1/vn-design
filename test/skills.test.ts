@@ -128,6 +128,7 @@ describe("checkSkill", () => {
       "explain.md",
       "make-pack.md",
       "produce.md",
+      "recreate.md",
       "refine.md",
       "slice.md",
       "vn-constraints.md",
@@ -146,6 +147,7 @@ describe("checkSkill", () => {
       "existing project",
       "reference video",
       "like this video",
+      "remade one to one",
       "long video",
       "explainer video",
     ]) {

@@ -23,11 +23,14 @@ VN cannot do.
 Say before each step what it reads and whether it uploads anything.
 
 1. `inspect_media` the reference: size, length, frame rate, audio.
-2. `vn-design analyze motion <video>`: is it still, or does it move? A video whose
-   picture never changes is a still card with music, and the style is the card's
-   design, not an edit.
-3. `detect_scenes` for the cuts; save them as `cuts.json` and run
-   `vn-design analyze cuts cuts.json` for the shot lengths and cutting rate.
+2. `vn-design analyze video <video> --out <work>/analysis`: every cut and transition with its time, kind, direction
+   and what VN can do about it. Read `analysis.md` (a small file) first. A video with no boundary at all, and one
+   frame in `vn-design analyze range <video> --start 0 --end <length> --out <work>`, is a still card with music: the
+   style is the card's design, not an edit.
+3. The cutting rate is the number of boundaries in `analysis.md` over the length. For one stretch in detail, `analyze
+   range` makes a sheet of the frames that change (add `--every-frame` for all of them, `--crop x,y,w,h` to enlarge a
+   part); to copy how something moves, `--follow <#colour>` gives its place, size and angle in every frame. A reference
+   that is to be recreated one to one is `recreate.md`, not this file.
 4. `extract_frame` for key frames (the start, each shot, the end). Look at them.
    Until `extract_frame`'s timing is checked, call anything you conclude from a frame
    **seen**, not measured.

@@ -71,3 +71,22 @@ export async function probe(file: string, io: Pick<Io, "env" | "platform">): Pro
     has_audio: streams.some((s) => s.codec_type === "audio"),
   };
 }
+
+/** The colour matrix the first video stream is tagged with (`bt709`, `bt470bg`, ...); null when it has no tag or ffprobe is missing. */
+export async function probeColorSpace(file: string, io: Pick<Io, "env" | "platform">): Promise<string | null> {
+  const ffprobe = await findTool("ffprobe", io);
+  if (!ffprobe) return null;
+  const { stdout } = await run(ffprobe, [
+    "-v",
+    "error",
+    "-select_streams",
+    "v:0",
+    "-show_entries",
+    "stream=color_space",
+    "-of",
+    "default=nw=1:nk=1",
+    file,
+  ]);
+  const tag = stdout.trim();
+  return tag && tag !== "unknown" && tag !== "unspecified" ? tag : null;
+}

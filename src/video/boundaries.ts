@@ -1,0 +1,116 @@
+import { round3 } from "../util/round.js";
+import type { Frames } from "./frames.js";
+import { meanAbsDiff } from "./num.js";
+import { buildTrack, localMedian, type Track } from "./track.js";
+import { type Described, describeTransition, discFit, type Picture } from "./transitions.js";
+import { dominantColour, presetDirection, usableShape, type WipeShape, wipeShape } from "./wipe-shape.js";
+
+/** A change of the picture that carries the viewer from one thing to another: a hard cut or a transition. */
+export interface Boundary extends Partial<Omit<Described, "kind" | "fit">> {
+  kind: "cut" | Described["kind"];
+  /** Frame index of the first frame that already shows the new picture. */
+  startFrame: number;
+  endFrame: number;
+  /** Time of the first changed frame; for a cut, the first frame of the new shot. */
+  startSec: number;
+  endSec: number;
+  durationSec: number;
+  /** How different the pictures on the two sides are, 0 to 1. */
+  strength: number;
+  /** For a transition: how well the reading explains the frames in between. */
+  fit?: number;
+  /** For a wipe that no preset covers: how it moves, enough to draw it as a cover (`coverSvg`). */
+  shape?: WipeShape;
+}
+
+/** Runs of frames that change more than their surroundings, as [first changed frame, last changed frame]. */
+function activeRuns(track: Track): [number, number][] {
+  const n = track.count;
+  const radius = Math.max(4, Math.round(track.fps * 0.5));
+  const gap = Math.max(1, Math.round(track.fps * 0.04));
+  const active: boolean[] = [];
+  for (let i = 0; i < n; i++) {
+    const s = track.score[i] as number;
+    active.push(i > 0 && s > Math.max(0.04, 2.5 * localMedian(track.score, i, radius) + 0.02));
+  }
+  const runs: [number, number][] = [];
+  let i = 1;
+  while (i < n) {
+    if (!active[i]) {
+      i++;
+      continue;
+    }
+    let j = i;
+    let k = i + 1;
+    while (k < n && k - j <= gap + 1) {
+      if (active[k]) j = k;
+      k++;
+    }
+    runs.push([i, j]);
+    i = j + 1;
+  }
+  // a fade through black or white has flat frames in the middle that do not change: they join the two halves
+  const flat = (k: number) => (track.luma[k] as number) < 20 || (track.luma[k] as number) > 235;
+  const merged: [number, number][] = [];
+  for (const run of runs) {
+    const last = merged[merged.length - 1];
+    let bridged = last !== undefined && run[0] - last[1] > 1;
+    for (let k = (last?.[1] ?? 0) + 1; bridged && k < run[0]; k++) if (!flat(k)) bridged = false;
+    if (last && bridged) last[1] = run[1];
+    else merged.push([run[0], run[1]]);
+  }
+  return merged;
+}
+
+/**
+ * Cuts and transitions of a video, with start and end frames. A run that is longer than `maxSec` is a busy stretch
+ * (everything moves), not a boundary, and is left out.
+ */
+export function detectBoundaries(frames: Frames, track: Track = buildTrack(frames), maxSec = 2.5): Boundary[] {
+  const out: Boundary[] = [];
+  const pic = (i: number): Picture => ({
+    width: frames.width,
+    height: frames.height,
+    gray: track.gray[i] as Float32Array,
+  });
+  for (const [s, e] of activeRuns(track)) {
+    const a = s - 1;
+    if (a < 0 || e - s + 1 > maxSec * frames.fps) continue;
+    const strength = meanAbsDiff(track.gray[a] as Float32Array, track.gray[e] as Float32Array) / 255;
+    if (strength < 0.04) continue;
+    const base = {
+      startFrame: s,
+      endFrame: e,
+      startSec: round3(frames.timeOf(s)),
+      endSec: round3(frames.timeOf(e)),
+      durationSec: round3(frames.timeOf(e) - frames.timeOf(s)),
+      strength: round3(strength),
+    };
+    if (e - s + 1 <= 2) {
+      // one in-between frame may still show a disc that is opening: a very quick circle wipe
+      const disc = e - s + 1 === 2 ? discFit(pic(a), pic(e), [pic(s)]) : null;
+      if (disc) out.push({ kind: "wipe", direction: disc.direction, fit: disc.fit, ...base });
+      else out.push({ kind: "cut", ...base, durationSec: 0, endFrame: s, endSec: base.startSec });
+      continue;
+    }
+    const mids: Picture[] = [];
+    for (let i = s; i < e; i++) mids.push(pic(i));
+    const d = describeTransition(pic(a), pic(e), mids);
+    // a wipe with no preset direction, or a change that was not read: measure its shape so that it can be drawn
+    const open = (d.kind === "wipe" && (!d.direction || d.direction === "diagonal")) || d.kind === "uncertain";
+    const shape = open ? wipeShape(pic(a), pic(e), mids, dominantColour(frames.data[e] as Uint8Array)) : null;
+    if (shape && usableShape(shape, d.kind === "uncertain")) {
+      // a straight sweep along an axis is a VN preset, not a cover to draw
+      const direction = presetDirection(shape);
+      out.push(
+        direction
+          ? { kind: "wipe", direction, fit: shape.fit, ...base }
+          : { kind: "wipe", fit: shape.fit, shape, ...base },
+      );
+      continue;
+    }
+    const { kind, fit, ...rest } = d;
+    out.push({ kind, ...rest, fit, ...base });
+  }
+  return out;
+}

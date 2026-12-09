@@ -90,16 +90,6 @@ export async function regionAverage(file: string, r: Region, io: MediaIo): Promi
   return firstPixel(file, `crop=${r.width}:${r.height}:${r.x}:${r.y},scale=1:1:flags=area`, io);
 }
 
-/** Times at which the picture changes by more than `threshold` (0 to 1) from the frame before. */
-export async function sceneChanges(file: string, threshold: number, io: MediaIo): Promise<{ timesSec: number[] }> {
-  const { stderr } = await runFfmpeg(
-    ["-hide_banner", "-i", file, "-an", "-vf", `select=gt(scene\\,${threshold}),metadata=print`, "-f", "null", "-"],
-    io,
-  );
-  const timesSec = [...stderr.matchAll(/pts_time:([0-9.]+)/g)].map((m) => Number(m[1]));
-  return { timesSec };
-}
-
 /** One picture made of the frames in rows: each scaled to `tileWidth`, `columns` per row, the last row padded with black. */
 export async function contactSheet(
   frames: string[],

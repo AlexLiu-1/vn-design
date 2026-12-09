@@ -3,16 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { UsageError } from "../src/cli/errors.js";
-import {
-  imageSize,
-  regionAverage,
-  runFfmpeg,
-  samplePixel,
-  sceneChanges,
-  ToolMissingError,
-  toHex,
-} from "../src/media/ffmpeg.js";
-import { ffmpegPath, makeFile, makeImage, realIo } from "./helpers/ffmpeg.js";
+import { imageSize, regionAverage, runFfmpeg, samplePixel, ToolMissingError, toHex } from "../src/media/ffmpeg.js";
+import { ffmpegPath, makeImage, realIo } from "./helpers/ffmpeg.js";
 
 const tmp = () => mkdtemp(path.join(os.tmpdir(), "vnd-ff-"));
 
@@ -61,37 +53,6 @@ describe.skipIf(!ffmpegPath)("with ffmpeg", () => {
   it("reads the size of a picture", async () => {
     const img = makeImage(await tmp(), "s.png", "color=c=red:s=24x12");
     expect(await imageSize(img, realIo)).toEqual({ width: 24, height: 12 });
-  });
-
-  it("finds no scene change in a still video and one change in a video that switches color", async () => {
-    const dir = await tmp();
-    const still = makeFile(dir, "still.mp4", [
-      "-f",
-      "lavfi",
-      "-i",
-      "color=c=red:s=64x64:d=2:r=10",
-      "-pix_fmt",
-      "yuv420p",
-    ]);
-    expect((await sceneChanges(still, 0.0005, realIo)).timesSec).toEqual([]);
-    const switching = makeFile(dir, "switch.mp4", [
-      "-f",
-      "lavfi",
-      "-i",
-      "color=c=red:s=64x64:d=1:r=10",
-      "-f",
-      "lavfi",
-      "-i",
-      "color=c=blue:s=64x64:d=1:r=10",
-      "-filter_complex",
-      "[0][1]concat=n=2:v=1:a=0",
-      "-pix_fmt",
-      "yuv420p",
-    ]);
-    const { timesSec } = await sceneChanges(switching, 0.0005, realIo);
-    expect(timesSec).toHaveLength(1);
-    expect(timesSec[0]).toBeGreaterThan(0.8);
-    expect(timesSec[0]).toBeLessThan(1.2);
   });
 
   it("works on a file whose name has spaces and CJK", async () => {

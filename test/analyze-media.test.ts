@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import "../src/commands.js";
 import { main } from "../src/cli/main.js";
-import { ffmpegPath, makeFile, makeImage } from "./helpers/ffmpeg.js";
+import { ffmpegPath, makeImage } from "./helpers/ffmpeg.js";
 import { memoryIo } from "./helpers/io.js";
 
 const tmp = () => mkdtemp(path.join(os.tmpdir(), "vnd-am-"));
@@ -43,63 +43,11 @@ describe.skipIf(!ffmpegPath)("analyze colors", () => {
   });
 });
 
-describe.skipIf(!ffmpegPath)("analyze motion", () => {
-  it("says a still video is still", async () => {
-    const still = makeFile(await tmp(), "still.mp4", [
-      "-f",
-      "lavfi",
-      "-i",
-      "color=c=red:s=64x64:d=2:r=10",
-      "-pix_fmt",
-      "yuv420p",
-    ]);
-    const r = await run(["analyze", "motion", still]);
-    expect(r.code).toBe(0);
-    expect(JSON.parse(r.out).motion).toEqual({ changedFrames: 0, firstChangeSec: null, still: true });
-  });
-
-  it("finds when a video changes", async () => {
-    const dir = await tmp();
-    const video = makeFile(dir, "switch.mp4", [
-      "-f",
-      "lavfi",
-      "-i",
-      "color=c=red:s=64x64:d=1:r=10",
-      "-f",
-      "lavfi",
-      "-i",
-      "color=c=blue:s=64x64:d=1:r=10",
-      "-filter_complex",
-      "[0][1]concat=n=2:v=1:a=0",
-      "-pix_fmt",
-      "yuv420p",
-    ]);
-    const { motion } = JSON.parse((await run(["analyze", "motion", video])).out);
-    expect(motion.still).toBe(false);
-    expect(motion.changedFrames).toBe(1);
-    expect(motion.firstChangeSec).toBeGreaterThan(0.8);
-  });
-
-  it("rejects a threshold that is not a number between 0 and 1", async () => {
-    const still = makeFile(await tmp(), "still.mp4", [
-      "-f",
-      "lavfi",
-      "-i",
-      "color=c=red:s=64x64:d=1:r=10",
-      "-pix_fmt",
-      "yuv420p",
-    ]);
-    const r = await run(["analyze", "motion", still, "--threshold", "2"]);
-    expect(r.code).toBe(2);
-    expect(r.err).toContain("--threshold must be a number from 0 to 1");
-  });
-});
-
 describe("without ffmpeg", () => {
-  it("analyze motion and colors exit 2 with the install hint", async () => {
-    const motion = await run(["analyze", "motion", "x.mp4"], {});
-    expect(motion.code).toBe(2);
-    expect(motion.err).toContain("ffmpeg not found on PATH");
+  it("analyze colors and video exit 2 with the install hint", async () => {
+    const video = await run(["analyze", "video", "x.mp4", "--out", "o"], {});
+    expect(video.code).toBe(2);
+    expect(video.err).toContain("ffmpeg not found on PATH");
     const colors = await run(["analyze", "colors", "x.png", "--at", "1,1"], {});
     expect(colors.code).toBe(2);
     expect(colors.err).toContain("ffmpeg not found on PATH");

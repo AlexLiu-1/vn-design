@@ -3,7 +3,6 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import "../src/commands.js";
-import { cutStats } from "../src/analyze/cuts.js";
 import { parseSrt, transcriptStats } from "../src/analyze/srt.js";
 import { main } from "../src/cli/main.js";
 import { memoryIo } from "./helpers/io.js";
@@ -63,26 +62,6 @@ describe("transcriptStats", () => {
   });
 });
 
-describe("cutStats", () => {
-  it("computes shot lengths from cuts", () => {
-    expect(cutStats([2, 5], 8)).toEqual({
-      count: 2,
-      shotSec: { avg: 2.67, median: 3, min: 2, max: 3 },
-      cutsPerMinute: 15,
-    });
-  });
-
-  it("no cuts is one shot as long as the video", () => {
-    expect(cutStats([], 8)).toEqual({ count: 0, shotSec: { avg: 8, median: 8, min: 8, max: 8 }, cutsPerMinute: 0 });
-  });
-
-  it("rejects cuts that are unsorted or outside the video", () => {
-    for (const cuts of [[5, 2], [0], [8], [-1], [2, 2]]) {
-      expect(() => cutStats(cuts, 8)).toThrow("cuts must be increasing and inside the video");
-    }
-  });
-});
-
 async function file(name: string, text: string): Promise<string> {
   const f = path.join(await mkdtemp(path.join(os.tmpdir(), "vnd-an-")), name);
   await writeFile(f, text);
@@ -95,18 +74,6 @@ describe("analyze commands", () => {
     const io = memoryIo();
     expect(await main(["analyze", "transcript", f], io)).toBe(0);
     expect(JSON.parse(io.out.join("")).stats).toMatchObject({ cues: 1, sentences: 2 });
-  });
-
-  it("analyze cuts reads the duration from the file or the flag", async () => {
-    const withDuration = await file("c.json", '{ "durationSec": 8, "cutsSec": [2, 5] }');
-    const io = memoryIo();
-    expect(await main(["analyze", "cuts", withDuration], io)).toBe(0);
-    expect(JSON.parse(io.out.join("")).stats.count).toBe(2);
-    const without = await file("d.json", '{ "cutsSec": [2, 5] }');
-    const bad = memoryIo();
-    expect(await main(["analyze", "cuts", without], bad)).toBe(2);
-    expect(bad.err.join("")).toContain("durationSec");
-    expect(await main(["analyze", "cuts", without, "--duration", "8"], memoryIo())).toBe(0);
   });
 
   it("a missing file exits 2", async () => {

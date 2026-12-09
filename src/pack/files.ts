@@ -81,8 +81,8 @@ export async function emptyTopFolders(dir: string): Promise<string[]> {
   return result.sort();
 }
 
-/** Write a text file, making its folders first. */
-export async function writeFileEnsured(file: string, text: string): Promise<void> {
+/** Write a text or binary file, making its folders first. */
+export async function writeFileEnsured(file: string, data: string | Uint8Array): Promise<void> {
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, text);
+  await writeFile(file, data);
 }

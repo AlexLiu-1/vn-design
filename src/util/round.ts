@@ -1,3 +1,6 @@
+/** A number rounded to tenths. */
+export const round1 = (n: number) => Math.round(n * 10) / 10;
+
 /** A number rounded to hundredths. */
 export const round2 = (n: number) => Math.round(n * 100) / 100;
 
