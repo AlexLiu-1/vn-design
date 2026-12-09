@@ -3,7 +3,7 @@ import { type CameraMove, cameraMove } from "./camera.js";
 import type { Frames } from "./frames.js";
 import { components } from "./grid.js";
 import { type Sequence, type StaticElement, sequencesOf, staticElements } from "./groups.js";
-import { luma601 } from "./num.js";
+import { correlation, luma601 } from "./num.js";
 import { type ToneEvent, toneEvents } from "./tone.js";
 
 const CELL = 4;
@@ -76,21 +76,8 @@ function easingOf(profile: number[]): Easing {
   return cv < 0.45 ? "linear" : "ease_in_out";
 }
 
-const corr = (a: number[], b: number[]): number => {
-  const n = a.length;
-  if (n < 6) return 0;
-  const ma = a.reduce((s, v) => s + v, 0) / n;
-  const mb = b.reduce((s, v) => s + v, 0) / n;
-  let sab = 0;
-  let saa = 0;
-  let sbb = 0;
-  for (let i = 0; i < n; i++) {
-    sab += ((a[i] as number) - ma) * ((b[i] as number) - mb);
-    saa += ((a[i] as number) - ma) ** 2;
-    sbb += ((b[i] as number) - mb) ** 2;
-  }
-  return saa > 0 && sbb > 0 ? sab / Math.sqrt(saa * sbb) : 0;
-};
+/** The correlation, 0 for fewer than six pairs. */
+const corr = (a: number[], b: number[]): number => (a.length < 6 ? 0 : correlation(a, b));
 
 /** The part of a frame inside a box of cells, as grey values. */
 function stdOfBox(rgb: Uint8Array, w: number, x0: number, y0: number, x1: number, y1: number): number {

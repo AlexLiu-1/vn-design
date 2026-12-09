@@ -38,8 +38,10 @@ const label = (b: Boundary): string => {
 const vnCell = (a: VnAdvice): string => {
   if (a.support === "none") return "-";
   if (a.support === "supported") return `set_transition ${a.type}`;
-  if (a.support === "effect") return `${a.tool} ${a.id}`;
-  if (a.file) return `no preset; add_svg ${a.file} at the start time; or ${a.ai.join("/")} (credits)`;
+  if (a.support === "candidates")
+    return `set_transition ${a.types[0]}${a.types.length > 1 ? ` (or ${a.types.slice(1).join(", ")})` : ""}: a candidate from the guide descriptions, preview it; or ${a.ai.join("/")} (credits)`;
+  if (a.file)
+    return `no preset; add_svg ${a.file} at the start time${a.candidates?.length ? `; or try ${a.candidates.join(", ")}` : ""}; or ${a.ai.join("/")} (credits)`;
   return `no preset${a.nearest ? `; nearest ${a.nearest}` : ""}; overlay or ${a.ai.join("/")} (credits)`;
 };
 

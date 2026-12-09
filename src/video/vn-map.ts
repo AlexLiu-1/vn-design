@@ -9,8 +9,16 @@ import type { Direction } from "./transitions.js";
 export type VnAdvice =
   | { support: "none" }
   | { support: "supported"; tool: "set_transition"; type: string }
-  | { support: "effect"; tool: "set_clip_fx" | "set_keyframes" | "set_clip_appearance"; id: string; note: string }
-  | { support: "unsupported"; reason: string; nearest?: string; overlay: string; ai: string[]; file?: string };
+  | { support: "candidates"; tool: "set_transition"; types: string[]; reason: string; overlay: string; ai: string[] }
+  | {
+      support: "unsupported";
+      reason: string;
+      nearest?: string;
+      overlay: string;
+      ai: string[];
+      file?: string;
+      candidates?: string[];
+    };
 
 /** VN names a direction after the edge a picture comes in from; the analysis names it after where the edge travels to. */
 export const ENTRY_SIDE: Record<string, string> = { left: "right", right: "left", up: "bottom", down: "top" };
@@ -20,7 +28,10 @@ const OVERLAY = "draw the change as an animated SVG overlay (add_svg) on top of 
 const AI_CUSTOM = ["ai:custom"];
 
 /** The `set_transition` type (or the reason there is none) for one boundary of an analysed video. */
-export function vnAdvice(b: Pick<Boundary, "kind" | "direction" | "mode" | "via" | "shape">, index = 0): VnAdvice {
+export function vnAdvice(
+  b: Pick<Boundary, "kind" | "direction" | "mode" | "via" | "shape" | "from" | "turn" | "grows" | "presets">,
+  index = 0,
+): VnAdvice {
   const entry = b.direction ? ENTRY_SIDE[b.direction as Direction] : undefined;
   switch (b.kind) {
     case "cut":
@@ -41,27 +52,41 @@ export function vnAdvice(b: Pick<Boundary, "kind" | "direction" | "mode" | "via"
         ai: AI_CUSTOM,
         // a measured shape comes with a cover SVG (written by `analyze video`)
         ...(b.shape ? { file: coverPath(index) } : {}),
+        ...(b.presets?.length ? { candidates: b.presets.map((m) => m.type) } : {}),
       };
+    // VN's own transitions (the `tool_value` of its transition catalog): a burst of white, a zoom with radial blur, a spin, a whip, a glitch, a blur
     case "flash":
-      return {
-        support: "effect",
-        tool: "set_clip_fx",
-        id: "flash_white",
-        note: "a burst of light at the cut (search_resources kind fx); the nearest transition is fade-white",
-      };
+      return { support: "supported", tool: "set_transition", type: "fade-white" };
     case "zoom":
       return {
-        support: "effect",
-        tool: "set_keyframes",
-        id: "scale",
-        note: `scale keyframes on the clips: ${b.direction === "zoom_out" ? "the new picture settles from larger to normal" : "the old picture grows"}; or set_clip_zoom (zoom-in, zoom-out) for a slow zoom over the whole clip`,
+        support: "supported",
+        tool: "set_transition",
+        type: b.direction === "zoom_out" ? "zoom-blur-reverse" : "zoom-blur",
       };
+    case "spin": {
+      const left = (b.turn ?? 0) < 0;
+      // a half turn is Rotate 1; a turn of up to about 45 degrees is Rotate 2 (it shrinks and turns left, or grows and turns)
+      if (Math.abs(b.turn ?? 0) >= 90)
+        return { support: "supported", tool: "set_transition", type: left ? "rotate-blur-reverse" : "rotate-blur" };
+      return { support: "supported", tool: "set_transition", type: b.grows ? "rotate-zoom-reverse" : "rotate-zoom" };
+    }
+    case "whip":
+      return b.from
+        ? { support: "supported", tool: "set_transition", type: `shake-${b.from}` }
+        : { support: "unsupported", reason: "a whip whose direction was not read", overlay: OVERLAY, ai: AI_CUSTOM };
+    case "glitch":
+      return { support: "supported", tool: "set_transition", type: "glitch" };
     case "blur":
+      return { support: "supported", tool: "set_transition", type: "blur" };
+    case "mask":
       return {
-        support: "effect",
-        tool: "set_clip_appearance",
-        id: "blur",
-        note: "blur the clips up and down around the cut (blur keyframes; search_resources kind clip_blur: gaussian, radial)",
+        support: "candidates",
+        tool: "set_transition",
+        types: (b.presets ?? []).map((m) => m.type),
+        reason:
+          "matched against the descriptions of VN's masks, not read from the frames: preview each candidate against the reference",
+        overlay: OVERLAY,
+        ai: AI_CUSTOM,
       };
     case "slide":
       if (entry && b.mode === "push") return { support: "supported", tool: "set_transition", type: `push-${entry}` };

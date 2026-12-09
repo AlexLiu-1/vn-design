@@ -1,8 +1,19 @@
 import { round2 } from "../util/round.js";
-import { blurFit, flashFit, zoomFit } from "./moves.js";
-import { mean, meanAbsDiff, std } from "./num.js";
+import { blurFit, flashFit, glitchFit, spinFit, whipFit, zoomFit } from "./moves.js";
+import { correlation, mean, meanAbsDiff, std } from "./num.js";
 /** What a run of changing frames between two steady pictures is: a fade, a dissolve, a wipe or a slide, and which way it moves. */
-export type TransitionKind = "fade" | "dissolve" | "wipe" | "slide" | "flash" | "zoom" | "blur" | "uncertain";
+export type TransitionKind =
+  | "fade"
+  | "dissolve"
+  | "wipe"
+  | "slide"
+  | "flash"
+  | "zoom"
+  | "spin"
+  | "whip"
+  | "glitch"
+  | "blur"
+  | "uncertain";
 export type Direction =
   | "left"
   | "right"
@@ -22,6 +33,11 @@ export interface Described {
   mode?: SlideMode;
   /** For a fade: the colour the picture passes through. */
   via?: "black" | "white";
+  /** For a whip: the edge or corner the new picture comes in from (`left`, `top-right`, ...). */
+  from?: string;
+  /** For a spin: the largest angle in degrees, positive clockwise, and whether the picture also grows. */
+  turn?: number;
+  grows?: boolean;
   /** How well the reading explains the frames in between, 0 (not at all) to 1. */
   fit: number;
 }
@@ -71,6 +87,9 @@ function dissolveFit(a: Float32Array, b: Float32Array, mids: Float32Array[]): nu
   // compressed video leaves a residue on busy pictures, so the limit is loose; a blend still fits far better than a wipe
   return monotonic ? Math.max(0, 1 - avg / 0.5) : 0;
 }
+
+/** Whipping, turning, glitching and blurring are only read between pictures that differ by at least this (mean grey levels, of 255). */
+const MIN_DIFFERENCE = 20;
 
 const DIRECTIONS = ["left", "right", "up", "down"] as const;
 const MODES = ["wipe", "push", "cover", "reveal"] as const;
@@ -166,21 +185,6 @@ function blockDiff(x: Picture, y: Picture): Float32Array {
   return out;
 }
 
-const corr = (a: number[], b: number[]): number => {
-  const n = a.length;
-  const ma = a.reduce((s, v) => s + v, 0) / n;
-  const mb = b.reduce((s, v) => s + v, 0) / n;
-  let sab = 0;
-  let saa = 0;
-  let sbb = 0;
-  for (let i = 0; i < n; i++) {
-    sab += ((a[i] as number) - ma) * ((b[i] as number) - mb);
-    saa += ((a[i] as number) - ma) ** 2;
-    sbb += ((b[i] as number) - mb) ** 2;
-  }
-  return saa > 0 && sbb > 0 ? sab / Math.sqrt(saa * sbb) : 0;
-};
-
 /** Wipes of any shape: block by block every in-between frame is the old picture or the new one, and the new part grows. */
 function regionFit(a: Picture, b: Picture, mids: Picture[]): { direction: Direction | undefined; pure: number } | null {
   const dab = blockDiff(a, b);
@@ -239,9 +243,9 @@ function regionFit(a: Picture, b: Picture, mids: Picture[]): { direction: Direct
     ys.push(gy);
     rad.push(Math.hypot((gx - (GRID_X - 1) / 2) / GRID_X, (gy - (GRID_Y - 1) / 2) / GRID_Y));
   }
-  const cx = corr(when, xs);
-  const cy = corr(when, ys);
-  const cr = corr(when, rad);
+  const cx = correlation(when, xs);
+  const cy = correlation(when, ys);
+  const cr = correlation(when, rad);
   let direction: Direction | undefined;
   if (Math.max(Math.abs(cx), Math.abs(cy), Math.abs(cr)) >= 0.55) {
     if (Math.abs(cr) >= Math.max(Math.abs(cx), Math.abs(cy))) direction = cr > 0 ? "center_out" : "edges_in";
@@ -357,7 +361,16 @@ export function describeTransition(a: Picture, b: Picture, mids: Picture[]): Des
   if (dis >= 0.4) return { kind: "dissolve", fit: round2(dis) };
   const zoom = zoomFit(a, b, mids);
   if (zoom) return { kind: "zoom", direction: zoom.direction, fit: zoom.fit };
-  const blur = blurFit(a, b, mids);
-  if (blur > 0) return { kind: "blur", fit: blur };
+  // the pictures before and after must differ clearly: a small change is something moving inside one shot, not a transition that smears or turns it
+  if (dab >= MIN_DIFFERENCE) {
+    const spin = spinFit(a, b, mids);
+    if (spin) return { kind: "spin", turn: spin.turn, grows: spin.grows, fit: spin.fit };
+    const whip = whipFit(a, b, mids);
+    if (whip) return { kind: "whip", from: whip.from, fit: whip.fit };
+    const glitch = glitchFit(a, b, mids);
+    if (glitch > 0) return { kind: "glitch", fit: glitch };
+    const blur = blurFit(a, b, mids);
+    if (blur > 0) return { kind: "blur", fit: blur };
+  }
   return asEdge() ?? { kind: "uncertain", fit: 0 };
 }

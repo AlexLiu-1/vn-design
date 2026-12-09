@@ -125,7 +125,20 @@ so a video longer than about two minutes at 30 fps needs `--start` and `--end` f
 | `slide` | the pictures move; `mode` is `push` (both together), `cover` (the new one over the old) or `reveal` (the old one away from the new); `direction` is where they move to |
 | `flash` | a burst of light: the in-between frames climb to near white well above both pictures, with the picture still showing through, and fall back (`via` is `white`) |
 | `zoom` | the old picture grows about the centre (`direction` `zoom_in`) or the new one settles from a larger size (`zoom_out`); a quick push-in into the next scene is read this way |
+| `spin` | the in-between frames are the old or the new picture turned about the centre, more each frame the same way; `turn` is the largest angle in degrees (positive clockwise) and `grows` tells whether the picture also gets larger |
+| `whip` | the frames are smeared along one direction (the detail along it collapses, across it stays) while the picture travels fast; `from` names the edge or corner the new picture comes in from |
+| `glitch` | rows of the frames are shifted sideways by different amounts: scan lines and streaks |
 | `blur` | the in-between frames lose most of their detail although they are not flat |
+
+| `mask` | nothing above read it, but it meets the guide's description of one of VN's masks; `presets` lists up to three candidates `{ type, score }`, the best first |
+
+A change that was not read, and a wipe whose shape no preset covers, is also held against the descriptions VN's guide gives of its other transitions: where the new picture starts, which way it spreads (one
+straight front or out from a point), how ragged and how soft the front is, whether it goes through black or a glow, whether the frames are made of coarse blocks. These are measured without regard to what the
+pictures show (the turn time of each cell of an 8 by 12 grid is fitted by a plane and by a distance from the first cells). The matches are written from the descriptions and not calibrated against VN's own output, so they are
+candidates to preview against the reference, never a reading; presets of one family (the two inks, the three lines, the three squares) come out close together. `vn` is then `{ support: "candidates", types, ... }` for a
+`mask`, and a wipe's `vn.candidates` lists them next to the cover SVG. `spin` and `spin-reverse` (a swing about the bottom centre) cannot be told from the frames and are not offered.
+
+`spin`, `whip`, `glitch` and `blur` are only read between pictures that differ clearly (a mean of 20 grey levels): a small change is something moving inside one shot.
 | `uncertain` | the frames were not read with confidence: look at them, do not guess |
 
 `analysis.json` also has `sections`: the stretches between boundaries (a stretch starts where the last transition ended, or at the cut, and
@@ -156,9 +169,10 @@ A run of frames longer than `--max-sec` (default 2.5 s) is a busy stretch where 
 left out. A very quick circle that is over in two or three frames can still be read as a cut.
 
 `vn` says what VN offers: `{ support: "none" }` for a cut; `{ support: "supported", tool: "set_transition", type }`
-with VN's own name (VN names a wipe, push or slide after the edge it comes in from, the opposite of `direction`); or
-`{ support: "effect", tool, id, note }` for a flash, a zoom or a blur, which VN does with an effect or keyframes and not with a transition (`set_clip_fx` flash_white, `set_keyframes` scale, `set_clip_appearance` blur); or
-`{ support: "unsupported", reason, nearest?, overlay, ai }` when no preset matches: draw the change as an SVG overlay
+with VN's own name, the `tool_value` of VN's transition catalog (VN names a wipe, push, slide or whip (`shake-<side>`) after the edge it comes in from, the opposite of the way the picture travels). Kinds read
+and the VN transition they map to: `flash` `fade-white`; `zoom` `zoom-blur` (`zoom-blur-reverse` for `zoom_out`); `spin` `rotate-blur` for a half turn or more (`rotate-blur-reverse` anticlockwise), else `rotate-zoom`
+(`rotate-zoom-reverse` when it grows); `whip` `shake-<side or corner>`; `glitch` `glitch`; `blur` `blur`; or
+`{ support: "unsupported", reason, nearest?, overlay, ai }` when no preset matches (a change that was not read, a wipe of another shape): draw the change as an SVG overlay
 (free, editable), or ask VN's AI transition (`ai:custom`, which spends credits: quote first). When the shape of the wipe could be
 measured, `vn.file` names a ready cover SVG, `transitions/<n>.svg` (`<n>` is the row number in `analysis.md`).
 

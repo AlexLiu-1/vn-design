@@ -1,13 +1,15 @@
 import { round3 } from "../util/round.js";
 import type { Frames } from "./frames.js";
+import { maskFeatures } from "./mask-features.js";
 import { meanAbsDiff } from "./num.js";
+import { matchPresets, type PresetMatch } from "./presets.js";
 import { buildTrack, localMedian, type Track } from "./track.js";
 import { type Described, describeTransition, discFit, type Picture } from "./transitions.js";
 import { dominantColour, presetDirection, usableShape, type WipeShape, wipeShape } from "./wipe-shape.js";
 
 /** A change of the picture that carries the viewer from one thing to another: a hard cut or a transition. */
 export interface Boundary extends Partial<Omit<Described, "kind" | "fit">> {
-  kind: "cut" | Described["kind"];
+  kind: "cut" | "mask" | Described["kind"];
   /** Frame index of the first frame that already shows the new picture. */
   startFrame: number;
   endFrame: number;
@@ -21,7 +23,15 @@ export interface Boundary extends Partial<Omit<Described, "kind" | "fit">> {
   fit?: number;
   /** For a wipe that no preset covers: how it moves, enough to draw it as a cover (`coverSvg`). */
   shape?: WipeShape;
+  /** VN transitions whose guide descriptions the change meets, best first: candidates to look at, not a reading. */
+  presets?: PresetMatch[];
 }
+
+/** A change between the pictures on the two sides must be at least this strong (0 to 1) to be a boundary at all. */
+const MIN_STRENGTH = 0.04;
+
+/** A change must be this strong (0 to 1) to be held against the descriptions of VN's masks: a smaller one is something moving inside a shot. */
+const MIN_MASK_STRENGTH = 0.08;
 
 /** Runs of frames that change more than their surroundings, as [first changed frame, last changed frame]. */
 function activeRuns(track: Track): [number, number][] {
@@ -77,7 +87,7 @@ export function detectBoundaries(frames: Frames, track: Track = buildTrack(frame
     const a = s - 1;
     if (a < 0 || e - s + 1 > maxSec * frames.fps) continue;
     const strength = meanAbsDiff(track.gray[a] as Float32Array, track.gray[e] as Float32Array) / 255;
-    if (strength < 0.04) continue;
+    if (strength < MIN_STRENGTH) continue;
     const base = {
       startFrame: s,
       endFrame: e,
@@ -99,18 +109,29 @@ export function detectBoundaries(frames: Frames, track: Track = buildTrack(frame
     // a wipe with no preset direction, or a change that was not read: measure its shape so that it can be drawn
     const open = (d.kind === "wipe" && (!d.direction || d.direction === "diagonal")) || d.kind === "uncertain";
     const shape = open ? wipeShape(pic(a), pic(e), mids, dominantColour(frames.data[e] as Uint8Array)) : null;
-    if (shape && usableShape(shape, d.kind === "uncertain")) {
+    const usable = shape !== null && usableShape(shape, d.kind === "uncertain");
+    const direction = usable ? presetDirection(shape) : null;
+    if (usable && direction) {
       // a straight sweep along an axis is a VN preset, not a cover to draw
-      const direction = presetDirection(shape);
-      out.push(
-        direction
-          ? { kind: "wipe", direction, fit: shape.fit, ...base }
-          : { kind: "wipe", fit: shape.fit, shape, ...base },
-      );
+      out.push({ kind: "wipe", direction, fit: shape.fit, ...base });
+      continue;
+    }
+    // the same change against the descriptions VN's guide gives of its masks: candidates, offered next to whatever else was read
+    const features = open && strength >= MIN_MASK_STRENGTH ? maskFeatures(pic(a), pic(e), mids) : null;
+    const matches = features ? matchPresets(features) : [];
+    const [best] = matches;
+    const withPresets = { ...base, ...(best ? { presets: matches } : {}) };
+    if (usable) {
+      out.push({ kind: "wipe", fit: shape.fit, shape, ...withPresets });
+      continue;
+    }
+    // nothing else read it, but a description of one of VN's masks fits
+    if (d.kind === "uncertain" && best) {
+      out.push({ kind: "mask", fit: best.score, ...withPresets });
       continue;
     }
     const { kind, fit, ...rest } = d;
-    out.push({ kind, ...rest, fit, ...base });
+    out.push({ kind, ...rest, fit, ...withPresets });
   }
   return out;
 }

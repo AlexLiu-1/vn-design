@@ -43,3 +43,18 @@ export const colourGap = (a: ArrayLike<number>, b: ArrayLike<number>): number =>
 
 /** A pixel is ink when its colour is at least this far from the background (see `colourGap`). */
 export const INK_GAP = 60;
+
+/** Pearson correlation of two equally long lists, -1 to 1; 0 when either has no spread. */
+export function correlation(a: ArrayLike<number>, b: ArrayLike<number>): number {
+  const ma = mean(a);
+  const mb = mean(b);
+  let sab = 0;
+  let saa = 0;
+  let sbb = 0;
+  for (let i = 0; i < a.length; i++) {
+    sab += ((a[i] as number) - ma) * ((b[i] as number) - mb);
+    saa += ((a[i] as number) - ma) ** 2;
+    sbb += ((b[i] as number) - mb) ** 2;
+  }
+  return saa > 0 && sbb > 0 ? sab / Math.sqrt(saa * sbb) : 0;
+}

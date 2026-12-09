@@ -42,6 +42,8 @@ Questions you cannot answer yet go to `PROGRESS.md` with their times.
 For each transition, the `VN` column of `analysis.md` says one of three things:
 
 - `set_transition <type>`: use it (free unless the resource is Pro: `search_resources` kind `transition`, `get_resource`).
+- A transition read as a flash, zoom, spin, whip, glitch or blur is also a `set_transition` preset (`fade-white`, `zoom-blur`, `rotate-blur` / `rotate-zoom`, `shake-<side>`, `glitch`, `blur`): use it. Check the name with `search_resources` kind `transition`.
+- `set_transition <a> (or <b>, <c>): a candidate from the guide descriptions`: the change was not read directly but meets the description of VN's masks. Try the first, look at it with `preview_frames` against the reference, and move to the next if it does not look the same; `ai:custom` (credits) is the way out when none does.
 - `no preset`: when the row says `add_svg transitions/<n>.svg`, that cover SVG was drawn from the measured wipe (band, jagged edge,
   block steps, slanted edge): add it at the row's time on a layer above the old clip and put the new scene above it. Otherwise draw the
   change as an animated SVG overlay on top of the two clips (free, stays editable), or ask VN's AI transition
@@ -60,7 +62,7 @@ saw as the query and read `get_resource` before you pick. Where no preset fits, 
    as many as `values` and ending at 1, no hidden group inside a hidden group); add the files with `add_overlay` and a path, never by pasting the
    SVG into the chat.
 2. Match the sections of the reference: colour clips on the main track for each background, one overlay per scene, one for what stays on screen.
-3. `preview_frames` at the times of the events you measured, 480 px, with `reference: { path }` for the pairs. Compare the same event in both,
+3. `preview_frames` at the times of the events you measured, 480 px, with `reference: { path }` for the pairs. `offsetSec` lines the two up when the project starts later or earlier (reference time = project time + offset); `reference.timesSec` pairs times one by one when the pacing differs. `inspect_media` with `layout: "sheet"` shows a whole video on one or two contact sheets (up to 64 frames, default 16). Compare the same event in both,
    not the same second: does it enter on the same frame, with the same pivot and speed, and does it hand off without a one-frame flash?
 4. After an export the user asked for: `vn-design compare video --reference <reference> --output <export> --out <work>`. It gives one
    score, the timing offset if there is one, the frames that agree least, and for each of those what to change with its sign ("drawn too far left by 8%", "1.4x as much

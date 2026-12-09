@@ -74,6 +74,14 @@ Measured in a run, not only read from the tool description:
    draws. Loop with periods of 0.5 to 3 s, or draw once and hold.
 5. A part that has its own timing and that the user may want to move alone gets its own overlay; parts that move
    together stay in one SVG.
+6. Motion of the graphic as a whole (a card that slides in, pops, fades, grows taller) is `set_keyframes` on the overlay (`x`, `y`,
+   `scale`, `rotation`, `opacity`, and `width` / `height` for a drawn graphic with resize rules): the user can retime keyframes in VN,
+   while SVG animation can only be changed by rewriting the SVG. Use SMIL only for what moves inside the graphic (a tick drawing
+   itself, particles, a gear). The two combine. (VN's own guide, 2026-12-03.)
+7. VN scales the drawing by the smaller of frame / viewBox on the two axes and stretches only the parts marked `data-vn-resize`
+   along the other axis: draw the viewBox at the smallest size and let it grow along one axis; a frame larger on both axes also
+   enlarges corners and strokes. Replacing a whole SVG with one of another viewBox shape refits the frame and its `width` /
+   `height` keyframes: set the keyframes again.
 
 ## Look before you say it is done
 
