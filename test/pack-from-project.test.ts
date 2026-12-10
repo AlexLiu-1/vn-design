@@ -196,6 +196,19 @@ describe("pack from-project", () => {
     expect(r.copy.map((c) => c.to)).toEqual(["reusable/ring.svg", "reusable/ring-1.svg"]);
   });
 
+  it("numbers a file name that has no extension after the name, not before it", () => {
+    const svg = { type: "svg" as const, atSec: 0, durationSec: 1, frame: { x: 0, y: 0, width: 1, height: 1 } };
+    const r = fromProject({
+      ...dump,
+      overlays: [
+        { ...svg, source: "a" },
+        { ...svg, source: "b" },
+      ],
+      assets: { a: "C:/one/ring", b: "C:/two/ring" },
+    });
+    expect(r.copy.map((c) => c.to)).toEqual(["reusable/ring", "reusable/ring-1"]);
+  });
+
   it("leaves out keyframe values that never change and equal the item's own, and a trim end that is the length", () => {
     const r = fromProject({
       ...dump,

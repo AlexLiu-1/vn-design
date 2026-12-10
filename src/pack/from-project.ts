@@ -388,7 +388,7 @@ export function fromProject(raw: unknown): FromProjectResult {
       // one file is copied once; two files of the same name get the overlay's number so neither replaces the other
       const taken = copy.find((c) => c.from === file)?.to;
       const plain = `reusable/${path.basename(file)}`;
-      const to = taken ?? (copy.some((c) => c.to === plain) ? plain.replace(/(.[^./]+)?$/, `-${i}$1`) : plain);
+      const to = taken ?? (copy.some((c) => c.to === plain) ? plain.replace(/(\.[^./]+)?$/, `-${i}$1`) : plain);
       if (!taken) copy.push({ from: file, to });
       block = {
         block: "overlays",
