@@ -1,12 +1,12 @@
 # Flow v0.2: interview / live-stream long-to-short (chapters first, then highlights, then coverage)
 
-Tool names are written without the server prefix. Commands are written `python3 -I scripts/<name>.py ...` (on Windows `py -3 -I ...`, untested).
+Tool names are written without the server prefix. Commands are written `python3 -I scripts/<name>.py ...` (on Windows `python -I ...`, untested).
 
-Tags: **[code-read]** autoclip source mechanism; **[vn-docs]** VN's own guide (v1.7.0); **[tested]** real-interview trial run of 2026-11-19 (see `docs/trial-report.md`); **[inferred]** my design; **[untested]** never run.
+Tags: **[code-read]** autoclip source mechanism; **[vn-docs]** VN's own guide (v1.7.0); **[tested]** real-interview trial run of 2026-11-19; **[inferred]** my design; **[untested]** never run.
 **The v0.2 changes (two stages, coverage check, payoff check) have not been re-run on real material.** Every step has a checkable output; do not silently retry a paid call that failed.
 
 ## Why two stages
-v0.1 was "read once and pick": recall depended on the agent's attention. On a real interview it missed 3 chapters, and 3 candidates that passed the threshold were cut by `max_clips`. autoclip first splits the whole video into chapters and scores per chapter; it covered 91%, but its clips are long (51-299 s), there are gaps between chapters, and the line a title promises may fall outside the clip (`docs/autoclip-analysis.md`).
+v0.1 was "read once and pick": recall depended on the agent's attention. On a real interview it missed 3 chapters, and 3 candidates that passed the threshold were cut by `max_clips`. autoclip first splits the whole video into chapters and scores per chapter; it covered 91%, but its clips are long (51-299 s), there are gaps between chapters, and the line a title promises may fall outside the clip.
 v0.2: **chapters make sure nothing is missed, highlights make sure the clip is short and complete**: chapters are the search window and the baseline for the coverage check; the output is still 0-2 highlights per chapter, <= 90 s, each with a payoff.
 
 ## VN-native first
@@ -34,7 +34,7 @@ VN cannot: raise loudness (volume <= 1.0, no normalisation), produce word times 
 
 What stays outside VN: copying the source into the VN inbox (VN reads only Movies, Pictures and the workspace; there is no import tool) via `python3 -I scripts/stage_media.py <source> --dest <inbox folder from get_workspace>` (flags: positional source, `--dest`, `--force`; [untested] on a real session), and `python3 -I scripts/*` (pure Python). Loudness is **report only**: VN cannot raise a quiet clip.
 
-## v0.4 addendum: what the agent can cover itself from VN's top-10 call problems (details in `docs/vn-issues-and-workarounds.md`)
+## v0.4 addendum: what the agent can cover itself from VN's top-10 call problems
 | # | VN problem | This pack's workaround |
 |---|---|---|
 | 1 | transcript has no punctuation, rough timing | `transcript_health.py` grades the transcript first (A/B/C) and lists repeated sentences, end-of-file watermark cues and sentences broken at part boundaries; `run_stage2.py` runs it automatically at the start; **at grade C, check every clip's first frame against `start_text`** (step 11) |
@@ -44,7 +44,7 @@ What stays outside VN: copying the source into the VN inbox (VN reads only Movie
 | 5 | folders are not created for you | at the start of a run, use **Write** to write `<workspace>/outbox/<run>/run.json` (`templates/run.json`) to create the folder; Write a `.keep` into each part folder |
 | 6 | text overflow gives no warning | capacity estimate in `pack.json -> text_fit`; `qa_check.py plan` warns on title lines |
 | 7 | linked side effects | **do not `trim_clip` afterwards**: if a start is wrong, change it before the project is built with `build_plan.py --overrides` (`{"c8":{"start_shift":0.9}}`) or rebuild the project; if a trim was done anyway, re-read the title duration and restore it with `update_text` |
-| 8 | loudness can only be measured | report only (`qa_check.py loudness --lufs --tp`) |
+| 8 | loudness can only be measured | report only (`qa_check.py loudness --lufs X --tp Y --pack pack.json`) |
 | 9 | no OCR / face detection | layout decision table in `style-card.md`; burned-in captions / logos are judged from frames and recorded in `run.json` |
 | 10 | no batch, quota not visible | before building projects, check the project total via `list_projects` per `pack.json -> quota_rule`, plus `pro` / `signedIn` / free disk from `get_workspace` |
 
@@ -97,7 +97,7 @@ Everything else is automatic: layout is judged from frames and given as a defaul
 2. **One command, one script call**: `python3 -I scripts/xxx.py args`. Do **not** start with `W=... &&` or `cd ... &&`, do not chain steps into one command, do not use heredoc inline Python; saved allow rules only match the start of a command.
 3. **Use entry scripts for multi-step work**: steps 7-10 run in one go with `run_stage2.py` (merge candidates -> assign chapters -> snap -> score -> per-chapter cap -> coverage), so one call means one confirmation.
 4. **Edit files with the Edit/Write tools**, not with Python inside Bash.
-5. **Permissions**: this pack needs only VN tools plus `python3 -I scripts/*`; no ffmpeg or shell file commands. Generic permission notes (what to allow, what never to allow) are in `docs/permissions-notes.md`. Do not allow a whole Downloads or home folder. Never pre-allow credit-spending, destructive or sign-in/purchase tools.
+5. **Permissions**: this pack needs only VN tools plus `python3 -I scripts/*`; no ffmpeg or shell file commands. Do not allow a whole Downloads or home folder. Never pre-allow credit-spending, destructive or sign-in/purchase tools.
 
 | Step | What to do | Output / check | Tools |
 |---|---|---|---|
@@ -116,15 +116,15 @@ Everything else is automatic: layout is judged from frames and given as a defaul
 | 11 | **Hook check**: grab the first frames of each selected candidate, run the scoring module's `hook-check.md`; also look for sensitive information (VN has no OCR, human eyes only). **If the material has burned-in captions and the transcript grade is C, add a caption-alignment check**: grab the frame at `start+0.3 s`; the burned-in caption on screen should be `start_text`; if it is the previous sentence, the start is early: write the offset into `overrides.json` and fix it **before building the project** with `build_plan.py --overrides` (no `trim_clip` afterwards) | per clip `hook_score`, `sensitive_info_visible`, start aligned or not | `inspect_media(timesSec, maxSize:256)` / `extract_frame` |
 | 12 | **One merged confirmation for the user**: chapter table (hit / reason per chapter), selected highlights (title, start-end, duration, score, reason, evidence, payoff), reasons for blocked ones, excluded chapters and gaps, **default layout and caption approach**, **name-unification result (unified, to confirm)**, **style resource sources (user / VN library id / AI)**, which clips get drafts (default: the starred ones). **One confirmation, no split questions; only build projects after the user confirms** | ticked result | none |
 | 13 | **Build VN drafts (one project at a time; first check the project total per `quota_rule`, ask the user at >= 50)**: `build_plan.py` produces the call list and clip-relative caption SRTs, and `disk_estimate_bytes` (add_clips copies the whole source into every project; compare it with the free disk from `get_workspace`); run them one by one; after each, `preview_frames` for the opening, the widest caption and the ending. For collections see `pack.json -> collections` | project id; check record | `create_project`, `add_clips`, `import_srt`, `add_text`, `preview_frames` |
-| 14 | **QA**: VN preflight checklist + this pack's `qa-checklist.md`; measure loudness with VN `analyze_audio` and let `qa_check.py loudness --lufs X --tp Y` give the verdict (report only, no auto fix) | Must fix / Worth a look | `qa_check.py`, VN `analyze_audio`, VN `get_guide(preflight)` |
+| 14 | **QA**: VN preflight checklist + this pack's `qa-checklist.md`; measure loudness with VN `analyze_audio` and let `qa_check.py loudness --lufs X --tp Y --pack pack.json` give the verdict (report only, no auto fix) | Must fix / Worth a look | `qa_check.py`, VN `analyze_audio`, VN `get_guide(preflight)` |
 | 15 | **Export and deliver** (ask the user before exporting) | summary table | `export_project`, `get_job` |
 
 **Steps 7-10 in one call** (if needed, first write the `none_reason`s into a JSON and pass it with `--chapter-notes`):
 ```bash
-python3 -I scripts/run_stage2.py --out-dir <run>/work --srt <run>/work/master.srt --chapters <run>/work/chapters.json \
+python3 -I scripts/run_stage2.py --out-dir <run>/work --srt <run>/work/master.fixed.srt --chapters <run>/work/chapters.json \
         --cands <run>/work/cands.json --silences <run>/work/silences.json --source-duration <seconds> [--chapter-notes <run>/work/notes.json]
 ```
-The failing step shows its full error and stops; the exit code is the coverage check (0 = PASS). On the interview2 data it selected 19 clips, identical to the manual step-by-step run.
+The failing step shows its full error and stops; the exit code is the coverage check (0 = PASS).
 
 ## Hard rules
 1. **Do not invent tool parameters**; for effects VN cannot do, say "impossible" and do not fake it with another effect [vn-docs].

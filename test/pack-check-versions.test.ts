@@ -16,29 +16,12 @@ const dataFiles = {
 };
 
 describe("spec versions", () => {
-  it("v2 pack passes with warnings for missing 2.1 files", async () => {
-    const r = await checkPack(await makePack({ manifest: { spec_version: "2" }, files: dataFiles }), { public: false });
-    expect(r.problems).toEqual([]);
-    expect(r.ok).toBe(true);
-    expect(rules(r.warnings)).toEqual([
-      "checklist.invalid",
-      "example.invalid",
-      "feasibility.invalid",
-      "tokens.file",
-      "unrecovered.invalid",
-    ]);
-  });
-
-  it("v2 malformed data files are warnings", async () => {
-    const checklist = JSON.stringify({ items: [{ id: "C1", text: "t" }] });
-    const r = await checkPack(
-      await makePack({ manifest: { spec_version: "2" }, files: { "checklist.json": checklist } }),
-      {
-        public: false,
-      },
-    );
-    expect(r.ok).toBe(true);
-    expect(rules(r.warnings)).toEqual(["checklist.invalid"]);
+  it("v2 is rejected: only 2.1 is supported", async () => {
+    const r = await checkPack(await makePack({ manifest: { spec_version: "2" } }), { public: false });
+    expect(r.problems).toContainEqual({
+      rule: "spec.unsupported_version",
+      message: "unsupported spec_version: 2 (supported: 2.1)",
+    });
   });
 
   it("2.1 optional files missing are warnings", async () => {
@@ -72,7 +55,7 @@ describe("spec versions", () => {
     const r = await checkPack(await makePack({ manifest: { spec_version: undefined } }), { public: false });
     expect(r.problems).toContainEqual({
       rule: "spec.unsupported_version",
-      message: "unsupported spec_version: (missing) (supported: 2, 2.1)",
+      message: "unsupported spec_version: (missing) (supported: 2.1)",
     });
   });
 
@@ -93,7 +76,7 @@ describe("spec versions", () => {
   });
 
   it("text output lists warnings", async () => {
-    const dir = await makePack({ manifest: { spec_version: "2" }, files: { "feasibility.json": null } });
+    const dir = await makePack({ files: { "feasibility.json": null } });
     const io = memoryIo();
     expect(await main(["pack", "check", dir, "--format", "text"], io)).toBe(0);
     expect(io.out.join("")).toContain(

@@ -3,8 +3,6 @@ import { UsageError } from "./errors.js";
 import type { Io } from "./io.js";
 import { type CommandResult, emit, emitError, type Format } from "./output.js";
 
-export type { CommandResult } from "./output.js";
-
 export type Command = (args: string[], io: Io) => Promise<CommandResult>;
 
 interface Registered {

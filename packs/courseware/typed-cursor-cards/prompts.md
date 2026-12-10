@@ -18,7 +18,7 @@ Keep the look in the style card ("Must keep"); use judgment for what it lists un
 
 ## 5. Checkpoints
 
-At each checkpoint, show the preview frames and ask the user to look at the project in VN, and to play a card in the editor. Count the lines of each text in the preview: a fourth line covers the small line under it, so shorten that text: the typing can look different there than in a preview. Say what is next. Do not continue until the user says so, unless they asked to run through without stops (see the working rules).
+At each checkpoint, show the preview frames and ask the user to look at the project in VN, and to play a card in the editor. Count the lines of each text in the preview: a fourth line covers the small line under it, so shorten that text: the typing can look different there than in a preview. Say what is next. Do not continue until the user says so, unless they asked to run through without stops (see the working rules in `skills/vn-design/references/vn-constraints.md`).
 
 ## 6. When VN cannot do something
 

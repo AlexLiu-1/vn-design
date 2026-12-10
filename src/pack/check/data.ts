@@ -3,7 +3,7 @@ import { exists, listFiles, readJson, readText } from "../files.js";
 import { normalizeAssetPath } from "../manifest.js";
 import { isObject, type Json, type Problem, type RuleId } from "../types.js";
 
-export const CONSTRAINT_KEYS = [
+const CONSTRAINT_KEYS = [
   "maxChars",
   "minChars",
   "aspect",
@@ -15,12 +15,12 @@ export const CONSTRAINT_KEYS = [
   "formats",
 ] as const;
 export const TOKEN_GROUPS = ["colors", "fonts", "type_scale", "spacing", "aspect"] as const;
-export const TOKEN_SOURCES = ["measured", "seen", "inferred", "chosen", "unknown"] as const;
-export const FEASIBILITY_STATUS = ["supported", "approximate", "impossible", "untested"] as const;
-export const VERIFICATION_PLATFORMS = ["windows", "macos"] as const;
-export const VERIFICATION_RESULTS = ["pass", "partial", "fail"] as const;
-export const CHECKLIST_MIN = 8;
-export const CHECKLIST_MAX = 12;
+const TOKEN_SOURCES = ["measured", "seen", "inferred", "chosen", "unknown"] as const;
+const FEASIBILITY_STATUS = ["supported", "approximate", "impossible", "untested"] as const;
+const VERIFICATION_PLATFORMS = ["windows", "macos"] as const;
+const VERIFICATION_RESULTS = ["pass", "partial", "fail"] as const;
+const CHECKLIST_MIN = 8;
+const CHECKLIST_MAX = 12;
 
 const NUMERIC_KEYS = ["maxChars", "minChars", "minPixels", "minSec", "maxSec"];
 const INTEGER_KEYS = ["minCount", "maxCount"];
@@ -226,7 +226,9 @@ function checkExample(m: Json, data: unknown, file = "example/inputs.json"): Pro
 }
 
 function checkVerification(present: boolean, data: unknown): Problem[] {
-  if (!present) return [];
+  if (!present) {
+    return [p("verification.missing", "verification.json: missing: build the recipe once in VN and record the run")];
+  }
   const v = (d: string) => p("verification.invalid", `verification.json: ${d}`);
   if (data === undefined) return [v("not valid JSON")];
   if (!isObject(data) || !Array.isArray(data.runs)) return [v("runs must be a list")];
@@ -244,6 +246,43 @@ function checkVerification(present: boolean, data: unknown): Problem[] {
       ? []
       : [v(`runs[${i}] ${need}`)],
   );
+}
+
+const COVERAGE_UNITS = ["scene", "page", "clip", "section"] as const;
+const COVERAGE_STATUSES = ["aligned", "approximate", "missing"] as const;
+/** A recipe that leaves more than this share of the reference's units missing is only a skeleton of the style. */
+const MAX_MISSING_SHARE = 0.5;
+
+/**
+ * coverage.json: what the recipe makes of each scene, page, clip or section of the reference. `found` are the findings
+ * on the file itself; `gaps` (always warnings) say when a valid file lists nothing or leaves most of the reference missing.
+ */
+function checkCoverage(present: boolean, data: unknown): { found: Problem[]; gaps: Problem[] } {
+  const only = (found: Problem[]) => ({ found, gaps: [] });
+  if (!present) {
+    return only([
+      p("coverage.missing", "coverage.json: missing: list each unit of the reference and how the recipe makes it"),
+    ]);
+  }
+  const need = `needs unit (${COVERAGE_UNITS.join(", ")}) and items, each with ref, what, status (${COVERAGE_STATUSES.join(", ")}) and how`;
+  if (!isObject(data) || !includes(COVERAGE_UNITS, data.unit) || !Array.isArray(data.items)) {
+    return only([p("coverage.invalid", `coverage.json: ${need}`)]);
+  }
+  const bad = data.items.findIndex(
+    (it) =>
+      !isObject(it) ||
+      !nonEmpty(it.ref) ||
+      !nonEmpty(it.what) ||
+      !nonEmpty(it.how) ||
+      !includes(COVERAGE_STATUSES, it.status),
+  );
+  if (bad >= 0) return only([p("coverage.invalid", `coverage.json: items[${bad}] ${need}`)]);
+  const items = data.items as Json[];
+  if (items.length === 0)
+    return { found: [], gaps: [p("coverage.missing", "coverage.json: no items: list the units of the reference")] };
+  const missing = items.filter((it) => it.status === "missing").length;
+  const skeleton = `coverage.json: ${missing} of ${items.length} ${data.unit}s are missing: the recipe is only a skeleton of the style`;
+  return { found: [], gaps: missing / items.length > MAX_MISSING_SHARE ? [p("coverage.gaps", skeleton)] : [] };
 }
 
 /** Rules on the data files spec 2.1 adds next to the manifest. */
@@ -276,22 +315,17 @@ function checkRules(data: unknown, variants: string[]): Problem[] {
 }
 
 /**
- * Rules on the data files spec 2.1 adds. For a version "2" pack every finding is a warning. For "2.1",
- * checklist.json is required; the other files are optional (missing: warning) but must be valid when present.
+ * Rules on the data files next to the manifest: checklist.json is required; the other files are optional (missing:
+ * warning) but must be valid when present.
  */
-export async function checkDataFiles(
-  packDir: string,
-  m: Json,
-  version: string,
-): Promise<{ problems: Problem[]; warnings: Problem[] }> {
+export async function checkDataFiles(packDir: string, m: Json): Promise<{ problems: Problem[]; warnings: Problem[] }> {
   const at = (rel: string) => path.join(packDir, ...rel.split("/"));
   const problems: Problem[] = [];
   const warnings: Problem[] = [];
-  const strict = version !== "2";
   const route = async (rel: string | null, found: Problem[], required = false) => {
     if (!found.length) return;
     const missing = rel !== null && !(await exists(at(rel)));
-    (strict && (required || !missing) ? problems : warnings).push(...found);
+    (required || !missing ? problems : warnings).push(...found);
   };
   const tokens = await readJson(at("tokens/tokens.json"));
   await route(null, [...checkInputConstraints(m), ...checkProFallback(m)]);
@@ -316,7 +350,21 @@ export async function checkDataFiles(
   if (await exists(at("rules.json"))) {
     await route("rules.json", checkRules(await readJson(at("rules.json")), variants));
   }
-  await route(null, checkVerification(await exists(at("verification.json")), await readJson(at("verification.json"))));
+  await route(
+    "verification.json",
+    checkVerification(await exists(at("verification.json")), await readJson(at("verification.json"))),
+  );
+  // coverage.json measures a recipe against a reference video: a pack designed without one may leave it out
+  const hasCoverage = await exists(at("coverage.json"));
+  const fromReference = async () => {
+    const source = typeof m.source === "string" ? await readJson(at(m.source)) : undefined;
+    return isObject(source) && nonEmpty(source.original_file);
+  };
+  if (hasCoverage || (await fromReference())) {
+    const coverage = checkCoverage(hasCoverage, await readJson(at("coverage.json")));
+    await route("coverage.json", coverage.found);
+    warnings.push(...coverage.gaps);
+  }
   return { problems, warnings };
 }
 

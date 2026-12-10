@@ -61,10 +61,10 @@ export const SUPPORTED_TOOLS = new Set([
 ]);
 
 /** Tools that burn content into media instead of keeping it as project parameters. */
-export const BURN_TOOLS = new Set(["generate_captions", "burn_srt_captions", "concat_videos"]);
+const BURN_TOOLS = new Set(["generate_captions", "burn_srt_captions", "concat_videos"]);
 
 /** Tools for which VN quotes credits before running (they take maxCredits). */
-export const CREDIT_TOOLS = new Set([
+const CREDIT_TOOLS = new Set([
   "transcribe_media",
   "generate_captions",
   "set_transition",

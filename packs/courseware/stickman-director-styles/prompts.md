@@ -12,7 +12,7 @@ For each scene decide, with the user, what moves: a hand that types, a light tha
 
 ## 2. Writing the animated scenes
 
-Write one SVG for each scene in the chosen style, following the style card ("Writing an animated scene") and the four example scenes of that style in `example/<style>/`: `viewBox 0 0 1280 720`, transparent, parts with ids, SMIL that loops. Save them in the work folder (`scene-1.svg`, ...) and list them in `inputs.json` as `scene_svgs`. Show every scene before it goes in: render it in a browser or give the user the file, and change it until they like it. Without a picture tool you can still draw the scenes: they are code.
+Write one SVG for each scene in the chosen style, following the style card ("Writing an animated scene") and the four example scenes of that style in `example/<style>/`: `viewBox 0 0 1280 720`, transparent, parts with ids, SMIL that loops. A scene SVG holds the figures and props only (`data-vn-reason="group"` on its root): no words (the captions and any title are VN texts) and no background colour (that is the page's picture or colour card); check the files with `vn-design svg audit <work folder>` before they go in. Save them in the work folder (`scene-1.svg`, ...) and list them in `inputs.json` as `scene_svgs`. Show every scene before it goes in: render it in a browser or give the user the file, and change it until they like it. Without a picture tool you can still draw the scenes: they are code.
 
 ## 3. How long
 

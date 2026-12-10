@@ -14,12 +14,12 @@ The data files are the source for tokens (`tokens/tokens.json`), rules (`rules.j
 
 **Core style (must keep)**
 
-The near black backdrop, the title in three copies (pale, cyan, magenta) with the screen blend, the small status texts, and the burst of shakes.
+The near black backdrop, the title in three copies (pale, cyan, magenta) with the screen blend, the small status texts, and the bursts of shakes.
 
 **Adjustable**
 
 - The words, the length of a card, the status texts at the top and the bottom.
-- The size of the title, the shift of the copies and the times and size of the burst, in `build.params`.
+- The size of the title, the shift of the copies and the times and size of the bursts, in `build.params`.
 
 ## 1. Design tokens
 

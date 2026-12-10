@@ -3,6 +3,7 @@ import path from "node:path";
 import { numberFlag, parseCommandArgs } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
 import { type Command, registerCommand } from "../cli/main.js";
+import { parseHexColor } from "../media/ffmpeg.js";
 import { probe } from "../media/ffprobe.js";
 import { writeFileEnsured } from "../pack/files.js";
 import { round1, round3 } from "../util/round.js";
@@ -12,15 +13,7 @@ import { detectBoundaries } from "./boundaries.js";
 import { compareVideos, droppedFrames, resize } from "./compare.js";
 import { coverSvg } from "./cover-svg.js";
 import { readCue } from "./cue.js";
-import {
-  colourMask,
-  followColour,
-  outlinePath,
-  parseHexColor,
-  simplifyClosed,
-  speedOf,
-  traceOutlines,
-} from "./follow.js";
+import { colourMask, followColour, outlinePath, simplifyClosed, speedOf, traceOutlines } from "./follow.js";
 import { readFrames } from "./frames.js";
 import { gradeAdvice, gradeOf } from "./grade.js";
 import { cropFrames, pictureLayout } from "./layout.js";

@@ -19,8 +19,8 @@ clips are chosen, and that one long video becomes several projects.
    - The user may have one: use it.
    - Otherwise `transcribe_media` with a local engine first (free, nothing leaves the computer).
      If it returns no text for a video that has speech, try `whisper_base` before anything else.
-   - A cloud engine spends credits and uploads the audio: quote first (call without `maxCredits`),
-     tell the user the price, and continue only if they agree.
+   - A cloud engine spends credits and uploads the audio: quote first (`vn-constraints.md`, "Cost,
+     privacy and Pro").
 
 ## 2. Choose the clips
 
@@ -57,9 +57,9 @@ For each clip, in order:
 4. The stages `setup`, `rough`, `style`, `export` as in `produce.md` section 2, always with
    `--facts <id>/facts.json` (setup needs the clip too: its title names the project). Keep the
    other facts (`projectId`, `revision`, `items`) in that clip's own `facts.json`.
-5. Every project has its three stops (after rough, after styled, before export). After the first
-   clip has passed all three, you may offer to run the others without the first two, still
-   stopping before export. Never export unless the user said to.
+5. Every project has the stops of "The user works in the same project" (`vn-constraints.md`).
+   After the first clip has passed all three, you may offer to run the others without the first
+   two, still stopping before export. Never export unless the user said to.
 
 ## 4. When VN refuses another project
 
@@ -71,7 +71,7 @@ suggest it as the first option. Two ways on:
 - Single-project mode, for the clips not built yet. Write a second selection file with only those
   clips, then `vn-design slice captions --transcript transcript.srt --selection <that file>
   --out all/captions.srt` (the captions of every clip on one timeline). `facts.json` has `source`
-  and `clips` (each `{ id, startSec, endSec, title }`, in playing order), and every command takes
+  and `clips` (each `{ id, startSec, endSec, title }`, in playing order), and `plan` and `build` take
   `--mode single-project` (`vn-design plan <pack> --inputs <file> --mode single-project --clips <n>`
   shows that plan first). One project holds all the clips one after another; it is exported once
   (`export_project`, only when the user says to), and the `trim_media` steps of the `export`

@@ -91,7 +91,7 @@ describe("a custom gradient and a picture for the background", () => {
         setup: { requires: [], record: [], blocks: [{ block: "background", type: "image", image_path: "/etc/x.png" }] },
       },
     } as unknown as BuildRecipe).map((p) => p.message);
-    expect(problems.join("\n")).toContain("background.image_path: must be an $input reference");
+    expect(problems.join("\n")).toContain("background.image_path: must be an $input or $asset reference");
   });
 });
 
@@ -247,6 +247,6 @@ describe("a picture or video inside a frame sticker", () => {
         },
       },
     } as unknown as BuildRecipe).map((p) => p.message);
-    expect(problems.join("\n")).toContain("stickers.stickers[0].media_path: must be an $input reference");
+    expect(problems.join("\n")).toContain("stickers.stickers[0].media_path: must be an $input or $asset reference");
   });
 });

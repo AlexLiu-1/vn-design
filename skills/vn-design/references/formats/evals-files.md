@@ -34,6 +34,7 @@ compares the numbers. These are the files it uses.
   length, title, music, stops): otherwise the comparison is not fair.
 - `{name}` in a prompt stands for the input of that name; the person running the
   comparison replaces it with the absolute path of the file in `inputs`.
+- `pack`: the pack group B uses; for a case that tests a mode of the skill rather than a pack (a remake), say which mode, e.g. `none: the recreate mode of the vn-design skill`.
 - `inputs`: input id to a path relative to the repository root. Only files; text
   such as a title is written in the prompts.
 - `expected`: what a good result looks like, one line per acceptance item of the

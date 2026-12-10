@@ -1,7 +1,7 @@
 # Style card: film-chapter-cards
 
 Sources of numbers: [measured], [seen], [inferred], [chosen], [unconfirmed].
-The colours and the layout idea were read from one reference template (frame-light-leak-cinema of html-video): [measured] where a tool read the value. Sizes are [chosen] first guesses.
+The colours and the layout idea were read from one reference template (frame-light-leak-cinema of html-video): [measured] where a tool read the value. Sizes follow the template's px [measured].
 
 The data files are the source for tokens (`tokens/tokens.json`), rules (`rules.json`), how VN makes each effect (`feasibility.json`), acceptance (`checklist.json`) and open questions (`unrecovered.json`). This card explains the choices; it does not repeat the values.
 
@@ -49,4 +49,4 @@ Nothing of the reference template is copied: not its text, its code or its media
 
 ## 7. Open questions
 
-See `unrecovered.json`: where the title sits, the fades, the backdrop.
+See `unrecovered.json`: whether the estimated text widths hold, whether a two-line title sits right, whether the line under the title needs a fade of its own, and whether the backdrop is sharp enough.

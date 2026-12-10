@@ -10,7 +10,7 @@ const STABILIZATION = ["off", "min-crop", "recommended", "max-stable"];
 const FRAME_RATES = ["original", 30, 50, 60];
 
 /** Freeze one frame of a main-track clip: the clip is split at the time and a 1.5 s picture of that frame goes between. */
-export const freezeFrameBlock: BlockSpec = {
+const freezeFrameBlock: BlockSpec = {
   name: "freeze_frame",
   kind: "output",
   args: {
@@ -32,7 +32,7 @@ export const freezeFrameBlock: BlockSpec = {
 };
 
 /** Play each clip backwards (reversed true) or forwards again (false). */
-export const reverseClipBlock: BlockSpec = {
+const reverseClipBlock: BlockSpec = {
   name: "reverse_clip",
   kind: "output",
   args: {
@@ -49,7 +49,7 @@ export const reverseClipBlock: BlockSpec = {
 };
 
 /** Move a clip between the main track and the overlay lanes; the clip may get a new id, saved under `as`. */
-export const moveToTrackBlock: BlockSpec = {
+const moveToTrackBlock: BlockSpec = {
   name: "move_to_track",
   kind: "output",
   needsAs: true,
@@ -76,7 +76,7 @@ export const moveToTrackBlock: BlockSpec = {
 };
 
 /** Lock the listed items so they cannot be moved by accident, or unlock them. */
-export const lockItemsBlock: BlockSpec = {
+const lockItemsBlock: BlockSpec = {
   name: "lock_items",
   kind: "output",
   args: {
@@ -95,7 +95,7 @@ export const lockItemsBlock: BlockSpec = {
 };
 
 /** Show only a part of each clip's picture; without `crop` the whole picture shows again. */
-export const clipCropBlock: BlockSpec = {
+const clipCropBlock: BlockSpec = {
   name: "clip_crop",
   kind: "output",
   args: {
@@ -113,7 +113,7 @@ export const clipCropBlock: BlockSpec = {
 };
 
 /** The project's picture shape, from VN's menu (original follows the first clip). */
-export const aspectRatioBlock: BlockSpec = {
+const aspectRatioBlock: BlockSpec = {
   name: "aspect_ratio",
   kind: "output",
   args: { aspect: { type: "string", required: true, enum: VN_CANVAS_RATIOS } },
@@ -126,7 +126,7 @@ export const aspectRatioBlock: BlockSpec = {
 };
 
 /** Separate the sound of each video clip into an audio item (extracted true), or put it back. */
-export const extractAudioBlock: BlockSpec = {
+const extractAudioBlock: BlockSpec = {
   name: "extract_audio",
   kind: "output",
   args: {
@@ -143,7 +143,7 @@ export const extractAudioBlock: BlockSpec = {
 };
 
 /** Frame rate interpolation and stabilization of each video clip. VN works on it in the background. */
-export const videoQualityBlock: BlockSpec = {
+const videoQualityBlock: BlockSpec = {
   name: "video_quality",
   kind: "output",
   args: {
@@ -162,7 +162,7 @@ export const videoQualityBlock: BlockSpec = {
 };
 
 /** Remove the background of each video clip (enabled true) or bring it back (false); local and free. */
-export const cutoutVideoBlock: BlockSpec = {
+const cutoutVideoBlock: BlockSpec = {
   name: "cutout_video",
   kind: "output",
   args: {

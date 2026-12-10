@@ -34,8 +34,8 @@ round.
 
 See `tokens/tokens.json`. The titles are the accent #FFD400, a warm yellow that stays readable on navy, with a thin black (#000000) outline so that they also read over a picture; the
 captions are white (#FFFFFF) with a black (#000000) outline; the cards are navy so that a picture or a title
-stands out; the title font Montserrat is a plain geometric face (the closest VN font is chosen once in
-`reusable/vn-presets.json`, `title_font`). [chosen]
+stands out; the title font Montserrat is a plain geometric face. The VN font is chosen with the user and recorded
+in `reusable/vn-presets.json` as `title_font` (empty until then). [chosen]
 
 ## 2. Media and inputs
 

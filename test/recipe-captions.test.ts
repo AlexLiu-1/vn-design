@@ -66,7 +66,7 @@ describe("captions_srt", () => {
       (p) => p.message,
     );
     expect(msgs).toEqual([
-      "build.stages.rough[0] captions_srt.srt_paths: must be an $input reference (a pack cannot point at files)",
+      "build.stages.rough[0] captions_srt.srt_paths: must be an $input or $asset reference (a pack names files only as $input or $asset)",
     ]);
   });
 

@@ -11,6 +11,7 @@ A short video of text cards. Each card is a near black backdrop with soft light 
 | [manifest.json](manifest.json) | inputs, cost and privacy declaration, build parameters |
 | [rules.json](rules.json) | the rules for the cards |
 | [checklist.json](checklist.json) | acceptance checklist |
+| [verification.json](verification.json) | the runs in VN and what they checked |
 
 ## Inputs
 
@@ -34,4 +35,4 @@ The layout, sizes and colours were read from the `vfx-text-cursor` template of [
 
 ## Status
 
-Version 0.1, built from the template's source. Known gaps against the template: the cursor is VN's own block (the colour of the text, gone when the typing ends), the pink and cyan edges of the text, the pink glow and the blinking pink cursor are not made, one word of the text cannot be pink, and the light rays do not move.
+Version 0.1, built from the template's source. One Windows run (2026-12-03, VN 0.5.2.230) is recorded in [verification.json](verification.json) as partial; macOS is not checked. Known gaps against the template: the cursor is VN's own block (the colour of the text, gone when the typing ends), the pink and cyan edges of the text, the pink glow and the blinking pink cursor are not made, one word of the text cannot be pink, and the light rays do not move.

@@ -194,7 +194,7 @@ export async function planProduction(opts: {
   // A list input without files makes the dry run use placeholders, so the step counts are only an estimate.
   const warnings = [CAPABILITY_WARNING];
   // The pages are not known before explain pages: the dry run assumes the pack's usual three, or as many as the longest
-  // list of files given (a picture or an svg for each scene), so that the files are not counted against too few pages.
+  // list of files given (a picture for each page), so that the files are not counted against too few pages.
   const longestList = Math.max(0, ...Object.values(usable).map((v) => (Array.isArray(v) ? v.length : 0)));
   const assumedPages = Math.max(PLACEHOLDER_PAGES, longestList);
   if (explainer) {

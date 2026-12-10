@@ -12,7 +12,9 @@ const AGENT_TOOLS = new Set([
   "get_resource",
   "get_workspace",
   "get_guide",
-  // an SVG the agent writes as one editable overlay (a progress bar, a rounded card with a shadow, an arrow with a label)
+  // read-only: explains what get_items lists as unsupported, never used to plan an edit
+  "get_item_raw",
+  // an SVG the agent writes as one editable overlay, only where VN items cannot make the element (references/vn-native.md)
   "add_svg",
   "update_svg",
   // project housekeeping the user may ask for while refining; never steps of a built sequence

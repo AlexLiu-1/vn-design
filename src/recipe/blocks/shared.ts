@@ -2,6 +2,7 @@ import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import { MAX_OVERLAYS_PER_CALL } from "../../sequence/invariants.js";
+import { isListIndex } from "../refs.js";
 import type { ArgSpec, BlockContext } from "../types.js";
 
 /** Shortest item VN accepts (durationSec in add_clips, add_overlay, add_text). */
@@ -43,15 +44,17 @@ export function pathList(value: unknown, at: string): string[] {
 /** A reference to the index-th item saved under `ref` by an earlier step. */
 export const item = (ref: string, index: number) => ({ $ref: ref, index });
 
-/** The facts must hold exactly `count` ids under `ref` (what the agent saved when it added them). */
-export function requireItems(ctx: BlockContext, ref: string, count: number): void {
-  if ((ctx.facts.items?.[ref]?.length ?? 0) !== count) {
-    throw new UsageError(`facts.items.${ref} with ${count} ids is required for stage ${ctx.stage}`);
+/** The facts must hold exactly `count` ids under `ref`, or under several refs together (what the agent saved). */
+export function requireItems(ctx: BlockContext, ref: string | string[], count: number): void {
+  const refs = typeof ref === "string" ? [ref] : ref;
+  if (refs.reduce((n, r) => n + (ctx.facts.items?.[r]?.length ?? 0), 0) !== count) {
+    const what = refs.length === 1 ? `facts.items.${refs[0]}` : `facts.items of ${refs.join(", ")}`;
+    throw new UsageError(`${what} with ${count} ids is required for stage ${ctx.stage}`);
   }
 }
 
 /** The facts must hold at least index+1 ids under `ref`. */
-export function requireIndex(ctx: BlockContext, ref: string, index: number): void {
+function requireIndex(ctx: BlockContext, ref: string, index: number): void {
   if ((ctx.facts.items?.[ref]?.length ?? 0) <= index) {
     const n = index + 1;
     throw new UsageError(`facts.items.${ref} needs at least ${n} ${n === 1 ? "id" : "ids"} for stage ${ctx.stage}`);
@@ -238,7 +241,7 @@ export function itemRefs(ctx: BlockContext, block: string, value: unknown, max: 
       if (k !== "ref" && k !== "index") throw new UsageError(`${at}[${i}].${k}: unknown field`);
     }
     const index = raw.index === undefined ? 0 : raw.index;
-    if (typeof index !== "number" || !Number.isInteger(index) || index < 0) {
+    if (!isListIndex(index)) {
       throw new UsageError(`${at}[${i}].index: must be a whole number of at least 0`);
     }
     requireIndex(ctx, raw.ref, index);

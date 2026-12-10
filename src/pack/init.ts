@@ -68,6 +68,14 @@ const readme = (name: string, kinds: string[], date: string) => `# Style pack ${
 4. Steps that upload the user's media need the user's consent first and are listed in \`vn.uploads_user_media\`.
 5. Account-private ids (workflow ids, asset ids, signed URLs) live only in a local \`local.json\`, never in a public pack.
 
+## Build
+
+The recipe is the \`build\` block of [manifest.json](manifest.json) (or one file in \`builds/\` for each style of a pack with variants), made of vn-design's blocks; [coverage.json](coverage.json) says what it makes of each unit of the reference.
+
+1. \`vn-design plan <pack> --inputs example/inputs.json\`: the steps, checkpoints, credits and uploads.
+2. \`vn-design build <pack> --stage setup --inputs example/inputs.json\`, then \`rough\`, \`style\` and \`export\` with \`--facts\`: the VN calls of each stage.
+3. After a run in VN, add it to \`verification.json\`.
+
 ## Status
 
 - Version 0.1, created ${date}, in analysis.
@@ -157,6 +165,7 @@ export async function initPack(opts: InitOptions, io: Io): Promise<InitResult> {
   await writeJson(path.join(pack, "checklist.json"), { items: [] });
   await writeJson(path.join(pack, "feasibility.json"), { effects: [] });
   await writeJson(path.join(pack, "unrecovered.json"), { items: [] });
+  await writeJson(path.join(pack, "coverage.json"), { unit: "scene", items: [] });
   await writeJson(path.join(pack, "example", "inputs.json"), {});
 
   return { pack, kind: kinds, cawcut: opts.cawcut, vnInboxCopy: inboxCopy, specs, warnings };

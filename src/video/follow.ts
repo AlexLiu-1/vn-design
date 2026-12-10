@@ -1,15 +1,6 @@
+import type { Rgb } from "../media/ffmpeg.js";
 import { round1 } from "../util/round.js";
 import type { Frames } from "./frames.js";
-
-export type Rgb = [number, number, number];
-
-/** `#RRGGBB` (or `RRGGBB`) as numbers, or null when it is not one. */
-export function parseHexColor(text: string): Rgb | null {
-  const m = /^#?([0-9a-fA-F]{6})$/.exec(text.trim());
-  if (!m) return null;
-  const n = Number.parseInt(m[1] as string, 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
 
 /** The pixels of a frame within `tolerance` (rgb distance) of a colour, as 1s. */
 export function colourMask(rgb: Uint8Array, colour: Rgb, tolerance: number): Uint8Array {

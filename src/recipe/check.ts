@@ -17,7 +17,7 @@ import {
   sequenceProblems,
   simulateFacts,
 } from "./engine.js";
-import { MAX_DEPTH } from "./refs.js";
+import { assetRefError, isListIndex, LIST_INDEX_ERROR, MAX_DEPTH } from "./refs.js";
 import type { BuildRecipe } from "./types.js";
 
 const problem = (message: string): Problem => ({ rule: "build.invalid", message });
@@ -58,7 +58,7 @@ function checkShape(raw: unknown): string[] {
 /** Walk a value for references that can be checked without running anything. */
 function staticRefs(
   value: unknown,
-  known: { params: Json; inputs: Set<string>; vars: Set<string>; presets: Set<string> },
+  known: { params: Json; inputs: Set<string>; vars: Set<string>; presets: Set<string>; assets: Set<string> },
   depth = 0,
 ): string[] {
   if (depth > MAX_DEPTH) return [`values are nested more than ${MAX_DEPTH} levels deep`];
@@ -68,6 +68,8 @@ function staticRefs(
   const name = (k: string) => String(value[k]);
   if (has("$param") && !Object.hasOwn(known.params, name("$param"))) return [`unknown param ${name("$param")}`];
   if (has("$input") && !known.inputs.has(name("$input"))) return [`unknown input ${name("$input")}`];
+  if (has("$input") && has("index") && !isListIndex(value.index)) return [LIST_INDEX_ERROR];
+  if (has("$asset") && !known.assets.has(name("$asset"))) return [assetRefError(name("$asset"))];
   if (has("$var") && !known.vars.has(name("$var"))) return [`$var ${name("$var")} is used before it is defined`];
   if (has("$preset") && !known.presets.has(name("$preset"))) {
     return [`preset role ${name("$preset")} is not in reusable/vn-presets.json`];
@@ -78,28 +80,39 @@ function staticRefs(
 /** Names results are stored under: lowercase words, never the reserved "project". */
 const AS_NAME = /^[a-z][a-z0-9_]*$/;
 
-const isInputRef = (v: unknown) => isObject(v) && Object.keys(v).length === 1 && Object.hasOwn(v, "$input");
+/** A file a block may take: the user's ($input, maybe one entry of a list) or one of the pack's own reusable files ($asset). */
+const isFileRef = (v: unknown) =>
+  isObject(v) &&
+  ((Object.hasOwn(v, "$input") && Object.keys(v).every((k) => k === "$input" || k === "index")) ||
+    (Object.hasOwn(v, "$asset") && Object.keys(v).length === 1));
 
 /** A list whose entries may carry file paths: it and its entries must be written out, and each path an $input reference. */
 function itemInputProblems(at: string, fields: readonly string[], list: unknown): string[] {
-  const note = "(a pack cannot point at files)";
+  const note = "(a pack names files only as $input or $asset)";
   if (!Array.isArray(list)) return [`${at}: must be a list written out in the recipe ${note}`];
   return list.flatMap((item, n) => {
     if (!isObject(item) || Object.keys(item).some((key) => key.startsWith("$"))) {
       return [`${at}[${n}]: must be an object written out in the recipe ${note}`];
     }
     return fields
-      .filter((f) => Object.hasOwn(item, f) && !isInputRef(item[f]))
-      .map((f) => `${at}[${n}].${f}: must be an $input reference ${note}`);
+      .filter((f) => Object.hasOwn(item, f) && !isFileRef(item[f]))
+      .map((f) => `${at}[${n}].${f}: must be an $input or $asset reference ${note}`);
   });
 }
 
 function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
   const out: string[] = [];
+  const shared = {
+    params: recipe.params,
+    inputs: new Set(pack.inputs.map((x) => x.id)),
+    presets: new Set(Object.keys(pack.presets)),
+    assets: new Set(pack.assets),
+  };
   for (const stage of STAGES) {
     const body = recipe.stages[stage];
     if (!body) continue;
     const vars = new Set<string>();
+    const known = { ...shared, vars };
     // The "as" names in use, for each mode: two blocks of different modes may share a name, they never both run.
     const names = new Map<Mode, Set<string>>(MODES.map((m) => [m, new Set<string>()]));
     body.blocks.forEach((call, i) => {
@@ -115,18 +128,14 @@ function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
       for (const [k, v] of Object.entries(callArgs(call))) {
         const arg = Object.hasOwn(spec.args, k) ? spec.args[k] : undefined;
         if (!arg) out.push(`${where} ${spec.name}: unknown argument ${k}`);
-        else if (arg.fromInput && !isInputRef(v)) {
-          out.push(`${where} ${spec.name}.${k}: must be an $input reference (a pack cannot point at files)`);
+        else if (arg.fromInput && !isFileRef(v)) {
+          out.push(
+            `${where} ${spec.name}.${k}: must be an $input or $asset reference (a pack names files only as $input or $asset)`,
+          );
         } else if (arg.itemInputs) {
           out.push(...itemInputProblems(`${where} ${spec.name}.${k}`, arg.itemInputs, v));
         }
       }
-      const known = {
-        params: recipe.params,
-        inputs: new Set(pack.inputs.map((x) => x.id)),
-        vars,
-        presets: new Set(Object.keys(pack.presets)),
-      };
       out.push(...new Set(staticRefs(callArgs(call), known).map((m) => `${where}: ${m}`)));
       if (spec.needsAs && !call.as) out.push(`${where} ${spec.name}: needs "as"`);
       if (call.as !== undefined) {

@@ -12,4 +12,4 @@ Open Design 0.27.2 desktop release; that they equal the tag above was not compar
 How VN-Design uses it: as craft reference for a video made from an idea (`../../references/create.md`): the 35 art-style
 recipes, the nine explainer grammars and the storyboard workflow. Its host is VN here: the Canvas code in
 `references/canvas-helpers.md` and the instructions about Open Design's own workflow and export do not apply;
-scenes are drawn as animated SVG (`../../references/vn-svg.md`).
+scenes are VN items; elements VN cannot make are SVG (`../../references/vn-native.md`).

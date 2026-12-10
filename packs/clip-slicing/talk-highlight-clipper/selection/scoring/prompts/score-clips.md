@@ -46,6 +46,6 @@ OUTPUT
 ```
 
 Agent-side notes (not part of the model prompt):
-1. Transcribe with VN `transcribe_media`; row formatting and window splitting use `windows.py` (see the P0 script plan). Split long videos into windows per `window` in `pack.json`, run each window separately, and finally merge all candidates into one `candidates.json`.
+1. Transcribe with VN `transcribe_media`; row formatting and window splitting use `windows.py` (`scripts/windows.py split`). Split long videos into windows per `window` in `pack.json`, run each window separately, and finally merge all candidates into one `candidates.json`.
 2. Start/end seconds must be absolute seconds of the source; add the offset to window-relative times first.
 3. Write `category` and `source_duration` into `candidates.json` as well, and hand it to `score_select.py`.

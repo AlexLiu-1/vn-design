@@ -9,10 +9,10 @@ import { resolveRefs, validate } from "./helpers/schema.js";
 
 /**
  * Every output block, called once with typical arguments: the steps it emits must conform to the input schema of the VN
- * tool they call (the saved snapshot of VN's tool list), so a block cannot send VN an argument it does not know.
+ * tool they call (test/fixtures/vn: the names and input schemas of VN's tool list), so a block cannot send VN an argument it does not know.
  */
 type Json = Record<string, unknown>;
-const tools = JSON.parse(readFileSync("docs/vn-mcp/snapshots/windows-0.5.2.230/tools.json", "utf8")) as Json | Json[];
+const tools = JSON.parse(readFileSync("test/fixtures/vn/tools-windows-0.5.2.230.json", "utf8")) as Json | Json[];
 const toolList = (Array.isArray(tools) ? tools : ((tools as Json).tools as Json[])) as Json[];
 const schemaOf = (name: string) => {
   const t = toolList.find((x) => x.name === name);

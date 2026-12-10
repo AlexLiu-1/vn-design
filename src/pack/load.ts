@@ -2,14 +2,14 @@ import path from "node:path";
 import { UsageError } from "../cli/errors.js";
 import type { BuildRecipe } from "../recipe/types.js";
 import { isPackJsonPath, readJson } from "./files.js";
-import { readManifest } from "./manifest.js";
+import { normalizeAssetPath, readManifest } from "./manifest.js";
 import { isObject, type Json } from "./types.js";
 
 export interface PackInput {
   id: string;
   role: string;
   type: string;
-  /** 1 = one value; a larger number or a text (older packs, e.g. "12 or more") = a list of values. */
+  /** 1 = one value; a larger number or a text (e.g. "any number") = a list of values. */
   count?: number | string;
   constraints?: Json;
   /** Inputs are required unless marked optional. */
@@ -73,6 +73,8 @@ export interface LoadedPack {
   /** Style rules from rules.json (optional), summarised in the brief. */
   rules: ChecklistItem[];
   presets: Record<string, Preset>;
+  /** Files a recipe may name with $asset: reusable assets under reusable/, pack-relative. */
+  assets: string[];
   build: BuildRecipe | null;
   /** The styles the pack offers (manifest variants); empty for a pack with one recipe. */
   variants: PackVariant[];
@@ -100,6 +102,14 @@ export function variantsOf(value: unknown): PackVariant[] {
         ? [{ id: v.id, use: v.use, build: v.build }]
         : [],
     );
+}
+
+/** The pack-relative paths a recipe may name with $asset: assets marked reusable that live in reusable/. */
+export function reusableAssets(assets: unknown): string[] {
+  return list(assets)
+    .filter((a) => a.rights === "reusable" && typeof a.path === "string")
+    .map((a) => normalizeAssetPath(String(a.path)))
+    .filter((p): p is string => p?.startsWith("reusable/") === true);
 }
 
 /**
@@ -150,6 +160,7 @@ export async function loadPack(dir: string, variant?: string): Promise<LoadedPac
     unrecovered: list(unrecovered),
     rules: list((await data("rules.json", true))?.items).map(itemOf),
     presets: (isObject(presetsFile?.presets) ? presetsFile.presets : {}) as Record<string, Preset>,
+    assets: reusableAssets(manifest.assets),
     build: build as unknown as BuildRecipe | null,
     variants,
     ...(variant !== undefined ? { variant } : {}),

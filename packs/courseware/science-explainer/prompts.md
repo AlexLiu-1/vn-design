@@ -26,7 +26,7 @@ tell the user which, and use it for this run; record the ids in `reusable/vn-pre
 ## 5. Checkpoints
 
 At each checkpoint, show the preview frames and ask the user to look at the project in VN. Say what is next. Do
-not continue until the user says so, unless they asked to run through without stops (see the working rules).
+not continue until the user says so, unless they asked to run through without stops (see the working rules in `skills/vn-design/references/vn-constraints.md`).
 
 ## 6. When VN cannot do something
 

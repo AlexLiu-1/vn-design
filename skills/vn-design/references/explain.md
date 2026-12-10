@@ -5,10 +5,13 @@ For a script read by one narration, shown as pages, with a style pack of kind `c
 the same way. This file says what is different: the script, the narration, and how the pages get their times.
 
 What VN cannot do, and what you must not promise: there is no page (sub-project) tool, so a page is a clip on the
-main track with a title; there are no charts or formulas (a chart is a picture the user makes elsewhere); there is
+main track with a title; there are no chart or formula items (a chart of the user's real data is a picture they make
+elsewhere; a simple growing chart may be an SVG element, see below); there is
 no preset entrance or exit animation for a page (`set_animation` refuses a main-track clip; `set_keyframes` can fade,
-scale or move it, which this pack does not do yet), but a page changes into the next with a transition; a project
-has one narration; and what comes out is a video, not a PDF.
+scale or move it, which the courseware recipes do not do yet), but a page changes into the next with a transition; a project
+has one narration; and what comes out is a video, not a PDF. Anything you add to a page beyond the pack's recipe
+follows `vn-native.md`: VN texts, shapes and animations first; a simple drawn diagram or a growing chart may be an SVG
+element with `data-vn-reason`, while a chart of the user's real data stays the user's picture.
 
 ## 1. Prepare
 
@@ -36,8 +39,7 @@ the audio, so quote first) to read what was said and make the script match it, t
 **VN's voice.** The plan lists the quote and the upload of the text; start only after the user agrees. Put the whole
 narration on one line, no line breaks (`narration.json` joined by spaces), in `inputs.json` as `narration_text`, and
 run the `setup` stage now, before the timing, as `produce.md` says: it needs no facts and gives `create_project` and
-`generate_tts`. Call `generate_tts` without `maxCredits` first, tell the user the price, and call again with
-`maxCredits` only if they agree. It runs as a job: follow it with `get_job`. A project has one voice-over, and
+`generate_tts`. Quote `generate_tts` as `vn-constraints.md` says ("Cost, privacy and Pro"). It runs as a job: follow it with `get_job`. A project has one voice-over, and
 vn-design flags a second `generate_tts` in the same project (`seq.tts_twice`); never call it again to fix a
 sentence. To time it: take the voiced captions of the project (`get_project` view captions, `limit` 100) as
 `chunks.json`, a list of `{ "text", "startSec", "endSec" }`. VN voices the text in chunks that end where a
@@ -58,7 +60,7 @@ for that you may make an audio-only export (tell the user it is not the final vi
 
 Some packs (`pack brief` says: the narration and the music are optional inputs) also make cards with no narration:
 pages with a title, each as long as the others, and music of the user's own if they have it. Ask which they want
-when the pack allows both. For cards, skip steps 2 and the captions: write each card as a heading (`# Title`; text
+when the pack allows both. For cards, skip section 2 and the captions: write each card as a heading (`# Title`; text
 under it is not shown), ask how long a card lasts (3 to 6 seconds suit a headline) and run
 `vn-design explain pages --script cards.md --each-sec <seconds> --out pages.json`. Then `inputs.json` has `title`,
 `music` if they bring some, and `page_media` if there are pictures; `facts.json` has `projectId` and `pages` and **no
@@ -69,7 +71,8 @@ nothing is uploaded and no credits are spent.
 
 Pictures go to the first pages in order, one for a page (`page_media`), and a page without one is a colour card.
 To give a picture to a later page and none to an earlier one, change the order of the script or ask for a plain
-picture; do not make a chart or a formula yourself.
+picture. A picture of a chart of the user's real data or of a formula is theirs to make; a simple growing chart may be
+an SVG element (above).
 
 ## 4. Build
 
@@ -77,7 +80,7 @@ picture; do not make a chart or a formula yourself.
 as they apply, and `page_media` when there are pictures. `facts.json` has `projectId` (once it exists), `pages`
 (the `pages` list of `pages.json`) and `narration`: `{ "path": <recording or left out>, "durationSec": <the voice's
 length> }`. Then run `vn-design plan` once, and the stages `setup`, `rough`, `style`, `export` as in `produce.md`.
-With VN's voice the `setup` stage was already run in step 2: do not run it again.
+With VN's voice the `setup` stage was already run in section 2: do not run it again.
 
 VN's voiced captions have VN's own look, which is large (up to three lines near the bottom): after the `style`
 stage, change one caption with `update_text` to the size, colour and place of the pack's captions
@@ -92,8 +95,8 @@ The `style` stage first sets a transition from each page into the next (a free d
 wants another) and then the titles. It needs the ids of the page clips from the `rough` stage (`items.pages` in
 `facts.json`). A script of one page has nothing to change into, so no transition is set and the stage says so in a note.
 
-Every project has its three stops (after rough, after styled, before export). Never export unless the user said to;
-after the export, `inspect_media` the file and run `verify-export` as `produce.md` says.
+The stops and when the user may skip them: "The user works in the same project" in `vn-constraints.md`. Never export
+unless the user said to; after the export, `inspect_media` the file and run `verify-export` as `produce.md` says.
 
 ## 5. Report
 

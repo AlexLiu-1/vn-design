@@ -1,12 +1,12 @@
 import { makePack } from "./pack.js";
 
-export const sliceInputs = [
+const sliceInputs = [
   { id: "source_video", role: "long video", type: "video", count: 1 },
   { id: "clip_captions", role: "captions of the clip", type: "subtitles", count: 1 },
 ];
 
 /** The slice recipe: a project per clip, or (single-project) one project holding every clip. */
-export const sliceRecipe = (params: Record<string, unknown> = {}) => ({
+const sliceRecipe = (params: Record<string, unknown> = {}) => ({
   name: "talk-clips",
   params: { max_clips: 5, aspect: "9:16", ...params },
   stages: {

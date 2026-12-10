@@ -3,7 +3,7 @@
 Tool names are written without the server prefix. The VN guide size and tool set change between versions; new or renamed since the original runs: `set_cutout` split into `set_cutout_image` / `set_cutout_video`, `open_sign_in_page` / `open_purchase_page`, the `active-word` text animation, and body effects that follow a person.
 
 **Status words**: `tested` = called on a real interview in the original runs (2026-11-19) and the result was seen; `supported` = the tool description or VN guide says it can do this, never called; `approximate` = works with a compromise; `impossible`; `untested` = behaviour unknown.
-**Basis column**: `[tested]` see `docs/trial-report.md`; `[vn-docs]` = VN's own guides and tool descriptions (v1.7.0); `[query]` = `search_resources`; `[gap-report]` = VN capability gap report (2026-11-17).
+**Basis column**: `[tested]` = the 2026-11-19 trial; `[vn-docs]` = VN's own guides and tool descriptions (v1.7.0); `[query]` = `search_resources`; `[gap-report]` = VN capability gap report (2026-11-17).
 
 | Status | What to do | How in VN | Basis / notes |
 |---|---|---|---|
@@ -21,7 +21,7 @@ Tool names are written without the server prefix. The VN guide size and tool set
 | supported | Whole frame on a blurred background (`fit_blur`) | `scaleMode:"fit"` + `set_background(type:"blur", blur:60)` | [vn-docs]; never called |
 | approximate | Two cameras stacked (`split_two`) | main track carries the source (for sound); two `add_overlay`, `frame` top and bottom half, each with its own `crop` | [vn-docs]; never called; does not follow the speaker; overlays carry their own sound and must be muted |
 | approximate | Look at whoever speaks (`active_speaker_cut`) | `split_item` + `set_crop` per part | [vn-docs]; never called; the speaker can only be known from transcript labels or by looking at frames |
-| tested | Import captions | `import_srt(srtPaths, fontSize:22, bold, color, strokeColor, strokeWidth)`; SRT is clip-relative time | [tested] 9:16 holds about 7-8 CJK characters per line; 16:9 at VN's default size showed 42-character English lines on one row; re-import needs `replaceExisting:true`; position is a preset lower-middle, `import_srt` has no x/y |
+| tested | Import captions | `import_srt(srtPaths, fontSize:22, bold, color, strokeColor, strokeWidth)`; SRT is clip-relative time | [tested] 9:16 at size 22 holds about 13 CJK characters per line on VN 0.7.0.287 (7-8 in the first trial); the pack caps a line at 12 full-width characters (`caption.limits.zh.max_width_per_line` in `pack.json`); 16:9 at VN's default size showed 42-character English lines on one row; re-import needs `replaceExisting:true`; position is a preset lower-middle, `import_srt` has no x/y |
 | untested | Caption style library | `search_resources(kind:"caption_style")`, pass the chosen id as `captionStyle` of `import_srt` | 0 results on 2026-11-19; **query again every run**, use a suitable one if found, fall back to colour/stroke parameters only if still empty |
 | untested | Caption position | `import_srt` has no x/y; whether `set_caption_style` can move it is unknown | [tested] `import_srt` has no position parameter |
 | untested | Per-word highlight | newer guide: text animations `active-word`, `active-word-zoom` etc. highlight the "current word", colour via `update_text` `activeWordColor`; captions are text items, so possibly usable | [vn-docs] (2026-11-26 guide, mcp -> Captions); **the transcript has no word times, so where the highlight lands is up to VN and not verified**; try on one caption first |
@@ -34,7 +34,7 @@ Tool names are written without the server prefix. The VN guide size and tool set
 | supported | Slow push over the whole clip | `set_clip_zoom(zoom:"zoom-in")` | [query] the only option; never called; not added in the first version |
 | tested | Look at result frames | `preview_frames(timesSec)`, up to 12 frames | [tested] shows caption wrapping, clipped title, ending frame |
 | tested | Loudness measurement | `analyze_audio(projectId, itemId, include:["loudness"])` | [tested] returns integratedLufs / truePeakDbtp / rangeLu; measures the source audio before volume and fades, so with no volume change it equals the clip audio |
-| impossible | Loudness normalisation | VN cannot: `set_clip_audio` volume tops out at 1.0 (can only lower), no normalisation | [vn-docs] (tool description, `volume` 0-1); report only (`qa_check.py loudness --lufs X --tp Y`); a quiet clip cannot be raised inside VN |
+| impossible | Loudness normalisation | VN cannot: `set_clip_audio` volume tops out at 1.0 (can only lower), no normalisation | [vn-docs] (tool description, `volume` 0-1); report only (`qa_check.py loudness --lufs X --tp Y --pack pack.json`); a quiet clip cannot be raised inside VN |
 | supported | Export, cover | `export_project` -> `get_job`; `set_cover(atSec)` | [vn-docs]; never called (ask the user before exporting) |
 | tested | Read the project back | `get_project` (summary / items / captions) | [tested] the summary showed 27 text items (26 captions + 1 title), duration, revision |
 | supported | Denoise | `set_audio_denoise(low ... veryHigh)` | [vn-docs]; never called |
@@ -43,10 +43,3 @@ Tool names are written without the server prefix. The VN guide size and tool set
 | impossible | Word-level timestamps locally | none (cloud `includeWords` only) | [tested] local output has phrase-level cues only (about 1.8 s on average) |
 | approximate | Project structure check | `get_guide(preflight)` checklist + `get_project` + `preview_frames` | [vn-docs]; a text procedure, not an automatic tool |
 | tested | Protection against stale edits | `get_project` before editing; pass `expectedRevision` on every edit | [tested] 4 edits in a row each carried the previous revision, no conflict |
-
-## Still untested (do next trial)
-1. `fit_blur` (`set_background`) and `split_two` (`add_overlay`): actual look.
-2. Whether `set_caption_style` can move the captions (they currently sit from chin to neck).
-3. Export one clip, measure loudness with `analyze_audio(path=<exported file>)` and compare with `qa_check.py loudness`.
-4. Whether `analyze_audio(include:["silence"])` agrees with an independent silence detector on more material.
-5. Speaker changes or cuts inside one clip (`active_speaker_cut`) on multi-person material; the sample had only the guest on screen.

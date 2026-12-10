@@ -11,13 +11,14 @@ A talking-head video over a light grey page with a fine navy grid. The speaker i
 | [manifest.json](manifest.json) | inputs, cost and privacy declaration, build parameters |
 | [rules.json](rules.json) | the rules for the video |
 | [checklist.json](checklist.json) | acceptance checklist |
+| [verification.json](verification.json) | the runs in VN and what they checked |
 
 ## Inputs
 
 - `title` and `subtitle`: the intro card, in capitals.
 - `a_roll`: the talking-head video, wide (16:9), one person speaking to the camera.
 - `backdrop`: the grid picture; use `reusable/grid-bg.png`.
-- `captions` (optional): the captions in groups of at most five words (`vn-design captions group --max-words 5`).
+- `captions` (optional): the captions in groups of at most five words (`vn-design captions group --srt <file> --max-words 5 --out <file>`).
 
 The callouts are not an input file: the agent writes them into the facts (`callouts`, as in `example/callouts.json`) from what the speaker says. Three kinds: `panel` (a plain card on the left), `takeover` (a card on the left with a progress bar) and `side` (a card on the right with four squares). The number or the name is `title`, the label under it is `text`.
 

@@ -39,7 +39,7 @@ def poses_svg() -> str:
         hip_y = (cy + 220) / cv.h
         out.append(stickman.figure(cv, cx / cv.w, hip_y, b, a, l, s=0.6))
         out.append(f'<rect x="{cx-150}" y="{cy+400}" width="300" height="1" fill="#000000"/>')
-    return doc(cv, "".join(out)), combos
+    return doc(cv, "".join(out), background=False), combos
 
 
 def props_svg() -> str:
@@ -66,7 +66,7 @@ def props_svg() -> str:
         if n in ("door", "step_block", "stairs"):
             x, y = (cx - 60) / cv.w, (cy + 100) / cv.h
         out.append(props.draw(cv, n, x=x, y=y, s=s, **args))
-    return doc(cv, "".join(out)), names
+    return doc(cv, "".join(out), background=False), names
 
 
 def main(argv: list[str]) -> int:

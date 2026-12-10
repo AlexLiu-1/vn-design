@@ -3,7 +3,7 @@
 This folder holds the tasks for one question: does an agent that uses vn-design
 make a better VN project, in fewer steps, than the same agent with only the VN
 MCP server? The file format is described in
-[docs/formats/evals-files.md](../docs/formats/evals-files.md).
+[evals-files.md](../skills/vn-design/references/formats/evals-files.md).
 
 ## The two groups
 
@@ -26,15 +26,20 @@ absolute path of the file named in `inputs`.
    `vn-design verify-export --spec spec.json --pack <pack>`. Both groups use it:
    it only reads the file.
 3. Go through the pack's `checklist.json` by eye and note which items pass.
+   For a case without a pack (E2, a remake), skip `verify-export`: run `vn-design compare video --reference <the reference> --output <the export> --out <folder>` and go through the case's `expected` lines instead.
 4. Turn the session into a record (maintainers only):
 
    ```
    vn-design dev eval-report <session.jsonl> --record run.json \
-     --pack city-grid-beat --pack-version 0.2 --vn-version <version> \
+     --pack city-grid-beat --pack-version <version> --vn-version <version> \
      --with-vn-design false --status done --passed C1,C2,C3 --failed C4
    ```
 
    `--with-vn-design` is `false` for group A and `true` for group B.
+   `--pack` and `--pack-version` are required and must not be empty; for a case
+   without a pack (E2) pass `--pack none --pack-version -`. `metrics summary` does
+   not group by case, so keep E2 records in their own file (`--file` on
+   `metrics add` and `metrics summary`).
    `--since` and `--until` cut a session that holds more than one run.
    Sub-agents' calls and tokens are read from the `subagents` folder next to the
    session file and added to the record.
@@ -93,8 +98,14 @@ first-time-usable share is equal, which is the criterion of the first release. R
 - Beat sync and the look of the fade were judged from the project data and still frames, not by ear
   or in motion.
 
+E2 (the remake of `inputs/eval-native-reference.mp4`) has not been run yet.
+
 ## What is published
 
 Only summary numbers, with the date, platform, VN version and model. Session files
 and the raw records of each run stay on the maintainer's computer in `evals/runs/`,
 which git ignores.
+
+## Reference files
+
+`inputs/eval-native-reference.mp4` (E2) was made for this repository in VN from its own colour clips, texts, a library shape and transitions (CC0, like the rest of the eval inputs).

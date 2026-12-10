@@ -385,7 +385,7 @@ function placeOf(value: unknown, at: string): Place {
 }
 
 /** Keyframes of one picture that make it move to a new place at each callout of the facts, as the layout asks. */
-export const followCalloutsBlock: BlockSpec = {
+const followCalloutsBlock: BlockSpec = {
   name: "follow_callouts",
   kind: "output",
   args: {

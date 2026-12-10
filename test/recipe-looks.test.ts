@@ -197,7 +197,7 @@ describe("cover", () => {
       "cover: give at or path, not both",
     );
     expect(checkRecipe(pack, recipe([{ block: "cover", path: "C:/x.png" }])).map((p) => p.message)).toEqual([
-      "build.stages.rough[0] cover.path: must be an $input reference (a pack cannot point at files)",
+      "build.stages.rough[0] cover.path: must be an $input or $asset reference (a pack names files only as $input or $asset)",
     ]);
   });
 });

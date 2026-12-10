@@ -12,7 +12,7 @@ it before anything is built.
 
 ## 2. Checking the cut
 
-Run `vn-design slice check`. A clip that starts or ends inside a sentence is not shown to the
+Run `vn-design slice check` with `--max-clips {MAX_CLIPS}` (`max_clips` in `build.params`). A clip that starts or ends inside a sentence is not shown to the
 user: pick the nearest sentence edge from the candidates and check again.
 
 ## 3. Framing

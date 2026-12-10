@@ -54,7 +54,7 @@ export interface ArgSpec {
   enum?: readonly (string | number)[];
   /** The block checks the length of this list itself (it may be longer than the usual list limit). */
   ownLimit?: boolean;
-  /** The value must be an $input reference: packs cannot point at files themselves. */
+  /** The value must be an $input or $asset reference: a pack names files only as $input or $asset. */
   fromInput?: boolean;
   /** For a list of objects: fields of each object that must be $input references. */
   itemInputs?: readonly string[];

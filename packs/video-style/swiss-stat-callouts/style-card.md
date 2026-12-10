@@ -7,7 +7,7 @@ Every size, place, colour and length here was read from the source of the `vigne
 
 - **Fits:** one person speaking to the camera about a few numbers: a survey result, a product launch, a report, a short opinion with facts.
 - **Needs:** an upright talking-head video, its captions, and the moments when each number is said.
-- **Does not fit:** a video without a speaker, many speakers, landscape footage (the example's landscape sister, swiss-grid, is another layout), a warm or decorated look.
+- **Does not fit:** a video without a speaker, many speakers, landscape footage (the example's landscape sister, [`swiss-grid-stat-cards`](../swiss-grid-stat-cards/), is another layout), a warm or decorated look.
 - **In one line:** the speaker full screen, numbers in white boxes with red bars, one charcoal takeover with a red column, black-on-white captions, curtains.
 
 **Core style (must keep)**

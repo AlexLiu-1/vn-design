@@ -14,12 +14,13 @@ the speaker, and has its captions and a title. Each clip is its own editable VN 
 | [manifest.json](manifest.json) | inputs, cost and privacy declaration, build parameters |
 | [rules.json](rules.json) | the selection rules |
 | [checklist.json](checklist.json) | acceptance checklist |
+| [verification.json](verification.json) | the runs in VN and what they checked |
 
 ## Inputs
 
 - `source_video`: the long video (at least two minutes).
 - `transcript`: its SRT transcript, in the video's own times.
-- `clip_captions`: the captions of one clip, written by `vn-design slice captions`.
+- `clip_captions`: the captions of one clip, written by `vn-design slice captions --transcript <srt> --start <sec> --end <sec> --out <file>`; in single-project mode, `--selection selection.json` instead of `--start` and `--end` writes all clips joined into one file.
 
 ## Cost and privacy
 

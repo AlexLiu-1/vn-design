@@ -20,7 +20,7 @@ can agree on the shape before you write it.
 
 ## Local setup
 
-You need Node.js 22 or later and npm. To try a change end to end you also need VN Desktop with its MCP server on, and a
+You need Node.js 22 or later and npm. To try a change end to end you also need VN (VN for Mac or VN for PC) with its MCP server on, and a
 coding agent that supports MCP.
 
 ```sh
@@ -55,7 +55,7 @@ copies in your style packs folder, including any you changed.
 
 ## Bundling an open-source skill
 
-As Open Design does, VN-Design can ship other people's skills as they are:
+VN-Design can ship other people's skills as they are:
 
 - Copy the whole folder, unchanged and in its own language, into `skills/vn-design/skills/<name>/`. It is part of the
   `vn-design` skill and installed with it, not as a skill of its own.
@@ -81,7 +81,7 @@ reviewers apply them.
 - TypeScript in strict mode, ES modules. Relative imports end in `.js`; Node built-ins use the `node:` prefix; types are
   imported with `import type`.
 - Named exports only, no default exports.
-- No runtime dependencies: the published package must work with Node alone. A new dev dependency needs a reason in the
+- No runtime dependencies: the CLI must work with Node alone. A new dev dependency needs a reason in the
   pull request.
 
 **Names**

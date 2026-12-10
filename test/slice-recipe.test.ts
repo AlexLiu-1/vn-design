@@ -271,7 +271,7 @@ describe("split_exported", () => {
   it("the folder for the pieces is an input, never a path in the pack", () => {
     expect(split({ output_dir: { $input: "out_dir" } })[0]?.args.outputDir).toBe("C:/out");
     const bad = recipe({ export: stage([{ block: "split_exported", clips: [], output_dir: "C:/x" }]) });
-    expect(checkRecipe(pack, bad).map((p) => p.message)[0]).toContain("must be an $input reference");
+    expect(checkRecipe(pack, bad).map((p) => p.message)[0]).toContain("must be an $input or $asset reference");
   });
 
   it("every piece is a different part: it refuses overlapping or empty clips", () => {

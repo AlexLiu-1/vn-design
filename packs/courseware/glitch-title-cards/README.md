@@ -1,6 +1,6 @@
 # Style pack: glitch-title-cards
 
-A short video of title cards. Each card is a near black backdrop with a faint teal grid, scanlines, grain and dark corners. A large title sits in the middle in capitals, as a pale copy with a cyan and a magenta copy 3 px to either side, so that its edges show a colour fringe. Above it is a small line between dashes, under it a line in amber; rows of small status texts run along the top and the bottom. Late in each card the three copies of the title jump a few pixels for a third of a second and come back. Every card lasts the same number of seconds. Nothing is burned into the picture.
+A short video of title cards. Each card is a near black backdrop with a faint teal grid, scanlines, grain and dark corners. A large title sits in the middle in capitals, as a pale copy with a cyan and a magenta copy 3 px to either side, so that its edges show a colour fringe. Above it is a small line between dashes, under it a line in amber; rows of small status texts run along the top and the bottom. Three times in each card (at 0.4, 2.1 and 3.7 s; see `build.params.burst_at`) the three copies of the title jump a few pixels for a quarter of a second and come back. Every card lasts the same number of seconds. Nothing is burned into the picture.
 
 ## Read first
 
@@ -11,6 +11,7 @@ A short video of title cards. Each card is a near black backdrop with a faint te
 | [manifest.json](manifest.json) | inputs, cost and privacy declaration, build parameters |
 | [rules.json](rules.json) | the rules for the cards |
 | [checklist.json](checklist.json) | acceptance checklist |
+| [verification.json](verification.json) | the runs in VN and what they checked |
 
 ## Inputs
 
@@ -34,4 +35,4 @@ The layout, sizes and colours were read from the `frame-glitch-title` template o
 
 ## Status
 
-Version 0.1, built from the template's source; not run in VN yet. Known gaps against the template: the glitch does not split the colours further while it runs, the small texts are not monospaced, and the line under the title is not struck through.
+Version 0.1, built from the template's source. One Windows run with VN 0.5.2.230 is recorded in [verification.json](verification.json) as partial; macOS is not checked. Known gaps against the template: the glitch does not split the colours further while it runs, the small texts are not monospaced, and the line under the title is not struck through.

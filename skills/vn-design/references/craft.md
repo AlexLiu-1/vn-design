@@ -9,7 +9,8 @@ them. Each note says when it is fine to break it.
   Japanese or Korean). A caption is on screen for at least 1 second and about 0.3
   seconds per word; shorter and nobody can read it.
 - Two lines at most. Break at a phrase, not in the middle of one.
-- Captions go through VN's caption tools (`import_srt`), never as plain text items.
+- Captions go through VN's caption tools (`import_srt`, `generate_captions_in_project`, or the voiced captions of a
+  VN voice), never `add_text`.
 - Break it when: the pack is a lyric or karaoke style that shows one word at a time.
 
 ## Safe area for vertical video

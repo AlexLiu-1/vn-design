@@ -1,6 +1,6 @@
 # Refine an existing project
 
-Read `vn-constraints.md` (in this folder) first. Sequences from
+Read `vn-constraints.md` and `vn-native.md` (in this folder) first. Sequences from
 `vn-design build` are run exactly as in `produce.md` (placeholders,
 `revision` flags, `saveAs`, jobs, checkpoints).
 

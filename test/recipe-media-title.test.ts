@@ -82,7 +82,7 @@ describe("media_clips", () => {
 
   it("paths must come from inputs and be a list", () => {
     expect(msgs([{ block: "media_clips", as: "s", paths: ["C:/x.png"] }])).toEqual([
-      "build.stages.rough[0] media_clips.paths: must be an $input reference (a pack cannot point at files)",
+      "build.stages.rough[0] media_clips.paths: must be an $input or $asset reference (a pack names files only as $input or $asset)",
     ]);
     expect(() =>
       run([{ block: "media_clips", as: "s", paths: { $input: "photos" } }], { photos: "a.png" }),

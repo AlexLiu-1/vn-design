@@ -1,8 +1,8 @@
 export type Json = Record<string, unknown>;
 
 export const SPEC_VERSION = "2.1";
-/** Spec versions vn-design accepts; "2" packs get warnings instead of problems for the 2.1 data files. */
-export const SUPPORTED_SPEC_VERSIONS = ["2", "2.1"] as const;
+/** Spec versions vn-design accepts: only the current one, no compatibility with older packs. */
+export const SUPPORTED_SPEC_VERSIONS = ["2.1"] as const;
 export const KNOWN_KINDS = ["video-style", "courseware", "clip-slicing"] as const;
 export type PackKind = (typeof KNOWN_KINDS)[number];
 /** Folders a kind needs besides the core ones. */
@@ -48,6 +48,11 @@ export type RuleId =
   | "unrecovered.invalid"
   | "example.invalid"
   | "verification.invalid"
+  | "verification.missing"
+  | "coverage.missing"
+  | "coverage.invalid"
+  | "coverage.gaps"
+  | "svg.audit"
   | "public.asset_origin"
   | "public.asset_unlisted"
   | "build.invalid"
@@ -76,7 +81,7 @@ export interface CheckResult {
   ok: boolean;
   specVersion: string;
   problems: Problem[];
-  /** Not failures: missing optional files, or 2.1 data in a version 2 pack. */
+  /** Not failures: missing optional files and other advice. */
   warnings: Problem[];
   summary: PackSummary | null;
   /** Top-level folders with no files; informational, not a problem. */

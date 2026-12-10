@@ -96,7 +96,7 @@ export const VN_MAGNIFIER_ZOOM = { min: 1, max: 5 };
 export const VN_MAGNIFIER_BORDER_WIDTH = { min: 0, max: 200 };
 
 /**
- * VN's 14 default text styles (`search_resources` kind `text_style`; add_text's `textStyleId`, in a VN newer than 0.5.2.230). The time and
+ * VN's 14 default text styles (`search_resources` kind `text_style`; add_text's `textStyleId`). The time and
  * date styles show the shooting date of the clip under them, and title-subtitle is made of several texts: none of the three takes content.
  */
 export const VN_TEXT_STYLES = [

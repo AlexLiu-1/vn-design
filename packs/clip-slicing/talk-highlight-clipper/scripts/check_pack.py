@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate this pack. Usage: python3 -I check_pack.py [<pack-dir>]   (default: the folder above scripts/)
 
-Checks: required files; manifest.json (spec_version "2", kind clip-slicing); the scoring module dependency exists; merged scoring category is valid (weights sum to 1, known
+Checks: required files; manifest.json (spec_version "2.1", kind clip-slicing); the scoring module dependency exists; merged scoring category is valid (weights sum to 1, known
 gates, duration order, max_clips table); every flag used by a gate/penalty is documented; prompts carry no
 hard-coded seconds; scripts compile; every row of the vn-recipe status table has a status word.
 """
@@ -17,8 +17,6 @@ import _common  # noqa: F401,E402  (makes stdout UTF-8 on Windows)
 
 REQUIRED = ["README.md", "pack.json", "manifest.json", "prompts.md", "flow.md", "style-card.md", "vn-recipe.md",
             "qa-checklist.md", "CHANGELOG.md",
-            "docs/autoclip-analysis.md", "docs/permissions-notes.md", "docs/trial-report.md",
-            "docs/vn-issues-and-workarounds.md",
             "tokens/design-tokens.json", "source/source.json", "selection/scoring/pack.json",
             "reusable/vn-presets.json", "templates/run.json",
             "prompts/segment-map.md", "prompts/select-live-addendum.md", "prompts/title-copy.md",
@@ -46,8 +44,8 @@ def validate(root: Path) -> list:
         manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     except ValueError as e:
         return [f"manifest.json does not parse: {e}"]
-    if manifest.get("spec_version") != "2":
-        problems.append('manifest.json: spec_version must be "2"')
+    if manifest.get("spec_version") != "2.1":
+        problems.append('manifest.json: spec_version must be "2.1"')
     if "clip-slicing" not in str(manifest.get("kind", "")):
         problems.append('manifest.json: kind must contain "clip-slicing"')
     pack = json.loads((root / "pack.json").read_text(encoding="utf-8"))

@@ -1,6 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
+import { isSvg } from "../../svg/files.js";
 import type { BlockSpec } from "../types.js";
 import { VN_COLORS } from "../vn.js";
 import { pagesOf } from "./pages.js";
@@ -25,7 +26,6 @@ import {
 const MAX_SVG_COLORS = 64;
 /** VN wants a crop's width and height above 0; this is the smallest we check for. */
 const TINY = 1e-6;
-const isSvg = (path: string) => path.toLowerCase().endsWith(".svg");
 
 /** What is wrong with a start time (a number of seconds from 0 to the longest VN takes), if anything. */
 function timeProblem(t: unknown): string | undefined {
@@ -36,7 +36,7 @@ function timeProblem(t: unknown): string | undefined {
 }
 
 /** Files or colour blocks on the overlay lanes (picture in picture), from a start time, all with one look. */
-export const overlaysBlock: BlockSpec = {
+const overlaysBlock: BlockSpec = {
   name: "overlays",
   kind: "output",
   needsAs: true,
@@ -196,7 +196,7 @@ function svgColorsOf(value: unknown, at: string): { original: string; color: str
 const EDIT_FIELDS = ["at", "frame", "crop", "svg_colors", "layer", "mosaic", "magnifier"];
 
 /** Change an overlay saved earlier: its start, rectangle, crop, layer, svg colours, or a mosaic or magnifier look. */
-export const overlayEditBlock: BlockSpec = {
+const overlayEditBlock: BlockSpec = {
   name: "overlay_edit",
   kind: "output",
   args: {

@@ -29,11 +29,6 @@ export interface RefArg {
   index?: number;
 }
 
-/** Placeholder the agent replaces with a value from facts.json. */
-export interface FactArg {
-  $fact: string;
-}
-
 export interface Step {
   id: string;
   tool: string;

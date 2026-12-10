@@ -5,7 +5,7 @@ Purpose: split a long interview or live stream into **time-ordered chapters that
 2. Chapter title, theme and one-sentence summary are the **raw material for collection clustering** (prompt E).
 
 The idea comes from AutoClip's two-step "outline, then time points" (coverage first, cut at topic boundaries, merge anything too short), done here in one pass and **without scoring or picking highlights**.
-If you have an AutoClip project you can skip this prompt and read its result with `import_autoclip.py` (optional bridge; its chapters are usually long and titles may be missing, see `docs/autoclip-analysis.md`).
+If you have an AutoClip project you can skip this prompt and read its result with `import_autoclip.py` (optional bridge; its chapters are usually long and titles may be missing).
 
 Variables: window file content (`id|time|text`, header gives the absolute window start/end), `{CHAPTER_MIN_SEC}`, `{CHAPTER_TARGET_SEC}` (a range), `{CHAPTER_MAX_SEC}`, `{OUTPUT_LANGUAGE}`. All of them come from `pack.json -> chapters`; **do not hard-code numbers in the prompt**.
 

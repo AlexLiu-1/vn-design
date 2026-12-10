@@ -4,7 +4,7 @@ import { isObject } from "../pack/types.js";
 export const MEASUREMENTS_FORMAT = "vn-design.measurements/1";
 
 /** The evidence levels a measured token may have. `unknown` is written as an open question, not as a token. */
-export const MEASURED_SOURCES = ["measured", "seen", "inferred", "chosen"] as const;
+const MEASURED_SOURCES = ["measured", "seen", "inferred", "chosen"] as const;
 
 export interface Measurement {
   /** Group and name, like colors.accent or fonts.title; `aspect` stands alone. */

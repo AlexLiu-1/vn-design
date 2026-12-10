@@ -3,7 +3,7 @@ import { isObject } from "../pack/types.js";
 import { spanOf } from "../util/spans.js";
 import { CALLOUT_KINDS, type Facts } from "./types.js";
 
-export const BEAT_SOURCES = ["vn", "vn-auto", "bpm", "interval"] as const;
+const BEAT_SOURCES = ["vn", "vn-auto", "bpm", "interval"] as const;
 
 const isNumberList = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "number" && Number.isFinite(x));
 const isStringList = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");

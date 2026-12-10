@@ -4,7 +4,7 @@ import type { ArgSpec, BlockSpec } from "./types.js";
 
 const isNum = (v: unknown) => typeof v === "number" && Number.isFinite(v);
 /** Lists in block arguments hold at most this many items. */
-export const MAX_LIST = 1000;
+const MAX_LIST = 1000;
 
 function describe(spec: ArgSpec): string {
   if (spec.enum) return `must be one of ${spec.enum.join(", ")}`;

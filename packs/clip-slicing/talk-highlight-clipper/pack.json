@@ -24,8 +24,7 @@
     "note": "Only the ideas were borrowed and rewritten; no code was ported",
     "second_read": {
       "on": "2026-11-19",
-      "how": "autoclip 1.5.7 MCP start_clip_job on the same 27.9 min interview; metadata read from the project dir",
-      "see": "docs/autoclip-analysis.md"
+      "how": "autoclip 1.5.7 MCP start_clip_job on the same 27.9 min interview; metadata read from the project dir"
     }
   },
   "depends_on": {
@@ -469,7 +468,7 @@
     "template": "templates/run.json"
   },
   "quota_rule": {
-    "why": "New projects count against the free-plan project count, the trash counts too; the agent cannot see the remaining quota and only learns when creation fails (docs/vn-issues-and-workarounds.md #10)",
+    "why": "New projects count against the free-plan project count, the trash counts too; the agent cannot see the remaining quota and only learns when creation fails",
     "before_creating_projects": [
       "list_projects(limit:1) to see the total (the result has N of M)",
       "get_workspace for pro / signedIn and remaining disk (when less than 10 GB remains, or less than the number of projects times the source size, warn the user: add_clips copies the whole source into every project; build_plan.py prints the estimate and writes it to plan.json as disk_estimate_bytes)"

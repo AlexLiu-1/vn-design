@@ -9,6 +9,17 @@ export interface CommandResult {
   text?: string;
 }
 
+/** The lines of a check's findings, the same in every check command: PROBLEMS (or OK), then WARNINGS. */
+export function findingLines(
+  problems: Array<{ rule: string; message: string }>,
+  warnings: Array<{ rule: string; message: string }>,
+): string[] {
+  const line = (f: { rule: string; message: string }) => `- ${f.message} [${f.rule}]`;
+  const lines = problems.length ? ["PROBLEMS:", ...problems.map(line)] : ["OK"];
+  if (warnings.length) lines.push("WARNINGS:", ...warnings.map(line));
+  return lines;
+}
+
 /** Print a command result as JSON, or as its text rendering when one exists and text was asked for. */
 export function emit(io: Io, r: CommandResult, format: Format): void {
   if (format === "text" && r.text !== undefined) {

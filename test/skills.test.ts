@@ -132,6 +132,7 @@ describe("checkSkill", () => {
       "refine.md",
       "slice.md",
       "vn-constraints.md",
+      "vn-native.md",
       "vn-svg.md",
     ]);
     const refs = await Promise.all(

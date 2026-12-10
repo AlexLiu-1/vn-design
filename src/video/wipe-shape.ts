@@ -1,3 +1,4 @@
+import { parseHexColor, type Rgb } from "../media/ffmpeg.js";
 import { round2, round3 } from "../util/round.js";
 import type { Picture } from "./transitions.js";
 
@@ -212,12 +213,8 @@ export function dominantColour(rgb: Uint8Array): string {
   return `#${hex(sums[0][top] as number)}${hex(sums[1][top] as number)}${hex(sums[2][top] as number)}`;
 }
 
-/** `#rrggbb` as [r, g, b]. */
-export const hexToRgb = (hex: string): [number, number, number] => [
-  Number.parseInt(hex.slice(1, 3), 16),
-  Number.parseInt(hex.slice(3, 5), 16),
-  Number.parseInt(hex.slice(5, 7), 16),
-];
+/** `#rrggbb` (as dominantColour gives it) as [r, g, b]. */
+export const hexToRgb = (hex: string): Rgb => parseHexColor(hex) ?? [0, 0, 0];
 
 /**
  * Read the shape of a wipe from the steady old picture `a`, the steady new picture `b` and the frames in between.

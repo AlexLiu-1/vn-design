@@ -3,12 +3,12 @@
 The sample transcript is a fictional Chinese fixture; the pipeline itself is language-agnostic.
 
 `master.srt`, `exclude.json`, `silences.json`, `chapters/w01.json` and `cands/*.json` were **made up to demonstrate the formats**; none comes from a real video. `out/` holds the results produced from them.
-The trial on real material is in `../docs/trial-report.md` (v0.1); the v0.2 two-stage flow has **not been re-run on real material**.
+The v0.2 two-stage flow has **not been re-run on real material**.
 
 Content: a fake 187.5-second live stream - opening small talk, a sponsor read, two Q&A segments and a monologue, a closing.
 
 ## Reproduce (two-stage flow)
-Run from the pack root. (On Windows use `py -3 -I ...` instead of `python3 -I ...` [untested].)
+Run from the pack root. (On Windows use `python -I ...` instead of `python3 -I ...` [untested].)
 ```bash
 python3 -I scripts/chapters.py merge examples/chapters/w01.json --srt examples/master.srt --pack pack.json \
         --silences examples/silences.json --out examples/out/chapters.json

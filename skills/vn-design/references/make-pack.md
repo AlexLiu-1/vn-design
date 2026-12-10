@@ -4,9 +4,9 @@ A style pack describes a style so that new work in the same style can be made fr
 the user's own media. It is not a copy of the reference: it keeps measurements and a
 description, never the reference's picture, text, sound or creator's name.
 
-Read `vn-constraints.md` and `craft.md` (in this folder) first. Commands below are
-`vn-design ...`; the SKILL.md one folder up says how to run them. The measuring is done with VN's tools; `vn-design` only does the calculations
-VN cannot do.
+Read `vn-constraints.md`, `craft.md` and `vn-native.md` (in this folder) first. Commands below are
+`vn-design ...`; the SKILL.md one folder up says how to run them. VN's tools read the file (size, sound, words); the frame measurements
+(`analyze video`, `analyze range`) are `vn-design` commands that use ffmpeg (`vn-design doctor --path make`).
 
 ## 0. Agree on what you are making
 
@@ -51,7 +51,7 @@ and continue with the measurements that do not need it.
 ## 2. Write the draft
 
 1. Write `measurements.json` in the work folder (format in the repository's
-   `docs/formats/analysis-files.md`). Be honest about how sure each value is:
+   `formats/analysis-files.md`). Be honest about how sure each value is:
    `measured` only when a tool read it, `seen` when you looked, `inferred` when you
    reasoned, `chosen` when the author decides. Put what you could not confirm into
    `unknown` with how to confirm it.
@@ -65,10 +65,23 @@ and continue with the measurements that do not need it.
      `approximate`, `impossible` or `untested`, with VN's tool, the alternative and
      the reference time. Say plainly what VN cannot do (a diagram, for example) and
      offer the alternative; do not fake it.
+   - `coverage.json`, only when the pack has a reference video (`pack check` checks it when the file exists or
+     `source/source.json` names an `original_file`): one item for each scene, page, clip or section of the reference, with what the recipe
+     does about it (`aligned`, `approximate`, `missing`). A recipe that leaves most of them missing is a skeleton,
+     not the style: say so to the user rather than calling the pack done.
+   - When the style was first made as a VN project (a remake, or a video made with `create.md`), do not write the
+     recipe by hand: write the project as a dump (`formats/pack-files.md`, from `get_project view=items` and
+     `get_items`) and run `vn-design pack from-project <dump> --out draft.json`. Put its `build`, `inputs` and
+     `example` into the pack, copy the files it lists into `reusable/` and list them as assets, and record what it
+     could not convert (in `coverage.json` when the pack has a reference video).
    - `manifest.json`: `inputs` (what the user brings, with constraints), the `vn`
      block (minimum version, Pro resources, credit steps, uploads) and, to make the
      pack buildable, a `build` recipe made only from vn-design's existing blocks
-     (`docs/spec/recipes.md`). An effect no block makes goes into `feasibility.json`.
+     (`spec/recipes.md`). An effect no block makes goes into `feasibility.json`.
+     The recipe follows `vn-native.md`: backgrounds are colour clips or pictures, words are texts (`title_text`,
+     `page_titles`, captions), shapes are stickers or colour blocks, motion is `animate_items` and `keyframes`,
+     changes are `transitions` / `transition_list`. An SVG in `reusable/` is one element with `data-vn-reason` on its
+     root, and `vn-design svg audit <pack>/reusable` passes. A pack of whole-scene SVGs is not editable: do not make one.
 4. VN presets (music, an animation, a font, an effect): find candidates with
    `search_resources` and `get_resource`, show them, and with the user's consent write
    `kind`, `id`, `tool_value` and `pro` into `reusable/vn-presets.json`. Leave an `id`
@@ -84,8 +97,9 @@ and continue with the measurements that do not need it.
    may be there. `source/source.json` holds the file **name** only.
 4. If the user wants it, compare a first result with the reference:
    `vn-design compare --reference <frames> --output <frames>` (at most four pairs).
-5. Only after a real run in VN, and only if the user agrees, add a run to
-   `verification.json`.
+5. Build the recipe once in VN with the example inputs (`vn-design build` stage by stage, every call made), look at
+   the preview frames and, when the user agrees, add the run to `verification.json`. A pack without a run is not
+   done: `pack check` warns about it, and say so to the user.
 
 ## Rules
 

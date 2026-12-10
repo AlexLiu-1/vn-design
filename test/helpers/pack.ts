@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -33,7 +33,7 @@ function checklist(n: number): Json {
   return { items: Array.from({ length: n }, (_, i) => ({ id: `C${i + 1}`, text: `Check number ${i + 1}` })) };
 }
 
-export function baseFiles(): Record<string, string | Buffer> {
+function baseFiles(): Record<string, string | Buffer> {
   return {
     "README.md": "# demo\n",
     "style-card.md": "# Style card\n\nAccent colour #FFCC00, titles in Inter.\n",
@@ -59,6 +59,23 @@ export function baseFiles(): Record<string, string | Buffer> {
       ],
     }),
     "unrecovered.json": JSON.stringify({ items: [] }),
+    "coverage.json": JSON.stringify({
+      unit: "scene",
+      items: [{ ref: "00:00-00:02", what: "the grid", status: "aligned", how: "rough: grid_cells" }],
+    }),
+    "verification.json": JSON.stringify({
+      runs: [
+        {
+          date: "2026-12-10",
+          platform: "windows",
+          vn_version: "0.5.2.230",
+          inputs: "example/inputs.json",
+          checked: ["sequence ran"],
+          not_checked: ["macOS"],
+          result: "partial",
+        },
+      ],
+    }),
     "example/inputs.json": JSON.stringify({ title: "Hello" }),
   };
 }
@@ -93,15 +110,4 @@ export async function makePack(opts: MakePackOptions = {}): Promise<string> {
     await writeFile(file, content);
   }
   return dir;
-}
-
-export async function editManifest(dir: string, edit: (m: Json) => void): Promise<void> {
-  const file = path.join(dir, "manifest.json");
-  const m = JSON.parse(await readFile(file, "utf8")) as Json;
-  edit(m);
-  await writeFile(file, JSON.stringify(m, null, 2));
-}
-
-export async function removeFile(dir: string, rel: string): Promise<void> {
-  await rm(path.join(dir, rel), { recursive: true, force: true });
 }

@@ -1,3 +1,4 @@
+import path from "node:path";
 import { UsageError } from "../cli/errors.js";
 import type { Inputs, Preset } from "../pack/load.js";
 import { isObject, type Json } from "../pack/types.js";
@@ -12,7 +13,17 @@ export interface RefContext {
   vars: Map<string, unknown>;
   tokens: Json;
   presets: Record<string, Preset>;
+  /** The pack's folder and the files $asset may name (pack-relative); none outside a pack. */
+  packDir?: string;
+  assets?: string[];
 }
+
+/** Why an $asset reference is refused, the same at run time and in pack check. */
+export const assetRefError = (name: string) =>
+  `$asset ${name} is not a reusable asset of the pack (listed in assets, under reusable/)`;
+/** An index into a list input: a whole number, 0 or more. */
+export const isListIndex = (i: unknown): i is number => typeof i === "number" && Number.isInteger(i) && i >= 0;
+export const LIST_INDEX_ERROR = "$input index must be a whole number, 0 or more";
 
 const ARITHMETIC: Record<string, (a: number[]) => number> = {
   $add: (a) => a.reduce((x, y) => x + y, 0),
@@ -40,7 +51,8 @@ export function getPath(value: unknown, dotted: string): unknown {
 }
 
 /**
- * Replace every reference in a recipe value with what it points to: $param, $input, $fact, $var, $token, $preset
+ * Replace every reference in a recipe value with what it points to: $param, $input (with an optional index into a
+ * list), $asset, $fact, $var, $token, $preset
  * and the arithmetic operators. Anything else starting with "$" is an error, so recipes stay plain data.
  */
 export function resolveValue(value: unknown, ctx: RefContext, where: string, depth = 0): unknown {
@@ -58,8 +70,18 @@ export function resolveValue(value: unknown, ctx: RefContext, where: string, dep
   switch (ref) {
     case "$param":
       return Object.hasOwn(ctx.params, String(name)) ? ctx.params[String(name)] : bad(`unknown param ${String(name)}`);
-    case "$input":
-      return ctx.inputIds.has(String(name)) ? ctx.inputs[String(name)] : bad(`unknown input ${String(name)}`);
+    case "$input": {
+      if (!ctx.inputIds.has(String(name))) return bad(`unknown input ${String(name)}`);
+      const v = ctx.inputs[String(name)];
+      if (!Object.hasOwn(value, "index")) return v;
+      const i = value.index;
+      if (!isListIndex(i)) return bad(LIST_INDEX_ERROR);
+      return Array.isArray(v) ? v[i] : undefined;
+    }
+    case "$asset":
+      return ctx.packDir && ctx.assets?.includes(String(name))
+        ? path.join(ctx.packDir, ...String(name).split("/"))
+        : bad(assetRefError(String(name)));
     case "$fact":
       return getPath(ctx.facts, String(name));
     case "$var":

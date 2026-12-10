@@ -10,7 +10,7 @@ import { cropOf, MIN_CROP, round3 } from "./shared.js";
 const gridSize = { type: "integer", required: true, min: 1, max: 6 } as const;
 
 /** One picture cut into a grid that tiles the canvas: each cell's frame and crop. */
-export const gridCellsBlock: BlockSpec = {
+const gridCellsBlock: BlockSpec = {
   name: "grid_cells",
   kind: "compute",
   needsAs: true,
@@ -35,7 +35,7 @@ export const gridCellsBlock: BlockSpec = {
 };
 
 /** The order in which grid cells appear. */
-export const revealOrderBlock: BlockSpec = {
+const revealOrderBlock: BlockSpec = {
   name: "reveal_order",
   kind: "compute",
   needsAs: true,
@@ -48,7 +48,7 @@ export const revealOrderBlock: BlockSpec = {
 };
 
 /** Times for `count` items: on the music's beats when there are enough, otherwise at a fixed interval. */
-export const beatTimesBlock: BlockSpec = {
+const beatTimesBlock: BlockSpec = {
   name: "beat_times",
   kind: "compute",
   needsAs: true,
@@ -93,7 +93,7 @@ export const beatTimesBlock: BlockSpec = {
 };
 
 /** Some of a list of times (first, middle, last), shifted by an offset; used for preview times. */
-export const pickTimesBlock: BlockSpec = {
+const pickTimesBlock: BlockSpec = {
   name: "pick_times",
   kind: "compute",
   needsAs: true,
@@ -119,7 +119,7 @@ export const pickTimesBlock: BlockSpec = {
 };
 
 /** The part of a wide picture that fills a 9:16 canvas: a window as high as `height_frac` of the picture, centred on `cx`. */
-export const cropWindowBlock: BlockSpec = {
+const cropWindowBlock: BlockSpec = {
   name: "crop_window",
   kind: "compute",
   needsAs: true,
@@ -145,7 +145,7 @@ export const cropWindowBlock: BlockSpec = {
 };
 
 /** Where each part starts when the parts play one after another: [0, d1, d1 + d2, ...]. */
-export const offsetsBlock: BlockSpec = {
+const offsetsBlock: BlockSpec = {
   name: "offsets",
   kind: "compute",
   needsAs: true,
@@ -169,7 +169,7 @@ export const offsetsBlock: BlockSpec = {
 };
 
 /** How many items a list has: for a block that works on every item of a list the facts hold (every page, every clip). */
-export const lengthOfBlock: BlockSpec = {
+const lengthOfBlock: BlockSpec = {
   name: "length_of",
   kind: "compute",
   needsAs: true,
@@ -185,7 +185,7 @@ export const lengthOfBlock: BlockSpec = {
  * Where the last of a list of time ranges ends: the length of a video made of pages, with or without narration, for a
  * block that runs over the whole video (a rule, a music track, the half-way preview).
  */
-export const spanOfBlock: BlockSpec = {
+const spanOfBlock: BlockSpec = {
   name: "span_of",
   kind: "compute",
   needsAs: true,

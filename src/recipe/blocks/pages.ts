@@ -35,7 +35,7 @@ export function pagesOf(value: unknown, at: string): PageFact[] {
 }
 
 /** The pages of an explainer video as clips on the main track: a picture for each page, or a colour card; 30 clips to a call. */
-export const pageClipsBlock: BlockSpec = {
+const pageClipsBlock: BlockSpec = {
   name: "page_clips",
   kind: "output",
   needsAs: true,
@@ -107,7 +107,7 @@ function roman(n: number): string {
 }
 
 /** The title of each page as a text over the page: it starts with the page and lasts as long as it. */
-export const pageTitlesBlock: BlockSpec = {
+const pageTitlesBlock: BlockSpec = {
   name: "page_titles",
   kind: "output",
   needsAs: true,
@@ -240,7 +240,7 @@ function linesOf(wrapped: string, split: Split, where: string): { text: string; 
  * The titles of all the pages in a row on every page, right-aligned, the one of the page lit and the others dim: the
  * breadcrumb of a promo of sections. It adds one text for each title on each page, page by page.
  */
-export const pageNavBlock: BlockSpec = {
+const pageNavBlock: BlockSpec = {
   name: "page_nav",
   kind: "output",
   needsAs: true,
@@ -303,7 +303,7 @@ export const pageNavBlock: BlockSpec = {
  * The narration of the video: the user's own recording (free, nothing uploaded) when there is one, else the text read
  * by VN's voice (one per project; it spends credits and sends the text to VN's server, so it is quoted first).
  */
-export const narrationAudioBlock: BlockSpec = {
+const narrationAudioBlock: BlockSpec = {
   name: "narration_audio",
   kind: "output",
   needsAs: true,
@@ -353,7 +353,7 @@ export const narrationAudioBlock: BlockSpec = {
  * A colour block over the time of each page or callout, in one place of the picture: the panel behind a callout, a
  * bar beside it, or (from its end, with an offset and a length) a wipe across a cut. 30 overlays to a call.
  */
-export const pageBlocksBlock: BlockSpec = {
+const pageBlocksBlock: BlockSpec = {
   name: "page_blocks",
   kind: "output",
   needsAs: true,
@@ -402,7 +402,7 @@ const GLITCH_MIN_STEP = 0.06;
  * keyframes for each page's text (x and y), in the style stage: a burst is a keyframe at rest, a keyframe for each shake
  * 0.06 s or more apart, and a keyframe at rest again.
  */
-export const glitchKeyframesBlock: BlockSpec = {
+const glitchKeyframesBlock: BlockSpec = {
   name: "glitch_keyframes",
   kind: "output",
   args: {

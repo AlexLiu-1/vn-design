@@ -7,10 +7,10 @@ import type { Facts, Sequence, Stage } from "../sequence/types.js";
 import { buildSequence } from "./index.js";
 
 /** Stages a sample pack always keeps snapshots for. */
-export const SNAPSHOT_STAGES: Stage[] = ["setup", "rough", "style", "export"];
+const SNAPSHOT_STAGES: Stage[] = ["setup", "rough", "style", "export"];
 
 /** Media inputs in snapshots are written under this placeholder instead of a machine-specific absolute path. */
-export const PACK_PLACEHOLDER = "<pack>";
+const PACK_PLACEHOLDER = "<pack>";
 
 /** The stages with a snapshot: the four above, and `replace` when the pack's recipe has that stage. */
 const snapshotStages = (pack: LoadedPack): Stage[] => [

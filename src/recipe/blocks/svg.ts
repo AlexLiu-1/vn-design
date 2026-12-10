@@ -1,6 +1,8 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
+import { MAX_INLINE_SVG_BYTES } from "../../svg/audit.js";
+import { svgRoot } from "../../svg/root.js";
 import type { BlockSpec } from "../types.js";
 import { checkFrame, colorOf, inRange, item, MAX_SECONDS, MIN_DURATION, oneOf, round3, round5 } from "./shared.js";
 
@@ -8,8 +10,6 @@ import { checkFrame, colorOf, inRange, item, MAX_SECONDS, MIN_DURATION, oneOf, r
 const DEFAULT_CANVAS = { width: 1920, height: 1080 };
 /** The shadow VN draws is as the browser draws it: a blur of B pixels is a standard deviation of B / 2. */
 const DEFAULT_SHADOW = { dy: 20, blur: 40, opacity: 0.3, color: "#000000" };
-/** The most an svg of add_svg may hold (VN refuses more). */
-const MAX_SVG_BYTES = 256 * 1024;
 
 const MODES = ["shadow", "corners"] as const;
 type Mode = (typeof MODES)[number];
@@ -52,13 +52,15 @@ export function shadowSvg(frame: Frame, canvas: Canvas, radius: number, shadow: 
   const px = pixels(frame, canvas);
   const w = px.width + 2 * margin;
   const h = px.height + 2 * margin;
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${num(w)} ${num(h)}" width="${num(w)}" height="${num(h)}">` +
+  const svg = svgRoot(
+    num(w),
+    num(h),
+    "undrawable",
     `<defs><filter id="shadow_filter" filterUnits="userSpaceOnUse" x="0" y="0" width="${num(w)}" height="${num(h)}">` +
-    `<feDropShadow dx="0" dy="${num(shadow.dy)}" stdDeviation="${num(shadow.blur / 2)}" flood-color="${shadow.color}" flood-opacity="${shadow.opacity}"/>` +
-    `</filter></defs>` +
-    `<rect id="shadow" x="${margin}" y="${margin}" width="${num(px.width)}" height="${num(px.height)}" rx="${num(radius)}" ry="${num(radius)}" fill="#FFFFFF" filter="url(#shadow_filter)"/>` +
-    `</svg>`;
+      `<feDropShadow dx="0" dy="${num(shadow.dy)}" stdDeviation="${num(shadow.blur / 2)}" flood-color="${shadow.color}" flood-opacity="${shadow.opacity}"/>` +
+      `</filter></defs>` +
+      `<rect id="shadow" x="${margin}" y="${margin}" width="${num(px.width)}" height="${num(px.height)}" rx="${num(radius)}" ry="${num(radius)}" fill="#FFFFFF" filter="url(#shadow_filter)"/>`,
+  );
   return { svg, frame: boxFrame(frame, canvas, margin) };
 }
 
@@ -73,9 +75,12 @@ export function cornersSvg(frame: Frame, canvas: Canvas, radius: number, color: 
   const r = num(radius);
   const outer = `M0 0H${w}V${h}H0Z`;
   const inner = `M${r} 0H${num(px.width - radius)}A${r} ${r} 0 0 1 ${w} ${r}V${num(px.height - radius)}A${r} ${r} 0 0 1 ${num(px.width - radius)} ${h}H${r}A${r} ${r} 0 0 1 0 ${num(px.height - radius)}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">` +
-    `<path id="corners" fill="${color}" fill-rule="evenodd" d="${outer} ${inner}"/></svg>`;
+  const svg = svgRoot(
+    w,
+    h,
+    "undrawable",
+    `<path id="corners" fill="${color}" fill-rule="evenodd" d="${outer} ${inner}"/>`,
+  );
   return { svg, frame };
 }
 
@@ -111,7 +116,7 @@ export function shadowOf(value: unknown, at: string): Shadow {
  * that move or resize it) still looks like a rounded card. Add the shadow before the picture and the corners after it
  * (a later overlay is drawn on top), then give each the keyframes of the picture with follow_callouts and its `box`.
  */
-export const roundedFrameBlock: BlockSpec = {
+const roundedFrameBlock: BlockSpec = {
   name: "rounded_frame",
   kind: "output",
   needsAs: true,
@@ -153,7 +158,8 @@ export const roundedFrameBlock: BlockSpec = {
       colorOf(a.color, `${at}.color`);
       built = cornersSvg(frame, canvas, radius, a.color as string);
     }
-    if (Buffer.byteLength(built.svg) > MAX_SVG_BYTES) throw new UsageError(`${at}: the svg is over 256 KB`);
+    if (Buffer.byteLength(built.svg) > MAX_INLINE_SVG_BYTES)
+      throw new UsageError(`${at}: the svg is over ${MAX_INLINE_SVG_BYTES / 1024} KB`);
     ctx.steps.add(
       "add_svg",
       { projectId: PROJECT, svg: built.svg, atSec: round3(a.at as number), durationSec: a.duration },

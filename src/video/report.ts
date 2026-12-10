@@ -3,7 +3,7 @@ import type { Boundary } from "./boundaries.js";
 import type { PictureLayout } from "./layout.js";
 import type { Section } from "./sections.js";
 import type { Timing } from "./timing.js";
-import { type VnAdvice, vnAdvice } from "./vn-map.js";
+import { NATIVE_CHANGE, type VnAdvice, vnAdvice } from "./vn-map.js";
 
 export interface VideoAnalysis {
   file: string;
@@ -41,8 +41,8 @@ const vnCell = (a: VnAdvice): string => {
   if (a.support === "candidates")
     return `set_transition ${a.types[0]}${a.types.length > 1 ? ` (or ${a.types.slice(1).join(", ")})` : ""}: a candidate from the guide descriptions, preview it; or ${a.ai.join("/")} (credits)`;
   if (a.file)
-    return `no preset; add_svg ${a.file} at the start time${a.candidates?.length ? `; or try ${a.candidates.join(", ")}` : ""}; or ${a.ai.join("/")} (credits)`;
-  return `no preset${a.nearest ? `; nearest ${a.nearest}` : ""}; overlay or ${a.ai.join("/")} (credits)`;
+    return `no preset${a.candidates?.length ? `; try ${a.candidates.join(", ")}` : ""}; or ${NATIVE_CHANGE}; add_svg ${a.file} at the start time when the edge shape matters; or ${a.ai.join("/")} (credits)`;
+  return `no preset${a.nearest ? `; nearest ${a.nearest}` : ""}; ${NATIVE_CHANGE}, or ${a.ai.join("/")} (credits)`;
 };
 
 /** Attach to each boundary what VN can do about it. */
@@ -140,7 +140,7 @@ export function analysisMarkdown(a: VideoAnalysis): string {
   lines.push(
     "",
     "`uncertain` means the frames were not read with confidence: look at them (`analyze range`) before deciding.",
-    "`no preset` means VN has no matching `set_transition`: draw it as an SVG overlay (free, editable), or ask VN's AI transition (spends credits: quote first).",
+    `\`no preset\` means VN has no matching \`set_transition\`: take the nearest preset, or build the change from VN items (${NATIVE_CHANGE}); a cover SVG only when the shape of the edge matters; VN's AI transition spends credits (quote first).`,
   );
   return `${lines.join("\n")}\n`;
 }

@@ -1,8 +1,8 @@
 # Make a video from an idea
 
-For a user who gives an idea, a topic, a script or a mood, and **no style pack**: you design the look yourself, draw the
-scenes as animated SVG (see `vn-svg.md`) and build the project in VN with its own captions, transitions and effects.
-Read `vn-constraints.md` first. If a pack in the packs folder already fits the idea, say so and offer it (`produce.md`);
+For a user who gives an idea, a topic, a script or a mood, and **no style pack**: you design the look yourself and build the
+project in VN from its own items: colour clips, texts, shapes, captions, animations, keyframes, transitions and effects.
+An animated SVG is only for an element VN cannot make (`vn-native.md`). Read `vn-constraints.md` and `vn-native.md` first. If a pack in the packs folder already fits the idea, say so and offer it (`produce.md`);
 use this file when the user wants something of their own, or no pack fits.
 
 The result is one editable VN project. A saved style is optional (step 6).
@@ -23,38 +23,43 @@ Before you draw, write the brief in the chat (or a file in the work folder) and 
 
 - Palette with hex values: paper, ink, one or two accents.
 - Type: a font VN has (`search_resources` kind font; a font VN lacks needs `import_fonts`), caption size and place.
-  For ready-made type look first at `text_style` (14 default styles: title with subtitle, video title, underline, cutout, frame, film, bubbles, time, date, location), `text_template`, `caption_style` and `text_animation_template`. `add_text` takes a `textStyleId` in a VN that has the text styles (newer than 0.5.2.230): read the tool's parameters before relying on it. A style pack's `title_text` block takes it as `text_style_id`.
-- The drawing language: line weight, head and body shapes, how much colour.
-- The motion rules: what moves in every scene, the period of a loop, what is drawn once.
+  For ready-made type look first at VN's 14 default text styles, text templates, `caption_style` and
+  `text_animation_template`; how to use the text styles and templates is in `vn-native.md` (the text row).
+- The motion rules: which VN animation or keyframes each kind of element gets, what loops, what is drawn once.
+- Only if the video has drawings VN cannot make (figures, diagrams, particles): their drawing language (line weight,
+  shapes, how much colour).
 - The finish, if any: one VN effect or a vignette. Only things VN can do (`vn-constraints.md`, `vn-svg.md`).
 
 One style for the whole video. Say what you chose and why, in a sentence.
 
 For a look from art or a known visual language (ink wash, Bauhaus, pop art, 8-bit, rubber hose, ...), read the index of
 the bundled skill `huashu-art-motion` (`skills/huashu-art-motion/references/index.md` in this skill's folder), and then
-only the one card you need. It is Open Design's copy of huashu-art-motion (MIT), kept as it is and mostly in Chinese:
-take its palette, materials, composition and motion; its Canvas code and its notes on Open Design's own workflow do not
+only the one card you need. It is huashu-art-motion (MIT), kept as it is and mostly in Chinese:
+take its palette, materials, composition and motion; its Canvas code and its notes on its own host's workflow do not
 apply here.
 
 ## 3. Scenes
 
-Write the script as pages (`# Scene title`, then what is said). Each scene is a card (a colour clip of the paper), one
-animated SVG over it, and VN captions. For an explainer, the nine explainer grammars of the same library
+Write the script as pages (`# Scene title`, then what is said). Each scene is a card (a colour clip of the paper) with
+its elements on it: VN texts, shapes and stickers, with animations and keyframes, and VN captions. Write the element list
+of each scene (`vn-native.md`, rule 4): an element is an SVG only with a reason, and then only that element, not the
+scene. For an explainer, the nine explainer grammars of the same library
 (`skills/huashu-art-motion/references/explainer-grammars.md`) and its storyboard table
 (`skills/huashu-art-motion/references/craft-workflow.md`) help decide what object explains each sentence and what
 moves: let a concrete object carry the idea rather than a title card. With a voice, make the voice first and cut the
 pages from its timing (`explain.md` sections 2 and 3); without one,
 `vn-design explain pages --script <file> --each-sec <n>`.
 
-Show every scene before it goes in (render the file in a browser or look at a preview frame) and change it until the user
-likes it.
+Show every scene once it is in (a preview frame) and change it until the user likes it. Check each SVG with
+`vn-design svg audit` before it goes in.
 
 ## 4. Plan before anything starts
 
 There is no recipe to run `vn-design plan` on, so the plan is yours: write it in the chat. List the stages (setup, rough
 cut, style, export), the number of VN calls in each, where you will stop for the user, what costs credits (the voice,
 with its price once VN has quoted it), what uploads their media or text, and what you cannot do. Start only after they
-agree. That go-ahead covers the uploads the plan lists.
+agree. The go-ahead covers the uploads the plan lists; credits are still quoted per call (`vn-constraints.md`, "Cost,
+privacy and Pro").
 
 ## 5. Build
 
@@ -62,16 +67,16 @@ In this order, one call per step, reading the result of each before the next:
 
 1. `create_project` with the shape.
 2. The voice, if VN's: `generate_tts` (quote first), then read its captions; the pages are cut from them.
-3. `add_clips` (a colour clip of the paper for each scene, as long as the scene), then `set_background` with the same
-   colour (it applies to the clips that exist).
-4. The scenes: `add_overlay` with the `.svg` files (or `add_svg`), each from the start of its scene.
+3. `add_clips` (a colour clip of the paper for each scene, as long as the scene).
+4. The scenes, element by element: `add_text`, `add_sticker`, `add_overlay` with `color` for panels and bars, then
+   `set_animation` and `set_keyframes`; an SVG element (`add_overlay` with its file, or `add_svg`) only where the list
+   gives a reason.
 5. Captions: `import_srt` (or the voiced captions, given the look with `update_text`). A second language is a second
    caption track.
 6. Transitions, effects, music, if the brief has any.
 
-Stop after the rough cut, after the style and before export, as in `produce.md` section 2: show preview frames, tell the
-user what is next, wait. After every pause call `get_project_changes` and never overwrite what the user changed. Export
-only when the user says so; then `inspect_media` frames of the file and `verify-export` if you have a spec.
+Stop after the rough cut, after the style and before export, and pick up after each pause, as "The user works in the
+same project" in `vn-constraints.md` says. Export only when the user says so; then `inspect_media` frames of the file and `verify-export` if you have a spec.
 
 ## 6. Save the style (only if the user wants it)
 

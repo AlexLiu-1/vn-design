@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How trustworthy are the cue times and the text of this transcript?  (read-only, stdlib)
 
-Why: VN's transcribe_media output differs a lot between files (see docs/vn-issues-and-workarounds.md #1/#2):
+Why: VN's transcribe_media output differs a lot between files:
   - no sentence punctuation at all (928/928 cues), cues touching each other
   - whole-second cue times for part of a file, 2-3 s lumps for another part
   - a sentence cut at a part boundary and a few repeated lines after it

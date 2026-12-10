@@ -83,7 +83,7 @@ function patchArgs(a: Record<string, unknown>, where: string, block: string): Re
 }
 
 /** VN's mosaic: a patch over the picture that pixelates, blurs or frosts what is under it. */
-export const mosaicBlock: BlockSpec = {
+const mosaicBlock: BlockSpec = {
   name: "mosaic",
   kind: "output",
   needsAs: true,
@@ -109,7 +109,7 @@ export const mosaicBlock: BlockSpec = {
 };
 
 /** VN's magnifier: a lens over the picture that enlarges what is under it. */
-export const magnifierBlock: BlockSpec = {
+const magnifierBlock: BlockSpec = {
   name: "magnifier",
   kind: "output",
   needsAs: true,

@@ -16,6 +16,14 @@ export class ToolMissingError extends UsageError {
 
 export type Rgb = [number, number, number];
 
+/** `#RRGGBB` (or `RRGGBB`) as numbers, or null when it is not one. */
+export function parseHexColor(text: string): Rgb | null {
+  const m = /^#?([0-9a-fA-F]{6})$/.exec(text.trim());
+  if (!m) return null;
+  const n = Number.parseInt(m[1] as string, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
 /** Upper case #RRGGBB. */
 export function toHex(c: Rgb): string {
   return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`.toUpperCase();

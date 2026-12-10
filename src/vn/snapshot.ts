@@ -51,7 +51,7 @@ export function diffCapabilities(before: Capabilities, after: Capabilities): Cap
 }
 
 /** Compare dotted versions number by number; a part that is not a number sorts first. */
-export function compareVersions(a: string, b: string): number {
+function compareVersions(a: string, b: string): number {
   const pa = a.split(".").map((p) => (/^\d+$/.test(p) ? Number(p) : -1));
   const pb = b.split(".").map((p) => (/^\d+$/.test(p) ? Number(p) : -1));
   for (let i = 0; i < Math.max(pa.length, pb.length); i++) {

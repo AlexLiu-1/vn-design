@@ -33,12 +33,12 @@ const cases: Case[] = [
   { rule: "assets.not_list", message: "assets must be a list of objects", pack: { manifest: { assets: ["x"] } } },
   {
     rule: "spec.unsupported_version",
-    message: "unsupported spec_version: 3 (supported: 2, 2.1)",
+    message: "unsupported spec_version: 3 (supported: 2.1)",
     pack: { manifest: { spec_version: "3" } },
   },
   {
     rule: "spec.unsupported_version",
-    message: "unsupported spec_version: (missing) (supported: 2, 2.1)",
+    message: "unsupported spec_version: (missing) (supported: 2.1)",
     pack: { manifest: { spec_version: undefined } },
   },
   {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { auditSvg } from "../src/svg/audit.js";
 import { coverSvg } from "../src/video/cover-svg.js";
 import type { Picture } from "../src/video/transitions.js";
 import { dominantColour, presetDirection, usableShape, wipeShape } from "../src/video/wipe-shape.js";
@@ -91,6 +92,7 @@ describe("coverSvg", () => {
     const values = /values="([^"]+)"/.exec(svg)?.[1]?.split(";") ?? [];
     expect(values).toHaveLength(7);
     expect(/keyTimes="([^"]+)"/.exec(svg)?.[1]?.split(";")[0]).toBe("0");
+    expect(auditSvg(svg).problems).toEqual([]);
   });
 
   it("draws steps as blocks that turn on one after another and start hidden", () => {
@@ -105,6 +107,7 @@ describe("coverSvg", () => {
     expect(svg.match(/visibility="hidden"/g)).toHaveLength(8 * 16);
     const begins = new Set([...svg.matchAll(/begin="([\d.]+)s"/g)].map((m) => m[1]));
     expect(begins.size).toBeGreaterThanOrEqual(5);
+    expect(auditSvg(svg).problems).toEqual([]);
   });
 
   it("keeps the far side of a jagged sweep outside the picture so that no strip is left uncovered", () => {

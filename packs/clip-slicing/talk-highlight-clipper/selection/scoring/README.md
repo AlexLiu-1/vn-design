@@ -17,7 +17,7 @@ This module is vendored inside the Talk Highlight Clipper pack at `selection/sco
 python3 -I selection/scoring/scripts/check_pack.py selection/scoring
 python3 -I selection/scoring/scripts/score_select.py selection/scoring/pack.json selection/scoring/examples/candidates.example.json
 ```
-(On Windows the interpreter is `py -3`: `py -3 -I selection/scoring/scripts/...` [untested].)
+(On Windows the interpreter is `python`: `python -I selection/scoring/scripts/...` [untested].)
 The agent follows `prompts/score-clips.md` (or `score-visual-events.md`) to produce `candidates.json` (1-5 scores, evidence, flags) and hands it to `score_select.py`, which returns the selected list and the reasons for blocked ones. **The script decides the total score and the selection; the agent does not compute them.**
 
 ## Rule summary

@@ -1,4 +1,4 @@
-# Style card: interview / live-stream long-to-short (style pack v2, clip-slicing)
+# Style card: interview / live-stream long-to-short (clip-slicing)
 
 Evidence: **high / medium / low** follows the autoclip research article's wording (158 public samples, same-account comparison, no data from their own accounts, so most items are low-medium); **[inferred]** is my design; **[vn-docs]** comes from VN's own guides; **[tested]** from the real-interview trial. **These are defaults, not growth promises.**
 

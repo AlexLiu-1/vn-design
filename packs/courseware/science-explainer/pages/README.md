@@ -1,7 +1,7 @@
 # Pages
 
 An explainer video is a list of pages, and a page is one clip on VN's main track. VN has no page (sub-project)
-tool, so there is one kind of page:
+tool, so a page is one of two kinds:
 
 | Page | What it is | When to use it |
 |---|---|---|

@@ -101,7 +101,7 @@ function lookFields(a: Record<string, unknown>, at: string): Record<string, unkn
  * How each clip looks: opacity, rotation, flips, border, a filter, the Adjust sliders and HSL, a blur, and for overlays
  * a blend mode and a chroma key. A colour block can change its colour.
  */
-export const clipLookBlock: BlockSpec = {
+const clipLookBlock: BlockSpec = {
   name: "clip_look",
   kind: "output",
   args: {
@@ -171,7 +171,7 @@ const CUSTOM_UNUSED = ["x", "y", "size", "width", "height", "corner_radius"];
  * A shape mask on each clip (only the picture inside the shape shows); none removes it. The custom shape draws an
  * outline from points or from a straight-edged svg and needs VN Pro (a free account gets pro_required).
  */
-export const clipMaskBlock: BlockSpec = {
+const clipMaskBlock: BlockSpec = {
   name: "clip_mask",
   kind: "output",
   args: {
@@ -246,7 +246,7 @@ export const clipMaskBlock: BlockSpec = {
 };
 
 /** The project's cover: the picture at a time of the timeline, or a photo from an input. */
-export const coverBlock: BlockSpec = {
+const coverBlock: BlockSpec = {
   name: "cover",
   kind: "output",
   args: {

@@ -173,4 +173,5 @@ metrics file (default `<packs_root>/../vn-design-runs/metrics.jsonl`).
 
 `steps` counts VN MCP calls; credits are what VN reported; `interventions`
 counts checkpoint stops and times the user stepped in; `withVnDesign` is `false`
-for comparison runs made without vn-design.
+for comparison runs made without vn-design. `status` is `done`, `partial` or
+`abandoned`; any other value is refused.

@@ -16,6 +16,7 @@ title, and a music track. Nothing is burned into the picture.
 | [manifest.json](manifest.json) | inputs, cost and privacy declaration, build parameters |
 | [tokens/tokens.json](tokens/tokens.json) | colors and fonts |
 | [checklist.json](checklist.json) | acceptance checklist |
+| [verification.json](verification.json) | the runs in VN and what they checked |
 
 ## Inputs
 

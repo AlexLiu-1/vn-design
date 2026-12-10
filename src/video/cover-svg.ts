@@ -1,3 +1,4 @@
+import { svgRoot } from "../svg/root.js";
 import type { WipeShape } from "./wipe-shape.js";
 
 export interface CoverOptions {
@@ -37,7 +38,7 @@ export function coverSvg(shape: WipeShape, o: CoverOptions): string {
       ? stairs(shape, steps, { w, h, cos, sin, half, at, fill: shape.color })
       : band(shape, steps, { w, h, half, across, point, dur, fill: shape.color });
   const inner = left || top ? `<g transform="translate(${left} ${top})">${body}</g>` : body;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${o.width} ${o.height}" width="${o.width}" height="${o.height}">${inner}</svg>`;
+  return svgRoot(o.width, o.height, "undrawable", inner);
 }
 
 interface StairCtx {

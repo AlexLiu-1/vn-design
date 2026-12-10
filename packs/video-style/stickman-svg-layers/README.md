@@ -2,6 +2,8 @@
 
 > **SVG 分层火柴人讲解片**：白底黑线无脸火柴人，红蓝两色表意；画面全部由 Claude 写 SVG（**v0.2 起由分镜表驱动的引擎 `engine/` 生成**，也可直接用 VN MCP 的 `add_svg` 画；都零积分）、按元素拆成图层，在 VN 里只对元素做动效（不做整幅转场）；VN 预设声音 + 单行字幕 + 少量音效。类型：video-style。
 
+In English: this is a script-driven pack (its Python engine turns a storyboard into layers) whose layered SVGs are the drawn artwork itself, an exception to the VN-native-first rule.
+
 这个包从一条**完整做过一遍的视频**（《如何提高专注度》，16:9，52 秒，中文）整理而来，v0.2 加了一个**分镜表驱动的引擎**：写一份 JSON 分镜表，引擎生成紧凑画布的图层、单行字幕和参数算好的 VN 执行计划，换主题只改分镜表。它是 F-stickman-family 的姊妹包：F 走"AI 生成关键帧 → CawCut/AI 视频"，本包走"SVG 分层 + VN 元素动效"，画面不花积分、角色一致性完全可控，代价是画面简单、动效只有元素级。**不用 CawCut。**
 
 ## 先看哪个
@@ -21,7 +23,7 @@
 | [examples/script-focus.md](examples/script-focus.md) | 示例脚本（SCENE/SHOT/TIME/VISUAL/MOTION/VO 格式）+ 送 TTS 的整行文字 |
 | [tools/README.md](tools/README.md) | v0.1 的手写脚本（第一条样片用的）、`split_captions.py`、`tight_svg.py` |
 | [01-keyframes/composites/](01-keyframes/composites/) | 16 个镜头的整幅静态 SVG |
-| [reusable/layers-example/](reusable/layers-example/) | 第一条样片的图层 SVG（全画面画布，是规则 3 之前的做法，仅作留档）|
+| [reusable/layers-example/](reusable/layers-example/) | 第一条样片的图层 SVG（全画面画布，是规则 3 之前的做法，仅作留档；白底已去掉，由主轨色块给出）|
 | [reusable/vn-presets.json](reusable/vn-presets.json) | 用到的 VN 预设（声音、字幕样式、字体、音效）|
 | [tokens/tokens.json](tokens/tokens.json) | 2.1 设计令牌：颜色、字体、画幅。线宽、人物、字幕、音频目标等完整测量值在 [tokens/measured-values.json](tokens/measured-values.json) |
 

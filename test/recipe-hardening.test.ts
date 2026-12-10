@@ -77,8 +77,8 @@ describe("recipe hardening", () => {
     (r.stages.rough?.blocks[3] as Record<string, unknown>).path = "C:/private/photo.png";
     (r.stages.setup?.blocks[2] as Record<string, unknown>).own_path = "../../song.mp3";
     expect(msgs(r)).toEqual([
-      "build.stages.setup[2] music.own_path: must be an $input reference (a pack cannot point at files)",
-      "build.stages.rough[3] overlay_cells.path: must be an $input reference (a pack cannot point at files)",
+      "build.stages.setup[2] music.own_path: must be an $input or $asset reference (a pack names files only as $input or $asset)",
+      "build.stages.rough[3] overlay_cells.path: must be an $input or $asset reference (a pack names files only as $input or $asset)",
     ]);
   });
 

@@ -49,7 +49,7 @@ export const voiceOverBlock: BlockSpec = {
 };
 
 /** Change the voice of the speech in clips, overlays or audio items; `original` brings the sound back for free. */
-export const voiceChangeBlock: BlockSpec = {
+const voiceChangeBlock: BlockSpec = {
   name: "voice_change",
   kind: "output",
   args: {
@@ -77,7 +77,7 @@ export const voiceChangeBlock: BlockSpec = {
 };
 
 /** Change the voice or speed of texts and captions that already have a voice. A speed alone is free. */
-export const textVoiceBlock: BlockSpec = {
+const textVoiceBlock: BlockSpec = {
   name: "text_voice",
   kind: "output",
   args: {

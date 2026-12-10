@@ -1,4 +1,4 @@
-# Talk Highlight Clipper (style pack v2, clip-slicing, draft v0.5)
+# Talk Highlight Clipper (clip-slicing)
 
 A style pack for an agent driving the VN editor MCP: it turns one **local, rights-cleared** interview / podcast / interview-style live-stream video into several editable **vertical VN draft projects** (two-line captions, optional title) plus a QA list. The idea follows [autoclip](https://github.com/zhouxiaoka/autoclip); no code was ported. Highlight scoring lives in the scoring module (`selection/scoring/`).
 
@@ -15,7 +15,6 @@ A style pack for an agent driving the VN editor MCP: it turns one **local, right
 | `tokens/` | design tokens (`design-tokens.json`) mirrored in the style card |
 | `selection/` | the vendored scoring module (`selection/scoring/`: prompts, `score_select.py`, scoring card) |
 | `reusable/` | reusable parts shared by other packs |
-| `docs/` | `permissions-notes.md`, `vn-issues-and-workarounds.md`, `trial-report.md`, `autoclip-analysis.md` |
 | `examples/` | **fictional** sample data and the output of one full run |
 | `scripts/` | helpers (standard library only): `windows.py`, `chapters.py`, `snap_boundaries.py`, `caption_split.py`, `build_scoring_pack.py`, `build_plan.py`, `qa_check.py`, `run_stage2.py`, `transcript_health.py`, `check_pack.py`, `stage_media.py` and more |
 
@@ -36,7 +35,7 @@ A style pack for an agent driving the VN editor MCP: it turns one **local, right
 
 ## Platform notes
 - **macOS**: used in the original runs [tested].
-- **Windows**: use `py -3` instead of `python3` (for example `py -3 -I scripts/check_pack.py .`). Untested by us [untested].
+- **Windows**: use `python` instead of `python3` (for example `python -I scripts/check_pack.py .`). Untested by us [untested].
 - Linux: same as macOS commands, untested.
 - Docs use forward slashes; scripts use `pathlib`. The VN workspace folder is found at run time with `get_workspace` (it returns the inbox and outbox folders).
 
@@ -61,7 +60,7 @@ python3 -I scripts/run_stage2.py --out-dir work --srt master.fixed.srt --chapter
 `run_stage2.py` is one call for: merge-candidates -> assign -> snap -> build_scoring_pack -> score_select -> cap -> coverage. Run conventions and touchpoints are at the start of `flow.md`.
 
 ## Status and limits
-- **Trial-run once on 1 real interview (27.9 minutes)**; results and exposed problems in `docs/trial-report.md`; only 1 draft project was built, nothing exported.
+- **Trial-run once on 1 real interview (27.9 minutes)**; only 1 draft project was built, nothing exported.
 - VN calls for transcription, project creation, caption import, title, preview and loudness measurement are `tested`; `fit_blur`, `split_two`, export and `set_caption_style` are `untested` (see `vn-recipe.md`).
 - Numbers (windows, durations, boundary tolerance, caption width, size, loudness) are start values [inferred]; retune with your own material.
 - `stage_media.py`, the cloud-transcription ETA and credit probe, and the resource order of v0.5 are flow / doc changes not yet verified in a real run [untested].

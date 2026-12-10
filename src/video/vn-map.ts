@@ -23,7 +23,9 @@ export type VnAdvice =
 /** VN names a direction after the edge a picture comes in from; the analysis names it after where the edge travels to. */
 export const ENTRY_SIDE: Record<string, string> = { left: "right", right: "left", up: "bottom", down: "top" };
 
-const OVERLAY = "draw the change as an animated SVG overlay (add_svg) on top of the two clips";
+/** VN items first (vn-native.md): what to build over a cut that no preset covers, in the table and in the JSON. */
+export const NATIVE_CHANGE = "a colour block or shape with keyframes";
+const OVERLAY = `build the change from VN items over the cut: ${NATIVE_CHANGE} (add_overlay color or add_sticker, then set_keyframes); an SVG cover only when the shape of the edge matters`;
 /** Every VN AI transition style may be asked for by description; it spends credits, so quote first (call without maxCredits). */
 const AI_CUSTOM = ["ai:custom"];
 

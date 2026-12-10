@@ -263,13 +263,14 @@ describe("how the pieces move", () => {
     const at = (t: number) => keyframes.find((k) => Math.abs((k.atSec ?? 0) - t) < 0.02);
     expect(at(0)).toMatchObject({ x: 0.5, y: 0.5, scale: 1 });
     // a card on the left: the head goes right and smaller, 0.25 s after the card starts
-    expect(at(1.86 + 0.25)).toMatchObject({ x: 0.75, scale: 0.75 });
+    const [panel, takeover, side] = [callouts.panel?.[0], callouts.takeover?.[0], callouts.side?.[0]];
+    expect(at((panel?.startSec ?? 0) + 0.25)).toMatchObject({ x: 0.75, scale: 0.75 });
     // the second card on the left (the one with the bar): a little higher and larger
-    expect(at(4.68 + 0.25)).toMatchObject({ x: 0.75, scale: 0.8125 });
+    expect(at((takeover?.startSec ?? 0) + 0.25)).toMatchObject({ x: 0.75, scale: 0.8125 });
     // a card on the right: the head goes left
-    expect(at(8.88 + 0.25)).toMatchObject({ x: 0.25, scale: 0.75 });
+    expect(at((side?.startSec ?? 0) + 0.25)).toMatchObject({ x: 0.25, scale: 0.75 });
     // after the last card: the middle, larger
-    expect(at(14.2 + 0.25)).toMatchObject({ x: 0.5, y: 0.5, scale: 1.5 });
+    expect(at((side?.endSec ?? 0) + 0.25)).toMatchObject({ x: 0.5, y: 0.5, scale: 1.5 });
   });
 
   it("a video with no callouts keeps the talking head where it starts", () => {

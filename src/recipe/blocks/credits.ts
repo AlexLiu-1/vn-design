@@ -15,7 +15,7 @@ const CAPTION_ENGINES = ["whisper_turbo", "whisper_medium", "whisper_base", "whi
 const LANGUAGE = /^[a-z]{2,3}(-[a-z]{2,4})?$/i;
 
 /** Remove the background of each photo (enabled true) or bring it back (false). `quick` is local and free; `ai` spends credits. */
-export const cutoutImageBlock: BlockSpec = {
+const cutoutImageBlock: BlockSpec = {
   name: "cutout_image",
   kind: "output",
   args: {
@@ -55,7 +55,7 @@ export const cutoutImageBlock: BlockSpec = {
 };
 
 /** Speech recognition of the project's videos as captions. Whisper engines are local and free; `cloud` spends credits. */
-export const autoCaptionsBlock: BlockSpec = {
+const autoCaptionsBlock: BlockSpec = {
   name: "auto_captions",
   kind: "output",
   args: {

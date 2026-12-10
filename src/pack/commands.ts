@@ -1,11 +1,14 @@
 import path from "node:path";
 import { parseCommandArgs as parse } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
+import { readJsonInput, writeOut } from "../cli/files.js";
 import type { Io } from "../cli/io.js";
 import { type Command, registerCommand } from "../cli/main.js";
+import { findingLines } from "../cli/output.js";
 import { packBrief } from "./brief.js";
 import { checkPack } from "./check/index.js";
 import { isDir, readJson } from "./files.js";
+import { fromProject } from "./from-project.js";
 import { initPack } from "./init.js";
 import { loadPack } from "./load.js";
 import { mergeAssets } from "./merge.js";
@@ -28,9 +31,7 @@ function checkText(r: CheckResult): string {
     );
   }
   if (r.emptyFolders.length) lines.push(`empty folders (fine if not applicable): ${r.emptyFolders.join(", ")}`);
-  if (r.problems.length) lines.push("PROBLEMS:", ...r.problems.map((p) => `- ${p.message} [${p.rule}]`));
-  else lines.push("OK");
-  if (r.warnings.length) lines.push("WARNINGS:", ...r.warnings.map((p) => `- ${p.message} [${p.rule}]`));
+  lines.push(...findingLines(r.problems, r.warnings));
   return lines.join("\n");
 }
 
@@ -83,7 +84,27 @@ const packBriefCommand: Command = async (args, io) => {
   return { exit: 0, result: { brief, chars: brief.length }, text: brief };
 };
 
+const packFromProject: Command = async (args, io) => {
+  const { values, positionals } = parse(args, { out: { type: "string" } }, 1);
+  const { json } = await readJsonInput(io, positionals[0], "give the project dump file", "project dump");
+  const r = fromProject(json);
+  if (typeof values.out !== "string") return { exit: 0, result: r };
+  const file = await writeOut(
+    io,
+    values.out,
+    `${JSON.stringify(r, null, 2)}
+`,
+  );
+  const note = `${r.unconverted.length} item(s) not converted, ${r.copy.length} file(s) to copy into the pack`;
+  return {
+    exit: 0,
+    result: { out: file, unconverted: r.unconverted.length, copy: r.copy.length },
+    text: `wrote ${file}: ${note}`,
+  };
+};
+
 registerCommand("pack brief", packBriefCommand);
+registerCommand("pack from-project", packFromProject);
 registerCommand("pack check", packCheck);
 registerCommand("pack init", packInit);
 registerCommand("pack merge", packMerge);

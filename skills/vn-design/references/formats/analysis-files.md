@@ -129,8 +129,8 @@ so a video longer than about two minutes at 30 fps needs `--start` and `--end` f
 | `whip` | the frames are smeared along one direction (the detail along it collapses, across it stays) while the picture travels fast; `from` names the edge or corner the new picture comes in from |
 | `glitch` | rows of the frames are shifted sideways by different amounts: scan lines and streaks |
 | `blur` | the in-between frames lose most of their detail although they are not flat |
-
 | `mask` | nothing above read it, but it meets the guide's description of one of VN's masks; `presets` lists up to three candidates `{ type, score }`, the best first |
+| `uncertain` | the frames were not read with confidence: look at them, do not guess |
 
 A change that was not read, and a wipe whose shape no preset covers, is also held against the descriptions VN's guide gives of its other transitions: where the new picture starts, which way it spreads (one
 straight front or out from a point), how ragged and how soft the front is, whether it goes through black or a glow, whether the frames are made of coarse blocks. These are measured without regard to what the
@@ -139,7 +139,6 @@ candidates to preview against the reference, never a reading; presets of one fam
 `mask`, and a wipe's `vn.candidates` lists them next to the cover SVG. `spin` and `spin-reverse` (a swing about the bottom centre) cannot be told from the frames and are not offered.
 
 `spin`, `whip`, `glitch` and `blur` are only read between pictures that differ clearly (a mean of 20 grey levels): a small change is something moving inside one shot.
-| `uncertain` | the frames were not read with confidence: look at them, do not guess |
 
 `analysis.json` also has `sections`: the stretches between boundaries (a stretch starts where the last transition ended, or at the cut, and
 is at least 0.3 s). Each has `index`, `startSec`, `endSec`, `keyFrames` (seconds of the frames from which the rest of the motion could be
@@ -172,8 +171,9 @@ left out. A very quick circle that is over in two or three frames can still be r
 with VN's own name, the `tool_value` of VN's transition catalog (VN names a wipe, push, slide or whip (`shake-<side>`) after the edge it comes in from, the opposite of the way the picture travels). Kinds read
 and the VN transition they map to: `flash` `fade-white`; `zoom` `zoom-blur` (`zoom-blur-reverse` for `zoom_out`); `spin` `rotate-blur` for a half turn or more (`rotate-blur-reverse` anticlockwise), else `rotate-zoom`
 (`rotate-zoom-reverse` when it grows); `whip` `shake-<side or corner>`; `glitch` `glitch`; `blur` `blur`; or
-`{ support: "unsupported", reason, nearest?, overlay, ai }` when no preset matches (a change that was not read, a wipe of another shape): draw the change as an SVG overlay
-(free, editable), or ask VN's AI transition (`ai:custom`, which spends credits: quote first). When the shape of the wipe could be
+`{ support: "unsupported", reason, nearest?, overlay, ai }` when no preset matches (a change that was not read, a wipe of another shape): `overlay`
+says how to build the change from VN items (a colour block or a shape moved by keyframes over the cut; a cover SVG only when the
+shape of the edge matters), and `ai` names VN's AI transition (`ai:custom`, which spends credits: quote first). When the shape of the wipe could be
 measured, `vn.file` names a ready cover SVG, `transitions/<n>.svg` (`<n>` is the row number in `analysis.md`).
 
 ### Wipes that no preset covers: `shape` and `transitions/<n>.svg`
@@ -241,10 +241,6 @@ It writes only what was asked for and prints a short summary.
 
 ## `compare video`: how close a recreation is
 
-`--retime` is for something else: `--output` is then the user's own clip, not an export. It lines the clip up with the reference shot by dynamic time warping of their motion curves (the clip may advance 0 to 3 frames per
-reference frame) and prints points `{ t, source, speed }`: at reference second `t` play clip second `source` at `speed` (1 as recorded, 0 a freeze, above 1 a speed-up). Copy them into `set_clip_speed` (a speed curve)
-and `freeze_frame`. Only the motion is compared, so it works with different footage, but a clip without distinct motion gives a flat, unreliable answer; `cost` says how well they matched (low is good).
-
 `vn-design compare video --reference <video> --output <video> [--out <folder>] [--every <s>] [--worst <n>] [--max-lag <s>]` compares two videos
 frame by frame (every 0.1 s by default; needs ffmpeg). The output is laid over the reference (resized when its shape differs). The result:
 `score` (0 to 1: 0.4 layout, 0.4 detail, 0.2 colour), the three parts, `offsetSec` (the lag within `--max-lag`, default 3 s, that makes the
@@ -257,3 +253,7 @@ per-channel differences, and `lines` says it in words, largest first ("drawn too
 largest line of the earliest frames first and compare again. `dropped` lists the times of single frames of the output that drop out (a picture that vanished
 for one frame, which shows as a flash) while the frames around them track the reference; it reads every frame of both videos, so it is left out for
 a video over the same length limit as `analyze video`, and a busy stretch where the output is far from the reference anyway cannot show one.
+
+`--retime` is for something else: `--output` is then the user's own clip, not an export. It lines the clip up with the reference shot by dynamic time warping of their motion curves (the clip may advance 0 to 3 frames per
+reference frame) and prints points `{ t, source, speed }`: at reference second `t` play clip second `source` at `speed` (1 as recorded, 0 a freeze, above 1 a speed-up). Copy them into `set_clip_speed` (a speed curve)
+and `freeze_frame`. Only the motion is compared, so it works with different footage, but a clip without distinct motion gives a flat, unreliable answer; `cost` says how well they matched (low is good).

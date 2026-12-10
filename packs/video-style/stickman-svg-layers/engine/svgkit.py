@@ -160,8 +160,9 @@ def group(body: str, transform: str = "") -> str:
 
 
 # ---------- documents ----------
-def _tags(cv: Canvas | None, extra: str = "") -> str:
-    t = f' data-style="{theme()["id"]}"'
+def _tags(cv: Canvas | None, extra: str = "", reason: str = "group") -> str:
+    # data-vn-reason: why this is an SVG and not a VN item (vn-design svg audit): a drawn figure or prop is a group
+    t = f' data-style="{theme()["id"]}" data-vn-reason="{reason}"'
     if cv:
         t += f' data-canvas="{cv.w}x{cv.h}"'
     return t + extra
@@ -173,7 +174,7 @@ def doc(cv: Canvas, body: str, background: bool = True, fullframe: bool = False)
     bg = f'<rect width="{cv.w}" height="{cv.h}" fill="{color(BG)}"/>' if background else ""
     tag = ' data-fullframe="1"' if fullframe else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {cv.w} {cv.h}" '
-            f'width="{cv.w}" height="{cv.h}"{_tags(None, tag)}>{bg}{body}</svg>\n')
+            f'width="{cv.w}" height="{cv.h}"{_tags(None, tag, "steps" if fullframe else "group")}>{bg}{body}</svg>\n')
 
 
 def pivot_doc(body: str, pivot_px: tuple[float, float], box_px: tuple[float, float], cv: Canvas | None = None) -> str:

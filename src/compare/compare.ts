@@ -4,6 +4,7 @@ import {
   contentRows,
   edgeDetail,
   imageSize,
+  parseHexColor,
   type Region,
   type Rgb,
   regionAverage,
@@ -54,11 +55,10 @@ const check = (reference: number, output: number, ok: boolean): Check => ({
   ok,
 });
 
-export function parseHex(hex: string): Rgb {
-  const m = /^#([0-9a-fA-F]{6})$/.exec(hex);
-  if (!m) throw new Error(`not a #RRGGBB color: ${hex}`);
-  const n = Number.parseInt(m[1] as string, 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+function parseHex(hex: string): Rgb {
+  const rgb = hex.startsWith("#") ? parseHexColor(hex) : null;
+  if (!rgb) throw new Error(`not a #RRGGBB color: ${hex}`);
+  return rgb;
 }
 
 /** Compare each reference frame with the output frame at the same time: brightness, detail, accent share, region height. No combined score. */

@@ -13,7 +13,7 @@ export interface ScriptPage {
 const WIDE_END = charSet(0x3002, 0xff1f, 0xff01);
 
 /** The sentences of a text: each ends at . ? ! followed by a space or the end, or at an ideographic end mark. */
-export function splitScriptSentences(text: string): string[] {
+function splitScriptSentences(text: string): string[] {
   const flat = text.replace(/\s+/g, " ").trim();
   const out: string[] = [];
   let start = 0;

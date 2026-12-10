@@ -11,6 +11,7 @@ A short video of quote cards. Each card is split in two: a white panel above and
 | [manifest.json](manifest.json) | inputs, cost and privacy declaration, build parameters |
 | [rules.json](rules.json) | the rules for the cards |
 | [checklist.json](checklist.json) | acceptance checklist |
+| [verification.json](verification.json) | the runs in VN and what they checked |
 
 ## Inputs
 

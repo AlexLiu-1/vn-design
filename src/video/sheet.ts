@@ -15,7 +15,7 @@ export interface SheetOptions {
 }
 
 /** The time as written under a frame: seconds with three decimals, for example `6.433`. */
-export const timeLabel = (sec: number): string => sec.toFixed(3);
+const timeLabel = (sec: number): string => sec.toFixed(3);
 
 /** One picture holding the chosen frames in rows, each with its time under it. Frames are drawn at their own size. */
 export function makeSheet(frames: Frames, opts: SheetOptions): { png: Buffer; width: number; height: number } {

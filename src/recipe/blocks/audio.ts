@@ -15,7 +15,7 @@ const DENOISE_LEVELS = ["off", "low", "moderate", "high", "veryHigh"];
  * Write the beat marks of a music item by hand: replace, add to or remove from its beats. The times are timeline
  * seconds inside the part of the music that is used, so the step is bound to its stage.
  */
-export const beatsBlock: BlockSpec = {
+const beatsBlock: BlockSpec = {
   name: "beats",
   kind: "output",
   args: {
@@ -57,7 +57,7 @@ export const beatsBlock: BlockSpec = {
 };
 
 /** Remove background noise from the sound of the listed items. VN works on it in the background. */
-export const denoiseBlock: BlockSpec = {
+const denoiseBlock: BlockSpec = {
   name: "denoise",
   kind: "output",
   args: {

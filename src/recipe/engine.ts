@@ -124,6 +124,8 @@ export function evaluateStage(env: RecipeEnv, stage: Stage): StageOutput {
     vars,
     tokens: env.pack.tokens,
     presets: env.pack.presets,
+    packDir: env.pack.dir,
+    assets: env.pack.assets,
   };
   const steps = new StepList();
   const notes: string[] = [];

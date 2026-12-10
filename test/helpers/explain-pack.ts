@@ -1,6 +1,6 @@
 import { makePack } from "./pack.js";
 
-export const explainInputs = [
+const explainInputs = [
   { id: "title", role: "title", type: "text", count: 1, constraints: { maxChars: 40 } },
   { id: "narration", role: "the narration, recorded by the user", type: "audio", count: 1, optional: true },
   {
@@ -15,7 +15,7 @@ export const explainInputs = [
 ];
 
 /** The explainer recipe: the narration in setup, the pages in rough, their titles in style. */
-export const explainRecipe = (params: Record<string, unknown> = {}) => ({
+const explainRecipe = (params: Record<string, unknown> = {}) => ({
   name: "explainer",
   params: { aspect: "16:9", card_colour: "navy", title_y: 0.12, title_size: 40, title_wrap: 18, ...params },
   stages: {

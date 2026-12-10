@@ -42,7 +42,12 @@ describe("scanPaths", () => {
 
   it("leaves public paths alone", () => {
     expect(
-      scanPaths(["skills/x/references/a.md", "docs/spec/style-pack.md", "src/pack/check/index.ts", "README.md"]),
+      scanPaths([
+        "skills/x/references/a.md",
+        "skills/vn-design/references/spec/style-pack.md",
+        "src/pack/check/index.ts",
+        "README.md",
+      ]),
     ).toEqual([]);
   });
 });

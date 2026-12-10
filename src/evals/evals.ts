@@ -17,11 +17,6 @@ export interface EvalCase {
   expected: string[];
 }
 
-export interface EvalFile {
-  format: typeof EVALS_FORMAT;
-  evals: EvalCase[];
-}
-
 const TEXT_FIELDS = ["title", "pack", "promptWithout", "promptWith"] as const;
 const isText = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 const isAbsolute = (p: string) => /^([A-Za-z]:|[/\\])/.test(p);

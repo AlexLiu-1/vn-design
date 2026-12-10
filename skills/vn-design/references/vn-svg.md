@@ -1,12 +1,14 @@
-# Animated SVG scenes
+# Animated SVG elements
 
-Read `vn-constraints.md` first. An animated SVG is the way to draw moving graphics in VN: figures, icons, props,
-diagrams, a growing chart, a progress bar, a pen that draws. It is added as an **overlay**, so the user can move it,
-retime it, recolour it, keyframe it or delete it in VN. Nothing is rendered outside VN and nothing is burned in.
+Read `vn-constraints.md` and `vn-native.md` first. An SVG is for the one element VN cannot make itself (a figure that
+moves, a particle cloud, a gradient sphere, a growing chart, a counter, a pen that draws), and only with one of the reasons
+of `vn-native.md` written on its root as `data-vn-reason`. It is added as an **overlay**: the user can move it, retime it,
+recolour it, keyframe it or delete it in VN, but not retype a word in it or change one part without rewriting the file.
 
-Use VN's own items for what they do better: words are VN captions or text items (not SVG text), changes between
-scenes are VN transitions, a film finish is a VN effect. Search VN's stickers, shapes and frames
-(`search_resources`) before you draw something VN already has.
+Never a whole scene, never a flat background, never a word or a line of text unless it changes every frame: words are VN
+captions or text items, colours are colour clips or colour blocks, solid shapes are VN shapes, changes between scenes are
+VN transitions, a film finish is a VN effect. Search VN's stickers, shapes and frames (`search_resources`) before you draw
+something VN already has, and run `vn-design svg audit` on every file before you add it.
 
 ## What VN draws
 
@@ -39,13 +41,14 @@ Measured in a run, not only read from the tool description:
   `add_overlay`: a 295 KB animated SVG was drawn and animated in the frame given (VN 0.5.2.230). Then `update_svg` cannot
   change its parts by `id` (it answers that the SVG is over the size it handles), only replace it whole with a document of
   at most 256 KB. `get_project` with `view=items` lists SVG source, so with a big SVG it answers with some 200,000
-  characters: read the summary, then `get_items` for the ids you need. A drawn scene is usually a few KB; what makes one
+  characters: read the summary, then `get_items` for the ids you need. A drawn element is usually a few KB; what makes one
   big is an embedded bitmap or a traced picture with thousands of paths, so keep those out or simplify them first.
 - `update_svg` changes parts by `id` (attributes, text) or replaces the whole SVG. Give every part you may want to change
   an `id`.
 - The overlay must start inside the main track: add the main-track clips first (a colour clip of the scene's paper is
   the usual card), then the SVG on it.
-- An SVG can also be a scene of its own on the main track, and both ways work in VN 0.5.2.230 and keep the animation:
+- An SVG can also be a clip of the main track (a measured fact, not a way to build scenes: a whole scene in one SVG is
+  not editable), and both ways work in VN 0.5.2.230 and keep the animation:
   `add_clips` with an `.svg` path (`durationSec` sets its length), or `move_to_track` with target `main` on an overlay.
   The move puts it at the main-track boundary next to its start and pushes the later clips back; its `frame` is gone (it
   is a picture of the main track now) and `update_svg` refuses it (not a plain SVG overlay). So finish its text and colours
@@ -64,10 +67,11 @@ Measured in a run, not only read from the tool description:
 
 ## Writing them
 
-1. Keep a script, not a drawing program: a few functions (a figure, a panel, an arrow, a ripple) that return strings,
-   and one function for each scene. The result is a plain `.svg` file for each scene; regenerate when the user asks for
-   a change.
-2. `viewBox="0 0 1280 720"` for 16:9 (the canvas of the project), transparent, a few kilobytes to about 100 KB.
+1. Keep a script, not a drawing program: a few functions (a figure, an arrow, a ripple) that return strings, and one
+   function for each element. The result is a plain `.svg` file for each element, with `data-vn-reason` on its root;
+   regenerate when the user asks for a change.
+2. A `viewBox` as small as the element (placed with a `frame`), or the canvas of the project when it moves across the
+   picture; transparent, a few kilobytes to about 100 KB.
 3. Keep the picture away from where captions sit: for 16:9 with two caption lines, nothing important below about 76 % of
    the height.
 4. One kind of motion at a time and every motion means something: a hand that types, a light that breathes, a pen that
@@ -86,8 +90,7 @@ Measured in a run, not only read from the tool description:
 ## Look before you say it is done
 
 - `preview_frames` at several times of the same scene (the loop shows only when frames differ), at 480 px.
-- The preview can differ from the export where a picture does not fill the canvas: an SVG on the main track shows on
-  black in the preview and on the background colour in the export. Trust the export, and say so.
+- Where the preview and the export differ, trust the export (`vn-constraints.md`, "Seeing the result").
 - After an export, `inspect_media` frames of every scene.
 
 ## Measured in a run (VN 0.5.2)

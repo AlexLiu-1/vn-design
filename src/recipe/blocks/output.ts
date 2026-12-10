@@ -41,7 +41,7 @@ const MAX_TITLE = 200;
  * A new project with a title and the pack's canvas. Without `aspect` the canvas follows the first clip (VN's own default,
  * "original"). The project stays closed: opening it in the editor is the user's call, never a recipe's.
  */
-export const createProjectBlock: BlockSpec = {
+const createProjectBlock: BlockSpec = {
   name: "create_project",
   kind: "output",
   args: {
@@ -66,7 +66,7 @@ export const createProjectBlock: BlockSpec = {
 };
 
 /** A color block on the main track (overlays must start inside the main track). */
-export const colorClipBlock: BlockSpec = {
+const colorClipBlock: BlockSpec = {
   name: "color_clip",
   kind: "output",
   needsAs: true,
@@ -105,7 +105,7 @@ function segmentClips(
 }
 
 /** The user's videos and pictures on the main track, in order (VN copies the files into the project). */
-export const mediaClipsBlock: BlockSpec = {
+const mediaClipsBlock: BlockSpec = {
   name: "media_clips",
   kind: "output",
   needsAs: true,
@@ -209,7 +209,7 @@ export const musicBlock: BlockSpec = {
 };
 
 /** One picture placed as grid cells: each cell an overlay with its frame, crop and start time, all to the end. */
-export const overlayCellsBlock: BlockSpec = {
+const overlayCellsBlock: BlockSpec = {
   name: "overlay_cells",
   kind: "output",
   needsAs: true,
@@ -301,7 +301,7 @@ function checkTextAnimation(a: Record<string, unknown>, ctx: BlockContext): void
 }
 
 /** The same entrance animation on every item saved under `ref`. */
-export const animateItemsBlock: BlockSpec = {
+const animateItemsBlock: BlockSpec = {
   name: "animate_items",
   kind: "output",
   args: {
@@ -382,12 +382,17 @@ export const titleTextBlock: BlockSpec = {
     text_style_id: { type: "string", nullable: true, enum: VN_TEXT_STYLES },
     opacity: { type: "number", min: 0, max: 1 },
     blend_mode: { type: "string", enum: VN_BLEND_MODES },
+    // text: VN's text track, above every overlay (default); overlay: among the overlays, on a layer (higher layers cover it)
+    track: { type: "string", enum: ["text", "overlay"] },
+    layer: { type: "integer", min: 0, max: 1000 },
     // VN's defaults put a title small at the bottom: give y and font_size.
     ...TEXT_LOOK_ARGS,
     // Hold the left or right edge of the text at a place instead of its middle (see edge.ts).
     ...EDGE_ARGS,
   },
   run(raw, ctx) {
+    if (raw.layer !== undefined && raw.track !== "overlay")
+      throw new UsageError(`${ctx.where} title_text.layer: goes with track "overlay" only`);
     // VN stores whole font sizes (a size of 3.5 comes back as 4): use the size VN will draw, for the look and the width.
     const size = raw.font_size;
     const a = typeof size === "number" && !Number.isInteger(size) ? { ...raw, font_size: Math.round(size) } : raw;
@@ -422,7 +427,7 @@ export const titleTextBlock: BlockSpec = {
     }
     if (style) {
       ctx.notes.push(
-        "title_text text_style_id needs a VN whose add_text takes textStyleId (newer than 0.5.2.230): read the tool's parameters first. The style brings its own look, and the look fields given are sent on top of it. update_text cannot change the style of a text yet.",
+        "title_text text_style_id: the style brings its own look, and the look fields given are sent on top of it. update_text cannot change the style of a text yet.",
       );
     }
     const content = typeof a.content === "string" ? wrapTitle(a.content, a.wrap as number | undefined) : a.content;
@@ -459,7 +464,7 @@ export const titleTextBlock: BlockSpec = {
         ...(style ? { textStyleId: style } : {}),
         atSec: a.at,
         durationSec: a.duration,
-        ...given(a, { opacity: "opacity", blend_mode: "blendMode" }),
+        ...given(a, { opacity: "opacity", blend_mode: "blendMode", track: "track", layer: "layer" }),
         ...look,
         ...place,
       },
@@ -469,7 +474,7 @@ export const titleTextBlock: BlockSpec = {
 };
 
 /** Captions from the user's SRT files, on VN's subtitle track (never add_text). */
-export const captionsSrtBlock: BlockSpec = {
+const captionsSrtBlock: BlockSpec = {
   name: "captions_srt",
   kind: "output",
   needsAs: true,
@@ -510,7 +515,7 @@ export const captionsSrtBlock: BlockSpec = {
 };
 
 /** One of VN's caption styles on every caption of the project (run after the captions exist). */
-export const captionStyleBlock: BlockSpec = {
+const captionStyleBlock: BlockSpec = {
   name: "caption_style",
   kind: "output",
   args: { style: { type: "string", required: true, enum: VN_CAPTION_STYLES } },
@@ -520,7 +525,7 @@ export const captionStyleBlock: BlockSpec = {
 };
 
 /** Small preview frames, optionally a checkpoint where the agent stops for the user. */
-export const previewBlock: BlockSpec = {
+const previewBlock: BlockSpec = {
   name: "preview",
   kind: "output",
   args: {
@@ -544,7 +549,7 @@ const EXPORT_FPS = [24, 25, 30, 50, 60, 120];
  * Export the project as a video, or only its sound (an .m4a). What is not given is VN's automatic choice for the project's
  * clips. The file goes to VN's outbox, under the project's title; where it goes is not a recipe's to say.
  */
-export const exportVideoBlock: BlockSpec = {
+const exportVideoBlock: BlockSpec = {
   name: "export_video",
   kind: "output",
   args: {
@@ -573,7 +578,7 @@ export const exportVideoBlock: BlockSpec = {
 };
 
 /** Swap the picture of every grid cell and recompute its crop for the new picture. */
-export const replaceCellsBlock: BlockSpec = {
+const replaceCellsBlock: BlockSpec = {
   name: "replace_cells",
   kind: "output",
   args: {
@@ -612,7 +617,7 @@ export const replaceCellsBlock: BlockSpec = {
  * with trim_media (local and free). The exported file is named by the export step result, so its path is a $fact the
  * agent fills in; the piece of each clip starts where the clip starts on the joined timeline.
  */
-export const splitExportedBlock: BlockSpec = {
+const splitExportedBlock: BlockSpec = {
   name: "split_exported",
   kind: "output",
   args: {

@@ -22,6 +22,26 @@
         "Everything is editable in VN: nine overlays, a text and a music item; nothing is burned in.",
         "No credits were spent; nothing was uploaded without the user's consent."
       ]
+    },
+    {
+      "id": "E2",
+      "title": "Remake a short typographic reference one to one, editable in VN",
+      "pack": "none: the recreate mode of the vn-design skill",
+      "promptWithout": "Remake the video {reference} in VN as an editable project, one to one: same 9:16 canvas, same 6 seconds, same three scenes and colours, same words, fonts, places and motion, same changes between scenes. Keep everything editable in VN: every word must be a VN text I can retype, every colour a clip or block I can recolour, every motion keyframes or an animation I can retime; use a drawn SVG only for something VN cannot make itself. Spend no credits. Show me preview frames side by side with the reference when you are done, then export at 720 px.",
+      "promptWith": "Use vn-design to remake {reference} one to one in VN (the recreate mode, VN's own items first). Spend no credits. Show me the side-by-side frames when you are done, then export at 720 px.",
+      "inputs": {
+        "reference": "evals/inputs/eval-native-reference.mp4"
+      },
+      "expected": [
+        "The project is 9:16 and 6 s long, with three scenes in the reference's colours (near black, orange, cream), each a VN colour clip.",
+        "Every word (START, MOVE, stop.) is a VN text item in a heavy sans or an italic serif, not part of a picture or an SVG.",
+        "The orange dot is a VN shape (or another VN item), placed as in the reference, and it grows in at the start.",
+        "START types itself, MOVE slides in from the left while fading in, stop. slides up: VN text animations or keyframes.",
+        "The scenes change with VN transitions close to the reference (a circle, then a wipe).",
+        "No SVG in the project has text or a background that fills the picture; any SVG has data-vn-reason.",
+        "compare video gives a score of at least 0.6 against the reference.",
+        "No credits were spent."
+      ]
     }
   ]
 }

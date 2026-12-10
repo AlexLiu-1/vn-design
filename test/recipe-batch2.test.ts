@@ -82,7 +82,7 @@ describe("title_text with a text style", () => {
     expect(bare.steps[0]?.args).toMatchObject({ textStyleId: "video-title" });
     expect(bare.steps[0]?.args).not.toHaveProperty("content");
     expect(bare.notes.join(" ")).toContain("placeholder");
-    expect(bare.notes.join(" ")).toContain("takes textStyleId");
+    expect(bare.notes.join(" ")).toContain("brings its own look");
   });
 
   it.each(wordless)("refuses content with the %s style, which takes none", (style) => {

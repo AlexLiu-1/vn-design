@@ -12,6 +12,7 @@ import "./plan/commands.js";
 import "./session/commands.js";
 import "./setup/commands.js";
 import "./slice/commands.js";
+import "./svg/commands.js";
 import "./verify/commands.js";
 import "./video/commands.js";
 import "./vn/commands.js";

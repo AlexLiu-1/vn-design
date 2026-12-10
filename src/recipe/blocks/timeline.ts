@@ -20,7 +20,7 @@ const MAX_REMOVED = 100;
 const MAX_DUPLICATED = 30;
 
 /** Split one saved item (a clip, overlay, text or audio item) in two at a timeline time; the two halves are saved under `as`. */
-export const splitClipBlock: BlockSpec = {
+const splitClipBlock: BlockSpec = {
   name: "split_clip",
   kind: "output",
   needsAs: true,
@@ -46,7 +46,7 @@ export const splitClipBlock: BlockSpec = {
 };
 
 /** Move a main-track clip to a position of the track (0 is first); the clips in between shift. */
-export const moveClipBlock: BlockSpec = {
+const moveClipBlock: BlockSpec = {
   name: "move_clip",
   kind: "output",
   args: {
@@ -65,7 +65,7 @@ export const moveClipBlock: BlockSpec = {
 };
 
 /** Delete the listed items in one call. Destructive: only what the user asked to remove. */
-export const removeItemsBlock: BlockSpec = {
+const removeItemsBlock: BlockSpec = {
   name: "remove_items",
   kind: "output",
   args: { items: { type: "array", required: true } },
@@ -77,7 +77,7 @@ export const removeItemsBlock: BlockSpec = {
 };
 
 /** Copy the listed items in one call; the copies are saved under `as`, in the order of the list. */
-export const duplicateClipsBlock: BlockSpec = {
+const duplicateClipsBlock: BlockSpec = {
   name: "duplicate_clips",
   kind: "output",
   needsAs: true,
@@ -119,7 +119,7 @@ const TEXT_EDIT_FIELDS = [
 ];
 
 /** Change a text item saved earlier: its words, time, opacity and look. */
-export const textEditBlock: BlockSpec = {
+const textEditBlock: BlockSpec = {
   name: "text_edit",
   kind: "output",
   args: {

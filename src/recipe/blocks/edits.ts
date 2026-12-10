@@ -64,7 +64,7 @@ function checkOnly(only: number[], at: string, type: string, count: number): voi
  * by default; an AI style (ai:custom with a prompt, ai:<name>) is generated on VN's server: it spends credits and sends
  * frames of the clips, for each clip, so the clips must be named.
  */
-export const transitionsBlock: BlockSpec = {
+const transitionsBlock: BlockSpec = {
   name: "transitions",
   kind: "output",
   args: {
@@ -136,11 +136,12 @@ export const transitionsBlock: BlockSpec = {
 /** The fields of one entry of `transition_list.items`. */
 const LIST_ITEM_FIELDS = new Set(["at", "type", "duration"]);
 
-export const transitionListBlock: BlockSpec = {
+const transitionListBlock: BlockSpec = {
   name: "transition_list",
   kind: "output",
   args: {
-    ref: { type: "string", required: true },
+    // one saved block, or several in playing order (a main track of colour clips and media added block by block)
+    ref: { type: "any", required: true },
     count: { type: "integer", required: true, min: 2 },
     items: { type: "array", required: true, ownLimit: true },
   },
@@ -151,7 +152,7 @@ export const transitionListBlock: BlockSpec = {
     if (raw.length === 0) throw new UsageError(`${at}.items: needs at least one entry`);
     if (raw.length > count - 1)
       throw new UsageError(`${at}.items: at most ${count - 1} entries, one for each boundary`);
-    requireItems(ctx, a.ref as string, count);
+    const clips = clipsOf(ctx, at, a.ref, count);
     const seen = new Set<number>();
     for (const [n, entry] of raw.entries()) {
       const where = `${at}.items[${n}]`;
@@ -175,11 +176,12 @@ export const transitionListBlock: BlockSpec = {
       if (entry.duration !== undefined && !inRange(entry.duration, 0.2, 5)) {
         throw new UsageError(`${where}.duration: must be a number from 0.2 to 5`);
       }
+      const [ref, index] = clips[clip] as [string, number];
       eachItem(
         ctx,
         "set_transition",
-        a.ref as string,
-        [clip],
+        ref,
+        [index],
         { type, ...given(entry, { duration: "durationSec" }) },
         { rebase: "safe" },
       );
@@ -187,8 +189,18 @@ export const transitionListBlock: BlockSpec = {
   },
 };
 
+/** The clips of one saved block or of several in order, as [ref, index] pairs; their number must be `count`. */
+function clipsOf(ctx: BlockContext, at: string, ref: unknown, count: number): [string, number][] {
+  const refs = typeof ref === "string" ? [ref] : ref;
+  if (!Array.isArray(refs) || refs.length === 0 || !refs.every((r): r is string => typeof r === "string" && r !== "")) {
+    throw new UsageError(`${at}.ref: must be a saved name, or a list of saved names in playing order`);
+  }
+  requireItems(ctx, refs, count);
+  return refs.flatMap((r) => range(ctx.facts.items?.[r]?.length ?? 0).map((i): [string, number] => [r, i]));
+}
+
 /** A slow zoom or pan across each main-track clip (Ken Burns). */
-export const clipZoomBlock: BlockSpec = {
+const clipZoomBlock: BlockSpec = {
   name: "clip_zoom",
   kind: "output",
   args: {
@@ -230,7 +242,7 @@ function onSpeedScale(speed: number): boolean {
 }
 
 /** A constant speed or one of VN's preset speed curves on each video clip. */
-export const clipSpeedBlock: BlockSpec = {
+const clipSpeedBlock: BlockSpec = {
   name: "clip_speed",
   kind: "output",
   args: {
@@ -272,7 +284,7 @@ function checkFxParams(a: Record<string, unknown>, ctx: BlockContext): void {
 }
 
 /** One VN effect (an id from search_resources kind fx) on each clip; null skips until the preset is chosen. */
-export const clipFxBlock: BlockSpec = {
+const clipFxBlock: BlockSpec = {
   name: "clip_fx",
   kind: "output",
   args: {
@@ -339,7 +351,7 @@ function backgroundFill(a: Record<string, unknown>, type: string, at: string): R
 }
 
 /** The fill behind main-track clips that do not cover the canvas: a colour, a preset gradient or a blurred copy. */
-export const backgroundBlock: BlockSpec = {
+const backgroundBlock: BlockSpec = {
   name: "background",
   kind: "output",
   args: {
@@ -376,7 +388,7 @@ export const backgroundBlock: BlockSpec = {
 const AUDIO_EDIT_FIELDS = ["volume", "fade_in", "fade_out", "start", "trim_start", "trim_end", "duration"];
 
 /** Volume, fades, place and the part that plays of one music or sound-effect item saved under `ref`. */
-export const audioEditBlock: BlockSpec = {
+const audioEditBlock: BlockSpec = {
   name: "audio_edit",
   kind: "output",
   args: {
@@ -408,7 +420,7 @@ export const audioEditBlock: BlockSpec = {
 };
 
 /** The own sound of each video clip: volume, mute and fades (photos and silent videos have none). */
-export const clipAudioBlock: BlockSpec = {
+const clipAudioBlock: BlockSpec = {
   name: "clip_audio",
   kind: "output",
   args: {
@@ -479,7 +491,7 @@ function stickerEntry(raw: unknown, at: string): Record<string, unknown> | null 
 }
 
 /** Stickers, shapes and frames from VN's element library (ids from search_resources); never a file of the pack's own. */
-export const stickersBlock: BlockSpec = {
+const stickersBlock: BlockSpec = {
   name: "stickers",
   kind: "output",
   needsAs: true,
@@ -506,7 +518,7 @@ export const stickersBlock: BlockSpec = {
 };
 
 /** Trims one video or photo clip saved under `ref`: new in and out points in source seconds, or a new length. */
-export const trimClipBlock: BlockSpec = {
+const trimClipBlock: BlockSpec = {
   name: "trim_clip",
   kind: "output",
   args: {
@@ -531,7 +543,7 @@ export const trimClipBlock: BlockSpec = {
 };
 
 /** A sound effect at a time: one of VN's built-in effects (a preset id) or a file the user brings. */
-export const soundEffectBlock: BlockSpec = {
+const soundEffectBlock: BlockSpec = {
   name: "sound_effect",
   kind: "output",
   needsAs: true,

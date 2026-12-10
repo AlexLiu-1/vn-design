@@ -1,9 +1,8 @@
 # Style Pack Specification 2.1
 
 Status: draft. A pack declares its version with `"spec_version"` in
-`manifest.json`. vn-design accepts `"2.1"` (this document) and `"2"`: a version 2
-pack is checked by the version 2 rules, and the data files 2.1 adds only produce
-warnings. Packs without `spec_version` (version 1) are not supported.
+`manifest.json`. vn-design accepts only `"2.1"` (this document). Packs with another
+version, or without `spec_version`, are not supported.
 
 ### Required and optional
 
@@ -13,14 +12,15 @@ warnings. Packs without `spec_version` (version 1) are not supported.
 | `build` block | required to build (generate VN calls) |
 | `reusable/vn-presets.json` | required when the recipe refers to presets |
 | `origin` and `license` of shipped media | required with `--public` |
-| `tokens/tokens.json`, `feasibility.json`, `unrecovered.json`, `rules.json`, `example/`, `verification.json`, input constraints | optional: missing is a warning, invalid when present is a problem |
+| `tokens/` folder | required: a missing folder is a problem (`tokens.folder_missing`) |
+| `tokens/tokens.json`, `feasibility.json`, `unrecovered.json`, `rules.json`, `example/`, `verification.json`, `coverage.json`, input constraints | optional: missing is a warning, invalid when present is a problem; `coverage.json` is checked only when it exists or `source/source.json` names an `original_file` |
 
 The data files are the single source for what they hold; the style card refers to
 them instead of repeating values and lists.
 
 `vn-design pack check <pack>` enforces the rules in this document. Every rule has
 a stable id, listed in [section 11](#11-check-rules). The JSON formats of the data
-files are in [docs/formats/pack-files.md](../formats/pack-files.md).
+files are in [formats/pack-files.md](../formats/pack-files.md).
 
 ## 1. What a style pack is
 
@@ -60,8 +60,10 @@ structure in pages; in a video, a page is a shot or a segment.
 ├── feasibility.json       how each effect is made in VN, or why it cannot be
 ├── unrecovered.json       what could not be confirmed and how to confirm it
 ├── rules.json             optional: the style's rules, summarised in the brief
+├── coverage.json          optional: what the recipe makes of each unit of the reference
 ├── verification.json      optional: runs that verified the pack
 ├── example/inputs.json    sample inputs for every declared input
+├── builds/                optional: one recipe per variant (section 4.7)
 ├── reusable/              what may appear in output: chosen VN presets, own media
 │   └── vn-presets.json    optional: VN preset ids (section 4.4)
 ├── 00-style-board/        one image that explains the style
@@ -121,7 +123,8 @@ every input it declares.
 - `min_version`: the oldest VN version the pack is meant for. Required.
 - `verified_on`: `null` until a run is recorded; then the VN version of the last entry
   of `runs` in `verification.json`, whatever its `result` (read the `result` and the
-  `not_checked` list before relying on it).
+  `not_checked` list before relying on it). It is kept by hand: `pack check` does not
+  compare it with `verification.json`.
 - `pro_required`: VN Pro resources the pack uses. Each entry names a free
   fallback: `{ "resource", "kind", "free_fallback", "note" }`. When there is no
   free fallback, `free_fallback` is `null` and `note` says why.
@@ -192,10 +195,13 @@ recipe is plain data: it picks vn-design's building blocks and fills in their
 arguments. The format, the references and every block are described in
 [recipes.md](recipes.md).
 
+A recipe is native first: VN's own items first; an SVG only for one element VN cannot
+make, marked with `data-vn-reason`, and never a whole scene (see [vn-native.md](../vn-native.md)).
+
 ```json
 "build": {
   "name": "grid-beat",
-  "params": { "rows": 3, "cols": 3, "aspect": "9:16", "duration_sec": 12 },
+  "params": { "rows": 3, "cols": 3, "aspect": "9:16", "duration_sec": 12, "export_resolution": 1080 },
   "expect": { "duration_sec": { "$param": "duration_sec" }, "aspect": { "$param": "aspect" },
               "resolution": { "$param": "export_resolution" } },
   "stages": {
@@ -227,8 +233,8 @@ a `build` block the manifest has `variants`:
 - `build`: a `.json` file inside the pack with the content of a `build` block.
 
 A pack has `variants` or `build`, not both. The commands that build or plan take
-`--variant <id>` (`build`, `plan`, `verify`, `pack brief`); for a pack with variants
-`build`, `plan` and `verify` need it. `pack check` checks every recipe, naming the
+`--variant <id>` (`build`, `plan`, `verify-export`, `pack brief`); for a pack with variants
+`build`, `plan` and `verify-export` need it. `pack check` checks every recipe, naming the
 variant in a problem, and `dev sequences` checks or writes the snapshots of all of
 them (or of the one asked for with `--variant`).
 
@@ -273,11 +279,9 @@ Kind modules:
   code are produced (as external images, marked as such), page count and timing.
   A courseware pack with a build recipe makes an explainer video: a script read by one narration, each page a
   clip on VN's main track as long as the narration of that page, with a title and the narration's captions.
-  Its commands are in [Explainer files](../formats/explain-files.md) and the sample pack `science-explainer` is
-  the model. VN has no page tool, no charts or formulas and no preset entrance or exit animation (`set_animation`) for a
-  main-track clip, and keeps one narration per project, so a pack must not promise them (a transition between two
-  clips is possible, and keyframes can fade, scale or move a clip in or out); the narration is the user's recording (free) or
-  VN's voice (quoted first, one per project).
+  Its commands, and what VN cannot do for it (so a pack must not promise it), are in
+  [Explainer files](../formats/explain-files.md); the sample pack `science-explainer` is the model.
+  The narration is the user's recording (free) or VN's voice (quoted first).
 - **clip-slicing**: input limits (local files only, duration and language
   range), selection rules (clip length range, cut at sentence boundaries,
   scoring, number of candidates, fallback when nothing qualifies), framing rules,
@@ -370,7 +374,7 @@ marked *public*. Each problem or warning is reported with its rule id and a mess
 | `manifest.invalid_json` | `manifest.json` is not valid JSON (a UTF-8 byte order mark is fine) |
 | `manifest.not_object` | `manifest.json` is not a JSON object |
 | `docs.missing` | `README.md`, `style-card.md`, `prompts.md` or `source/source.json` is missing |
-| `spec.unsupported_version` | `spec_version` is missing or not `"2"` or `"2.1"` |
+| `spec.unsupported_version` | `spec_version` is missing or not `"2.1"` |
 | `assets.not_list` | `assets` is not a list of objects |
 | `asset.no_path` | an asset has no `path` |
 | `asset.outside_pack` | an asset path is absolute or leaves the pack (backslashes are accepted) |
@@ -402,6 +406,11 @@ marked *public*. Each problem or warning is reported with its rule id and a mess
 | `unrecovered.invalid` | `unrecovered.json` is missing or invalid |
 | `example.invalid` | `example/inputs.json` is missing, invalid, or names an undeclared input |
 | `verification.invalid` | `verification.json` exists but a run is malformed |
+| `verification.missing` | warning: there is no `verification.json`; the recipe has not been built in VN |
+| `coverage.missing` | warning: there is no `coverage.json`, or it lists no item (checked only when `coverage.json` exists or `source/source.json` names an `original_file`) |
+| `coverage.invalid` | `coverage.json` has the wrong shape |
+| `coverage.gaps` | warning: more than half of the reference's units are `missing` in `coverage.json` |
+| `svg.audit` | an SVG in `reusable/` breaks the VN-first rule of `svg audit` (a warning, a problem with `--public`) |
 | `build.invalid` | the recipe has the wrong shape, an unknown block or argument, a reference that points nowhere, or fails a dry run |
 | `rules.invalid` | `rules.json` is invalid (at most 30 items, ids like `R1`, text up to 200 characters) |
 | `public.reference_only` | *public*: the pack contains a `reference-only` asset |

@@ -43,7 +43,9 @@ once in `reusable/vn-presets.json`, `title_font`). [chosen]
 - `source_video`: the long video. VN copies the whole file into every project, so keep the disk
   space of the clips in mind (about the size of the video times the number of clips).
 - `transcript`: an SRT file for that video. Cue times must be the video's own times.
-- `clip_captions`: made for you by `vn-design slice captions`, one file per clip.
+- `clip_captions`: made for you by `vn-design slice captions --transcript <srt> --out <file>` with
+  `--start` and `--end` (one file per clip), or with `--selection selection.json` (all clips joined
+  into one file, for single-project mode).
 
 ## 3. How to make it in VN
 
@@ -58,3 +60,17 @@ file per clip with `trim_media`.
 - Pro resources: none. Credit steps in the recipe: none.
 - Outside the recipe: transcribing with the cloud engine spends credits and uploads the audio;
   the local engines are free. The agent asks before either.
+
+## 5. Acceptance checklist
+
+See `checklist.json`.
+
+## 6. Do not copy
+
+Nothing is copied: the pack has no reference, and its example transcript is invented. The long
+video is the user's own.
+
+## 7. Open questions
+
+See `unrecovered.json`: the crop for a panel of several people, the title font, and how many
+projects a free VN account allows.
