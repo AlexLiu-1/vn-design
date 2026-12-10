@@ -16,6 +16,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#get-vn-and-turn-on-its-mcp-server">Get VN</a> ·
   <a href="#commands">Commands</a> ·
+  <a href="#faq">FAQ</a> ·
   <a href="#documentation">Documentation</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
@@ -40,8 +41,8 @@ delete. You see the plan before anything starts, stop at each checkpoint and cha
 
 That way of working is open and extensible. VN-Design is Apache-2.0 and gives you an agent skill, the animated SVG that
 VN plays, bundled open-source skills, style packs to keep a look and share it, and a small command-line tool
-(`vn-design`, alias `vnd`) with local helpers that check packs, plan a production and generate the sequence of VN MCP
-calls. The command line never calls VN itself; the agent does.
+(`vn-design`, alias `vnd`) with local helpers that check packs, plan a production, generate the sequence of VN MCP calls
+and measure a reference video. The command line never calls VN itself; the agent does.
 
 ## What it can make
 
@@ -127,6 +128,29 @@ A pack may
 be written in any language. A pack of your own comes from a
 reference video or from a video you made from an idea (see [the skill table](#use-it-from-your-agent)).
 
+### From a reference video
+
+Have a video you may use, your own or one you have the right to remake, and want the same video in VN as an editable
+project? The agent measures it before it draws anything: a transition lasts 3 to 6 frames and a frame every half second
+misses it. `vn-design analyze video` reads the whole file once and writes `analysis.md`, a short list (about 1k tokens)
+the agent reads first. Then it draws each scene as an animated SVG over VN clips, sets VN's own transition where one fits and
+checks the result with `compare video`. The file the agent reads is
+[`references/recreate.md`](skills/vn-design/references/recreate.md). It needs ffmpeg.
+
+| It reads | You get |
+|---|---|
+| Cuts and transitions | the time, kind, direction and length of each; for a fade, dissolve, wipe, slide, flash, zoom, spin, whip, glitch or blur the `set_transition` preset of VN to use |
+| A change no preset covers | a wipe measured as a band, a jagged edge, block steps or a slanted edge becomes a cover SVG to add above the clip; for a mask VN has, up to three candidate presets taken from VN's own descriptions, to check with `preview_frames`; `ai:custom` (credits) only when none fits |
+| Bars and frozen blocks | the bars to crop and the logos or lower thirds that never move, to add once for the whole video |
+| Motion in a stretch | the camera path as scale and position keyframes, the start of each item in a staggered row, brightness fades and flickers from a frame-by-frame curve |
+| One caption or sticker | its first and last second, how it enters and leaves, its colours and the height of its letters (no OCR) |
+| Sound and rhythm | the tempo, whether the cuts land on the beat, the loudest sudden sounds as candidates for a sound effect, freeze frames and the real frame rate |
+| Colour grade | saturation, contrast, the black and white points and the warm or cool tint, for the reference and for your VN export |
+| How close the remake is | one score, the timing offset, the frames that differ most and what to change in each ("drawn too far left by 8%"), the frames that drop out |
+| Your own clip against a reference shot | `compare video --retime`: speed-curve points to copy into `set_clip_speed` and `freeze_frame` |
+
+What it measures stays in a work folder, never in a style pack: see [the FAQ](#faq).
+
 ## Platform compatibility
 
 **VN-Design works with any agent that supports MCP.** The agents below are the ones we list; each of them needs
@@ -164,6 +188,8 @@ reference video or from a video you made from an idea (see [the skill table](#us
 - **The result is a VN project.** Every clip, overlay, text, caption and animated SVG is an item on the timeline that you
   can move, retime, recolour or delete. Nothing is rendered outside VN and nothing is burned in. Not stuck on
   the desktop: open it in VN's mobile apps too.
+- **It measures before it draws.** A reference video is read frame by frame (cuts, transitions, camera, tone, sound), and a
+  remake is scored against it with advice on what to change, so the agent fixes numbers and does not guess from stills.
 - **It draws motion as vectors.** VN plays SMIL and CSS animation inside an SVG: figures that move, a pen that draws, a
   chart that grows, objects scheduled to the words of a voice. The agent writes the SVG, often from a small script, and
   VN keeps it editable. What VN does not draw (shaders, 3D, HTML inside an SVG) the agent tells you instead of faking.
@@ -237,12 +263,19 @@ uploaded zip, gets a `vn-design.zip` to upload (Customize, Skills). Other flags:
 that is not in the list, `--packs a,b` for some packs only (or `none`), `--dry-run` to see what it would do, `--force`
 to replace what is already there.
 
-Then [turn on the MCP server in VN](#get-vn-and-turn-on-its-mcp-server) and ask the agent for a video: describe one
-("a 30 second explainer about how tides form") or name a pack ("a video in the style of `city-grid-beat`").
+Then [turn on the MCP server in VN](#get-vn-and-turn-on-its-mcp-server) and ask the agent for a video:
+
+```text
+Make a 30 second explainer about how tides form, 16:9, a clean white studio look, English voice.
+Make a video in the style of city-grid-beat from this photo: /path/to/photo.jpg
+Remake this video in VN one to one: /path/to/reference.mp4
+Cut vertical clips from this talk, with captions: /path/to/talk.mp4
+Turn this script and my recording into an explainer video.
+```
 
 ### Use it from your agent
 
-One skill covers six things; its `SKILL.md` sends the agent to the file for what you asked:
+One skill covers seven things; its `SKILL.md` sends the agent to the file for what you asked:
 
 | You ask for | The agent reads |
 |---|---|
@@ -250,6 +283,7 @@ One skill covers six things; its `SKILL.md` sends the agent to the file for what
 | a new video from a style pack and your media | `references/produce.md` |
 | short clips cut from a long video | `references/slice.md` |
 | an explainer video from a script and a narration | `references/explain.md` |
+| the same video as a reference video, made in VN one to one | `references/recreate.md` and `references/vn-svg.md` |
 | a change to a project that exists | `references/refine.md` |
 | a new style pack, from a reference video or from a video you made | `references/make-pack.md` |
 
@@ -276,9 +310,9 @@ that can read a skills folder and run a command. It has been used with Claude Co
 | `metrics add <record>` / `metrics summary` | records and sums up production runs |
 | `analyze transcript <srt>` | word rate and sentences of a transcript |
 | `analyze colors <image>` | colors at points and regions (needs ffmpeg) |
-| `analyze range <file> --start <s> --end <s> --out <folder>` | pictures of the frames that change in one stretch of a video, or where a colour is in each frame (`--follow`) or its outline (`--trace`) (needs ffmpeg) |
-| `compare video --reference <video> --output <video>` | how close a recreation is to its reference, frame by frame, with the timing offset and the frames that differ most (needs ffmpeg) |
-| `analyze video <file> --out <folder>` | every cut and transition of a video, with times, kind, direction and what VN can do about it; `analysis.md` is a short file to read first (needs ffmpeg) |
+| `analyze video <file> --out <folder>` | every cut and transition of a video, with times, kind, direction and what VN can do about it, plus bars and frozen blocks, sound and tempo, camera path and changes of tone; `analysis.md` is a short file to read first (needs ffmpeg) |
+| `analyze range <file> --start <s> --end <s> --out <folder>` | pictures of the frames that change in one stretch of a video, or numbers instead: where a colour is in each frame (`--follow`), its outline (`--trace`), brightness (`--curve`), colour grade (`--grade`), how a caption or sticker enters and leaves (`--cue`, with `--crop`) (needs ffmpeg) |
+| `compare video --reference <video> --output <video> [--retime]` | how close a recreation is to its reference, frame by frame: a score, the timing offset, the frames that differ most with what to change in each, dropped frames and the colour grade; `--retime` gives the speed curve that matches your own clip to the reference shot (needs ffmpeg) |
 | `analyze timing --narration <file> --silences <file> [--chunks <file>] [--out <file>]` | when each sentence of a voice-over starts and ends, from its silences and VN's voice chunks |
 | `explain sentences` / `explain pages` / `explain captions` | for an explainer video: the sentences of a script, the time of each page from the timing of the narration, the captions |
 | `slice candidates` / `slice check` / `slice captions` | for a long video and its transcript: whole-sentence clip candidates, a check of the chosen clips, the captions of a clip |
@@ -300,7 +334,7 @@ you can let the agent run VN-Design itself without asking each time, for example
 `node <skills folder>/vn-design/scripts/vn-design.mjs *`. Keep confirmations on for every other
 command, and do not "always allow" anything inside a style pack's folder.
 
-## Status
+## Status and limits
 
 Pre-alpha. Making a video from an idea is new: it is a skill file (`references/create.md`) and the agent writes
 its own plan, because `vn-design plan` and `build` still need a pack. Checking such a plan with the command line, and
@@ -308,9 +342,49 @@ packs that hold only a look (tokens, rules, examples) with no recipe, are next. 
 `verification.json` in each pack lists what was checked and what was not, and known gaps are written down in each pack's
 README and `feasibility.json`, not hidden.
 
+Reading a reference video is new too, and has limits:
+
+- It reads pixels and sound, so it says what changed, when and how, not why. A boundary marked `uncertain` is one the frames
+  did not settle: the agent looks before it decides.
+- It was checked end to end on one reference video, a remake in VN scored with `compare video`; most tests use
+  synthetic frames. There is no accuracy table yet.
+- A transition that is a mask (stairs, lines, ink, sea) gets candidate presets from VN's written descriptions, not from
+  renders. They are a starting point to check with `preview_frames`, and the cover SVG drawn from the measured wipe is the
+  fallback.
+- A video longer than about two minutes at 30 fps is read in parts (`--start`, `--end`).
+- What VN does not draw (shaders, 3D, HTML inside an SVG) is named, not faked.
+
+## FAQ
+
+<details>
+<summary>Can I remake someone else's video?</summary>
+
+Only if you have the right to use it, and follow the rules of the platform you publish on. What the agent measures from a
+reference (outlines, frames, numbers) stays in a work folder outside any style pack and is never added to this
+repository; a pack ships only files you may license.
+
+</details>
+
+<details>
+<summary>Does it need a video model, or cost credits?</summary>
+
+No video model. Reading a reference needs ffmpeg and nothing else. VN credits are spent only by VN's own paid tools (its
+voice, cloud captions, AI transitions, AI cutout); the plan lists them and what uploads your media before anything starts,
+and the agent quotes each price before it calls.
+
+</details>
+
+<details>
+<summary>Does the command line talk to VN?</summary>
+
+No. The agent makes every VN MCP call. `vn-design` reads and writes local files only: it checks packs, plans a production,
+turns a recipe into calls and measures videos.
+
+</details>
+
 ## Documentation
 
-- [The skill](skills/vn-design/SKILL.md) and its files: [make a video from an idea](skills/vn-design/references/create.md), [animated SVG scenes](skills/vn-design/references/vn-svg.md), [from a style pack](skills/vn-design/references/produce.md)
+- [The skill](skills/vn-design/SKILL.md) and its files: [make a video from an idea](skills/vn-design/references/create.md), [animated SVG scenes](skills/vn-design/references/vn-svg.md), [from a style pack](skills/vn-design/references/produce.md), [remake a reference video](skills/vn-design/references/recreate.md)
 - [Style pack specification](docs/spec/style-pack.md)
 - [Recipes](docs/spec/recipes.md): the build block and its building blocks
 - [Pack data files](docs/formats/pack-files.md)
