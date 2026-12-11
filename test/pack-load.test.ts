@@ -128,6 +128,22 @@ describe("packBrief", () => {
     expect(brief).toContain("- Credit steps (quote first): ");
   });
 
+  it("brief gives the oldest VN version per platform when min_version is an object", async () => {
+    const vn = (min_version: unknown) => ({
+      min_version,
+      verified_on: null,
+      pro_required: [],
+      credit_steps: [],
+      uploads_user_media: [],
+    });
+    const both = packBrief(
+      await loadPack(await makePack({ manifest: { vn: vn({ windows: "0.6.4.282", macos: "1.7.0 (917)" }) } })),
+    );
+    expect(both).toContain("- VN Windows 0.6.4.282, macOS 1.7.0 (917) or later");
+    const single = packBrief(await loadPack(await makePack({ manifest: { vn: vn("0.6.4") } })));
+    expect(single).toContain("- VN 0.6.4 or later");
+  });
+
   it("brief labels data and caps long strings", async () => {
     const long = `Accent ${"x".repeat(300)}`;
     const brief = packBrief(await loadPack(await makePack({ manifest: { summary: long } })));

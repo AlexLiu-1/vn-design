@@ -8502,13 +8502,22 @@ function checkKind(m) {
     return [{ rule: "kind.invalid", message: "kind must be a non-empty list" }];
   return kind.filter((k) => !KNOWN_KINDS.includes(k)).map((k) => ({ rule: "kind.unknown", message: `unknown kind: ${String(k)} (known: ${KNOWN_KINDS.join(", ")})` }));
 }
+var MIN_VERSION_PLATFORMS = ["windows", "macos"];
+function minVersionProblems(v) {
+  if (typeof v === "string") return v.trim() === "" ? ["vn.min_version must be filled in"] : [];
+  if (!isObject(v) || Object.keys(v).length === 0) return ["vn.min_version must be filled in"];
+  return Object.entries(v).flatMap(([platform, version]) => {
+    if (!MIN_VERSION_PLATFORMS.includes(platform)) {
+      return [`vn.min_version has an unknown platform: ${platform} (known: ${MIN_VERSION_PLATFORMS.join(", ")})`];
+    }
+    return typeof version === "string" && version.trim() !== "" ? [] : [`vn.min_version.${platform} must be filled in`];
+  });
+}
 function checkVn(m) {
   const vn = m.vn;
   if (!isObject(vn)) return [{ rule: "vn.missing", message: "vn block missing" }];
   const problems = [];
-  if (typeof vn.min_version !== "string" || vn.min_version.trim() === "") {
-    problems.push({ rule: "vn.min_version", message: "vn.min_version must be filled in" });
-  }
+  for (const message of minVersionProblems(vn.min_version)) problems.push({ rule: "vn.min_version", message });
   if (!("verified_on" in vn))
     problems.push({ rule: "vn.verified_on", message: "vn.verified_on missing (use null while untested)" });
   for (const key of VN_LISTS) {
@@ -9221,7 +9230,7 @@ function packBrief(pack) {
   out.push(
     "",
     "## Cost and privacy",
-    `- VN ${String(vn.min_version ?? "?")} or later`,
+    `- VN ${minVersionText(vn)} or later`,
     `- Pro resources: ${listOrNone(vn.pro_required)}`,
     `- Credit steps (quote first): ${listOrNone(vn.credit_steps)}`,
     `- Uploads user media (the plan lists them; its go-ahead covers them): ${listOrNone(vn.uploads_user_media)}`,
@@ -9255,6 +9264,15 @@ function packBrief(pack) {
   }
   return `${out.map(cap).join("\n")}
 `;
+}
+var PLATFORM_LABELS = { windows: "Windows", macos: "macOS" };
+function minVersionText(vn) {
+  const v = vn.min_version;
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    const parts = Object.entries(v).filter(([, version]) => typeof version === "string" && version.trim() !== "").map(([platform, version]) => `${PLATFORM_LABELS[platform] ?? platform} ${String(version)}`);
+    if (parts.length) return parts.join(", ");
+  }
+  return String(v ?? "?");
 }
 
 // src/pack/from-project.ts
