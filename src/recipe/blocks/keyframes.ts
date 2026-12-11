@@ -19,9 +19,9 @@ import {
 import { boxFrame, canvasOf, type Frame as RectFrame, shadowMargin, shadowOf } from "./svg.js";
 
 /** set_keyframes takes at most this many keyframes per call. */
-const MAX_FRAMES = 50;
+export const MAX_FRAMES = 50;
 /** Two keyframes of one call must be more than this far apart (seconds). */
-const MIN_GAP = 0.05;
+export const MIN_GAP = 0.05;
 /** A custom curve has at most this many points, each at least this far (as a fraction of the stretch) from its neighbours. */
 const MAX_CURVE_POINTS = 5;
 const MIN_CURVE_GAP = 0.01;

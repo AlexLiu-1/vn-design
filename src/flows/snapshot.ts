@@ -46,9 +46,26 @@ async function exampleInputs(pack: LoadedPack): Promise<Inputs> {
   return inputs;
 }
 
+/** The value with every path inside the pack's folder (a recipe's `$asset`) written as `<pack>/...`, the same on every machine. */
+function portablePaths(value: unknown, dir: string): unknown {
+  const slashed = (s: string) => s.replace(/\\/g, "/");
+  const base = `${slashed(dir).replace(/\/$/, "")}/`;
+  const walk = (v: unknown): unknown => {
+    if (typeof v === "string") {
+      const s = slashed(v);
+      return s.startsWith(base) ? `${PACK_PLACEHOLDER}/${s.slice(base.length)}` : v;
+    }
+    if (Array.isArray(v)) return v.map(walk);
+    if (isObject(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));
+    return v;
+  };
+  return walk(value);
+}
+
 async function exampleSequence(pack: LoadedPack, inputs: Inputs, stage: Stage): Promise<Sequence> {
   const facts = await readExample(pack, `facts.${stage}.json`);
-  return buildSequence({ pack, inputs, facts: (isObject(facts) ? facts : {}) as Facts, stage });
+  const seq = buildSequence({ pack, inputs, facts: (isObject(facts) ? facts : {}) as Facts, stage });
+  return portablePaths(seq, pack.dir) as Sequence;
 }
 
 /** The sequences `build` generates for the pack's example inputs and example facts, one per snapshot stage. */

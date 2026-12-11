@@ -84,9 +84,9 @@ export function eachItem(
   }
 }
 
-/** Whether v is a finite number from min to max. */
-export const inRange = (v: unknown, min: number, max: number) =>
-  typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
+import { inRange, MAX_SECONDS } from "../../util/numbers.js";
+
+export { inRange, MAX_SECONDS };
 
 const FRAME_FIELDS = new Set(["x", "y", "width", "height"]);
 
@@ -362,9 +362,6 @@ export function cropOf(
   if (c.x + c.width > 1 + 1e-9 || c.y + c.height > 1 + 1e-9) throw new UsageError(`${at}: must lie inside the picture`);
   return { x: c.x, y: c.y, width: c.width, height: c.height };
 }
-
-/** The longest length or latest time VN takes (seconds). */
-export const MAX_SECONDS = 360000;
 
 /** The one saved item a block names with `ref` and `index` (0 when left out), as a reference too; its id must be in the facts. */
 export function oneItem(ctx: BlockContext, a: Args): { ref: string; index: number; target: ReturnType<typeof item> } {
