@@ -1,0 +1,136 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "the talking-head video full screen",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "the video on the main track, fill, 9:16 project"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": ""
+    },
+    {
+      "id": "E2",
+      "name": "a panel callout",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay, add_text",
+        "args": "a white and a red colour block with frames, a number and a label as texts, at the callout's time"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "VN places a text box by its middle, so the recipe puts the middle at the left edge plus half the estimated width of the text (page_titles left and em), which holds the number and the label at the panel's padding (5.56% from the left) as the example does; the estimate was fitted to a serif face and is untested for Inter Black"
+    },
+    {
+      "id": "E3",
+      "name": "a takeover",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay, add_text",
+        "args": "a charcoal block over the whole picture, a red block of the right sixth, a very large number and a label"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the label wraps by the recipe, not by a width of 600 px"
+    },
+    {
+      "id": "E4",
+      "name": "a side note",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay, add_text",
+        "args": "a white and a black block, a red highlight and a black line set right"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the example writes the highlight and the line as one text with two colours; VN gives a text one colour, so they are two texts; seen in a run: the side note's black bar shows once the box is pushed in solid"
+    },
+    {
+      "id": "E5",
+      "name": "the closing brand line",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text, add_overlay",
+        "args": "a spaced capital name and a red block 8 px high under it"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the rule is as wide as the frame given, not as wide as the name"
+    },
+    {
+      "id": "E6",
+      "name": "slides in and out",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_animation",
+        "args": "colour blocks wipe in and out (reveal from the left or right: no movement of the picture, no fade, so a box at the picture's edge looks pushed in solid); texts slide (they also fade); the takeover's texts rise"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "VN's curve is its own, not the example's expo; an entrance or exit is at most half of the item; tried on a real machine: every animation was accepted"
+    },
+    {
+      "id": "E7",
+      "name": "curtain wipes around a takeover",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, set_animation",
+        "args": "a full-picture charcoal block that wipes in from the left and out through the right, 0.8 s, just before the takeover; a red one just after"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "texts and captions are on VN's text track above the overlays, so a curtain does not cover them"
+    },
+    {
+      "id": "E11",
+      "name": "Chinese, Japanese or Korean text",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text, import_srt",
+        "args": "the same texts; VN draws the characters Inter lacks in a system font"
+      },
+      "alternative": "import a CJK font with import_fonts and set the presets value_font, label_font and caption_font",
+      "ref": "",
+      "deviation": "VN's font list has no CJK sans-serif face (it has Source Han Serif); in a run on Windows the fallback was a bold sans that read well"
+    },
+    {
+      "id": "E8",
+      "name": "captions in white boxes with a red top edge",
+      "status": "approximate",
+      "vn": {
+        "tool": "import_srt",
+        "args": "captions of the captions file, black capitals on a white background, size and place from build.params"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "VN gives a caption one background colour: there is no red top edge, and the box is one wide bar, not a box that hugs the words; VN's caption preset outlines its text, so the recipe turns the outline off (strokeColor none)"
+    },
+    {
+      "id": "E9",
+      "name": "captions of at most three words",
+      "status": "supported",
+      "vn": {
+        "tool": "",
+        "args": "vn-design captions group --max-words 3 before the import"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the time of a caption is shared among its groups by their letters, not taken from word times"
+    },
+    {
+      "id": "E10",
+      "name": "the six-column grid",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "keep to the grid by the frames in build.params",
+      "ref": "",
+      "deviation": "the example hides its grid too; VN has no guides"
+    }
+  ]
+}

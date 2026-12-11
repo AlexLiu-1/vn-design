@@ -1,0 +1,136 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "all styles: a scene of the video",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "a colour clip of the style for each scene, as long as its card, on the main track"
+      },
+      "alternative": "a picture of the scene on the card (page_media)",
+      "ref": "",
+      "deviation": "VN has no page tool: a scene is a clip with the scene's SVG over it"
+    },
+    {
+      "id": "E2",
+      "name": "all styles: the figures and objects that move",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "one animated SVG for each scene as an overlay over the whole picture, from the start of the scene for as long as it (SMIL animateTransform and animate, looping)"
+      },
+      "alternative": "a still picture of the scene",
+      "ref": "",
+      "deviation": "VN plays an SVG's own SMIL or CSS animation from the start of the overlay; the parts move inside the scene's SVG, so the motion is looped and cannot follow the voice or other events; scripts and event-driven animation are not drawn"
+    },
+    {
+      "id": "E3",
+      "name": "minimal: the caption line",
+      "status": "approximate",
+      "vn": {
+        "tool": "import_srt",
+        "args": "VN's caption items in dark ink, Inter Bold at about 34 design units of 1280"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the reference sets Noto Sans 600 and a hand font for portrait, which VN does not have"
+    },
+    {
+      "id": "E4",
+      "name": "colorful: the caption on an ivory label",
+      "status": "approximate",
+      "vn": {
+        "tool": "import_srt",
+        "args": "a caption with a background colour (#FFF8E7)"
+      },
+      "alternative": "the caption without a label",
+      "ref": "",
+      "deviation": "VN's text background is a plain, square-cornered bar the width of the caption box (seen in a run: wide across the picture), not the compact rounded label of the reference"
+    },
+    {
+      "id": "E5",
+      "name": "retro-tv: the analog finish",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_clip_fx",
+        "args": "a vignette (darker corners) and contrast on every card (clip_look) and VN's effect Retro 04 (20250609_retro_05: faint film grain, slightly darkened corners; preset analog_fx) over every scene"
+      },
+      "alternative": "the vignette alone",
+      "ref": "",
+      "deviation": "the reference names scanline flicker, bloom and CRT noise as optional accents in its own renderer, with no strengths; VN has no plain scan-line effect, and its glitchy TV effect noise_01 was tried and is far too strong for a restrained finish"
+    },
+    {
+      "id": "E6",
+      "name": "all styles: the voice",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "silent scenes, or the user's recording as music",
+      "ref": "",
+      "deviation": "the reference speaks with a named TTS voice; this pack leaves the voice to the user"
+    },
+    {
+      "id": "E8",
+      "name": "whiteboard: strokes drawn one after another",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "each stroke is an SVG shape with a dash as long as its outline and an animated stroke-dashoffset (SMIL, fill freeze) inside the scene's SVG overlay"
+      },
+      "alternative": "the finished picture from the start",
+      "ref": "",
+      "deviation": "the reference's editable-stroke renderer adds speed variation, pen lifts and an editor drag; here every stroke is drawn at a steady speed and there is no drag"
+    },
+    {
+      "id": "E9",
+      "name": "pixel: a 320 x 180 grid enlarged four times",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "an SVG with viewBox 0 0 320 180 shown at 1280 x 720 with crisp edges, drawn with one-pixel rectangles; poses switch with a discrete opacity animation"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the reference enlarges six times to 1920 x 1080 and uses a bundled bitmap alphabet for the lettering; VN's captions are in Inter Bold and the SVG is scaled by VN, so a crisp edge at export is to be checked"
+    },
+    {
+      "id": "E10",
+      "name": "classic styles: no captions in the reference",
+      "status": "approximate",
+      "vn": {
+        "tool": "import_srt",
+        "args": "plain captions in the style's ink (dark on white, white on black)"
+      },
+      "alternative": "no captions",
+      "ref": "",
+      "deviation": "the reference's A1 prompts forbid any visible text because its video model cannot draw letters; the pack adds VN captions, which are optional (no subtitle file, no captions)"
+    },
+    {
+      "id": "E11",
+      "name": "modern-studio: glowing glass panels and ripples",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "flat translucent cyan shapes with a bright edge and a wider faint edge, inside the scene's SVG overlay; a ripple is two ellipses that grow and fade (SMIL animate, looping)"
+      },
+      "alternative": "opaque flat shapes",
+      "ref": "",
+      "deviation": "the reference's video model renders real glow, depth of field and glass reflections; the SVG has none of these (no blur is relied on) and is flat"
+    },
+    {
+      "id": "E7",
+      "name": "all styles: a figure that walks, turns or acts in 3D, many joints",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "a few moving parts per scene",
+      "ref": "",
+      "deviation": "the reference's own renderer drives layered artwork with keyframes for every part; here each scene is a hand-written SVG animation of a few loops"
+    }
+  ]
+}

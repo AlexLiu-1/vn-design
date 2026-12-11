@@ -1,0 +1,112 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "a card of the video",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips",
+        "args": "one clip of the gradient picture for each card on the main track, as long as the card (fill)"
+      },
+      "alternative": "a dark colour card",
+      "ref": "",
+      "deviation": "VN has no page (sub-project) tool: a card is a clip, with its other parts on the overlay and text tracks"
+    },
+    {
+      "id": "E2",
+      "name": "the dark gradient stage",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "the picture reusable/stage-dark.png, the same for every card"
+      },
+      "alternative": "a dark colour card",
+      "ref": "",
+      "deviation": "the template draws the gradient in code; the picture is made for the pack with the same colours"
+    },
+    {
+      "id": "E3",
+      "name": "the big section number and its total",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "Inter Black, white, size 16.7; the total /04 is a second text at 30% opacity that starts after the number; the left edge of each is held by the estimated width"
+      },
+      "alternative": "one text 01/04",
+      "ref": "",
+      "deviation": "the template dims only the total, in one text; here two texts, and the total starts where the estimate says the number ends"
+    },
+    {
+      "id": "E4",
+      "name": "the row of section names",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "page_nav: every name on every page, right-aligned by the estimated widths, the name of the page orange at full opacity and the others white at 35%"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "one text for each name on each page; the template fades them in one after another"
+    },
+    {
+      "id": "E5",
+      "name": "the orange card is revealed from the right",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "an orange colour block of 1180 x 600 px at the right edge, entrance reveal-from-right 0.9 s (a slide would fade the block while it moves)"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the template's card has a soft orange glow behind it: not made; its rounded left corners are a rectangle mask 1.1 times as wide as the card, centred at 0.55, with a corner radius of 14, so that the right corners fall outside the picture (a radius of 8 gave about 20 px at 1920, so 14 is about the template's 36 px)"
+    },
+    {
+      "id": "E6",
+      "name": "the label and the title on the card",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "Inter Bold size 3.5 in capitals above Inter Black size 22.6, both dark, both from the same left edge; the title is broken into lines of title_wrap letters"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the template sets the title in Archivo Black with tight letter spacing; Inter Black is wider, so a headline of 14 letters is about the width of the card's half"
+    },
+    {
+      "id": "E7",
+      "name": "the footer: a tick and a dim line",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "an orange block of 40 x 3 px and a text of capitals at 35% opacity, both for the whole video"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the template fades its footer in on each slide; here it stays"
+    },
+    {
+      "id": "E8",
+      "name": "the entrances",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_animation",
+        "args": "fade 0.7 s on the number, 0.5 s on the names, 0.6 s and 0.8 s on the label and the title; reveal-from-right 0.9 s on the card"
+      },
+      "alternative": "no animation",
+      "ref": "",
+      "deviation": "the template rolls the number down and raises the lines 28 px while they fade; VN's fade has no movement, and the label and the title start with the card, not after it"
+    },
+    {
+      "id": "E9",
+      "name": "the user's own music under the cards",
+      "status": "supported",
+      "vn": {
+        "tool": "add_audio",
+        "args": "the file, kind music, as long as the cards, volume from build.params; no beat analysis"
+      },
+      "alternative": "no music",
+      "ref": "",
+      "deviation": "added the same way as in the other card packs of this repository"
+    }
+  ]
+}

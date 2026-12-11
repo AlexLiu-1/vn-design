@@ -1,0 +1,181 @@
+{
+  "name": "stickman-modern-studio",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "caption_y": 0.9,
+    "caption_size": 9,
+    "music_volume": 0.25
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": {
+            "$input": "title"
+          },
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId",
+        "pages"
+      ],
+      "record": [
+        "items.pages",
+        "items.scenes"
+      ],
+      "blocks": [
+        {
+          "block": "span_of",
+          "as": "total_sec",
+          "list": {
+            "$fact": "pages"
+          }
+        },
+        {
+          "block": "page_clips",
+          "as": "pages",
+          "pages": {
+            "$fact": "pages"
+          },
+          "media": {
+            "$input": "page_media"
+          },
+          "color": {
+            "$token": "colors.modern-studio_paper.value"
+          },
+          "scale": "fit"
+        },
+        {
+          "block": "background",
+          "type": "color",
+          "color": {
+            "$token": "colors.modern-studio_paper.value"
+          }
+        },
+        {
+          "block": "overlays",
+          "as": "scenes",
+          "paths": {
+            "$input": "scene_svgs"
+          },
+          "pages": {
+            "$fact": "pages"
+          },
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1
+          },
+          "fit": "fit"
+        },
+        {
+          "block": "captions_srt",
+          "as": "captions",
+          "srt_paths": {
+            "$input": "captions"
+          },
+          "optional": true,
+          "font": {
+            "$preset": "caption_font"
+          },
+          "color": {
+            "$token": "colors.modern-studio_ink.value"
+          },
+          "x": 0.5,
+          "y": {
+            "$param": "caption_y"
+          },
+          "font_size": {
+            "$param": "caption_size"
+          },
+          "alignment": "center",
+          "stroke_color": "none",
+          "shadow_color": "none"
+        },
+        {
+          "block": "music",
+          "as": "music",
+          "optional": true,
+          "own_path": {
+            "$input": "music"
+          },
+          "library_id": null,
+          "duration": {
+            "$var": "total_sec"
+          },
+          "at": 0,
+          "volume": {
+            "$param": "music_volume"
+          },
+          "analyze": false
+        },
+        {
+          "block": "preview",
+          "times": [
+            1,
+            7
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "pages"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1,
+            7
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

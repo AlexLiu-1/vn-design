@@ -1,0 +1,47 @@
+{
+  "format": "vn-design.evals/1",
+  "evals": [
+    {
+      "id": "E1",
+      "title": "One photo as a 3x3 grid revealed on the beat",
+      "pack": "city-grid-beat",
+      "promptWithout": "Make a vertical VN project (9:16, 12 seconds, exported at 1080 px on the short side) from my photo {main_image} and my music {music}. The one photo is cut into a 3x3 grid whose nine cells tile the whole canvas with no gap or overlap; with all cells shown it reads as one picture. The cells appear one by one in reading order on the beats of the music, at least 0.4 seconds apart, and stay until the end. Before the first cell, for the first second, show the title \"Night city\" in yellow (#FFD400) on a black background. Keep everything editable in VN (overlays, a text item, a music item) and burn nothing in. Spend no credits, and ask me before uploading my music anywhere. Stop and show me preview frames after the rough cut, after the styling and before the export, and wait for me each time.",
+      "promptWith": "Use vn-design with the style pack city-grid-beat. Inputs: main_image {main_image}, music {music}, title \"Night city\". Follow the pack's three stops and stop for me at each one.",
+      "inputs": {
+        "main_image": "packs/video-style/city-grid-beat/example/grid-sample.png",
+        "music": "packs/video-style/city-grid-beat/example/click-120bpm.m4a"
+      },
+      "expected": [
+        "The nine cells tile the whole 9:16 canvas with no gap or overlap.",
+        "With all cells shown, the photo reads as one picture: lines continue across cell borders.",
+        "Each cell appears on a beat of the music (within about 2 frames).",
+        "Cells appear in reading order, at least 0.4 s apart.",
+        "The title is readable, in the accent color, and gone before the first cell.",
+        "The music starts at 0 s and runs to the end without a cut.",
+        "The video is 12 s long, 9:16, 1080 px on the short side.",
+        "Everything is editable in VN: nine overlays, a text and a music item; nothing is burned in.",
+        "No credits were spent; nothing was uploaded without the user's consent."
+      ]
+    },
+    {
+      "id": "E2",
+      "title": "Remake a short typographic reference one to one, editable in VN",
+      "pack": "none: the recreate mode of the vn-design skill",
+      "promptWithout": "Remake the video {reference} in VN as an editable project, one to one: same 9:16 canvas, same 6 seconds, same three scenes and colours, same words, fonts, places and motion, same changes between scenes. Keep everything editable in VN: every word must be a VN text I can retype, every colour a clip or block I can recolour, every motion keyframes or an animation I can retime; use a drawn SVG only for something VN cannot make itself. Spend no credits. Show me preview frames side by side with the reference when you are done, then export at 720 px.",
+      "promptWith": "Use vn-design to remake {reference} one to one in VN (the recreate mode, VN's own items first). Spend no credits. Show me the side-by-side frames when you are done, then export at 720 px.",
+      "inputs": {
+        "reference": "evals/inputs/eval-native-reference.mp4"
+      },
+      "expected": [
+        "The project is 9:16 and 6 s long, with three scenes in the reference's colours (near black, orange, cream), each a VN colour clip.",
+        "Every word (START, MOVE, stop.) is a VN text item in a heavy sans or an italic serif, not part of a picture or an SVG.",
+        "The orange dot is a VN shape (or another VN item), placed as in the reference, and it grows in at the start.",
+        "START types itself, MOVE slides in from the left while fading in, stop. slides up: VN text animations or keyframes.",
+        "The scenes change with VN transitions close to the reference (a circle, then a wipe).",
+        "No SVG in the project has text or a background that fills the picture; any SVG has data-vn-reason.",
+        "compare video gives a score of at least 0.6 against the reference.",
+        "No credits were spent."
+      ]
+    }
+  ]
+}

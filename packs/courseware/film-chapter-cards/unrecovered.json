@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "question": "Does the estimated width (title_text left and em 0.0029, and em 0.00135 for the small captions) hold every title, line and caption at its edge on a real machine, for titles of other lengths, two lines and other letters?",
+      "how_to_confirm": "Export a project with long, short and two-line titles and measure the left edges in the frames; change text_em and chip_em in build.params if they drift."
+    },
+    {
+      "question": "Does a title of two lines sit right? The box grows both ways from its y, so it may run into the small line above it.",
+      "how_to_confirm": "Make a card with a title longer than title_wrap and look at it; move title_y and kicker_y by hand or shorten the title."
+    },
+    {
+      "question": "Does the line under the title need a fade of its own, so that it does not stay while the title fades?",
+      "how_to_confirm": "Look at the frames just after a cut; the recipe cannot animate the lines because a card may have none, so a count of the cards that have one is needed."
+    },
+    {
+      "question": "Is the backdrop picture sharp enough when VN scales it to fill 2538 x 1080, and do the grain and the amber glow keep the cream title readable?",
+      "how_to_confirm": "Look at the exported file; remake reusable/glow-warm.jpg at a larger size if it shows banding."
+    }
+  ]
+}

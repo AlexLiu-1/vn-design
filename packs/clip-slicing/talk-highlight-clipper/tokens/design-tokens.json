@@ -1,0 +1,38 @@
+{
+  "_note": "Starting values, not hard constraints. Confirm the widest caption screen with preview_frames before delivering. Tags: [tested] seen in a real run, [inferred] designed.",
+  "canvas": { "aspect_vertical": "9:16", "aspect_landscape": "16:9", "blur_background": 60, "tag": "[inferred]" },
+  "caption": {
+    "source": "SRT through import_srt (never add_text)",
+    "font_size": 22,
+    "bold": true,
+    "color": "#FFFFFF",
+    "stroke_color": "#000000",
+    "stroke_width": 6,
+    "max_lines": 2,
+    "default_lines": 1,
+    "max_chars_per_line_en": 42,
+    "max_width_per_line_zh": 16,
+    "zh_overflow_tolerance": 3,
+    "width_rule": { "cjk": 1.0, "latin": 0.55, "digit": 0.55, "space": 0.3 },
+    "capacity_note": "about 165 / font_size CJK characters per row on 9:16 with the default caption preset [tested]",
+    "style_lookup": "search_resources(kind=caption_style) every run; use the library style id when one fits, otherwise the values above",
+    "font_hint": "A bold sans-serif that supports the spoken language; search_resources(kind=font, language=<code>). Source Han Sans CN Bold was available for Chinese in the original runs."
+  },
+  "title": {
+    "optional": true,
+    "rows": 2,
+    "row1_max_chars": 10,
+    "row2_max_chars": 13,
+    "font_size": 28,
+    "max_duration_sec": 3,
+    "row_width_k": { "9:16": 360, "16:9": 640 },
+    "note": "CJK characters per row is about k / font_size; 36 pt clipped 12 characters, 28 pt fitted [tested]"
+  },
+  "layout": {
+    "default": "fit_blur",
+    "crop_height_max_with_burned_captions": 0.85,
+    "first_face_sec": 1.5,
+    "safe_area_note": "Leave the bottom and right edges of 9:16 free for platform buttons [vn-docs]"
+  },
+  "audio": { "target_lufs": -14, "tolerance_lu": 1, "true_peak_dbtp_max": -1, "note": "VN can measure but cannot raise loudness (volume <= 1.0)" }
+}

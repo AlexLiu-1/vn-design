@@ -1,0 +1,24 @@
+{
+  "_note": "No preset ids are stored: the VN resource catalogue changes between versions and installs. Resolve each row at run time with search_resources, read the candidates with get_resource, and record the chosen ids in the run's run.json under resources.",
+  "order": ["user's own upload", "VN resource library", "AI generation (ask first, quote the credit cost)"],
+  "lookups": [
+    { "need": "caption style", "kind": "caption_style", "apply_with": "import_srt captionStyle", "default_when_empty": "tokens/design-tokens.json caption values" },
+    { "need": "caption/title font", "kind": "font", "apply_with": "add_text font", "language": "match the spoken language" },
+    { "need": "title text template", "kind": "text_template", "apply_with": "add_text templateId", "optional": true },
+    { "need": "title or caption animation", "kind": "text_animation", "apply_with": "set_animation textAnimation.id", "optional": true, "default": "none" },
+    { "need": "sticker, shape or frame", "kind": "sticker", "apply_with": "add_sticker id", "optional": true, "default": "none" },
+    { "need": "filter", "kind": "filter", "apply_with": "set_clip_appearance filter.id", "optional": true, "default": "none" },
+    { "need": "transition", "kind": "transition", "apply_with": "set_transition type", "optional": true, "default": "hard cut" }
+  ],
+  "user_must_supply": [
+    "the long source video (local, rights confirmed)",
+    "optional hot-word list (names, brands, terms)",
+    "optional own style files; they override the library"
+  ],
+  "rules": [
+    "Query free resources first (pro=false); ask before using a Pro resource",
+    "Read when_not_to_use from get_resource before choosing",
+    "Keep intensity low: interview clips default to no stickers, filters or transitions",
+    "An empty search is a version gap, not proof that VN lacks the item: ask the user to check in VN before generating with AI"
+  ]
+}

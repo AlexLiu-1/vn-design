@@ -1,0 +1,658 @@
+{
+  "pack": "signal-card-promo",
+  "version": "0.1",
+  "spec_version": "2.1",
+  "kind": [
+    "courseware"
+  ],
+  "created": "2026-12-02",
+  "summary": "A short promo of section cards in a bold dark look: a big number and a row of section names at the top, an orange card that is revealed from the right with a small line and a very large title, every card the same number of seconds.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": "0.5.2",
+    "verified_on": "0.5.2.230",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "title",
+      "role": "the name of the project",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 40
+      }
+    },
+    {
+      "id": "backdrop",
+      "role": "the stage picture behind every card; use reusable/stage-dark.png (leave it out for a plain near-black card)",
+      "type": "image",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "music",
+      "role": "background music, your own file (free); leave it out for none",
+      "type": "audio",
+      "count": 1,
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from a third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "assets": [
+    {
+      "path": "example/cards.md",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example input"
+      ],
+      "shows": "the four cards of the example, each a name and a headline",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/pages.json",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example input"
+      ],
+      "shows": "the four cards, each as long as the others, from `explain pages --each-sec 4`",
+      "origin": "made with vn-design explain pages --each-sec from the example cards",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/stage-dark.png",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "backdrop"
+      ],
+      "shows": "a soft diagonal gradient of near black and charcoal, 1920 x 1080",
+      "origin": "made for this pack with numpy and Pillow from the colours of the frame-bold-signal template",
+      "license": "CC0-1.0"
+    }
+  ],
+  "build": {
+    "name": "signal-cards",
+    "params": {
+      "aspect": "16:9",
+      "export_resolution": 1080,
+      "text_em": 0.003,
+      "number_left": 0.05,
+      "number_y": 0.1259,
+      "number_size": 17,
+      "number_total_left": 0.1125,
+      "number_total_opacity": 0.3,
+      "nav_right": 0.95,
+      "nav_gap": 0.0146,
+      "nav_y": 0.1065,
+      "nav_size": 3,
+      "nav_dim_opacity": 0.35,
+      "card_frame": {
+        "x": 0.3854,
+        "y": 0.2222,
+        "width": 0.6146,
+        "height": 0.5556
+      },
+      "card_radius": 14,
+      "label_left": 0.4427,
+      "label_y": 0.4256,
+      "label_size": 3,
+      "label_text": "Signal · 2026",
+      "title_left": 0.4427,
+      "title_y": 0.5757,
+      "title_size": 23,
+      "title_wrap": 6.5,
+      "footer_tick_frame": {
+        "x": 0.05,
+        "y": 0.9157,
+        "width": 0.0208,
+        "height": 0.0028
+      },
+      "footer_opacity": 0.35,
+      "footer_left": 0.0792,
+      "footer_y": 0.9171,
+      "footer_size": 3,
+      "footer_text": "Signal cards",
+      "number_in_sec": 0.7,
+      "nav_in_sec": 0.5,
+      "card_in_sec": 0.9,
+      "label_in_sec": 0.6,
+      "title_in_sec": 0.8,
+      "music_volume": 0.4
+    },
+    "expect": {
+      "aspect": {
+        "$param": "aspect"
+      },
+      "resolution": {
+        "$param": "export_resolution"
+      }
+    },
+    "stages": {
+      "setup": {
+        "requires": [],
+        "record": [
+          "projectId"
+        ],
+        "blocks": [
+          {
+            "block": "create_project",
+            "title": {
+              "$input": "title"
+            },
+            "aspect": {
+              "$param": "aspect"
+            }
+          }
+        ]
+      },
+      "rough": {
+        "requires": [
+          "projectId",
+          "pages"
+        ],
+        "record": [
+          "items.pages",
+          "items.card",
+          "items.footer_tick",
+          "items.number",
+          "items.number_total",
+          "items.nav",
+          "items.label",
+          "items.title",
+          "items.footer"
+        ],
+        "blocks": [
+          {
+            "block": "span_of",
+            "as": "total_sec",
+            "list": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "page_clips",
+            "as": "pages",
+            "pages": {
+              "$fact": "pages"
+            },
+            "color": {
+              "$token": "colors.dark.value"
+            },
+            "media": {
+              "$input": "backdrop"
+            },
+            "repeat_media": true,
+            "scale": "fill"
+          },
+          {
+            "block": "page_blocks",
+            "as": "card",
+            "pages": {
+              "$fact": "pages"
+            },
+            "color": {
+              "$token": "colors.orange.value"
+            },
+            "frame": {
+              "$param": "card_frame"
+            }
+          },
+          {
+            "block": "overlays",
+            "as": "footer_tick",
+            "color": {
+              "$token": "colors.orange.value"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "opacity": {
+              "$param": "footer_opacity"
+            },
+            "frame": {
+              "$param": "footer_tick_frame"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "number",
+            "pages": {
+              "$fact": "pages"
+            },
+            "field": "number",
+            "numbering": "padded",
+            "left": {
+              "$param": "number_left"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "alignment": "left",
+            "y": {
+              "$param": "number_y"
+            },
+            "font": {
+              "$preset": "title_font"
+            },
+            "color": {
+              "$token": "colors.white.value"
+            },
+            "font_size": {
+              "$param": "number_size"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "number_total",
+            "pages": {
+              "$fact": "pages"
+            },
+            "field": "number",
+            "numbering": "total",
+            "prefix": "/",
+            "left": {
+              "$param": "number_total_left"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "alignment": "left",
+            "y": {
+              "$param": "number_y"
+            },
+            "opacity": {
+              "$param": "number_total_opacity"
+            },
+            "font": {
+              "$preset": "title_font"
+            },
+            "color": {
+              "$token": "colors.white.value"
+            },
+            "font_size": {
+              "$param": "number_size"
+            }
+          },
+          {
+            "block": "page_nav",
+            "as": "nav",
+            "pages": {
+              "$fact": "pages"
+            },
+            "right": {
+              "$param": "nav_right"
+            },
+            "gap": {
+              "$param": "nav_gap"
+            },
+            "y": {
+              "$param": "nav_y"
+            },
+            "text_case": "upper",
+            "em": {
+              "$param": "text_em"
+            },
+            "active_color": {
+              "$token": "colors.orange.value"
+            },
+            "active_opacity": 1,
+            "dim_opacity": {
+              "$param": "nav_dim_opacity"
+            },
+            "font": {
+              "$preset": "label_font"
+            },
+            "color": {
+              "$token": "colors.white.value"
+            },
+            "font_size": {
+              "$param": "nav_size"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "label",
+            "pages": {
+              "$fact": "pages"
+            },
+            "field": "number",
+            "numbering": "none",
+            "prefix": {
+              "$param": "label_text"
+            },
+            "left": {
+              "$param": "label_left"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "alignment": "left",
+            "y": {
+              "$param": "label_y"
+            },
+            "text_case": "upper",
+            "letter_spacing": 1,
+            "font": {
+              "$preset": "label_font"
+            },
+            "color": {
+              "$token": "colors.dark.value"
+            },
+            "font_size": {
+              "$param": "label_size"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "title",
+            "pages": {
+              "$fact": "pages"
+            },
+            "field": "text",
+            "wrap": {
+              "$param": "title_wrap"
+            },
+            "left": {
+              "$param": "title_left"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "alignment": "left",
+            "y": {
+              "$param": "title_y"
+            },
+            "font": {
+              "$preset": "title_font"
+            },
+            "color": {
+              "$token": "colors.dark.value"
+            },
+            "font_size": {
+              "$param": "title_size"
+            }
+          },
+          {
+            "block": "title_text",
+            "as": "footer",
+            "content": {
+              "$param": "footer_text"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "left": {
+              "$param": "footer_left"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "alignment": "left",
+            "y": {
+              "$param": "footer_y"
+            },
+            "text_case": "upper",
+            "opacity": {
+              "$param": "footer_opacity"
+            },
+            "font": {
+              "$preset": "label_font"
+            },
+            "color": {
+              "$token": "colors.white.value"
+            },
+            "font_size": {
+              "$param": "footer_size"
+            }
+          },
+          {
+            "block": "music",
+            "as": "music",
+            "optional": true,
+            "own_path": {
+              "$input": "music"
+            },
+            "library_id": null,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "at": 0,
+            "volume": {
+              "$param": "music_volume"
+            },
+            "analyze": false
+          },
+          {
+            "block": "preview",
+            "times": [
+              1,
+              {
+                "$div": [
+                  {
+                    "$var": "total_sec"
+                  },
+                  2
+                ]
+              }
+            ],
+            "checkpoint": "rough_cut"
+          }
+        ]
+      },
+      "style": {
+        "requires": [
+          "projectId",
+          "pages",
+          "items.pages",
+          "items.card",
+          "items.number",
+          "items.nav",
+          "items.label",
+          "items.title"
+        ],
+        "record": [],
+        "blocks": [
+          {
+            "block": "span_of",
+            "as": "total_sec",
+            "list": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "length_of",
+            "as": "page_count",
+            "list": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "clip_mask",
+            "ref": "card",
+            "count": {
+              "$var": "page_count"
+            },
+            "shape": "rectangle",
+            "x": 0.55,
+            "y": 0.5,
+            "width": 1.1,
+            "height": 1,
+            "corner_radius": {
+              "$param": "card_radius"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "number",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "fade_in",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "number_in_sec"
+            },
+            "pages": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "number_total",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "fade_in",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "number_in_sec"
+            },
+            "pages": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "nav",
+            "count": {
+              "$mul": [
+                {
+                  "$var": "page_count"
+                },
+                {
+                  "$var": "page_count"
+                }
+              ]
+            },
+            "animation": {
+              "$preset": "fade_in",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "nav_in_sec"
+            },
+            "pages": {
+              "$fact": "pages"
+            },
+            "per_page": {
+              "$var": "page_count"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "card",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "reveal_in_right",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "card_in_sec"
+            },
+            "pages": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "label",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "fade_in",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "label_in_sec"
+            },
+            "pages": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "title",
+            "count": {
+              "$var": "page_count"
+            },
+            "animation": {
+              "$preset": "fade_in",
+              "field": "tool_value"
+            },
+            "duration": {
+              "$param": "title_in_sec"
+            },
+            "pages": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "preview",
+            "times": [
+              1.5,
+              {
+                "$div": [
+                  {
+                    "$var": "total_sec"
+                  },
+                  2
+                ]
+              }
+            ],
+            "checkpoint": "styled"
+          }
+        ]
+      },
+      "export": {
+        "requires": [
+          "projectId"
+        ],
+        "record": [],
+        "blocks": [
+          {
+            "block": "preview",
+            "times": [
+              1
+            ],
+            "checkpoint": "pre_export"
+          },
+          {
+            "block": "export_video",
+            "resolution": {
+              "$param": "export_resolution"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

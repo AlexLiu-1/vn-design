@@ -1,0 +1,49 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "a clip cut from a long video",
+      "status": "supported",
+      "vn": { "tool": "add_clips", "args": "path, trimStartSec, trimEndSec" },
+      "alternative": "",
+      "ref": "",
+      "deviation": "VN copies the whole long video into every project it is added to: plan for the disk space"
+    },
+    {
+      "id": "E2",
+      "name": "centred 9:16 crop of a wide picture",
+      "status": "supported",
+      "vn": { "tool": "add_clips", "args": "crop {x, y, width, height}, scaleMode fill" },
+      "alternative": "set_crop on the clip after it is added",
+      "ref": "",
+      "deviation": ""
+    },
+    {
+      "id": "E3",
+      "name": "captions of the clip",
+      "status": "supported",
+      "vn": { "tool": "import_srt", "args": "the clip's SRT, which starts at 0 s" },
+      "alternative": "",
+      "ref": "",
+      "deviation": ""
+    },
+    {
+      "id": "E4",
+      "name": "title over the first 3 seconds",
+      "status": "supported",
+      "vn": { "tool": "add_text", "args": "content, atSec 0, durationSec 3, colour, y" },
+      "alternative": "",
+      "ref": "",
+      "deviation": ""
+    },
+    {
+      "id": "E5",
+      "name": "all clips in one project, cut after one export",
+      "status": "supported",
+      "vn": { "tool": "trim_media", "args": "one call per clip on the exported file" },
+      "alternative": "one project per clip",
+      "ref": "",
+      "deviation": "export_project has no range: the whole project is exported once and cut afterwards; the pieces are re-encoded, named <export name>_trim.mp4, _trim_1.mp4, ... in the order of the clips, and each is within 0.03 s of its clip"
+    }
+  ]
+}

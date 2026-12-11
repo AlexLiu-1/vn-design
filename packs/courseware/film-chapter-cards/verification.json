@@ -1,0 +1,30 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-02",
+      "platform": "windows",
+      "vn_version": "0.7.0.287",
+      "inputs": "pack version 0.4 with its example files: the five cards of example/cards.md at 5 s each and the backdrop reusable/glow-warm.jpg; no music in this run",
+      "checked": [
+        "plan: no credit step and no upload; the stages setup, rough, style and export planned with the three stops",
+        "the layers were compared with the template's source (index.html of frame-light-leak-cinema): frame ratio, glow, vignette, grain, three scratches with their places, heights and opacities, three small captions along the top and three along the foot with their opacities, the small line above the title, the title, the line under it with its opacity, the 8% left edge, and the sizes in px of its 1600 px frame",
+        "setup, rough and style ran through the VN MCP tools and VN refused no call: create_project (2.35:1), add_clips with the backdrop picture five times (VN noted that fill was not applied because the picture already matches the canvas), three add_overlay (the scratches, 0.07% of the width wide), six add_text for the small captions, five for the small lines above, five titles, five lines under them, ten set_animation (fade in and out, 0.6 s, on the small lines above and the titles)",
+        "VN's own measurements for the text widths: a typewriter face (Special Elite) is 0.135% of the width for a letter for each unit of size, measured at size 2 on a text of 51 letters (sizes 3 and 6 gave 0.144% and 0.135%), and VN's letter spacing is 0.268% of the width for each step whatever the size (the same growth at sizes 3 and 6); the recipe holds the edges of the captions by them",
+        "preview and exported frames: the six small captions at 2.4% and 97.6% from the sides, the three scratches, the grain, the small line above each title (CHAPTER I to V), the title and the line under it start at 7.8 to 8.1% from the left on every card, and nothing is cut off",
+        "export_project at 1080: 2538x1080, 30 fps, h264, 25 s; inspect_media and verify-export passed (aspect 2.35:1, resolution; the file has a silent audio track)",
+        "no tool that spends credits was called and nothing was uploaded"
+      ],
+      "not_checked": [
+        "acceptance checklist C1 to C12 looked at by the user",
+        "motion: the fades were seen as single frames, not played",
+        "music (not used in this run; an earlier run of version 0.3 added the user's mp3 and VN accepted it)",
+        "a title of two lines (the box grows both ways from its y and may run into the small line above)",
+        "a plain dark card (no backdrop input)",
+        "the line under the title has no fade of its own",
+        "macOS"
+      ],
+      "result": "partial",
+      "notes": "Measured against the template's source: its mono face (IBM Plex Mono) and EB Garamond are not in VN, so Special Elite (a typewriter face with worn edges) and Lora stand in. VN's letter spacing is a whole number, so the template's 0.22em is rounded to 1, a little wide. The glow does not move and the grain is baked into the backdrop picture, so it is not there when the user brings another backdrop. The fades are this pack's own: the template is a still frame."
+    }
+  ]
+}

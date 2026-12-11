@@ -1,0 +1,545 @@
+{
+  "pack": "typed-cursor-cards",
+  "version": "0.1",
+  "spec_version": "2.1",
+  "kind": [
+    "courseware"
+  ],
+  "created": "2026-12-03",
+  "summary": "A short video of text cards in a terminal look: a near black backdrop with soft light rays, a large white text that is typed out letter by letter with VN's block cursor, a small line under it and small status texts around it.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": "0.5.2",
+    "verified_on": "0.5.2.230",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "title",
+      "role": "the name of the project",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 40
+      }
+    },
+    {
+      "id": "backdrop",
+      "role": "the picture behind every card; use reusable/cursor-bg.jpg (leave it out for a plain near black card)",
+      "type": "image",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "music",
+      "role": "background music, your own file (free); leave it out for none",
+      "type": "audio",
+      "count": 1,
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from a third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "assets": [
+    {
+      "path": "example/cards.md",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example input"
+      ],
+      "shows": "the four cards of the example, each a small line and a text",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/pages.json",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example input"
+      ],
+      "shows": "the four cards, each as long as the others, from `explain pages --each-sec 6`",
+      "origin": "made with vn-design explain pages --each-sec from the example cards",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/cursor-bg.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "backdrop"
+      ],
+      "shows": "a near black picture with three soft light rays, dark corners and grain, 1920 x 1080",
+      "origin": "made for this pack with numpy and Pillow from the values of the vfx-text-cursor template",
+      "license": "CC0-1.0"
+    }
+  ],
+  "build": {
+    "name": "typed-cursor-cards",
+    "params": {
+      "aspect": "16:9",
+      "export_resolution": 1080,
+      "text_em": 0.003,
+      "margin": 0.025,
+      "text_size": 22,
+      "text_wrap": 12,
+      "text_line_spacing": -17,
+      "text_y": 0.466,
+      "typing_sec": 3,
+      "byline_y": 0.676,
+      "byline_size": 4,
+      "byline_opacity": 0.6,
+      "header_y": 0.0509,
+      "header_size": 2,
+      "header_opacity": 0.5,
+      "header_left": "TERMINAL SESSION · 01",
+      "header_center": "VFX · TEXT CURSOR",
+      "header_right": "00:03:21",
+      "footer_y": 0.9491,
+      "footer_size": 2,
+      "footer_opacity": 0.4,
+      "footer_left": "VN-DESIGN · TYPED CARDS",
+      "footer_center": "HOT PINK × CYAN CHROMATIC",
+      "footer_right": "REC ●",
+      "music_volume": 0.4
+    },
+    "expect": {
+      "aspect": {
+        "$param": "aspect"
+      },
+      "resolution": {
+        "$param": "export_resolution"
+      }
+    },
+    "stages": {
+      "setup": {
+        "requires": [],
+        "record": [
+          "projectId"
+        ],
+        "blocks": [
+          {
+            "block": "create_project",
+            "title": {
+              "$input": "title"
+            },
+            "aspect": {
+              "$param": "aspect"
+            }
+          }
+        ]
+      },
+      "rough": {
+        "requires": [
+          "projectId",
+          "pages"
+        ],
+        "record": [
+          "items.pages",
+          "items.byline",
+          "items.title"
+        ],
+        "blocks": [
+          {
+            "block": "span_of",
+            "as": "total_sec",
+            "list": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "page_clips",
+            "as": "pages",
+            "pages": {
+              "$fact": "pages"
+            },
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "media": {
+              "$input": "backdrop"
+            },
+            "repeat_media": true,
+            "scale": "fill"
+          },
+          {
+            "block": "title_text",
+            "as": "header_left",
+            "content": {
+              "$param": "header_left"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "y": {
+              "$param": "header_y"
+            },
+            "text_case": "upper",
+            "letter_spacing": 2,
+            "opacity": {
+              "$param": "header_opacity"
+            },
+            "left": {
+              "$param": "margin"
+            },
+            "font": {
+              "$preset": "mono_font"
+            },
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "font_size": {
+              "$param": "header_size"
+            }
+          },
+          {
+            "block": "title_text",
+            "as": "header_center",
+            "content": {
+              "$param": "header_center"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "y": {
+              "$param": "header_y"
+            },
+            "text_case": "upper",
+            "letter_spacing": 2,
+            "opacity": {
+              "$param": "header_opacity"
+            },
+            "x": 0.5,
+            "alignment": "center",
+            "font": {
+              "$preset": "mono_font"
+            },
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "font_size": {
+              "$param": "header_size"
+            }
+          },
+          {
+            "block": "title_text",
+            "as": "header_right",
+            "content": {
+              "$param": "header_right"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "y": {
+              "$param": "header_y"
+            },
+            "text_case": "upper",
+            "letter_spacing": 2,
+            "opacity": {
+              "$param": "header_opacity"
+            },
+            "right": {
+              "$sub": [
+                1,
+                {
+                  "$param": "margin"
+                }
+              ]
+            },
+            "font": {
+              "$preset": "mono_font"
+            },
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "font_size": {
+              "$param": "header_size"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "title",
+            "pages": {
+              "$fact": "pages"
+            },
+            "field": "text",
+            "require_text": true,
+            "wrap": {
+              "$param": "text_wrap"
+            },
+            "alignment": "center",
+            "x": 0.5,
+            "y": {
+              "$param": "text_y"
+            },
+            "line_spacing": {
+              "$param": "text_line_spacing"
+            },
+            "font": {
+              "$preset": "title_font"
+            },
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "font_size": {
+              "$param": "text_size"
+            }
+          },
+          {
+            "block": "page_titles",
+            "as": "byline",
+            "pages": {
+              "$fact": "pages"
+            },
+            "field": "title",
+            "alignment": "center",
+            "x": 0.5,
+            "y": {
+              "$param": "byline_y"
+            },
+            "opacity": {
+              "$param": "byline_opacity"
+            },
+            "letter_spacing": 1,
+            "font": {
+              "$preset": "mono_font"
+            },
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "font_size": {
+              "$param": "byline_size"
+            }
+          },
+          {
+            "block": "title_text",
+            "as": "footer_left",
+            "content": {
+              "$param": "footer_left"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "y": {
+              "$param": "footer_y"
+            },
+            "text_case": "upper",
+            "letter_spacing": 2,
+            "opacity": {
+              "$param": "footer_opacity"
+            },
+            "left": {
+              "$param": "margin"
+            },
+            "font": {
+              "$preset": "mono_font"
+            },
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "font_size": {
+              "$param": "footer_size"
+            }
+          },
+          {
+            "block": "title_text",
+            "as": "footer_center",
+            "content": {
+              "$param": "footer_center"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "y": {
+              "$param": "footer_y"
+            },
+            "text_case": "upper",
+            "letter_spacing": 2,
+            "opacity": {
+              "$param": "footer_opacity"
+            },
+            "x": 0.5,
+            "alignment": "center",
+            "font": {
+              "$preset": "mono_font"
+            },
+            "color": {
+              "$token": "colors.pink.value"
+            },
+            "font_size": {
+              "$param": "footer_size"
+            }
+          },
+          {
+            "block": "title_text",
+            "as": "footer_right",
+            "content": {
+              "$param": "footer_right"
+            },
+            "at": 0,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "em": {
+              "$param": "text_em"
+            },
+            "y": {
+              "$param": "footer_y"
+            },
+            "text_case": "upper",
+            "letter_spacing": 2,
+            "opacity": {
+              "$param": "footer_opacity"
+            },
+            "right": {
+              "$sub": [
+                1,
+                {
+                  "$param": "margin"
+                }
+              ]
+            },
+            "font": {
+              "$preset": "mono_font"
+            },
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "font_size": {
+              "$param": "footer_size"
+            }
+          },
+          {
+            "block": "music",
+            "as": "music",
+            "optional": true,
+            "own_path": {
+              "$input": "music"
+            },
+            "library_id": null,
+            "duration": {
+              "$var": "total_sec"
+            },
+            "at": 0,
+            "volume": {
+              "$param": "music_volume"
+            },
+            "analyze": false
+          },
+          {
+            "block": "preview",
+            "times": [
+              1,
+              5.5
+            ],
+            "checkpoint": "rough_cut"
+          }
+        ]
+      },
+      "style": {
+        "requires": [
+          "projectId",
+          "pages",
+          "items.title"
+        ],
+        "record": [],
+        "blocks": [
+          {
+            "block": "span_of",
+            "as": "total_sec",
+            "list": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "length_of",
+            "as": "page_count",
+            "list": {
+              "$fact": "pages"
+            }
+          },
+          {
+            "block": "animate_items",
+            "ref": "title",
+            "count": {
+              "$var": "page_count"
+            },
+            "pages": {
+              "$fact": "pages"
+            },
+            "text_animation": "typewriter-cursor",
+            "text_duration": {
+              "$param": "typing_sec"
+            }
+          },
+          {
+            "block": "preview",
+            "times": [
+              1.5,
+              3.5,
+              5.5
+            ],
+            "checkpoint": "styled"
+          }
+        ]
+      },
+      "export": {
+        "requires": [
+          "projectId"
+        ],
+        "record": [],
+        "blocks": [
+          {
+            "block": "preview",
+            "times": [
+              1
+            ],
+            "checkpoint": "pre_export"
+          },
+          {
+            "block": "export_video",
+            "resolution": {
+              "$param": "export_resolution"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

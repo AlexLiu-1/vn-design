@@ -1,0 +1,28 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-03",
+      "platform": "windows",
+      "vn_version": "0.5.2.230",
+      "inputs": "the example files of the pack: the four cards of example/cards.md at 6 s each, the backdrop of the pack; no music in this run",
+      "checked": [
+        "plan: no credit step and no upload; the stages setup, rough, style and export planned",
+        "the layers were compared with the template's source (index.html of vfx-text-cursor): the near black backdrop, the white text at 108 px of 1920 with a line height of 1.05, the small texts at the top and the bottom",
+        "create_project (16:9), add_clips with four backdrop pictures, add_text (the text, the small line and the six small texts), set_animation (textAnimation typewriter-cursor with a durationSec of 3) ran through the VN MCP tools and VN refused no call",
+        "VN's typewriter-cursor types the text letter by letter from the left in the layout of the whole text, with a block cursor of its own after the last letter in the colour of the text, and takes the cursor away when the typing ends; preview frames of all four cards at 1080 and an export (1920x1080, 30 fps, 24 s)",
+        "one unit of VN's font size is 0.002577 of the picture's width an em of Inter Black, measured on three lines of text (912, 953 and 1009 px of a 1080 px wide frame at size 30, within 2% of the advance widths of the face); the text size 22 is 108 px of 1920",
+        "a first version stacked three typed copies of the text (a pink and a cyan one behind the pale one, mixed with screen) and a blinking pink colour block for the cursor: in VN's editor player the copies did not type in step and two extra blocks showed, so it was dropped for one text",
+        "a pink shadow on the text (shadowColor, shadowBlur) in VN is a hard drop shadow offset down and to the right, not a soft glow, so it is not in the pack",
+        "no tool that spends credits was called and nothing was uploaded"
+      ],
+      "not_checked": [
+        "acceptance checklist C1 to C9 looked at by the user",
+        "motion: played in VN's editor after the simplification",
+        "music (not used in this run)",
+        "macOS"
+      ],
+      "result": "partial",
+      "notes": "Inter Black and Bold stand in for Inter Tight and JetBrains Mono, which VN does not have. The cursor is VN's own block (the colour of the text, gone when the typing ends), not the template's thin pink bar; the pink and cyan edges of the text and the blinking cursor are not made, one word of the text cannot be pink, and the light rays are still."
+    }
+  ]
+}

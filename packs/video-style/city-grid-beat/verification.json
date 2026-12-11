@@ -1,0 +1,29 @@
+{
+  "runs": [
+    {
+      "date": "2026-11-30",
+      "platform": "windows",
+      "vn_version": "0.7.0.287",
+      "inputs": "the user's own photo, title and music; not the example files",
+      "checked": [
+        "setup, rough, style and export ran through the VN MCP tools and VN refused no call; the style stage used a work copy of the pack with cell_in filled for the animation steps and the committed sequence for the title",
+        "preview frames at the three checkpoints (rough_cut, styled, pre_export)",
+        "own music: analyze_music found no beats; detect_beats (uploaded with the user's consent) found 31, and the nine cells were scheduled on them",
+        "cell entrance animation scale-up (0.3 s), a preset the user chose from search_resources",
+        "export decoded: 1080x1920, 12 s, 30 fps, with audio",
+        "verify-export passed: duration, aspect, resolution, audio",
+        "no credits spent and no Pro resource used",
+        "acceptance checklist C1 to C9 looked at by the user in VN: all nine passed",
+        "the project reopened in VN with the overlay crops kept: the user reopened it and found the crops unchanged"
+      ],
+      "not_checked": [
+        "macOS",
+        "a VN library music preset (the run used the user's own music)",
+        "a title font preset (VN's default font was used)",
+        "the committed pack as it is: reusable/vn-presets.json still has no cell_in id"
+      ],
+      "result": "pass",
+      "notes": "The scale-up preset was filled in a copy of the pack and is not recorded in reusable/vn-presets.json. The acceptance result is the user's own report after looking at the project and the exported file."
+    }
+  ]
+}

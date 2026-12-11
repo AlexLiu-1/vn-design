@@ -1,0 +1,783 @@
+{
+  "id": "talk-highlight-clipper",
+  "version": "0.8.1",
+  "name": {
+    "en": "Talk Highlight Clipper"
+  },
+  "summary": "Chapter-first long-to-short clipping of interviews, podcasts and live streams into editable VN draft projects.",
+  "status": "draft v0.8.0 (bilingual captions + active-word animation, see CHANGELOG). Converted to the v2 style-pack format; English and portable (macOS tested in earlier runs, Windows untested). The v0.5 changes (cloud-transcription guidance for long sources, name and hot-word unification at the SRT stage, resource library first with AI as fallback) and the v0.6 changes (VN-native tools and portable paths) are not yet exercised on a real run. Earlier history: v0.1 was trial-run on 1 real interview; the v0.2 changes were run once on a two-person conversation (2 drafts built); v0.3/v0.4 (two-stage chapter -> highlight, coverage check, VN-first, VN-call workarounds) were not re-verified in a new real run. Numbers are starting values [inferred]",
+  "derived_from": {
+    "repo": "zhouxiaoka/autoclip",
+    "read_on": "2026-11-18",
+    "borrowed_mechanisms": [
+      "one-pass clip_finder + 60min window/4min overlap/50% dedupe",
+      "sentence+silence boundary snapping",
+      "two-row caption paging",
+      "select_clips(threshold/min_keep/max_clips)",
+      "preflight tri-state",
+      "shadow QA (loudness/ending/caption)",
+      "title grounded in quote",
+      "duration profile tiers by total length (chapter lengths)",
+      "outline -> timeline two-step as a chapter layer (bridge + prompt)",
+      "collections: 2-5 clips per theme (rules), rewritten to avoid keyword-table clustering"
+    ],
+    "note": "Only the ideas were borrowed and rewritten; no code was ported",
+    "second_read": {
+      "on": "2026-11-19",
+      "how": "autoclip 1.5.7 MCP start_clip_job on the same 27.9 min interview; metadata read from the project dir"
+    }
+  },
+  "depends_on": {
+    "scoring_pack": "selection/scoring",
+    "base_category": "interview_podcast"
+  },
+  "scope": {
+    "content": [
+      "interview",
+      "podcast",
+      "interview-style live stream",
+      "co-hosted / dialogue live stream"
+    ],
+    "route": "subtitle",
+    "inputs": "A long local video the user has the right to use (no link download, no public posting)",
+    "typical_length_min": [
+      30,
+      360
+    ],
+    "not_for": [
+      "product-pitch segments of sales live streams",
+      "footage without speech (use the visual route of the scoring module)",
+      "game live streams (a separate pack)"
+    ]
+  },
+  "transcribe": {
+    "engine": "whisper_turbo",
+    "engine_when_accuracy_matters": "whisper_medium",
+    "language": "auto",
+    "part_min": 20,
+    "one_output_dir_per_part": true,
+    "part_srt_time_base": "Absolute source-video time [tested 2026-11-19]: for the part with startSec=1200 the first cue starts at 1200.0; merge-srt uses --offsets 0 0",
+    "read_result_from": "The SRT file (the transcribe_media text result is capped at 30000 characters and gets truncated; the SRT is always complete)",
+    "output_has_punctuation": "No [tested]: all 928 cues have no end punctuation and there are almost no gaps between cues -> sentence boundaries can only come from real silence or from cutting per cue",
+    "part_boundary_note": "Cutting parts at fixed times cuts sentences in half [tested]: the first cue of the second part was a truncated word. Either cut at known pauses, or overlap adjacent parts by a few seconds and dedupe with merge-srt",
+    "speed_note": "Local whisper_turbo runs at about 0.5-0.6x the audio length (user-given reference: 40 min takes about 20 min; this pack measured 20 min of audio in about 12 min); cloud about 0.12-0.18x (user-given reference: 40 min takes about 5-7 min) [cloud timing not measured by this pack]",
+    "engine_choice": {
+      "why": "Long sources take a long time to transcribe locally; cloud is much faster but costs credits. Guide the user toward cloud, never force it",
+      "threshold_min": 30,
+      "short_rule": "Total length < threshold_min: default to local (whisper_turbo), run silently, do not mention cloud, do not ask the user",
+      "long_rule": "Total length >= threshold_min: stop once before transcribing, give the user a local-or-cloud choice and recommend cloud; if the user picks local, transcribe locally in parts as usual",
+      "estimate_formula": {
+        "local_min": "total minutes x 0.5 to total minutes x 0.6",
+        "cloud_min": "total minutes x 0.12 to total minutes x 0.18",
+        "example_40min": "local about 20-24 min; cloud about 5-7 min",
+        "note": "Estimates only; say 'about'; cloud depends on network and queueing"
+      },
+      "cost_probe": {
+        "how": "First check signedIn with get_workspace (it does not return the credit balance); then call transcribe_media(engine:\"cloud\") once WITHOUT maxCredits: VN does not transcribe and spends no credits, and the job fails with credits_confirmation_required, with requiredCredit and remainCredit in details",
+        "fallback": "If the probe fails (not signed in, offline, no requiredCredit in the result): only tell the user 'cloud costs credits, the exact amount is unavailable'; do not invent a number; ask whether to sign in or continue locally",
+        "unverified": "The probe call has not been run on a real long source; the returned fields are written from the tool description [vn-docs]"
+      },
+      "ask_card": [
+        "Source length",
+        "Estimated local wait",
+        "Estimated cloud wait",
+        "Cloud credits (requiredCredit, remaining remainCredit)",
+        "Extra cloud benefit: word-level times + usually more accurate [vn-docs: includeWords is cloud only]; cost: audio is uploaded and credits are spent",
+        "Recommendation: cloud; the user may choose local"
+      ],
+      "after_choice": {
+        "cloud": "If not signed in, ask whether to sign in first (open_sign_in_page needs user consent); once the user agrees, call again with maxCredits=requiredCredit; whole file in one call or in parts [untested]: try the whole file once, fall back to part_min parts if it fails",
+        "local": "Transcribe in part_min parts, as before",
+        "no_credits_or_declined": "Not enough credits / not signed in / user declines -> local, do not ask again"
+      },
+      "never": [
+        "ask about cloud when below the threshold",
+        "use cloud without telling the user the credits",
+        "choose cloud for the user",
+        "repeat the blind call without maxCredits",
+        "present an estimate as a guarantee"
+      ]
+    },
+    "name_check": "The same person name or hot word is often transcribed in several versions [tested: the same Chinese name came out as 刘生英/刘胜音/刘声音/六声音]; unify them at the SRT stage (see name_unify) and backfill before moving downstream",
+    "autoclip_default_whisper": "AutoClip's default is faster-whisper base: output is Traditional Chinese, 0 of 913 cues have punctuation, and the model must be downloaded on first use [tested]; to use AutoClip scoring while also wanting accurate Simplified captions, produce the SRT with VN transcribe_media and pass its path to AutoClip as srt_path"
+  },
+  "name_unify": {
+    "why": "The same person name, brand or term gets recognised in several spellings. Once captions are in a project, fixing them one by one with update_text takes dozens of calls; also title_quote, chapters and candidates all quote the transcript, so a late fix would break the matches",
+    "when": "After step 2 merges master.srt and before step 3 (chapters, candidates, cut points, clip SRTs and title_quote are all based on the fixed master.srt)",
+    "steps": [
+      "Collect the canonical spelling: the user's hot-word list / the source title and description / a caption or name plate confirmable on screen; if none exists, take the most frequent spelling and mark it 'to confirm'",
+      "Scan master.srt and group spellings that sound alike (different wrong characters at the same place, homophones/near-homophones, mixed Chinese/English, letter case); for each group write: canonical spelling, variants, count of each, 2 example timestamps",
+      "Write names.json: {\"wrong spelling\": \"canonical spelling\"}; include only confirmed and overwhelmingly frequent ones; list uncertain ones separately under `uncertain` and do not replace them",
+      "windows.py fix-names --srt master.srt --map names.json --out master.fixed.srt (replaces longer keys first so short ones do not eat long ones), prints the replacement count",
+      "From then on use only master.fixed.srt for the whole flow; keep the original master.srt for comparison and never overwrite it",
+      "Put 'what was unified, what is to confirm' into the single merged confirmation of step 12, without a separate interruption; if the user changes a spelling, rerun fix-names and go back to the affected steps (only clip SRTs and titles need rebuilding; chapters do not need redoing)"
+    ],
+    "guards": [
+      "Do not replace common words whose meaning would change (e.g. globally replacing the common word for 'voice' with a person name): the map key must carry context of at least 2 characters, or only apply to places that were checked",
+      "Do not change what is uncertain; list it for the user",
+      "After replacing, run transcript_health to check that the cue count did not change"
+    ],
+    "fallback_after_project": "Only when captions already exist in the project (generate_captions_in_project was used) fall back to get_project(view:captions) + update_text; say first that this takes many calls",
+    "backfill": "Clip SRTs cut from the fixed master.fixed.srt go into the project through import_srt, which is the 'backfill into captions'; captions inside the project are not edited separately"
+  },
+  "windows": {
+    "size_min": 60,
+    "overlap_min": 4,
+    "small_context_size_min": 20,
+    "dedupe_overlap": 0.5,
+    "min_tail_min": 8
+  },
+  "segment_map": {
+    "enabled_when": "live_stream or total length > 90 minutes",
+    "types": [
+      "intro_smalltalk",
+      "promo_sponsor",
+      "chat_reading",
+      "qa_content",
+      "monologue_content",
+      "dead_air_technical",
+      "outro"
+    ],
+    "exclude_types": [
+      "intro_smalltalk",
+      "promo_sponsor",
+      "dead_air_technical",
+      "outro"
+    ],
+    "keep_but_penalize": [
+      "chat_reading"
+    ],
+    "note": "Only a pre-filter to save tokens; excluded ranges must still be listed in the final confirmation list, and the user can ask to restore them"
+  },
+  "scoring": {
+    "category_key": "interview_live",
+    "overrides": {
+      "flags": {
+        "promo_segment": "The segment is an ad read / sponsorship / product pitch / giveaway / ask for follows",
+        "dead_air_or_technical": "Dead air, equipment fiddling, dropped connection, the same sentence repeated over and over",
+        "sensitive_info_visible": "Tokens/passwords/phone numbers/private chat messages etc. visible on screen (VN has no OCR; a person must look at frames and fill this in)",
+        "depends_on_live_chat": "The point only makes sense with viewer chat/comments, and the chat view is not in the segment",
+        "repeats_earlier_point": "Repeats the same point as an earlier selected segment"
+      },
+      "gates": {
+        "promo_segment": {
+          "flag": "promo_segment",
+          "fail_when": true
+        },
+        "dead_air_or_technical": {
+          "flag": "dead_air_or_technical",
+          "fail_when": true
+        },
+        "sensitive_info_visible": {
+          "flag": "sensitive_info_visible",
+          "fail_when": true
+        }
+      },
+      "penalties": {
+        "depends_on_live_chat": 0.1,
+        "repeats_earlier_point": 0.08
+      },
+      "category": {
+        "route": "subtitle",
+        "basis": "A (inherits interview/podcast); the live-specific gates are [inferred]",
+        "inherit_weights_from": "interview_podcast",
+        "duration": {
+          "min_sec": 25,
+          "target_sec": [
+            40,
+            90
+          ],
+          "max_sec": 90,
+          "exception_sec": [
+            60,
+            180
+          ]
+        },
+        "selection": {
+          "threshold": 0.7,
+          "min_keep": 1,
+          "dedupe_overlap": 0.5,
+          "max_clips_by_source_min": [
+            [
+              60,
+              6
+            ],
+            [
+              120,
+              10
+            ],
+            [
+              240,
+              14
+            ],
+            [
+              null,
+              18
+            ]
+          ]
+        },
+        "gates": [
+          "boundary_incomplete",
+          "fabricated_claim",
+          "rights_risk",
+          "promo_segment",
+          "dead_air_or_technical",
+          "sensitive_info_visible"
+        ]
+      }
+    }
+  },
+  "boundary": {
+    "unit": "sentence unit: end punctuation | gap >= sentence_gap_sec | real silence >= pause_min_sec; if none of these exist, one cue = one unit",
+    "sentence_gap_sec": 0.8,
+    "max_lead_sec": 3.0,
+    "max_tail_sec": 3.0,
+    "lead_pad_sec": 0.15,
+    "tail_pad_sec": 0.3,
+    "turn_gap_sec": 0.7,
+    "drop_leading_filler": true,
+    "drop_trailing_question": "only_if_speaker_turn_gap",
+    "word_level": "No word-level timestamps; sentence boundaries are estimated from sentence-level times + pauses, marked 'approximate'",
+    "silence_source": "VN analyze_audio(path, include:[\"silence\"], silenceThresholdDb:-30, silenceMinSec:0.15), optionally with startSec/endSec to check only around the candidate start/end; the result is saved verbatim as JSON with the Write tool (_common.load_silences reads it directly).",
+    "pause_min_sec": 0.35,
+    "silence_defaults": {
+      "noise_db": -30,
+      "min_sec": 0.15,
+      "note": "[tested]: -35 dB/0.3 s gave only 188 segments, and only 1-4 of 11 selected cut points landed near a pause; -30 dB/0.15 s gave 528 segments, 4-7 of 11; -45 dB gave none (high noise floor). In fast speech the sentence end often has no detectable pause, so the final cut point relies on the model's semantic judgement + the start_text/end_text check"
+    },
+    "start_end_text_guard": "A candidate carries start_text/end_text (the first/last line of original text the model intends to use); snap_boundaries fuzzy-compares them with the snapped cues; mismatch -> boundary_complete=false [tested: in 7 of 11 candidates the start had used the end time of a cue]",
+    "pause_bonus_sec": 0.5,
+    "payoff_required": true,
+    "payoff_check": "A candidate carries payoff_quote (the original text of the payoff sentence); snap_boundaries checks that it lies inside the snapped clip, otherwise boundary_complete=false (v0.1 comparison with autoclip: the words promised by its 4th title fell outside the clip)"
+  },
+  "hook": {
+    "first_face_sec": 1.5,
+    "check_prompt": "selection/scoring/prompts/hook-check.md",
+    "live_rule": "If the opening is pleasantries / a filler word (the Chinese 'nage' or 'jiexialai' = 'um' / 'next') / chat-reading boilerplate -> move the start to the next sentence; if that still fails, lower hook_strength; do not force the cut",
+    "question_card": "Do not invent question cards; only a question that really exists in the speech may become a card"
+  },
+  "layouts": {
+    "default": "fit_blur",
+    "choose_by": "The agent looks at 12 frames + the user confirms; when unsure use fit_blur (least likely to lose people or information)",
+    "options": {
+      "fit_blur": {
+        "for": "two people in frame, multi-camera, unsure",
+        "vn": [
+          "create_project(aspectRatio=9:16)",
+          "add_clips(clips[{path, trimStartSec, trimEndSec}], scaleMode=fit)",
+          "set_background(type=blur, blur=60)"
+        ],
+        "status": "supported (untested)",
+        "note": "Picture is small; put captions in the blurred area below the picture, not over faces"
+      },
+      "center_crop": {
+        "for": "single person, single camera (solo podcast, talking head)",
+        "vn": [
+          "create_project(aspectRatio=9:16)",
+          "add_clips(clips[{path, trimStartSec, trimEndSec, crop={x,y,width,height}}], scaleMode=fill)"
+        ],
+        "status": "supported (untested)",
+        "note": "crop is a fraction of the source; vertical window width = 9/16 * source height / source width; cx is given by the agent from looking at frames; build_plan.py can compute it"
+      },
+      "split_two": {
+        "for": "side-by-side / top-and-bottom two-camera, two-cell co-hosted call (both host and guest must be seen)",
+        "vn": [
+          "create_project(aspectRatio=9:16), then add_clips puts the source on the main track (provides the audio)",
+          "add_overlay x2: each takes half the screen (top and bottom), crop picks the host and guest areas respectively, fit=fill"
+        ],
+        "status": "approximate (untested): does not follow the speaker automatically, it just shows both cells at once",
+        "note": "Crop each cell to roughly 9:8; overlays must end before the main track ends"
+      },
+      "active_speaker_cut": {
+        "for": "grid-style video calls where you need to see whoever is speaking",
+        "vn": [
+          "split_item at speaker changes",
+          "set_crop on each part to the speaker's cell"
+        ],
+        "status": "approximate (untested): the speaker is determined from transcript labels / the agent looking at frames; VN has no lip or speaker detection",
+        "note": "Switch points must land on sentence boundaries; at most 3 switches within one clip, otherwise fall back to fit_blur"
+      },
+      "landscape_keep": {
+        "for": "Bilibili / landscape delivery",
+        "vn": [
+          "create_project(aspectRatio=16:9)",
+          "add_clips(clips[{path, trimStartSec, trimEndSec}], scaleMode=fit)"
+        ],
+        "status": "supported (untested)"
+      }
+    },
+    "obs_panels": "Chat bar / product bar / station logo in the live picture: crop them out; do not place captions over areas that cannot be cropped; treat station logos as a rights risk",
+    "burned_in_captions": {
+      "problem": "When the source has burned-in captions, adding another caption layer duplicates or clashes [tested: this sample has white burned-in captions at the bottom and a media logo at top left]",
+      "options": [
+        "center_crop with crop-height<=0.85: crop away the bottom burned-in captions and the top-left logo, then use this pack's captions (works [tested])",
+        "fit_blur/landscape_keep: keep the original burned-in captions and do not import new ones (build_plan --source-burned-captions skips import_srt automatically)"
+      ],
+      "tradeoff": "After cropping, the output is a small piece of the source scaled up (sample 960x720 -> actually 345x612 taken and scaled to 1080x1920), so the picture is soft; a static crop does not follow the person and cuts into the edge when the head moves a lot"
+    }
+  },
+  "caption": {
+    "source": "srt (import_srt; do not use add_text)",
+    "builder": "scripts/caption_split.py",
+    "width_rule": {
+      "cjk": 1.0,
+      "latin": 0.55,
+      "digit": 0.55,
+      "space": 0.3
+    },
+    "min_cue_sec": 0.8,
+    "strip_speaker_prefix": true,
+    "strip_leading_filler": true,
+    "timing": "The SRT must use clip-relative time (starting at 0); the atSec of import_srt can only move later, never negative",
+    "style_start_values": {
+      "fontSize": 22,
+      "bold": true,
+      "color": "#FFFFFF",
+      "strokeColor": "#000000",
+      "strokeWidth": 6,
+      "note": "[inferred] starting values; look at the widest screen with preview_frames and adjust"
+    },
+    "caption_style_library": "On 2026-11-19 search_resources(kind=caption_style) returned 0 entries on the test machine. **Query again on every run** (the library is updated): if a suitable one exists, use its id as import_srt's captionStyle; only if it is still 0 entries or none fit, fall back to color/stroke parameters; never hard-code a style id. Priority order is in resource_policy",
+    "font": "Source Han Sans Bold (SourceHanSansCN-Bold, visible in search_resources on 2026-11-19, needs a first-time download)",
+    "position": "import_srt has no x/y parameters; whether the position can be adjusted is unverified (set_caption_style still to check)",
+    "default_lines": 1,
+    "max_lines": 2,
+    "limits": {
+      "en": {
+        "max_chars_per_line": 42,
+        "min_chars_soft": 12,
+        "max_cps": 20.0
+      },
+      "zh": {
+        "max_width_per_line": 12,
+        "overflow_tolerance": 1,
+        "min_width_soft": 6,
+        "max_cps": 9.0
+      }
+    },
+    "two_line_rule": "One line by default. A second line is used only when no allowed single-line split exists, i.e. one indivisible semantic unit (full clause, number+unit) is longer than a line. caption_split.py never opens a second line when the text fits on one.",
+    "break_rules": {
+      "forbidden": [
+        "negation and what it negates",
+        "number and its unit",
+        "quantifier and its noun",
+        "inside a proper noun / term",
+        "subject pronoun and its verb",
+        "name and title",
+        "condition clause shorter than 8 characters and its main clause"
+      ],
+      "preferred_order": [
+        "after . ? ! ;",
+        "after a comma",
+        "before a conjunction / clause word (but because although when if which that / 但是 因为 所以 如果)",
+        "before a preposition / between noun phrase and verb phrase"
+      ],
+      "never_at_line_edge": [
+        "a an the (line end)",
+        "的 了 着 过 (line end)",
+        "punctuation at line start"
+      ],
+      "how": "dynamic program over word units with interpolated times; forbidden break cost 1000; qa_check.py srt reports every forbidden break (FAIL)",
+      "zh_word_boundaries": "standard library only: heuristics on characters; if the user has jieba installed it is used to avoid breaks inside words [untested]"
+    },
+    "capacity_note": "[to verify per aspect ratio with preview_frames] VN wraps a line wider than the frame; 16:9 holds 42 English characters at fontSize 22 only if the preview shows one row. Lower fontSize if it wraps.",
+    "screens": "Captions are word-timed by interpolating each source cue; a source cue that straddles the clip edge contributes only the words whose midpoint is inside the clip.",
+    "bilingual": {
+      "enabled_when": "the user asks for bilingual captions; never default-on",
+      "source": "VN cloud recognition: transcribe_media(engine=cloud, language=<src>, translateLanguage=<dst>, startSec/endSec per clip). Costs credits (about 0.025 per second of audio [tested: 1.67 credits for 67 s]); probe the price by calling without maxCredits, get the user's agreement, then call with maxCredits. Output SRT is in SOURCE time, original line first, translation line second.",
+      "mode": "A",
+      "mode_note": "A = readability first, max 3 lines (original 1 + translation 1-2, or the reverse), never 0+3 or 3+0. B = completeness first, max 4 lines (2+2); only when the product declares B; never default to B.",
+      "order": "source_first",
+      "flex_side": "translation",
+      "en": {
+        "soft": 42,
+        "fail_at": 46
+      },
+      "zh": {
+        "soft": 16,
+        "fail_at": 20
+      },
+      "max_cps_en": 20.0,
+      "max_cps_zh": 9.0,
+      "min_cue_sec": 0.8,
+      "alignment_rules": "Both languages obey every single-language forbidden break; a block boundary must be legal on BOTH sides (worst of the two = verdict). Blocks are cut on the English side; translation fragments from the cloud are only a draft.",
+      "translation_review": "Cloud translations are per recognition fragment (3-7 words), so they can be out of order, hold fillers or ellipses. build writes <clip>.blocks.json with the auto translation and flags; the agent reviews and supplies zh_overrides.<clip>.json {english block text: translation} (concise, each block ends with punctuation, 16 wide, keep numbers, negations, names), then rebuilds. Overrides are re-checked.",
+      "vn_import": "import_srt pairs line 1 (original) with the following line(s) (translation) into two caption items; translation sits lower (y 0.85) in the default preset. update_text on one translated line restyles all translated lines.",
+      "translated_line_style": "update_text on one translated caption: bold, color #FFFFFF, strokeColor #000000, strokeWidth 6 (VN gives translated lines a thinner default)."
+    },
+    "word_animation": {
+      "id": "active-word",
+      "how": "set_animation(textAnimation:{id:'active-word'}) on one caption (applies to all), then update_text(activeWordColor) on one ORIGINAL line and on one TRANSLATED line (each reaches its own kind)",
+      "active_word_color": "#00D26A",
+      "note": "set_animation resets the active word color to VN's default #FFCC01; always set the color after it. Both original and translated lines highlight word by word [tested]. Verified on 5 clips."
+    }
+  },
+  "title": {
+    "required": false,
+    "rows": 2,
+    "row1": {
+      "role": "setup_or_quote",
+      "max_chars": 10
+    },
+    "row2": {
+      "role": "who_did_what_or_number",
+      "max_chars": 13
+    },
+    "grounded_in_quote": "required: every title must carry title_quote, and it must be found verbatim in the transcript",
+    "vn": "add_text(type=title, content with real line breaks; atSec=0; durationSec<=3)",
+    "avoid": [
+      "guessing the speaker's emotion/motive",
+      "numbers not in the original speech",
+      "fake urgency (JUST IN/LIVE)"
+    ],
+    "font_size": 28,
+    "row_width_note": "[tested] add_text(type=title) defaults to Inter-Bold 36, and 12 Chinese characters in a row get cropped on 9:16; start from fontSize 28, and still judge row width by the preview."
+  },
+  "motion": {
+    "zoom": "Off by default; when needed use set_clip_zoom(zoom-in) as a slow push over the whole clip (on the test machine clip_zoom only has zoom-in)",
+    "transition": "Hard cut; with a single shot in a clip there is no transition",
+    "broll": "Not in the first version",
+    "ending": "Stop in the pause after the answer is finished; no brand end card"
+  },
+  "audio": {
+    "target_lufs": -14,
+    "tolerance_lu": 1,
+    "true_peak_dbtp_max": -1,
+    "measure": "VN analyze_audio(projectId,itemId,include:[loudness]) measures the original sound inside the project (equals the final sound if the volume was not changed); after export, check again with analyze_audio(path=exported file); pass the numbers to qa_check.py loudness --lufs X --tp Y for a verdict",
+    "fix": "Report only, never fix automatically: VN cannot raise loudness (set_clip_audio volume is capped at 1.0 and there is no normalisation), so a too-quiet clip cannot be lifted inside VN. Deliver a report with the loudness numbers; an external re-encode of the exported file is the user's own choice outside this pack",
+    "bgm": "none",
+    "denoise": "Use set_audio_denoise only when the noise floor is obvious, start with low",
+    "measured_example": "Sample c9: integrated -15.2 LUFS, true peak 0 dBTP (analyze_audio on project item) -> peak over the limit; reported to the user, not fixed inside this pack",
+    "note": "analyze_audio on a project item measures the original sound without volume or fades; with no volume change it equals the original-sound part of the final clip"
+  },
+  "text_fit": {
+    "why": "VN does not report text overflow or wrapping; [tested] it only showed up when looking at preview_frames after import (captions wrapped into 4 rows, a title cropped). This gives a capacity estimate, and qa_check plan uses it to warn",
+    "caption_cjk_chars_per_row": "about 13 at fontSize 22 on a 9:16 canvas in VN 0.7.0.287 for Windows; the first trial (VN 1.7.0, 4:3 source) fitted 7-8. Look at the widest screen with preview_frames [tested]",
+    "title_cjk_chars_per_row": "about k / fontSize, with k chosen by aspect ratio",
+    "title_k_by_aspect": {
+      "9:16": 360,
+      "16:9": 640
+    },
+    "title_k_basis": "9:16: at size 36 12 characters get cropped and 9 are fine, at size 28 12 are fine [tested, derived from two points]; 16:9 scaled up by canvas width ratio [inferred, untested]",
+    "rule": "Round capacity conservatively; if over capacity, reduce the font size or shorten the sentence, do not rely on the model guessing"
+  },
+  "run_setup": {
+    "why": "transcribe_media does not create outputDir when it does not exist in VN (output_not_writable), and creating folders by shell is not portable",
+    "how": "Use the Write tool to write <workspace>/outbox/<run>/run.json (template templates/run.json): the folder is created as a side effect and the file doubles as this run's state file; also Write a .keep into each part folder. The outbox folder comes from VN get_workspace",
+    "run_name": "<source name>-<date>, for example interview2-20261126",
+    "template": "templates/run.json"
+  },
+  "quota_rule": {
+    "why": "New projects count against the free-plan project count, the trash counts too; the agent cannot see the remaining quota and only learns when creation fails",
+    "before_creating_projects": [
+      "list_projects(limit:1) to see the total (the result has N of M)",
+      "get_workspace for pro / signedIn and remaining disk (when less than 10 GB remains, or less than the number of projects times the source size, warn the user: add_clips copies the whole source into every project; build_plan.py prints the estimate and writes it to plan.json as disk_estimate_bytes)"
+    ],
+    "ask_user_when": "total >= 50, or the number about to be created would bring the total to >= 60",
+    "never": "Never delete or clear the user's existing projects to make room"
+  },
+  "vn_native": {
+    "principle": "Use VN tools for everything VN can do; scripts only cover logic VN lacks (chapter merge/coverage, scoring, boundary snapping, SRT paging, plan building, QA arithmetic). No external media tools, no shell pipelines",
+    "replaces": {
+      "media facts (duration, resolution, audio track, size)": "inspect_media(path, count:0)",
+      "silences and loudness": "analyze_audio(include:[\"silence\"|\"loudness\"], ...); loudness numbers go to qa_check.py loudness --lufs --tp",
+      "frames / looking at the layout": "inspect_media(timesSec, maxSize) / extract_frame / preview_frames",
+      "crop / framing / layout": "add_clips crop, set_crop, set_keyframes, set_background (no new file is rendered)",
+      "creating the run folder": "Write tool writing <workspace>/outbox/<run>/run.json (the folder is created; transcribe_media's outputDir must already exist [tested])",
+      "staging media into the VN inbox": "scripts/stage_media.py"
+    },
+    "use_when_needed": {
+      "multi-camera layout decisions": "detect_scenes (camera cuts / scene changes)",
+      "sensitive info on screen": "add_mosaic",
+      "cover frame": "set_cover",
+      "audio clean-up": "set_audio_denoise (denoise_audio renders a new file)",
+      "VN how-to guides": "get_guide (topics: editing, preflight, captions-check, media; editing-decisions before a creative cut)"
+    },
+    "vn_cannot": [
+      "raise loudness (volume <= 1.0, no normalisation)",
+      "word-level timestamps locally (cloud transcription only)",
+      "OCR",
+      "speaker / face / lip detection"
+    ],
+    "still_needs_script": [
+      "python3 -I scripts/* (standard-library Python only; on Windows py -3 -I scripts/* [untested])",
+      "scripts/stage_media.py copies the source file into the VN inbox because VN has no import tool and reads only its workspace, Movies and Pictures"
+    ],
+    "unverified": [
+      "Whether one transcribe_media call on the whole source (no parts) is stable: for now still split by part_min",
+      "Whether the new rules leave the next real run with only 0-2 confirmations",
+      "Windows behaviour of every script"
+    ]
+  },
+  "resource_policy": {
+    "why": "Caption styles, animations, text styles, stickers, filters etc. come first from VN's own resource library: predictable, editable, no extra cost; AI image generation costs credits and the result still has to be imported into VN by hand",
+    "scope": [
+      "caption_style",
+      "text_template",
+      "text_animation_template",
+      "text_animation",
+      "font",
+      "sticker",
+      "shape",
+      "frame",
+      "filter",
+      "fx",
+      "clip_animation",
+      "transition",
+      "clip_zoom",
+      "clip_blur",
+      "mask",
+      "blend_mode",
+      "music",
+      "sound_effect"
+    ],
+    "order": [
+      "1 The user's own uploaded/specified resource: if the user gave a file or named one to use (including source:user fonts/filters), use it and look no further",
+      "2 VN resource library: search_resources(kind, query in English) -> pick 1-3 and read them with get_resource for when_to_use / when_not_to_use / intensity -> once chosen, use it per the mapping in the search_resources description (e.g. caption_style id -> import_srt.captionStyle; sticker id -> add_sticker.id)",
+      "3 Only if the library truly has nothing suitable (2 different keyword/tag sets found nothing, or all hit when_not_to_use): use AI generation"
+    ],
+    "library_rules": {
+      "free_first": "Look for free ones first with pro:false; if only a Pro one fits, ask the user whether to buy per VN's rules, and use a free one if declined",
+      "intensity": "Keep the intensity range narrow within one clip (interviews: <=3, no transitions/effects by default, see the style card)",
+      "downloads": "A resource with availability installed:false downloads on first use; say so first",
+      "no_invention": "Do not guess effects from names; for describedBy none pick by name/tags, and when unsure let the user look at the includePreview preview image and choose"
+    },
+    "ai_fallback": {
+      "ask_first": true,
+      "how": "After confirming the library has none -> tell the user 'the library has no X, I can generate one with AI for about N credits, want that?'; if they agree, use cawcut's workflow route: workflow_nodes -> workflow_add_node -> workflow_prepare (gives the credits) -> workflow_run -> get_task_status -> workflow_results",
+      "after": "cawcut's vn_import only gives the user an import link and does NOT put the asset into the project by itself: the user imports it in VN, then the agent finds it via get_workspace/get_project before using it [vn-docs from cawcut description; not verified in this pack]",
+      "never": [
+        "generate without asking the user",
+        "use AI generation when the library has a suitable one",
+        "present an AI-generated asset as a VN library resource",
+        "generate images with third-party logos / real-person likenesses / copyrighted characters"
+      ],
+      "record": "Record in run.json -> resources: for each item whether it is user / library(id) / ai, and the reason; list them in the delivery summary"
+    },
+    "what_stays_default": "Interview style adds no stickers/filters/transitions by default (style card); this rule only governs 'where to get them when they are wanted', it is not a push to add more"
+  },
+  "human_touchpoints": {
+    "goal": "At most 3 human touchpoints per run; everything else is automatic",
+    "required": [
+      "1 Provide the source path (and whether the user has the right to use it)",
+      "2 One merged confirmation: selected list + layout + whether to build projects (a single confirmation, do not split into several questions)"
+    ],
+    "optional": [
+      "3 Confirm before export (export writes a file; ask once by default)",
+      "3 If loudness is out of range, whether the user wants to re-encode externally (default: report only, no fix)"
+    ],
+    "automatic": [
+      "Layout: decided from frames, give the default and put it in the confirmation above, do not ask separately",
+      "Name spellings: only replace what the picture can confirm, list the rest in the confirmation list, do not ask separately",
+      "Coverage FAIL: add more picks yourself or write none_reason, do not ask the user",
+      "Threshold not filtering, caption typos: write into the report, do not interrupt"
+    ],
+    "long_source_engine_prompt": "When total length >= transcribe.engine_choice.threshold_min (30 min), the one choice before transcribing (local/cloud + estimated time + credits) is a 4th touchpoint and does not count toward the 'at most 3'; below 30 min it silently goes local and this touchpoint does not exist",
+    "ask_only_if": [
+      "The source origin is unclear or its use may not be authorised",
+      "Operations that cost credits (cloud transcription, TTS, AI transitions, AI cutout, AI image generation): first check signedIn via get_workspace, if not signed in ask whether to sign in, and open_sign_in_page only with consent",
+      "A Pro resource is needed while get_workspace pro is false (ask whether to buy; if declined use a free resource)",
+      "The project count would exceed the quota (quota_rule)",
+      "Deleting/overwriting the user's existing projects or files"
+    ]
+  },
+  "delivery": {
+    "verify_before_use": "Platform numbers come from autoclip's 2026-09 verification; recheck before use",
+    "douyin": {
+      "aspect": "9:16",
+      "recommended_max_sec": 90
+    },
+    "shorts": {
+      "aspect": "9:16",
+      "hard_max_sec": 180,
+      "recommended_max_sec": 60
+    },
+    "bilibili": {
+      "aspect": "16:9"
+    }
+  },
+  "qa": [
+    "vn_preflight_items",
+    "hook_has_face_or_content",
+    "caption_max_rows",
+    "caption_widest_frame_not_over_face",
+    "ending_not_mid_sentence",
+    "title_quote_grounded",
+    "loudness_in_range",
+    "no_sensitive_info",
+    "no_promo_or_dead_air",
+    "no_third_party_logo"
+  ],
+  "avoid": [
+    "fabricated_question",
+    "fake_live_badge",
+    "speculative_hook",
+    "brand_outro_over_2s",
+    "third_party_logos",
+    "starting_on_greeting",
+    "ending_on_next_question",
+    "promo_as_highlight",
+    "captions_over_face"
+  ],
+  "caveats": [
+    "VN capabilities come from VN's own guide (v1.7.0) and one resource query; no project was built or exported in the session that wrote this to test them.",
+    "Weights, thresholds and durations are the interview/podcast starting values of the scoring module; the live-specific gates and penalties are [inferred].",
+    "Per-chapter safety net: if nothing qualifies return zero results; do not lower the threshold to fill a quota.",
+    "The chapter bridge, scoring calibration, collection validation and plan generation added in v0.2 were only run with scripts on AutoClip real-run data; building collection projects in VN, transitions and export were never tested.",
+    "'Chapter first' costs one more chapter-map call than the 60-minute window; worth it when the source is short and topics are clear, not necessarily for live streams and very long sources."
+  ],
+  "calibration": {
+    "why": "autoclip's absolute threshold 0.7 let through 11 of 11 candidates in a real run (scores 0.78-0.95, a very narrow spread), so 'filtering' degenerated into truncating by the clip-count cap alone",
+    "max_pass_rate": 0.7,
+    "min_spread": 0.2,
+    "rank_share": 0.4,
+    "action": "If the pass rate is above max_pass_rate, or the gap between the highest and lowest score is below min_spread (and there are >=4 candidates) -> take the top rank_share by score (at least min_keep), then apply gates and max_clips; mark selected rows selected_by=rank_cut",
+    "tool": "scripts/score_spread.py",
+    "note": "[inferred] starting values, need calibration on an evaluation set; scoring uses 1-5 dimension scores, not autoclip's single 0-1 total"
+  },
+  "chapters": {
+    "mode": "chapter_first",
+    "enabled_when": "On by default: chapters must exist before a coverage check; for very long live streams, pre-filter with the segment map before splitting chapters",
+    "source": [
+      "autoclip_bridge (scripts/import_autoclip.py)",
+      "agent (prompts/chapter-map.md)"
+    ],
+    "by_source_length": {
+      "short": {
+        "under_min": 8,
+        "min_sec": 20,
+        "target_sec": [
+          30,
+          90
+        ],
+        "max_sec": 150
+      },
+      "medium": {
+        "under_min": 30,
+        "min_sec": 45,
+        "target_sec": [
+          60,
+          180
+        ],
+        "max_sec": 300
+      },
+      "long": {
+        "under_min": null,
+        "min_sec": 90,
+        "target_sec": [
+          120,
+          360
+        ],
+        "max_sec": 480
+      },
+      "basis": "The tiers of autoclip backend/pipeline/quality.py profile_for [code-read]; the numbers are its product judgement, not experimental conclusions"
+    },
+    "window": {
+      "max_window_min": 20,
+      "pad_sec": 15,
+      "tool": "windows.py split-chapters"
+    },
+    "role": "A chapter is the search window for highlights and raw material for collections, not a finished clip: in an autoclip real run chapters were 51-299 s (mean 139 s), and 6 of 11 exceeded the short-video cap",
+    "pick_inside_one_chapter": true,
+    "bridge": {
+      "script": "scripts/import_autoclip.py",
+      "reads": [
+        "step3_all_scored.json",
+        "step4_titles.json",
+        "step5_collections.json",
+        "quality_report.json",
+        "input.srt"
+      ],
+      "known_issues": [
+        "Title generation fails silently: in a real run 5 of 11 chapters had no title (fell back to outline text)",
+        "Narrow score distribution (see calibration)",
+        "Default transcription is Traditional Chinese with no punctuation",
+        "autoclip's own collections had only 1 and a mismatched theme; use as reference only"
+      ]
+    },
+    "prompt": "prompts/chapter-map.md",
+    "merge_gap_sec": 5,
+    "snap_sec": 3,
+    "max_unlabeled_gap_sec": 20,
+    "highlights": {
+      "per_chapter_min": 0,
+      "per_chapter_max": 2,
+      "max_sec": 90,
+      "payoff_required": true,
+      "none_reason_required": true,
+      "inside_one_chapter": true,
+      "note": "0-2 per chapter; each must contain both the setup and the payoff (payoff_quote inside the clip); if a chapter has no highlight write none_reason, do not pad"
+    },
+    "coverage": {
+      "min_hit_ratio": 0.8,
+      "tool": "scripts/chapters.py coverage",
+      "rule": "Every non-excluded chapter: has a selected highlight, or has a none_reason written by the agent; long whole-source gaps must have a reason written in the chapter map's skipped list; any MISS or unexplained long gap -> FAIL",
+      "note": "Coverage means 'every chapter was looked at', not 'share of runtime in the final cut': highlights taking only 20% of the whole source is normal",
+      "min_hit_ratio_meaning": "A hit ratio (chapters with a highlight / chapter count) below this only warns, it does not fail: it prompts 'most chapters yielded no highlight', and none_reason must be read to see if it is reasonable"
+    },
+    "two_stage": [
+      "stage 1 chapter map: prompts/chapter-map.md -> chapters.py merge (or import_autoclip.py)",
+      "stage 2 0-2 highlights per chapter: scoring module score-clips.md + prompts/select-live-addendum.md (windows.py split-chapters cuts the windows)",
+      "chapters.py assign -> snap_boundaries -> build_scoring_pack --chapters -> score_select -> chapters.py cap -> chapters.py coverage"
+    ]
+  },
+  "collections": {
+    "enabled_when": "selected clips >= min_clips and the user wants a collection; zero collections is a normal result",
+    "prompt": "prompts/collection-cluster.md",
+    "rules": {
+      "min_clips": 2,
+      "max_clips": 5,
+      "title_max_chars": 10,
+      "summary_max_chars": 50,
+      "recommended_max_total_sec": 300,
+      "max_gap_sec": 600,
+      "allow_reuse": false,
+      "overlap_tolerance_sec": 0.5
+    },
+    "rules_basis": "Count 2-5, title 10 characters, summary 50 characters come from autoclip's theme-clustering prompt [code-read]; its code default cap is 10, which disagrees with the prompt, and this pack defines it only here",
+    "theme_source": "Taken only from the clip content; no preset theme word list; if no group holds, return zero collections, do not fall back to a 'top scores ranking'",
+    "order": "Source time order by default; changing the order requires an order_reason",
+    "build": "One collection = one VN project: the main track places the clips in order (same source file, different in/out points), captions are imported once from one SRT already shifted to the collection timeline; do not pre-concatenate into one file (autoclip concatenates into a rendered file that is not editable)",
+    "transition": "none (hard cut); before using a transition confirm whether it shortens the timeline and recheck caption sync [untested]",
+    "segment_labels": "Off by default; when on, only short labels, look at frames first so they do not cover faces",
+    "plan_script": "scripts/build_collections.py",
+    "caveats": [
+      "The script cannot check whether a theme holds; the agent and user must read the titles",
+      "Each main-track clip copies the media into the project: for long sources check VN workspace usage first [untested]",
+      "A claim in a theme title must be found verbatim in the clip text"
+    ]
+  },
+  "agent_roles": {
+    "agent": [
+      "Chapter map (prompt D)",
+      "Pick 0-2 highlights per chapter (with payoff_quote, chapter_id, none_reason)",
+      "Clip selection and 1-5 dimension scoring (scoring module + prompt B)",
+      "Titles (prompt C)",
+      "Collection clustering (prompt E)",
+      "Read frames to decide layout, sensitive info, hook",
+      "Confirm the list with the user"
+    ],
+    "scripts": [
+      "chapters.py (chapter merge / assign / per-chapter cap / coverage check)",
+      "windows.py (merge / split windows / chapter windows / candidate dedupe)",
+      "snap_boundaries.py (cut points)",
+      "build_scoring_pack.py + the scoring module's score_select.py (scoring and selection)",
+      "score_spread.py (is the threshold effective)",
+      "import_autoclip.py (bridge)",
+      "build_plan.py / build_collections.py (VN plan)",
+      "stage_media.py (copy the source into the VN inbox)",
+      "qa_check.py"
+    ],
+    "vn_mcp": [
+      "transcribe_media (accurate Simplified captions)",
+      "inspect_media / extract_frame / preview_frames (look at frames)",
+      "create_project / add_clips / import_srt / add_text / set_cover (build drafts)",
+      "get_project / expectedRevision (read back and prevent conflicts)",
+      "analyze_audio (silence, loudness)",
+      "export_project (ask the user before exporting)"
+    ],
+    "autoclip_mcp": [
+      "Optional: start_clip_job for a chapter pre-run (pass srt_path); poll with get_job_status; it is the deprecated old interface, chapters/scores are its by-product"
+    ]
+  }
+}

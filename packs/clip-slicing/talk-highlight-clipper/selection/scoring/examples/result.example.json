@@ -1,0 +1,146 @@
+{
+  "pack": "highlight-scoring",
+  "pack_version": "0.1",
+  "category": "interview_podcast",
+  "threshold": 0.7,
+  "selected": [
+    "c1",
+    "c5"
+  ],
+  "counts": {
+    "candidates": 7,
+    "invalid": 1,
+    "gated": 2,
+    "duplicate": 1,
+    "selected": 2,
+    "fallback": 0,
+    "truncated": 0
+  },
+  "zero_result": false,
+  "candidates": [
+    {
+      "id": "c1",
+      "title": "Example: one number explains why to cut costs",
+      "start": 120.0,
+      "end": 190.0,
+      "warnings": [],
+      "gates_failed": [],
+      "errors": [],
+      "duration_sec": 70.0,
+      "base_score": 0.85,
+      "penalty": 0.0,
+      "final_score": 0.85,
+      "status": "ok",
+      "disposition": "selected",
+      "selected_by": "threshold"
+    },
+    {
+      "id": "c2",
+      "title": "Example: alternative that heavily overlaps c1",
+      "start": 150.0,
+      "end": 210.0,
+      "warnings": [],
+      "gates_failed": [],
+      "errors": [],
+      "duration_sec": 60.0,
+      "base_score": 0.68,
+      "penalty": 0.0,
+      "final_score": 0.68,
+      "status": "ok",
+      "disposition": "duplicate"
+    },
+    {
+      "id": "c3",
+      "title": "Example: clip that ends mid-sentence",
+      "start": 600.0,
+      "end": 660.0,
+      "warnings": [],
+      "gates_failed": [
+        "boundary_incomplete"
+      ],
+      "errors": [],
+      "duration_sec": 60.0,
+      "base_score": 0.94,
+      "penalty": 0.0,
+      "final_score": 0.94,
+      "status": "gated",
+      "disposition": "gated"
+    },
+    {
+      "id": "c4",
+      "title": "Example: high scores without evidence",
+      "start": 900.0,
+      "end": 960.0,
+      "warnings": [
+        "information_value: score 5 has no evidence, capped to 3",
+        "emotional_resonance: score 5 has no evidence, capped to 3",
+        "spread_potential: score 5 has no evidence, capped to 3",
+        "structural_completeness: score 5 has no evidence, capped to 3",
+        "standalone: score 5 has no evidence, capped to 3",
+        "hook_strength: score 5 has no evidence, capped to 3"
+      ],
+      "gates_failed": [],
+      "errors": [],
+      "duration_sec": 60.0,
+      "base_score": 0.6,
+      "penalty": 0.0,
+      "final_score": 0.6,
+      "status": "ok",
+      "disposition": "below_threshold"
+    },
+    {
+      "id": "c5",
+      "title": "Example: clip with a speculative title",
+      "start": 1500.0,
+      "end": 1570.0,
+      "warnings": [
+        "penalty speculative_title -0.1"
+      ],
+      "gates_failed": [],
+      "errors": [],
+      "duration_sec": 70.0,
+      "base_score": 0.8,
+      "penalty": 0.1,
+      "final_score": 0.7,
+      "status": "ok",
+      "disposition": "selected",
+      "selected_by": "threshold"
+    },
+    {
+      "id": "c6",
+      "title": "Example: clip that is too short",
+      "start": 2000.0,
+      "end": 2010.0,
+      "warnings": [],
+      "gates_failed": [
+        "duration_out_of_range"
+      ],
+      "errors": [],
+      "duration_sec": 10.0,
+      "base_score": 1.0,
+      "penalty": 0.0,
+      "final_score": 1.0,
+      "status": "gated",
+      "disposition": "gated"
+    },
+    {
+      "id": "c7",
+      "title": "Example: missing dimension scores",
+      "start": 2500.0,
+      "end": 2560.0,
+      "warnings": [
+        "information_value: score 4 has no evidence, capped to 3",
+        "emotional_resonance: score 4 has no evidence, capped to 3"
+      ],
+      "gates_failed": [],
+      "errors": [
+        "missing_or_invalid_score:spread_potential",
+        "missing_or_invalid_score:structural_completeness",
+        "missing_or_invalid_score:standalone",
+        "missing_or_invalid_score:hook_strength"
+      ],
+      "status": "invalid",
+      "disposition": "invalid"
+    }
+  ]
+}

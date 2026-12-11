@@ -1,0 +1,138 @@
+{
+  "pack": "talk-highlight-clipper",
+  "version": "0.8.1",
+  "spec_version": "2.1",
+  "kind": [
+    "clip-slicing"
+  ],
+  "created": "2026-11-26",
+  "summary": "Chapter-first long-to-short clipping: turns a long local interview, podcast or interview-style live stream into editable vertical VN draft projects with captions and optional titles.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md",
+    "flow": "flow.md",
+    "vn_recipe": "vn-recipe.md",
+    "qa_checklist": "qa-checklist.md",
+    "engine_config": "pack.json",
+    "changelog": "CHANGELOG.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": "1.7.0",
+    "verified_on": "1.7.0",
+    "pro_required": [],
+    "credit_steps": [
+      "Cloud transcription (transcribe_media engine=cloud): optional, offered for sources of 30 minutes or longer; the cost is probed first and shown to the user",
+      "AI generation of a style asset the VN library does not have: only after the user agrees to the quoted price"
+    ],
+    "uploads_user_media": [
+      "Cloud transcription uploads the source audio (optional; the default is local transcription)"
+    ]
+  },
+  "inputs": [
+    {
+      "id": "source_video",
+      "role": "long source video",
+      "type": "video",
+      "count": 1,
+      "replace_with": "the user's own long local video (interview, podcast or interview-style live stream) that they have the right to use"
+    },
+    {
+      "id": "hot_words",
+      "role": "names and terms spelled the way the user wants",
+      "type": "text",
+      "count": 0,
+      "replace_with": "optional list of people, brand and term spellings; used to unify the SRT before any other step"
+    },
+    {
+      "id": "own_style_assets",
+      "role": "caption style, font, sticker, filter or sound the user wants used",
+      "type": "file",
+      "count": 0,
+      "replace_with": "optional files the user uploads; they win over the VN library"
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "tokens/tokens.json",
+      "module": "core",
+      "category": "tokens",
+      "source_time_sec": null,
+      "shows": "spec 2.1 design tokens: caption colours and aspect",
+      "use": [
+        "design tokens"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Written for this pack by its author. No third-party media or code is included.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tokens/design-tokens.json",
+      "module": "core",
+      "category": "tokens",
+      "source_time_sec": null,
+      "shows": "caption, title, layout and audio starting values",
+      "use": [
+        "parameter source",
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Written for this pack by its author. No third-party media or code is included.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "selection/selection-rules.md",
+      "module": "clip-slicing",
+      "category": "selection",
+      "source_time_sec": null,
+      "shows": "highlight selection, chapter, gate and coverage rules with their numbers",
+      "use": [
+        "rule reference",
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Written for this pack by its author. No third-party media or code is included.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "reusable/vn-presets.json",
+      "module": "core",
+      "category": "presets",
+      "source_time_sec": null,
+      "shows": "which VN resource kinds to query at run time and what the user must supply",
+      "use": [
+        "preset lookup plan"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Written for this pack by its author. No third-party media or code is included.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "templates/run.json",
+      "module": "clip-slicing",
+      "category": "run-state",
+      "source_time_sec": null,
+      "shows": "per-run state file template (engine choice, names, resources, stages)",
+      "use": [
+        "run state"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Written for this pack by its author. No third-party media or code is included.",
+      "license": "Apache-2.0"
+    }
+  ]
+}

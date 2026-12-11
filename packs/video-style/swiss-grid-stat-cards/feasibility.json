@@ -1,0 +1,148 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "the grid backdrop",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "the picture reusable/grid-bg.png on the main track, as long as the video (fill)"
+      },
+      "alternative": "a light grey colour card",
+      "ref": "",
+      "deviation": "the template draws its grid as an svg; the pack ships a picture of the same lines (made for the pack)"
+    },
+    {
+      "id": "E2",
+      "name": "the talking head in a frame over the grid",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the video as an overlay with a frame of 960 x 840 px of the 1920 x 1080 canvas, fill; its sound is the video's own"
+      },
+      "alternative": "full screen",
+      "ref": "",
+      "deviation": "seen in a run: an overlay video plays and exports with its sound"
+    },
+    {
+      "id": "E3",
+      "name": "the frame moves and changes size between the callouts",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "x, y and scale keyframes on the overlay: 0.25 s with a quart-out curve at each callout"
+      },
+      "alternative": "a frame that stays",
+      "ref": "",
+      "deviation": "the template also changes the shape of the frame (960 x 840, 720 x 720, 780 x 780, 720 x 720); VN scales a picture evenly, so the frame keeps its first shape and only its size and place change"
+    },
+    {
+      "id": "E4",
+      "name": "the frame has rounded corners and a shadow",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_svg",
+        "args": "a drop shadow svg below the frame and the four corners in the colour of the page above it, both with the keyframes of the frame (width and height in place of scale)"
+      },
+      "alternative": "square corners, no shadow",
+      "ref": "",
+      "deviation": "VN refuses a mask on a clip that has x, y or scale keyframes, so the corners are covered by an svg in the colour of the page (8 px, the template's radius), which also hides the 8 px of grid line behind each corner; the shadow is the template's 0 20px 40px rgba(0,0,0,0.3)"
+    },
+    {
+      "id": "E5",
+      "name": "the frame grows to the middle at the end",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "the last keyframe: the centre of the canvas, 1.5 times the size"
+      },
+      "alternative": "none",
+      "ref": "",
+      "deviation": "the template's last frame is 1440 x 810; here it keeps its first shape, so it is larger and the top and the bottom are cut by the canvas"
+    },
+    {
+      "id": "E6",
+      "name": "the intro card",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "an off-white colour block over the whole picture for the first seconds, a navy block 1200 px wide that is revealed from the left in 0.4 s, and two texts"
+      },
+      "alternative": "none",
+      "ref": "",
+      "deviation": "the template's intro also drifts 30 px to the right: not made"
+    },
+    {
+      "id": "E7",
+      "name": "the intro title and its line",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "Inter Black, navy, capitals, letter spacing -1, size 31; Inter Light size 11 under it; their left edge is held at 160 px by the estimated width (title_text left and em)"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the template's -0.04em letter spacing is rounded to the nearest step VN has"
+    },
+    {
+      "id": "E8",
+      "name": "a stat card",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "three colour blocks: a navy block at 10% opacity moved 20 px right and down, the light card, a gold block 10 px wide at its left edge; the number and the label are texts"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the template's shadow is a hard-edged offset block of 10% navy: the same here"
+    },
+    {
+      "id": "E9",
+      "name": "the card slides in and out",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_animation",
+        "args": "the blocks are revealed from the left (right for a card on the right) in 0.25 s and out the other way; the texts slide"
+      },
+      "alternative": "no animation",
+      "ref": "",
+      "deviation": "the template moves the whole card 200 px and fades it; VN's reveal keeps a block solid while it moves"
+    },
+    {
+      "id": "E10",
+      "name": "the progress bar",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "a navy block, a grey block inside it and a gold block over the grey one at 62% of its width, revealed from the left over 1.5 s (VN lets an entrance last half of the item at most, so a card of 3 s or more)"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the template grows the width of the gold block over about 3.4 s; a reveal shows the same growth, in 1.5 s here"
+    },
+    {
+      "id": "E11",
+      "name": "the row of squares",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "four navy blocks of 80 px with a gold block of 74 px inside each of the first three"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "the template makes the squares pop in one after another with a bounce; here they come in together with the card"
+    },
+    {
+      "id": "E12",
+      "name": "captions in a navy box",
+      "status": "supported",
+      "vn": {
+        "tool": "import_srt",
+        "args": "the user's SRT, Inter Bold, off-white, capitals, navy background box, outline off, centred at 83.7% of the height"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "no fade, as in the template; the template groups five words"
+    }
+  ]
+}

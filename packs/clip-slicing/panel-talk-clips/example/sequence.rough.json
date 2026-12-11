@@ -1,0 +1,92 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "panel-talk-clips",
+  "packVersion": "0.2",
+  "flow": "talk-clips",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "path": "<pack>/example/source.mp4",
+            "trimStartSec": 16,
+            "trimEndSec": 47.4,
+            "crop": {
+              "x": 0.365527,
+              "y": 0.075,
+              "width": 0.268945,
+              "height": 0.85
+            }
+          }
+        ],
+        "scaleMode": "fill"
+      },
+      "saveAs": "clips",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "import_srt",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "srtPaths": [
+          "<pack>/example/clip-c1.srt"
+        ],
+        "color": "#FFFFFF",
+        "y": 0.72,
+        "fontSize": 36,
+        "alignment": "center",
+        "strokeColor": "#000000",
+        "strokeWidth": 3
+      },
+      "saveAs": "captions",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1,
+          15.7,
+          30.4
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.clips",
+    "items.captions",
+    "revision"
+  ],
+  "notes": []
+}

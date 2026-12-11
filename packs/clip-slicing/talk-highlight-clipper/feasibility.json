@@ -1,0 +1,148 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "Transcribe a long video locally",
+      "status": "supported",
+      "vn": {
+        "tool": "transcribe_media",
+        "args": "whisper_turbo in parts, language zh, absolute source times"
+      },
+      "alternative": "cloud engine for sources of 30 minutes or more",
+      "ref": "whole source",
+      "deviation": "No punctuation and no word times locally"
+    },
+    {
+      "id": "E2",
+      "name": "Create a vertical project and trim a clip",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "after create_project (aspectRatio 9:16): clips with trim and crop, scaleMode fill or fit"
+      },
+      "alternative": "",
+      "ref": "each clip",
+      "deviation": ""
+    },
+    {
+      "id": "E3",
+      "name": "Import captions from SRT",
+      "status": "supported",
+      "vn": {
+        "tool": "import_srt",
+        "args": "fontSize 22, bold, color and stroke"
+      },
+      "alternative": "",
+      "ref": "each clip",
+      "deviation": "About 7 to 8 CJK characters per line at 9:16"
+    },
+    {
+      "id": "E4",
+      "name": "Two-line title",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "type title, size 28, y 0.12, 3 s"
+      },
+      "alternative": "",
+      "ref": "start of each clip",
+      "deviation": ""
+    },
+    {
+      "id": "E5",
+      "name": "Loudness measurement",
+      "status": "supported",
+      "vn": {
+        "tool": "analyze_audio",
+        "args": "include loudness; report only"
+      },
+      "alternative": "",
+      "ref": "each clip",
+      "deviation": "VN cannot raise loudness"
+    },
+    {
+      "id": "E6",
+      "name": "Whole frame on a blurred background",
+      "status": "untested",
+      "vn": {
+        "tool": "set_background",
+        "args": "scaleMode fit with type blur"
+      },
+      "alternative": "center crop",
+      "ref": "layout",
+      "deviation": "Never called"
+    },
+    {
+      "id": "E7",
+      "name": "Two cameras stacked",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "two overlays with their own crop"
+      },
+      "alternative": "",
+      "ref": "layout",
+      "deviation": "Does not follow the speaker; never called"
+    },
+    {
+      "id": "E8",
+      "name": "Caption style library",
+      "status": "untested",
+      "vn": {
+        "tool": "set_caption_style",
+        "args": "search_resources kind caption_style, pass the id to import_srt"
+      },
+      "alternative": "color and stroke parameters",
+      "ref": "captions",
+      "deviation": "0 results in the first trial"
+    },
+    {
+      "id": "E9",
+      "name": "Cloud transcription",
+      "status": "untested",
+      "vn": {
+        "tool": "transcribe_media",
+        "args": "engine cloud, quote the credits first"
+      },
+      "alternative": "local transcription",
+      "ref": "sources of 30 minutes or more",
+      "deviation": "Uploads the source audio"
+    },
+    {
+      "id": "E10",
+      "name": "Export a clip",
+      "status": "untested",
+      "vn": {
+        "tool": "export_project",
+        "args": "export then analyze_audio on the file"
+      },
+      "alternative": "",
+      "ref": "each clip",
+      "deviation": "Ask the user before exporting"
+    },
+    {
+      "id": "E11",
+      "name": "Keep one name spelled one way",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "unify at the SRT stage with windows.py fix-names",
+      "ref": "captions",
+      "deviation": "VN has no word list"
+    },
+    {
+      "id": "E12",
+      "name": "Loudness normalisation",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "report only",
+      "ref": "audio",
+      "deviation": "set_clip_audio volume tops out at 1.0"
+    }
+  ]
+}

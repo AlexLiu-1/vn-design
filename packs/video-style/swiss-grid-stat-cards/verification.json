@@ -1,0 +1,31 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-02",
+      "platform": "windows",
+      "vn_version": "0.5.2.230",
+      "inputs": "a 28 s wide clip of a lecture (one man at a desk speaking Chinese, with its own sound), the backdrop reusable/grid-bg.png, a Chinese title and line, 25 captions of at most three words, and four callouts written from the captions: two panels, a side card and a takeover",
+      "checked": [
+        "plan: no credit step and no upload; the stages setup, rough, style and export planned with the three stops",
+        "the layers were compared with the template's source (index.html, intro, graphics and captions of frame-swiss-grid): the 1920 x 1080 canvas, the grid, the intro card with its rule, title and line, the frame's five places, the stat cards at their grid cells with the gold edge, the offset shadow, the number, the label, the bar, the squares, the caption box and the timings",
+        "setup, rough and style ran through the VN MCP tools and VN refused no call but one: create_project (16:9), add_clips (the grid picture, 28 s), add_overlay (the talking head with a frame and trim, then 24 colour blocks), 10 add_text, import_srt (25 captions, outline off), 33 set_animation and set_keyframes (11 keyframes on the talking head)",
+        "VN refused the 2.5 s entrance of the bar's fill on a card of 4 s: an entrance may last half of the item at most; the recipe now reveals the fill in 1.5 s and the rules ask a takeover card to last 3 s or more",
+        "a video overlay takes a frame, then x, y and scale keyframes: in the preview and the export it slides, moves to the side free of the card at each callout and grows to the middle at the end",
+        "the overlay's own sound is in the export: ffmpeg volumedetect gave a mean volume of -16.7 dB and a peak of -0.3 dB",
+        "export_project at 1080: 1920x1080, 30 fps, h264 with sound, 28 s; inspect_media and verify-export passed (aspect, resolution, audio); the frame at 9.8 s of the exported file matches the preview",
+        "no tool that spends credits was called and nothing was uploaded",
+        "the rounded frame, added after this run (build of 2026-12-02): the svgs rounded_frame builds, added with add_svg (the shadow before the talking head, the corners after it) and given a frame with update_overlay, followed the talking head through all eleven keyframes with width and height keyframes; in the preview the corners are round (8 px, the 4 square corners of the video hidden) and the shadow is soft and below, at the five places and while it moves; the full video (intro, four cards, captions) was then built through the VN MCP tools from the recipe, exported at 1080 (1920x1080, 30 fps, h264 with sound, 28 s) and the frames of the exported file at 15 s and at 2.3, 7, 11.7 and 16.3 s show the round corners and the soft shadow at the resting places; at 21 s and after the frame is at 1.5 times the size and its corners are off the canvas, so they were not seen there"
+      ],
+      "not_checked": [
+        "acceptance checklist C1 to C12 looked at by the user",
+        "motion: the reveals, the slides and the moves of the frame were seen only as single frames, not played",
+        "the left edges of the texts measured in pixels (they sit where the estimate puts them in the frames looked at)",
+        "Latin text: the run used Chinese for the title, the numbers and the labels; the labels are small (size 4 in the run, 4.2 in the pack now)",
+        "a video of another length, and a callout that starts before the intro ends",
+        "macOS"
+      ],
+      "result": "partial",
+      "notes": "The frame keeps its first shape while it changes size (the template also changes its shape). The grid is a picture made for the pack. The squares come in together, not one by one. The run was on VN 0.5.2.230; the pack's min_version is set to the version it was run on."
+    }
+  ]
+}

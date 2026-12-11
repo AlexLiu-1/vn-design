@@ -1,0 +1,153 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "typed-cursor-cards",
+  "packVersion": "0.1",
+  "flow": "typed-cursor-cards",
+  "stage": "style",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "title",
+          "index": 0
+        },
+        "textAnimation": {
+          "id": "typewriter-cursor",
+          "durationSec": 3
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "title",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "title",
+          "index": 1
+        },
+        "textAnimation": {
+          "id": "typewriter-cursor",
+          "durationSec": 3
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "title",
+          "index": 1
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "title",
+          "index": 2
+        },
+        "textAnimation": {
+          "id": "typewriter-cursor",
+          "durationSec": 3
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "title",
+          "index": 2
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "title",
+          "index": 3
+        },
+        "textAnimation": {
+          "id": "typewriter-cursor",
+          "durationSec": 3
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "title",
+          "index": 3
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1.5,
+          3.5,
+          5.5
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "styled",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "animate_items text_animation is for texts only; only some animations take a length (typewriter-cursor, shake, zoom, line-by-line, ...): the others follow the text's length and refuse text_duration."
+  ]
+}

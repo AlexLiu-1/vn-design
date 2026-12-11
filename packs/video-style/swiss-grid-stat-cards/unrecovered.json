@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "question": "Do the numbers, labels and the intro text start at the left edge of the card and the intro, by the estimated width, for Latin and for Chinese text?",
+      "how_to_confirm": "Look at the frames of a run and measure the left edges; change text_em in build.params if they drift."
+    },
+    {
+      "question": "Is the frame small enough on the side not to hide the card, and does the video's own picture keep the speaker's face in it after the 960 x 840 crop?",
+      "how_to_confirm": "Look at the styled frames with the user; change roll_frame, roll_panel, roll_takeover or roll_side in build.params, or crop the video first."
+    },
+    {
+      "question": "Is the talking head's sound as loud as the original?",
+      "how_to_confirm": "Listen to the exported file or measure it with ffmpeg volumedetect."
+    }
+  ]
+}

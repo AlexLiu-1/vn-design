@@ -1,0 +1,342 @@
+import { UsageError } from "../cli/errors.js";
+import type { Inputs, LoadedPack, PackInput } from "../pack/load.js";
+import { isListInput, isMediaInput } from "../pack/load.js";
+import { isObject, type Json, type Problem } from "../pack/types.js";
+import { cloneState, forgetItems, newSequenceState } from "../sequence/invariants.js";
+import { MODES, type Mode, STAGES, type Stage, type Step } from "../sequence/types.js";
+import { expectOf, expectProblems } from "../verify/expect.js";
+import {
+  blockSpec,
+  callArgs,
+  evaluateStage,
+  isExplainerPack,
+  isSlicingPack,
+  isVideoStylePack,
+  pathsForMode,
+  placeholderFacts,
+  sequenceProblems,
+  simulateFacts,
+} from "./engine.js";
+import { assetRefError, isListIndex, LIST_INDEX_ERROR, MAX_DEPTH } from "./refs.js";
+import type { BuildRecipe } from "./types.js";
+
+const problem = (message: string): Problem => ({ rule: "build.invalid", message });
+const isFactPath = (v: unknown) =>
+  typeof v === "string" ||
+  (isObject(v) && typeof v.path === "string" && (MODES as readonly unknown[]).includes(v.when_mode));
+const isFactPaths = (v: unknown) => Array.isArray(v) && v.every(isFactPath);
+
+/** Check that the build block has the recipe shape; returns the problems (empty when it does). */
+function checkShape(raw: unknown): string[] {
+  if (!isObject(raw)) return ["build: must be an object with name, params and stages"];
+  const out: string[] = [];
+  if (typeof raw.name !== "string" || raw.name === "") out.push("build.name: must be text");
+  if (!isObject(raw.params)) out.push("build.params: must be an object");
+  if (raw.expect !== undefined && !isObject(raw.expect)) out.push("build.expect: must be an object");
+  if (!isObject(raw.stages)) return [...out, "build.stages: must be an object"];
+  for (const [stage, body] of Object.entries(raw.stages)) {
+    if (!(STAGES as readonly string[]).includes(stage)) {
+      out.push(`build.stages: unknown stage ${stage}`);
+      continue;
+    }
+    const at = `build.stages.${stage}`;
+    if (!isObject(body)) {
+      out.push(`${at}: must be an object with requires, record and blocks`);
+      continue;
+    }
+    for (const key of ["requires", "record"] as const) {
+      if (!isFactPaths(body[key]))
+        out.push(`${at}.${key}: must be a list of fact paths, each a path or { path, when_mode }`);
+    }
+    if (!Array.isArray(body.blocks) || !body.blocks.every((b) => isObject(b) && typeof b.block === "string")) {
+      out.push(`${at}.blocks: must be a list of block calls`);
+    }
+  }
+  return out;
+}
+
+/** Walk a value for references that can be checked without running anything. */
+function staticRefs(
+  value: unknown,
+  known: { params: Json; inputs: Set<string>; vars: Set<string>; presets: Set<string>; assets: Set<string> },
+  depth = 0,
+): string[] {
+  if (depth > MAX_DEPTH) return [`values are nested more than ${MAX_DEPTH} levels deep`];
+  if (Array.isArray(value)) return value.flatMap((v) => staticRefs(v, known, depth + 1));
+  if (!isObject(value)) return [];
+  const has = (k: string) => Object.hasOwn(value, k);
+  const name = (k: string) => String(value[k]);
+  if (has("$param") && !Object.hasOwn(known.params, name("$param"))) return [`unknown param ${name("$param")}`];
+  if (has("$input") && !known.inputs.has(name("$input"))) return [`unknown input ${name("$input")}`];
+  if (has("$input") && has("index") && !isListIndex(value.index)) return [LIST_INDEX_ERROR];
+  if (has("$asset") && !known.assets.has(name("$asset"))) return [assetRefError(name("$asset"))];
+  if (has("$var") && !known.vars.has(name("$var"))) return [`$var ${name("$var")} is used before it is defined`];
+  if (has("$preset") && !known.presets.has(name("$preset"))) {
+    return [`preset role ${name("$preset")} is not in reusable/vn-presets.json`];
+  }
+  return Object.values(value).flatMap((v) => staticRefs(v, known, depth + 1));
+}
+
+/** Names results are stored under: lowercase words, never the reserved "project". */
+const AS_NAME = /^[a-z][a-z0-9_]*$/;
+
+/** A file a block may take: the user's ($input, maybe one entry of a list) or one of the pack's own reusable files ($asset). */
+const isFileRef = (v: unknown) =>
+  isObject(v) &&
+  ((Object.hasOwn(v, "$input") && Object.keys(v).every((k) => k === "$input" || k === "index")) ||
+    (Object.hasOwn(v, "$asset") && Object.keys(v).length === 1));
+
+/** A list whose entries may carry file paths: it and its entries must be written out, and each path an $input reference. */
+function itemInputProblems(at: string, fields: readonly string[], list: unknown): string[] {
+  const note = "(a pack names files only as $input or $asset)";
+  if (!Array.isArray(list)) return [`${at}: must be a list written out in the recipe ${note}`];
+  return list.flatMap((item, n) => {
+    if (!isObject(item) || Object.keys(item).some((key) => key.startsWith("$"))) {
+      return [`${at}[${n}]: must be an object written out in the recipe ${note}`];
+    }
+    return fields
+      .filter((f) => Object.hasOwn(item, f) && !isFileRef(item[f]))
+      .map((f) => `${at}[${n}].${f}: must be an $input or $asset reference ${note}`);
+  });
+}
+
+function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
+  const out: string[] = [];
+  const shared = {
+    params: recipe.params,
+    inputs: new Set(pack.inputs.map((x) => x.id)),
+    presets: new Set(Object.keys(pack.presets)),
+    assets: new Set(pack.assets),
+  };
+  for (const stage of STAGES) {
+    const body = recipe.stages[stage];
+    if (!body) continue;
+    const vars = new Set<string>();
+    const known = { ...shared, vars };
+    // The "as" names in use, for each mode: two blocks of different modes may share a name, they never both run.
+    const names = new Map<Mode, Set<string>>(MODES.map((m) => [m, new Set<string>()]));
+    body.blocks.forEach((call, i) => {
+      const where = `build.stages.${stage}[${i}]`;
+      const spec = blockSpec(call.block);
+      if (!spec) {
+        out.push(`${where}: unknown block ${call.block}`);
+        return;
+      }
+      if (call.when_mode !== undefined && !(MODES as readonly unknown[]).includes(call.when_mode)) {
+        out.push(`${where}: when_mode must be "per-clip" or "single-project", not ${String(call.when_mode)}`);
+      }
+      for (const [k, v] of Object.entries(callArgs(call))) {
+        const arg = Object.hasOwn(spec.args, k) ? spec.args[k] : undefined;
+        if (!arg) out.push(`${where} ${spec.name}: unknown argument ${k}`);
+        else if (arg.fromInput && !isFileRef(v)) {
+          out.push(
+            `${where} ${spec.name}.${k}: must be an $input or $asset reference (a pack names files only as $input or $asset)`,
+          );
+        } else if (arg.itemInputs) {
+          out.push(...itemInputProblems(`${where} ${spec.name}.${k}`, arg.itemInputs, v));
+        }
+      }
+      out.push(...new Set(staticRefs(callArgs(call), known).map((m) => `${where}: ${m}`)));
+      if (spec.needsAs && !call.as) out.push(`${where} ${spec.name}: needs "as"`);
+      if (call.as !== undefined) {
+        if (typeof call.as !== "string" || !AS_NAME.test(call.as) || call.as === "project") {
+          out.push(`${where}: "as" must be a lowercase name like grid, not ${String(call.as)}`);
+          return;
+        }
+        const taken = (call.when_mode ? [call.when_mode] : [...MODES]).map((m) => names.get(m) as Set<string>);
+        if (taken.some((used) => used.has(call.as as string))) out.push(`${where}: "as" name ${call.as} is used twice`);
+        for (const used of taken) used.add(call.as);
+        if (spec.kind === "compute") vars.add(call.as);
+      }
+    });
+  }
+  return out;
+}
+
+/** How many placeholder values a list input gets: its minimum count, or two, within what the input allows. */
+export function placeholderCount(input: PackInput): number {
+  const c = isObject(input.constraints) ? input.constraints : {};
+  const wanted = typeof c.minCount === "number" ? c.minCount : 2;
+  const most = typeof input.count === "number" ? input.count : typeof c.maxCount === "number" ? c.maxCount : wanted;
+  return Math.max(1, Math.min(wanted, most));
+}
+
+/** Inputs with placeholder values for a dry run: every declared input, or only the required ones. */
+export function placeholderInputs(pack: LoadedPack, opts: { optional: boolean } = { optional: true }): Inputs {
+  const out: Inputs = {};
+  for (const input of pack.inputs) {
+    if (input.optional && !opts.optional) continue;
+    const one = isMediaInput(input) ? "planned.png" : "planned";
+    out[input.id] = isListInput(input) ? Array.from({ length: placeholderCount(input) }, () => one) : one;
+  }
+  return out;
+}
+
+/** Dry-run every stage in order with placeholder facts; a usage error becomes a problem. */
+/** Whether the pack's vn.pro_required names a resource of this kind. */
+function declaresPro(pack: LoadedPack, kind: string): boolean {
+  const list = Array.isArray(pack.vn.pro_required) ? pack.vn.pro_required : [];
+  return list.some((e) => isObject(e) && e.kind === kind);
+}
+
+/** What a step that spends credits or uploads media is, so the pack's declaration can be checked for it by kind. */
+const KINDS: Record<string, { label: string; credit: RegExp; upload: RegExp }> = {
+  set_transition: { label: "AI transition", credit: /transition/i, upload: /transition|frames/i },
+  set_cutout_image: {
+    label: "AI cutout",
+    credit: /cut[- ]?out|background/i,
+    upload: /cut[- ]?out|photo|picture|image/i,
+  },
+  generate_captions_in_project: {
+    label: "cloud captions",
+    credit: /caption|subtitle|transcri|recogni|speech/i,
+    upload: /caption|subtitle|transcri|recogni|audio|speech|sound/i,
+  },
+};
+const VOICE = {
+  label: "voice",
+  credit: /voice|tts|narrat|speech|spoken/i,
+  upload: /voice|tts|narrat|script|speech|spoken/i,
+};
+const kindOf = (tool: string) =>
+  KINDS[tool] ?? (["generate_tts", "change_voice", "set_text_voice"].includes(tool) ? VOICE : undefined);
+
+/** The entries of a vn list as text (an entry may be text or an object). */
+const entriesOf = (list: unknown): string[] =>
+  Array.isArray(list) ? list.map((e) => (typeof e === "string" ? e : JSON.stringify(e))) : [];
+
+/**
+ * Steps that spend credits or upload media must be named in the pack's vn.credit_steps / vn.uploads_user_media: a list
+ * that does not mention the kind of step (an AI transition, a voice, ...) does not declare it.
+ */
+function declarationProblems(pack: LoadedPack, stage: Stage, steps: Step[]): string[] {
+  const out: string[] = [];
+  const said = new Set<string>();
+  const say = (tool: string, what: string, key: string, list: unknown, pattern: RegExp | undefined, label: string) => {
+    // Each entry is read on its own: one that names the kind declares it; with no kind known any entry does.
+    const entries = entriesOf(list);
+    if (entries.some((e) => e.includes(tool) || pattern === undefined || pattern.test(e))) return;
+    const hint = pattern === undefined ? "" : ` (name the kind, for example "${label}")`;
+    const message = `build.stages.${stage}: ${tool} ${what}: declare it in vn.${key}${hint}`;
+    if (!said.has(message)) out.push(message);
+    said.add(message);
+  };
+  for (const s of steps) {
+    const kind = kindOf(s.tool);
+    if (s.quote) say(s.tool, "spends credits", "credit_steps", pack.vn?.credit_steps, kind?.credit, kind?.label ?? "");
+    if (s.upload) {
+      say(
+        s.tool,
+        "sends the user's media to VN's server",
+        "uploads_user_media",
+        pack.vn?.uploads_user_media,
+        kind?.upload,
+        kind?.label ?? "",
+      );
+    }
+  }
+  return out;
+}
+
+const fillNull = (v: unknown): unknown =>
+  v === null
+    ? "planned"
+    : Array.isArray(v)
+      ? v.map(fillNull)
+      : isObject(v)
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fillNull(x)]))
+        : v;
+
+/**
+ * The packs to look at for what an empty (null) preset will do once it is chosen: all of them filled with a placeholder,
+ * and each one alone (a placeholder can fail another block's checks, which would hide the step the first one makes).
+ */
+function placeholderPacks(pack: LoadedPack): LoadedPack[] {
+  const presets = pack.presets as Record<string, unknown>;
+  const empty = Object.keys(presets).filter((k) => JSON.stringify(presets[k]) !== JSON.stringify(fillNull(presets[k])));
+  if (empty.length === 0) return [];
+  const only = (key: string) => ({ ...pack, presets: { ...presets, [key]: fillNull(presets[key]) } }) as LoadedPack;
+  return [{ ...pack, presets: fillNull(presets) } as LoadedPack, ...empty.map(only)];
+}
+
+/** What a dry run needs that does not depend on the mode, made once for all the modes. */
+interface DryRunBase {
+  inputs: Inputs;
+  filledPacks: LoadedPack[];
+}
+
+function dryRun(pack: LoadedPack, recipe: BuildRecipe, mode: Mode, base: DryRunBase): string[] {
+  const { inputs, filledPacks } = base;
+  let facts = placeholderFacts({
+    slicing: isSlicingPack(pack),
+    explainer: isExplainerPack(pack),
+    video: isVideoStylePack(pack),
+    mode,
+  });
+  // The rules remember what earlier stages did to the items (used-up ids, locks, keyframes).
+  const state = newSequenceState();
+  const out: string[] = [];
+  const all: Step[] = [];
+  for (const stage of STAGES as readonly Stage[]) {
+    if (!recipe.stages[stage]) continue;
+    try {
+      const steps = evaluateStage({ pack, recipe, inputs, facts, mode }, stage).steps;
+      const before = cloneState(state);
+      out.push(...sequenceProblems(stage, steps, facts, state));
+      // A Pro-only feature must be declared with its free fallback, so the user knows before the stage runs.
+      if (steps.some((s) => s.tool === "set_mask" && s.args.shape === "custom") && !declaresPro(pack, "mask")) {
+        out.push(
+          `build.stages.${stage}: set_mask with the custom shape needs VN Pro: declare it in vn.pro_required (kind mask) with a free fallback`,
+        );
+      }
+      // What spends credits or sends the user's media to VN must be declared, so the user knows before the stage runs.
+      // A preset still empty skips its step, so look at the steps it will make once chosen.
+      const declarable = [...steps];
+      for (const filled of filledPacks) {
+        try {
+          const extra = evaluateStage({ pack: filled, recipe, inputs, facts, mode }, stage).steps;
+          declarable.push(...extra);
+          // The sequence rules apply to those steps too, once the preset is chosen.
+          for (const m of sequenceProblems(stage, extra, facts, cloneState(before))) if (!out.includes(m)) out.push(m);
+        } catch {
+          // A placeholder may fail another block's checks: that is no problem of the recipe.
+        }
+      }
+      out.push(...declarationProblems(pack, stage, declarable));
+      all.push(...steps);
+      facts = simulateFacts(steps, facts);
+      // Items the stage records are read again by the agent: their ids and indexes are new.
+      const recorded = pathsForMode(recipe.stages[stage]?.record ?? [], mode)
+        .filter((p) => p.startsWith("items."))
+        .map((p) => p.slice("items.".length));
+      forgetItems(state, recorded);
+    } catch (e) {
+      if (!(e instanceof UsageError)) throw e;
+      out.push(e.message.startsWith("build.") ? e.message : `build.stages.${stage}: ${e.message}`);
+    }
+  }
+  // The expectation of verify-export must fit the recipe it is meant for.
+  if (recipe.expect !== undefined) {
+    try {
+      const expectation = expectOf(pack, recipe);
+      if (expectation) out.push(...expectProblems(expectation, all));
+    } catch (e) {
+      if (!(e instanceof UsageError)) throw e;
+      out.push(e.message);
+    }
+  }
+  return out;
+}
+
+/** Problems with a pack's build block: its shape, its blocks and references, then a dry run of every stage. */
+export function checkRecipe(pack: LoadedPack, raw: unknown): Problem[] {
+  const shape = checkShape(raw);
+  if (shape.length) return shape.map(problem);
+  const recipe = raw as BuildRecipe;
+  const statics = checkBlocks(pack, recipe);
+  if (statics.length) return statics.map(problem);
+  // Dry-run in both modes, so a block that only runs in one is checked too; a recipe without modes gives the same
+  // problems twice, which the set keeps once.
+  const base: DryRunBase = { inputs: placeholderInputs(pack), filledPacks: placeholderPacks(pack) };
+  return [...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))].map(problem);
+}
