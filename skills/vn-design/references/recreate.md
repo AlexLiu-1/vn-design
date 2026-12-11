@@ -88,6 +88,20 @@ grows, a colour block that slides, a mask that opens); an SVG only for what `vn-
    goes in as a file instead: remove the overlay, add the file again with `add_overlay` by path, and set its layer with `update_overlay` (a new overlay
    can land on another row and sit under an overlay it should be above).
 
+## 6. Save the style (only if the user wants it)
+
+Do not offer this before the remake is done and the user is happy with it, and do not do it unasked. Then one sentence: the
+look of this remake can be kept as a style pack, to make new videos in the same style with their own words and pictures.
+If they say yes, follow `make-pack.md` from the project, not from the reference: write the project as a dump, run
+`vn-design project audit` and fix what it reports, then `vn-design pack from-project` (with `--merge-static` when the audit
+offers it). The pack gets a `build` recipe, so `vn-design plan` and `vn-design build` run it like any other pack; finish
+with `make-pack.md`'s checks, including one build in VN for `verification.json`.
+
+What may go into the pack: the style (colour roles, fonts, timing, motion values, VN presets) and the SVG files you drew
+yourself for this project. What may not: the reference's pictures, words, sound or logo, its frames, and outlines traced from
+it (`--trace`): draw those elements anew or leave them out. The measurements in the work folder stay there. The pack's
+scenes and times come from the remake, so it is a timeline template of that video's rhythm: tell the user so.
+
 ## What else `analyze video` reads
 
 Read these lines of `analysis.md` before building: bars around the picture and frozen blocks (crop first; logos and lower thirds go on as overlays for the whole video); the tempo and
