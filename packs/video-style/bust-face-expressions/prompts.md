@@ -1,6 +1,6 @@
 # Prompts
 
-Three sets: **A** for the agent building the video in VN, **B** for live footage of a person (made outside VN, optional) and **C** for music (also outside, optional). Variables are written `{VARIABLE}`.
+Four sets: **A** for the agent building the video in VN, **B** for live footage of a person (made outside VN, optional; B1 with music is the default, B2 without music is the alternative), **C** for a separate music track (outside VN, optional, used when the music of B1 is not good) and **D** for the words to keep out of live footage. The default timeline is the 120 BPM one (`example/timeline-120bpm.json`); with the as-built timeline, replace the seconds below with the values of `example/timeline-as-built.json`. Variables are written `{VARIABLE}`.
 
 ## A. Building the video (the agent)
 
@@ -21,15 +21,22 @@ instead. Do not claim an effect that was not made.
 
 ## B. Live footage of a person (outside VN; may cost money)
 
-Use the user's own three-view picture of the character as the reference picture. Live footage cannot show heart or star eyes, so these are asked for as "bright, delighted eyes" and "blissful".
+Use the user's own picture of the character as the reference picture: a three-view sheet or a single bust photo. Write `@image1` in the way the platform names a reference picture. With a three-view sheet keep the sentence in brackets that says the sheet is only a reference; with a single bust photo you can delete it. Live footage cannot show heart or star eyes, so these are asked for as "bright, delighted eyes" and "blissful".
+
+The prompts come from a talk with an agent that had the reference animation (the one made from `timeline-120bpm.json`): the timeline was turned into actions and music by the second. If the timeline changes, change the seconds here too.
+
+### B1. With music (default; worked in practice)
+
+The video and the background music are made together. The music wishes were added to the prompt once the reference animation was there.
 
 ```text
-Make a 15 second, 16:9 head-and-shoulders video of the person in the reference picture (keep the face, hair and
-clothes of the three-view sheet; the sheet is only a reference, do not draw its three angles into the picture).
+Make the person in @image1 the star (keep exactly the face, hair, hair colour and clothes of the three-view sheet; the
+sheet is only a reference, do not draw its three angles into the picture) and make a 15 second, 16:9 head-and-shoulders
+video, with background music made together with it.
 
-Fixed camera, no zoom or pan, straight on, eye level. The person stays in the middle with about a third of the picture
-free above the head. Plain deep navy background, soft studio light from the front. No hat, headwear, hair accessory or
-glasses; no text, captions, watermark or graphics.
+Picture and camera: fixed camera, no zoom or pan, straight on, eye level, head-and-shoulders. The person stays in the
+middle with about a third of the picture free above the head. Plain deep navy background, soft studio light from the
+front. No hat, headwear, hair accessory or glasses; no text, captions, watermark or graphics.
 
 By time:
 0-0.5 s: look at the camera and smile warmly, a greeting.
@@ -45,12 +52,30 @@ By time:
 12.5-15.0 s: bright eyes that turn into a broad laugh; tilt 3 degrees to the right, then 7 degrees to the left, then straight, and hold a wide smile at the camera.
 
 Natural, light and lively; expressions big but believable; never tilt more than 8 degrees; the face stays near the middle
-and inside the picture; shoulders and body almost still, only the head and the face move. No speech, no music.
+and inside the picture; shoulders and body almost still, only the head and the face move.
+
+Background music: cheerful Christmas style, 120 BPM, 4/4, a major key, a steady beat all the way. Instruments:
+glockenspiel, sleigh bells, ukulele or pizzicato strings, a bouncy bass, claps and snare; brass and an "ooh" choir in the
+second half; no lyrics.
+Structure: 0-0.5 s a light pickup of glockenspiel and sleigh bells that lands on the first strong beat at 0.5 s;
+0.5-4 s a light bed; 4-9 s add pizzicato and claps, a hopping groove; 9-12.5 s thicker, with short brass hits;
+12.5-14 s the full band and the choir at the peak; at 14.0 s one bright final chord with a sleigh-bell sparkle that fades
+out, ending at 15.0 s.
+Accents: a clear accent at each of 0.5, 2.0, 4.0, 5.0, 6.5, 7.5, 9.0, 10.5, 11.5 and 12.5 s (glockenspiel, bells and
+claps together), matching the change of expression in the picture.
+No sung lyrics and the person does not speak; only a light laugh and the small sound of a kiss, quieter than the music.
 ```
 
-A video model rarely keeps exact times: after it is made, adjust the speed in VN so that each expression lands on its effect. Three clips (0-5 s, 5-10 s, 10-15 s) with the same reference picture and the same picture description are steadier than one.
+### B2. Without music (alternative)
 
-## C. Music (outside VN; may cost money)
+Delete "with background music made together with it" and the whole "Background music" paragraph from B1, and add at the end of the picture paragraph: "The person does not speak and there is no background music (music is added separately)." Everything else stays. Use it when you want to see the picture first, or when the music a platform makes is not good.
+
+Notes:
+- A video model rarely keeps exact times: after it is made, adjust the speed in VN so that each expression lands on its effect. Three clips (0-5 s, 5-10 s, 10-15 s) with the same reference picture and the same picture description are steadier than one.
+- The accents of generated music can be tens of milliseconds off: check with VN's beat detection whether they fall on the switch points, and if not, nudge the time at which each effect appears.
+- Before you use a photo of a real person, make sure you have the right to use their portrait, and note that some platforms limit reference pictures of real faces.
+
+## C. A separate music track (outside VN; may cost money; the alternative when the music of B1 is not good)
 
 ```text
 Cheerful Christmas instrumental, no vocals, 15 seconds, 120 BPM, 4/4, in G major.
@@ -63,7 +88,7 @@ A clear accent at each of 0.5, 2.0, 4.0, 5.0, 6.5, 7.5, 9.0, 10.5, 11.5 and 12.5
 Steady tempo, no silence before 0.5 s, no long tail.
 ```
 
-Check the real accents with VN's beat detection, then move the effects' switch points to them.
+Check the real accents with VN's beat detection, then move the effects' switch points to them. Pair this track with B2.
 
 ## D. Words to keep out of live footage
 

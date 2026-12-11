@@ -7,7 +7,9 @@ A flat, front-facing bust of a character on a plain dark-blue background. The ca
 | File | Content |
 |---|---|
 | [style-card.md](style-card.md) | the style: what to keep, what you can change, the motion rules, how VN makes it |
-| [prompts.md](prompts.md) | prompts for the agent, for live footage and for music |
+| [prompts.md](prompts.md) | prompts for the agent, for live footage with music (B1, the default) or without (B2), and for a separate music track |
+| [flow.md](flow.md) | the build step by step: stages, the rows, changing an expression or a time, live footage |
+| [pitfalls.md](pitfalls.md) | what went wrong in the real builds and how to avoid it |
 | [manifest.json](manifest.json) | the one input, the cost and privacy declaration, the build recipe |
 | [rules.json](rules.json) | the rules for the video |
 | [checklist.json](checklist.json) | acceptance checklist |
@@ -33,5 +35,7 @@ Nothing else is needed: the pack has a timeline of its own, 15 s with ten effect
 4. The character's three-view reference picture for live footage is the user's own: it is not in this pack.
 
 ## Status
+
+0.5: the live-footage prompts of `prompts.md` are now B1 (video and music made together, the default; it worked in practice) and B2 (no music, the alternative); the separate music prompt is the alternative when the music of B1 is not good. `flow.md` and `pitfalls.md` are new: the build step by step and the lessons of nine exported versions. The default timeline is `example/timeline-120bpm.json`; use it unless the user names a rhythm.
 
 0.4: the recipe builds the character with expressions (`let`, `for_each`, `assert`, functions in `build.defs`), with no block of its own; the timeline of the video is data (`facts.timeline`). The recipe makes the same overlays and keyframes as the block it replaces, which was built and exported in VN. See `verification.json` for what the runs checked and what they did not.
