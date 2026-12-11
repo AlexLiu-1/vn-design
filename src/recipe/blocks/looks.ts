@@ -61,8 +61,13 @@ function checkLook(a: Record<string, unknown>, at: string): void {
   if (a.border_color !== undefined) colorOf(a.border_color, `${at}.border_color`, { alpha: true });
   if (a.apply_to_all === true) {
     if (a.color !== undefined) throw new UsageError(`${at}.color: not with apply_to_all`);
-    if (a.border_color === undefined && a.border_width === undefined && a.blend_mode === undefined) {
-      throw new UsageError(`${at}.apply_to_all: goes with border_color, border_width or blend_mode`);
+    if (
+      a.border_color === undefined &&
+      a.border_width === undefined &&
+      a.blend_mode === undefined &&
+      a.filter_id === undefined
+    ) {
+      throw new UsageError(`${at}.apply_to_all: goes with border_color, border_width, blend_mode or filter_id`);
     }
   }
   // A null filter id means the filter preset is not chosen yet: the rest still applies.
@@ -146,7 +151,7 @@ const clipLookBlock: BlockSpec = {
     const at = `${ctx.where} clip_look`;
     checkLook(a, at);
     const fields = lookFields(a, at);
-    // apply_to_all gives the border and blend mode to every clip of the kind from one call: send it on the first clip
+    // apply_to_all gives the border, blend mode and filter to every clip of the kind from one call: send it on the first clip
     // only, and give the others what is left.
     requireItems(ctx, a.ref as string, a.count as number);
     for (const k of range(a.count as number)) {

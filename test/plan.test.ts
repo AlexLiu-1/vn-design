@@ -78,6 +78,24 @@ describe("planProduction", () => {
     ]);
   });
 
+  it("checks every word of a list of words against its own limit (maxCharsEach) or the input's (maxChars)", async () => {
+    const { pack } = await withImage();
+    const words = {
+      id: "words",
+      role: "the words of a scene",
+      type: "text",
+      count: 2,
+      constraints: { minCount: 2, maxCount: 2, maxCharsEach: [3, 10] },
+    };
+    const own = { ...pack, inputs: [...pack.inputs, words] };
+    const plan = await planProduction({
+      pack: own,
+      inputs: { main_image: path.resolve("/fixture/none.png"), title: "t", words: ["four", "longer one"] },
+    });
+    expect(plan.inputProblems).toContain("words[0]: 4 characters, at most 3");
+    expect(plan.inputProblems).not.toContain("words[1]: 10 characters, at most 10");
+  });
+
   it("lists media checks for the agent", async () => {
     const inputs = gridInputs.map((i) =>
       i.id === "main_image" ? { ...i, constraints: { aspect: "9:16", minPixels: 1080, formats: ["png", "jpg"] } } : i,

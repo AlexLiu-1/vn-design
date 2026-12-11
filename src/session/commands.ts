@@ -24,7 +24,13 @@ const classify: Command = async (args) => {
 const overlap: Command = async (args, io) => {
   const { values } = parseCommandArgs(
     args,
-    { sequence: { type: "string" }, facts: { type: "string" }, from: { type: "string" }, changed: { type: "string" } },
+    {
+      sequence: { type: "string" },
+      facts: { type: "string" },
+      from: { type: "string" },
+      changed: { type: "string" },
+      incomplete: { type: "boolean", default: false },
+    },
     0,
   );
   if (typeof values.sequence !== "string" || typeof values.from !== "string") {
@@ -46,6 +52,7 @@ const overlap: Command = async (args, io) => {
     fromStepId: values.from,
     facts,
     changedItemIds: changed,
+    incomplete: values.incomplete === true,
   });
   const text = [
     `proceed: ${r.proceed.join(", ") || "-"}`,

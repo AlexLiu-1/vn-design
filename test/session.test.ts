@@ -21,6 +21,16 @@ describe("classifyResult", () => {
     ["queued", undefined, "poll_job"],
     ["resource_download_failed", undefined, "retry_or_pick"],
     ["transition_too_long", undefined, "retry_or_pick"],
+    ["invalid_edit", "keyframed", "retry_or_pick"],
+    ["invalid_edit", "no_mask", "retry_or_pick"],
+    ["invalid_edit", "no_blur", "retry_or_pick"],
+    ["invalid_edit", "tail_custom_only", "ask_user"],
+    ["invalid_edit", "protected_filter", "ask_user"],
+    ["invalid_edit", "no_audio", "ask_user"],
+    ["pro_required", undefined, "ask_user"],
+    ["job_not_found", undefined, "read_then_decide"],
+    ["model_download_failed", undefined, "ask_user"],
+    ["no_speech_detected", undefined, "ask_user"],
     ["invalid_edit", "overlap", "stop"],
     ["invalid_argument", undefined, "stop"],
     ["something_new", undefined, "stop"],
@@ -83,6 +93,12 @@ describe("overlapRemaining", () => {
       skip: [],
       replan: false,
     });
+  });
+
+  it("plans the stage again when get_project_changes cut its lists (truncated)", () => {
+    expect(overlapRemaining({ sequence, fromStepId: "s02", facts, changedItemIds: [], incomplete: true }).replan).toBe(
+      true,
+    );
   });
 
   it("skips steps whose targets the user changed", () => {

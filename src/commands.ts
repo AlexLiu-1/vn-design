@@ -9,6 +9,7 @@ import "./guard/index.js";
 import "./metrics/commands.js";
 import "./pack/commands.js";
 import "./plan/commands.js";
+import "./project/commands.js";
 import "./session/commands.js";
 import "./setup/commands.js";
 import "./slice/commands.js";

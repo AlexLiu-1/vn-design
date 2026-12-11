@@ -1,6 +1,7 @@
 import path from "node:path";
 import { UsageError } from "../cli/errors.js";
 import type { BuildRecipe } from "../recipe/types.js";
+import { isHex } from "../util/colour.js";
 import { isPackJsonPath, readJson } from "./files.js";
 import { normalizeAssetPath, readManifest } from "./manifest.js";
 import { isObject, type Json } from "./types.js";
@@ -80,6 +81,8 @@ export interface LoadedPack {
   variants: PackVariant[];
   /** The variant this pack was loaded for: `build` is its recipe. */
   variant?: string;
+  /** The colour theme this pack was loaded with (tokens/themes/<id>.json): `tokens` already carry its colours. */
+  theme?: string;
   /** The manifest has a build block but it has the wrong shape (a pack without any build block is script-driven). */
   buildInvalid?: boolean;
   warnings: string[];
@@ -112,11 +115,22 @@ export function reusableAssets(assets: unknown): string[] {
     .filter((p): p is string => p?.startsWith("reusable/") === true);
 }
 
+/** A pack's tokens with a colour theme applied (`own` as they are without one); a theme is for a pack with a recipe. */
+export async function themedTokens(dir: string, manifest: Json, own: Json, theme?: string): Promise<Json> {
+  if (theme === undefined) return own;
+  if (!hasRecipe(manifest)) {
+    throw new UsageError(
+      `pack ${String(manifest.pack ?? path.basename(dir))} has no build recipe: a colour theme is for a recipe`,
+    );
+  }
+  return withTheme(own, await readTheme(dir, theme), theme);
+}
+
 /**
  * Load a pack; missing or unreadable data files become empty values plus a warning. A pack with variants is loaded for
  * one of them (`variant`): its `build` is that variant's recipe; without one, `build` is the manifest's own (none).
  */
-export async function loadPack(dir: string, variant?: string): Promise<LoadedPack> {
+export async function loadPack(dir: string, variant?: string, theme?: string): Promise<LoadedPack> {
   const { manifest, problems } = await readManifest(dir);
   if (!manifest) throw new Error(problems[0]?.message ?? "manifest.json is not usable");
   const warnings: string[] = [];
@@ -126,7 +140,8 @@ export async function loadPack(dir: string, variant?: string): Promise<LoadedPac
     if (!optional) warnings.push(`${rel} missing or invalid`);
     return undefined;
   };
-  const tokens = (await data("tokens/tokens.json")) ?? {};
+  const own = (await data("tokens/tokens.json")) ?? {};
+  const tokens = await themedTokens(dir, manifest, own, theme);
   const checklist = (await data("checklist.json"))?.items;
   const feasibility = (await data("feasibility.json"))?.effects;
   const unrecovered = (await data("unrecovered.json"))?.items;
@@ -164,7 +179,47 @@ export async function loadPack(dir: string, variant?: string): Promise<LoadedPac
     build: build as unknown as BuildRecipe | null,
     variants,
     ...(variant !== undefined ? { variant } : {}),
+    ...(theme !== undefined ? { theme } : {}),
     buildInvalid: variant !== undefined ? build === null : b !== undefined && build === null,
     warnings,
   };
+}
+
+/** A theme's id: the file name of tokens/themes/<id>.json. */
+export const THEME_ID = /^[a-z0-9][a-z0-9-]*$/;
+
+/** Whether a manifest has a build recipe (its own, or one per variant): colour themes are for a recipe. */
+export const hasRecipe = (m: Json): boolean => m.build !== undefined || Array.isArray(m.variants);
+
+/** tokens/themes/<id>.json of a pack, or a usage error naming the themes it has. */
+export async function readTheme(dir: string, id: string): Promise<Json> {
+  const theme = THEME_ID.test(id) ? await readJson(path.join(dir, "tokens", "themes", `${id}.json`)) : undefined;
+  if (!isObject(theme)) throw new UsageError(`the pack has no theme ${id} (tokens/themes/${id}.json)`);
+  return theme;
+}
+
+/**
+ * A theme read against the pack's tokens: the tokens with the theme's colours in place of their own, and what is wrong
+ * with it. A theme names colour roles the tokens already have and gives each a new value
+ * (`{ "colors": { "accent": { "value": "#3366FF" } } }`); every other token stays.
+ */
+export function applyTheme(tokens: Json, theme: unknown): { tokens: Json; problems: string[] } {
+  if (!isObject(theme) || !isObject(theme.colors)) return { tokens, problems: ["needs colors: { role: { value } }"] };
+  const colors = isObject(tokens.colors) ? tokens.colors : {};
+  const merged: Json = { ...colors };
+  const problems: string[] = [];
+  for (const [role, leaf] of Object.entries(theme.colors)) {
+    const value = isObject(leaf) ? leaf.value : undefined;
+    if (!Object.hasOwn(colors, role)) problems.push(`tokens.json has no colour role ${role}`);
+    else if (!isHex(value, true)) problems.push(`colors.${role}.value must be #RRGGBB or #RRGGBBAA`);
+    else merged[role] = { ...(colors[role] as Json), value };
+  }
+  return { tokens: { ...tokens, colors: merged }, problems };
+}
+
+/** The pack's tokens with a theme's colours, or a usage error with the first thing wrong with the theme. */
+export function withTheme(tokens: Json, theme: Json, id: string): Json {
+  const r = applyTheme(tokens, theme);
+  if (r.problems.length) throw new UsageError(`theme ${id}: ${r.problems[0]}`);
+  return r.tokens;
 }

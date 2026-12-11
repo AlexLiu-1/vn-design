@@ -123,11 +123,9 @@ describe("keyframes extras: mask", () => {
     expect(() => frames({ at: 0, mask: {} })).toThrow("keyframes.frames[0].mask: give at least one value");
   });
 
-  it("a mask cannot go with x, y or scale keyframes", () => {
-    expect(() => frames({ at: 0, mask: { size: 1 } }, { at: 1, scale: 2 })).toThrow(
-      "keyframes: mask cannot go with x, y or scale",
-    );
-    expect(() => frames({ at: 0, x: 0.4, mask: { size: 1 } })).toThrow("keyframes: mask cannot go with x, y or scale");
+  it("a mask can go with x, y or scale keyframes (it moves with the item)", () => {
+    expect(() => frames({ at: 0, mask: { size: 1 } }, { at: 1, scale: 2 })).not.toThrow();
+    expect(() => frames({ at: 0, x: 0.4, mask: { size: 1 } })).not.toThrow();
   });
 });
 
@@ -247,8 +245,8 @@ describe("review fixes", () => {
     expect(() => frames({ at: 0, color: "#FFFFFF", opacity: 0.5, rotation: 5 })).not.toThrow();
   });
 
-  it("notes: a masked clip refuses x, y and scale; only a points outline can be keyframed", () => {
-    expect(frames({ at: 0, x: 0.3 }).notes.join(" ")).toContain("a clip that has a mask refuses x, y and scale");
+  it("notes: only a points outline can be keyframed; a move says nothing about masks", () => {
+    expect(frames({ at: 0, x: 0.3 }).notes.join(" ")).not.toContain("refuses x, y and scale");
     expect(frames({ at: 0, mask: { size: 1 } }).notes.join(" ")).toContain("only a plain outline of straight points");
   });
 });

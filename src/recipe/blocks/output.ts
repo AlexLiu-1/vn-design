@@ -380,6 +380,8 @@ export const titleTextBlock: BlockSpec = {
     template_id: { type: "string", nullable: true },
     // One of VN's 14 default text styles (search_resources kind text_style): it brings its own look; content is optional (a placeholder).
     text_style_id: { type: "string", nullable: true, enum: VN_TEXT_STYLES },
+    // VN's default text type: title, subtitle or caption (caption only picks the font; captions are still import_srt).
+    type: { type: "string", enum: ["title", "subtitle", "caption"] },
     opacity: { type: "number", min: 0, max: 1 },
     blend_mode: { type: "string", enum: VN_BLEND_MODES },
     // text: VN's text track, above every overlay (default); overlay: among the overlays, on a layer (higher layers cover it)
@@ -464,7 +466,7 @@ export const titleTextBlock: BlockSpec = {
         ...(style ? { textStyleId: style } : {}),
         atSec: a.at,
         durationSec: a.duration,
-        ...given(a, { opacity: "opacity", blend_mode: "blendMode", track: "track", layer: "layer" }),
+        ...given(a, { type: "type", opacity: "opacity", blend_mode: "blendMode", track: "track", layer: "layer" }),
         ...look,
         ...place,
       },

@@ -58,10 +58,10 @@ describe("checkSequence", () => {
     expect(rules(s, ["project", "grid"])).toEqual([]);
   });
 
-  it("seq.overlay_set_crop", () => {
+  it("set_crop on an overlay picture is fine (VN crops main-track and overlay video and photo clips)", () => {
     const s = valid();
     s.steps.splice(3, 0, step("set_crop", { projectId: project, itemId: cell(0) }, { targets: [cell(0)] }));
-    expect(rules(s)).toEqual(["seq.overlay_set_crop"]);
+    expect(rules(s)).toEqual([]);
   });
 
   it("seq.replace_without_crop", () => {
@@ -81,16 +81,12 @@ describe("checkSequence", () => {
     expect(rules(s)).toEqual(["seq.aspect_without_crop_reset"]);
   });
 
-  it("seq.caption_text", () => {
-    const s = valid();
-    s.steps.splice(3, 0, step("add_text", { projectId: project, atSec: 0, content: "hi", type: "caption" }));
-    expect(rules(s)).toEqual(["seq.caption_text"]);
-  });
-
-  it("seq.text_type", () => {
-    const s = valid();
-    s.steps.splice(3, 0, step("add_text", { projectId: project, atSec: 0, content: "hi", type: "title" }));
-    expect(rules(s)).toEqual(["seq.text_type"]);
+  it("add_text takes VN's text types (caption only picks the font)", () => {
+    for (const type of ["title", "subtitle", "caption"]) {
+      const s = valid();
+      s.steps.splice(3, 0, step("add_text", { projectId: project, atSec: 0, content: "hi", type }));
+      expect(rules(s)).toEqual([]);
+    }
   });
 
   it("seq.revision_flag", () => {
@@ -233,8 +229,8 @@ describe("checkSequence", () => {
       ),
       step("duplicate_items", { projectId: project, itemIds: [{ $ref: "grid", index: 0 }] }, { saveAs: "dup" }),
       step(
-        "set_mask",
-        { projectId: project, itemId: { $ref: "dup", index: 0 }, shape: "circle" },
+        "set_clip_appearance",
+        { projectId: project, itemId: { $ref: "dup", index: 0 }, opacity: 0.5 },
         { targets: [{ $ref: "dup", index: 0 }] },
       ),
     );
@@ -365,9 +361,9 @@ describe("review round 2 rules", () => {
     // VN moves a keyframed clip and keeps its keyframes (it only asks to look at the result).
     expect(runAfter(moving, onItem("move_to_track", "background", { target: "overlay" }))).toEqual([]);
     expect(runAfter(kf([{ atSec: 0, opacity: 0 }]), onItem("set_crop", "background"))).toEqual([]);
-    expect(runAfter(kf([{ atSec: 0, opacity: 0 }]), onItem("set_mask", "background", { shape: "circle" }))).toEqual([
-      "seq.keyframed_item",
-    ]);
+    expect(
+      runAfter(kf([{ atSec: 0, opacity: 0 }]), onItem("set_clip_appearance", "background", { opacity: 0.5 })),
+    ).toEqual(["seq.keyframed_item"]);
     expect(runAfter(kf([{ atSec: 0, opacity: 0 }]), onItem("set_clip_audio", "background", { volume: 1 }))).toEqual([
       "seq.keyframed_item",
     ]);
@@ -403,11 +399,29 @@ describe("review round 2 rules", () => {
     expect(seqOf(opacity, onItem("set_clip_audio", "background", { voiceEffect: "robot" }))).toEqual([]);
     expect(seqOf(opacity, onItem("set_clip_audio", "background", { volume: 0.5 }))).toEqual(["seq.keyframed_item"]);
     expect(seqOf(opacity, onItem("set_clip_audio", "background", { muted: true }))).toEqual(["seq.keyframed_item"]);
+    // set_mask refuses a keyframed clip: add the mask first, then the keyframes
+    expect(seqOf(opacity, onItem("set_mask", "background", { shape: "circle" }))).toEqual(["seq.keyframed_item"]);
+    // set_clip_appearance on a keyframed clip: adjust only with overwriteKeyframes (the user chose the whole clip), a filter is free.
+    expect(seqOf(opacity, onItem("set_clip_appearance", "background", { adjust: { contrast: 10 } }))).toEqual([
+      "seq.keyframed_item",
+    ]);
+    expect(
+      seqOf(
+        opacity,
+        onItem("set_clip_appearance", "background", { adjust: { contrast: 10 }, overwriteKeyframes: true }),
+      ),
+    ).toEqual([]);
+    expect(seqOf(opacity, onItem("set_clip_appearance", "background", { filter: { id: "f" } }))).toEqual([]);
     // A text refuses opacity, moves and look changes; its words are free.
     const text = kf("grid", [{ atSec: 0, opacity: 0 }]);
     expect(seqOf(text, onItem("update_text", "grid", { opacity: 0.5 }))).toEqual(["seq.keyframed_item"]);
     expect(seqOf(text, onItem("update_text", "grid", { atSec: 1 }))).toEqual(["seq.keyframed_item"]);
     expect(seqOf(text, onItem("update_text", "grid", { fontSize: 40 }))).toEqual(["seq.keyframed_item"]);
+    for (const look of ["backgroundColor", "shadowColor", "letterSpacing", "textCase"]) {
+      expect(seqOf(text, onItem("update_text", "grid", { [look]: look === "letterSpacing" ? 2 : "#000000" }))).toEqual([
+        "seq.keyframed_item",
+      ]);
+    }
     expect(seqOf(text, onItem("update_text", "grid", { content: "new" }))).toEqual([]);
     // An overlay with keyframes refuses a frame; a move is fine.
     expect(seqOf(text, onItem("update_overlay", "grid", { frame: { x: 0, y: 0, width: 1, height: 1 } }))).toEqual([
@@ -432,7 +446,7 @@ describe("review round 2 rules", () => {
       { atSec: 0, opacity: 0 },
       { atSec: 1, opacity: 1 },
     ]);
-    const mask = onItem("set_mask", "background", { shape: "circle" });
+    const mask = onItem("set_clip_appearance", "background", { opacity: 0.5 });
     expect(seqOf(two, drop([0, 1]), mask)).toEqual([]);
     expect(seqOf(two, drop([0]), mask)).toEqual(["seq.keyframed_item"]);
     expect(seqOf(two, drop([0]), drop([1]), mask)).toEqual([]);
@@ -442,7 +456,7 @@ describe("review round 2 rules", () => {
   it("keyframe times follow VN: 0.04 s tolerance, the nearest keyframe, and a position flag per keyframe", () => {
     const kf = (frames: Record<string, unknown>[]) => onItem("set_keyframes", "background", { keyframes: frames });
     const drop = (times: number[]) => onItem("set_keyframes", "background", { remove: times });
-    const mask = onItem("set_mask", "background", { shape: "circle" });
+    const mask = onItem("set_clip_appearance", "background", { opacity: 0.5 });
     const crop = onItem("set_crop", "background");
     const seqOf = (...steps: Step[]) => {
       const s = valid();
@@ -488,7 +502,7 @@ describe("review round 2 rules", () => {
       s.steps.splice(3, 0, ...steps);
       return rules(s);
     };
-    expect(seqOf(keyframes, move("overlay"), onItem("set_mask", "moved", { shape: "circle" }))).toEqual([
+    expect(seqOf(keyframes, move("overlay"), onItem("set_clip_appearance", "moved", { opacity: 0.5 }))).toEqual([
       "seq.keyframed_item",
     ]);
     expect(seqOf(move("overlay"), onItem("freeze_frame", "moved", { atSec: 1 }))).toEqual(["seq.main_track_only"]);
@@ -516,7 +530,7 @@ describe("review round 2 rules", () => {
     expect(rules(forward)).toEqual([]);
   });
 
-  it("an svg overlay (add_svg): sized by width and height keyframes, never scale, never cropped, not a main-track clip", () => {
+  it("an svg overlay (add_svg): sized by width and height keyframes or scale, never cropped, not a main-track clip", () => {
     const svg = (): Sequence => {
       const s = valid();
       s.steps.splice(
@@ -533,7 +547,7 @@ describe("review round 2 rules", () => {
     const keyframes = (ref: string, frame: Record<string, number>) =>
       onItem("set_keyframes", ref, { keyframes: [{ atSec: 0, x: 0.5, y: 0.5, ...frame }] });
     expect(withStep(svg(), keyframes("frame_svg", { width: 0.5, height: 0.5 }))).toEqual([]);
-    expect(withStep(svg(), keyframes("frame_svg", { scale: 0.5 }))).toEqual(["seq.svg_keyframe_scale"]);
+    expect(withStep(svg(), keyframes("frame_svg", { scale: 0.5 }))).toEqual([]);
     // width and height are for an svg overlay only: an add_overlay item and a main-track clip take scale
     expect(withStep(svg(), keyframes("grid", { width: 0.5, height: 0.5 }))).toEqual(["seq.keyframe_box"]);
     expect(withStep(svg(), keyframes("background", { width: 0.5 }))).toEqual(["seq.keyframe_box"]);

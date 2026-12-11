@@ -8,124 +8,23 @@
  * block yet is listed in `unconverted`, never dropped silently.
  */
 import path from "node:path";
-import { UsageError } from "../cli/errors.js";
+import {
+  type Animation,
+  type DumpText,
+  type Effect,
+  type Keyframe,
+  type MainClip,
+  type Mask,
+  type Overlay,
+  type ProjectDump,
+  parseDump,
+} from "../project/dump.js";
 import { given, range } from "../recipe/blocks/shared.js";
-import type { Frame } from "../recipe/blocks/svg.js";
 import type { BuildRecipe } from "../recipe/types.js";
 import { round3 as round } from "../util/round.js";
+import { colourRoles } from "./colour-roles.js";
+import { type StillGroup, stillGroups, svgOfGroup } from "./still-groups.js";
 import { isObject, type Json } from "./types.js";
-
-const DUMP_FORMAT = "vn-design.project-dump/1";
-
-/** A keyframe as get_items lists it: atSec and the values VN keeps (x, y, scale, rotation, opacity, mask, color, ...). */
-interface Keyframe {
-  atSec: number;
-  [value: string]: unknown;
-}
-interface Effect {
-  id: string;
-  startSec?: number;
-  durationSec?: number;
-  params?: Record<string, number>;
-}
-interface Mask {
-  shape: string;
-  [field: string]: unknown;
-}
-interface Animation {
-  in?: string;
-  inSec?: number;
-  out?: string;
-  outSec?: number;
-  loop?: string;
-  loopSec?: number;
-}
-interface MainClip {
-  type: "color" | "video" | "photo" | "svg";
-  startSec: number;
-  endSec: number;
-  color?: string;
-  transition?: { type: string; durationSec?: number };
-  scaleMode?: "fill" | "fit";
-  /** What fills the canvas behind a clip that does not cover it. */
-  background?: { type: "color"; color: string };
-  fx?: Effect;
-  cutout?: { method: "quick" | "ai" };
-}
-interface Overlay {
-  type: "color" | "svg" | "video" | "photo" | "sticker" | "mosaic" | "magnifier";
-  atSec: number;
-  durationSec: number;
-  frame?: Frame;
-  color?: string;
-  stickerId?: string;
-  source?: string;
-  opacity?: number;
-  rotation?: number;
-  keyframes?: Keyframe[];
-  animation?: Animation;
-  crop?: Frame;
-  layer?: number;
-  /** A recoloured SVG or VN shape: get_items' svgColors. */
-  svgColors?: { original: string; color: string }[];
-  mask?: Mask;
-  chromaKey?: { color: string; intensity?: number; spill?: number };
-  blendMode?: string;
-  fx?: Effect;
-  speed?: number;
-}
-interface DumpText {
-  content: string;
-  atSec: number;
-  durationSec: number;
-  font?: string;
-  fontSize?: number;
-  x?: number;
-  y?: number;
-  color?: string;
-  alignment?: string;
-  keyframes?: Keyframe[];
-  animation?: Animation;
-  /** A text's own animation: its id, or { id, durationSec } as get_items lists it. */
-  textAnimation?: string | { id: string; durationSec?: number };
-  textStyleId?: string;
-  templateId?: string;
-  strokeColor?: string;
-  strokeWidth?: number;
-  shadowColor?: string;
-  shadowBlur?: number;
-  backgroundColor?: string;
-  letterSpacing?: number;
-  lineSpacing?: number;
-  /** A text on the overlay track (between overlays) rather than VN's text track. */
-  track?: "text" | "overlay";
-  layer?: number;
-  mask?: Mask;
-}
-interface DumpAudio {
-  kind: "music" | "sound-effect" | "voice";
-  atSec: number;
-  durationSec: number;
-  soundEffectId?: string;
-  volume?: number;
-  fadeInSec?: number;
-  fadeOutSec?: number;
-  trimStartSec?: number;
-  trimEndSec?: number;
-}
-interface ProjectDump {
-  format: string;
-  title?: string;
-  aspect?: string;
-  durationSec: number;
-  main: MainClip[];
-  overlays?: Overlay[];
-  texts?: DumpText[];
-  captions?: unknown[];
-  audio?: DumpAudio[];
-  /** Ids used as `source` to file paths of the project's assets. */
-  assets?: Record<string, string>;
-}
 
 export interface FromProjectResult {
   build: BuildRecipe;
@@ -133,31 +32,24 @@ export interface FromProjectResult {
   example: Json;
   /** Project files to copy into the pack (only SVG overlays: the user's media stays an input). */
   copy: { from: string; to: string }[];
-  unconverted: { what: string; why: string }[];
-  /** VN Pro resources the recipe uses (for the manifest's vn.pro_required). */
+  /** SVG files this conversion drew (--merge-static), to write into the pack at `to`. */
+  write: { to: string; content: string }[];
+  /** VN Pro resources the recipe uses (for the manifest's vn.pro_required): a custom mask shape needs VN Pro. */
   pro: { resource: string; kind: string }[];
-}
-
-function checkDump(d: unknown): ProjectDump {
-  if (!isObject(d) || d.format !== DUMP_FORMAT) throw new UsageError(`not a ${DUMP_FORMAT} file`);
-  if (typeof d.durationSec !== "number" || !Array.isArray(d.main) || d.main.length === 0) {
-    throw new UsageError("a project dump needs durationSec and at least one main-track clip");
-  }
-  return d as unknown as ProjectDump;
+  unconverted: { what: string; why: string }[];
+  /** tokens.json with a colour role for every colour the recipe paints with (the recipe refers to them by `$token`). */
+  tokens: Json;
+  /** Lines for the style card about the new colour roles (the card must mention every colour token). */
+  card: string[];
 }
 
 /** The keyframes block of an item saved under `ref`, when it has keyframes. */
-function keyframesBlock(
-  ref: string,
-  list: Keyframe[] | undefined,
-  skip: string[] = [],
-  base: Record<string, unknown> = {},
-): Json[] {
+function keyframesBlock(ref: string, list: Keyframe[] | undefined, base: Record<string, unknown> = {}): Json[] {
   if (!list?.length) return [];
   // get_items lists every value at every keyframe: one that never changes and equals what the item has anyway is noise
   const drop = new Set(
     [...new Set(list.flatMap((f) => Object.keys(f)))].filter((k) => {
-      if (UNKEYED.has(k) || skip.includes(k)) return true;
+      if (UNKEYED.has(k)) return true;
       const first = JSON.stringify(list[0]?.[k]);
       if (first !== JSON.stringify(k in base ? base[k] : KEYFRAME_DEFAULTS[k])) return false;
       return list.every((f) => JSON.stringify(f[k]) === first);
@@ -224,25 +116,67 @@ const TEXT_ARGS = {
   lineSpacing: "line_spacing",
 };
 
+/** A text on screen for at least this share of the video belongs to all scenes (a header, a running label). */
+const WHOLE_VIDEO = 0.9;
+
+/**
+ * The texts of a dump grouped for the inputs: the ones on screen the whole video, then those of each scene (a main-track
+ * clip) by the scene they start in, each group in order of appearance. Empty scenes have no input.
+ */
+function textGroups(d: ProjectDump, texts: DumpText[]): { id: string; short: string; role: string; texts: number[] }[] {
+  const order = texts.map((t, i) => ({ i, at: t.atSec, whole: t.durationSec >= WHOLE_VIDEO * d.durationSec }));
+  order.sort((a, b) => a.at - b.at);
+  const whole = order.filter((t) => t.whole).map((t) => t.i);
+  const groups = whole.length
+    ? [{ id: "hud_texts", short: "H", role: "the texts on screen the whole video, in order", texts: whole }]
+    : [];
+  // the others by the scene (main-track clip) they start in; one after the last clip goes with the last
+  const scenes = d.main.map(() => [] as number[]);
+  const other: number[] = [];
+  for (const t of order.filter((x) => !x.whole)) {
+    const k = d.main.findIndex((c, n) => t.at >= c.startSec && (t.at < c.endSec || n === d.main.length - 1));
+    (k >= 0 ? (scenes[k] as number[]) : other).push(t.i);
+  }
+  scenes.forEach((mine, k) => {
+    const c = d.main[k] as MainClip;
+    if (mine.length)
+      groups.push({
+        id: `scene${k + 1}_texts`,
+        short: `S${k + 1}.`,
+        role: `the texts of scene ${k + 1} (${round(c.startSec)}-${round(c.endSec)} s), in order of appearance`,
+        texts: mine,
+      });
+  });
+  if (other.length) groups.push({ id: "other_texts", short: "O", role: "the other texts, in order", texts: other });
+  return groups;
+}
+
+/** How many characters a word may have where the project's word was: a fifth more, at least one more. */
+const roomFor = (word: string) => {
+  const n = [...word].length;
+  return Math.max(n + 1, Math.ceil(n * 1.2));
+};
+
+/** A placeholder of exactly `length` characters that starts with its label. */
+const placeholder = (label: string, length: number) => (label + "x".repeat(length)).slice(0, Math.max(1, length));
+
 /** Draft a pack recipe from a project dump. */
-export function fromProject(raw: unknown): FromProjectResult {
-  const d = checkDump(raw);
+export function fromProject(raw: unknown, opts: { tokens?: Json; mergeStatic?: boolean } = {}): FromProjectResult {
+  const d = parseDump(raw);
   const unconverted: FromProjectResult["unconverted"] = [];
   const copy: FromProjectResult["copy"] = [];
+  const write: FromProjectResult["write"] = [];
   /**
-   * The clip_mask block of a text or overlay saved under `ref` (set_mask works on both). VN's tools refuse x, y and scale
-   * keyframes on a masked item, so a mask on an item that moves by keyframes stays out (`dropped`); the motion stays.
+   * The clip_mask block of a text or overlay saved under `ref` (set_mask works on both, moving or not). A custom shape
+   * needs its outline (points or svg): a dump without one cannot give it.
    */
-  const maskBlock = (what: string, ref: string, mask: Mask | undefined, keyframes: Keyframe[] | undefined) => {
-    if (!mask) return { blocks: [] as Json[], dropped: false };
-    if ((keyframes ?? []).some((k) => "x" in k || "y" in k || "scale" in k)) {
-      unconverted.push({
-        what: `${what} mask (${mask.shape})`,
-        why: "VN's tools refuse a mask on an item that moves by keyframes",
-      });
-      return { blocks: [] as Json[], dropped: true };
+  const maskBlock = (what: string, ref: string, mask: Mask | undefined): Json[] => {
+    if (!mask) return [];
+    if (mask.shape === "custom" && mask.points === undefined && mask.svg === undefined) {
+      unconverted.push({ what: `${what} mask (custom)`, why: "the dump gives no outline (points or svg) for it" });
+      return [];
     }
-    return { blocks: [{ block: "clip_mask", ref, count: 1, ...snakeKeys(mask) }] as Json[], dropped: false };
+    return [{ block: "clip_mask", ref, count: 1, ...snakeKeys(mask) }];
   };
   const rough: Json[] = [];
   const style: Json[] = [];
@@ -331,16 +265,34 @@ export function fromProject(raw: unknown): FromProjectResult {
   const bg = d.main.find((c) => c.background)?.background;
   if (bg) rough.push({ block: "background", type: "color", color: bg.color });
 
-  // Texts: every word becomes an entry of one list input, so a new video only needs new words.
+  // Texts: the words of each scene are one list input (and the texts on screen the whole video, one more), so a new
+  // video only needs new words, scene by scene; each word keeps about the room its own had (maxCharsEach).
   const texts = d.texts ?? [];
-  if (texts.length)
-    listInput("texts", "every text of the video, in order of appearance", "text", texts.length, (i) => `Text ${i}`);
+  const groups = textGroups(d, texts);
+  const slot = new Map<number, Json>();
+  for (const g of groups) {
+    const limits = g.texts.map((i) => roomFor(texts[i]?.content ?? ""));
+    // a placeholder as long as the project's word, so the example fits the limits and shows the room there is
+    const words = g.texts.map((i, j) => placeholder(`${g.short}${j + 1}`, [...(texts[i]?.content ?? "")].length));
+    const one = g.texts.length === 1;
+    inputs.push({
+      id: g.id,
+      role: g.role,
+      type: "text",
+      count: g.texts.length,
+      constraints: one
+        ? { maxChars: limits[0] }
+        : { minCount: g.texts.length, maxCount: g.texts.length, maxCharsEach: limits },
+    });
+    example[g.id] = one ? (words[0] as string) : words;
+    for (const [j, i] of g.texts.entries()) slot.set(i, one ? { $input: g.id } : { $input: g.id, index: j });
+  }
   texts.forEach((t, i) => {
     const ref = `text${i}`;
     rough.push({
       block: "title_text",
       as: ref,
-      content: { $input: "texts", index: i },
+      content: slot.get(i) ?? null,
       at: round(t.atSec),
       duration: round(t.durationSec),
       ...given({ ...t }, TEXT_ARGS),
@@ -356,11 +308,10 @@ export function fromProject(raw: unknown): FromProjectResult {
         what: `text ${i} template`,
         why: "a template brings its own words: give it with template_id and text_edit by hand",
       });
-    const textMask = maskBlock(`text ${i}`, ref, t.mask, t.keyframes);
     style.push(
-      ...textMask.blocks,
+      ...maskBlock(`text ${i}`, ref, t.mask),
       ...animationBlock(ref, t.animation, t.textAnimation),
-      ...keyframesBlock(ref, t.keyframes, textMask.dropped ? ["mask"] : [], {
+      ...keyframesBlock(ref, t.keyframes, {
         x: t.x,
         y: t.y,
         color: t.color,
@@ -371,8 +322,44 @@ export function fromProject(raw: unknown): FromProjectResult {
   });
 
   // Overlays: colour blocks and stickers are VN's own; an SVG ships with the pack; other media is the user's.
+  // With --merge-static, a group of still colour blocks becomes one SVG with steps, added where its first block was.
+  const overlays = d.overlays ?? [];
+  const stills = opts.mergeStatic ? stillGroups(overlays) : [];
+  const inGroup = new Set(stills.flatMap((g) => g.overlays));
+  const firstOf = new Map(stills.map((g, n): [number, [StillGroup, number]] => [g.overlays[0] as number, [g, n]]));
+  const mergeGroup = (g: StillGroup, n: number) => {
+    const blocks = g.overlays.map((i) => overlays[i] as Overlay);
+    const ref = `merged${n}`;
+    const to = `reusable/merged-${n + 1}.svg`;
+    write.push({ to, content: svgOfGroup(blocks, d.aspect) });
+    rough.push({
+      block: "overlays",
+      as: ref,
+      paths: { $asset: to },
+      at: round(g.atSec),
+      duration: round(g.durationSec),
+      frame: { x: 0, y: 0, width: 1, height: 1 },
+      fit: "fit",
+    });
+    record.push(`items.${ref}`);
+    // its colours as svg_colors (each to itself), so the colour roles and a theme reach them; the lowest layer it had
+    const colours = [...new Set(blocks.map((o) => String(o.color).toUpperCase()))];
+    const layers = blocks.flatMap((o) => (o.layer ? [o.layer] : []));
+    style.push({
+      block: "overlay_edit",
+      ref,
+      index: 0,
+      svg_colors: colours.map((c) => ({ original: c, color: c })),
+      ...(layers.length ? { layer: Math.min(...layers) } : {}),
+    });
+  };
   let mediaOverlays = 0;
-  (d.overlays ?? []).forEach((o, i) => {
+  overlays.forEach((o, i) => {
+    if (inGroup.has(i)) {
+      const first = firstOf.get(i);
+      if (first) mergeGroup(...first);
+      return;
+    }
     const ref = `overlay${i}`;
     const place = {
       ...(o.frame ? { frame: o.frame } : {}),
@@ -434,8 +421,7 @@ export function fromProject(raw: unknown): FromProjectResult {
         ...(o.layer ? { layer: o.layer } : {}),
       });
     }
-    const overlayMask = maskBlock(`overlay ${i}`, ref, o.mask, o.keyframes);
-    style.push(...overlayMask.blocks);
+    style.push(...maskBlock(`overlay ${i}`, ref, o.mask));
     if (o.chromaKey || o.blendMode) {
       style.push({
         block: "clip_look",
@@ -447,10 +433,7 @@ export function fromProject(raw: unknown): FromProjectResult {
     }
     if (o.fx) style.push(fxBlock(ref, o.fx));
     if (o.speed && o.type === "video") style.push({ block: "clip_speed", ref, count: 1, speed: o.speed });
-    style.push(
-      ...animationBlock(ref, o.animation),
-      ...(o.type === "sticker" ? [] : keyframesBlock(ref, o.keyframes, overlayMask.dropped ? ["mask"] : [])),
-    );
+    style.push(...animationBlock(ref, o.animation), ...(o.type === "sticker" ? [] : keyframesBlock(ref, o.keyframes)));
   });
   if (mediaOverlays) {
     listInput(
@@ -536,13 +519,17 @@ export function fromProject(raw: unknown): FromProjectResult {
         blocks: [{ block: "preview", times: mid, checkpoint: "pre_export" }, { block: "export_video" }],
       },
     },
-  } as unknown as BuildRecipe;
+  };
+  const roles = colourRoles(build, opts.tokens);
   return {
-    build,
+    build: roles.build as unknown as BuildRecipe,
+    tokens: roles.tokens,
+    card: roles.card,
     inputs,
     example,
     copy,
-    unconverted,
+    write,
     pro: style.some((b) => b.block === "clip_mask" && b.shape === "custom") ? [{ resource: "mask", kind: "mask" }] : [],
+    unconverted,
   };
 }

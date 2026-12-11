@@ -66,8 +66,7 @@ stage, in order.
   `revision`, the latest project revision the agent received).
 
 Every generated sequence satisfies rules that `vn-design` enforces (for example:
-overlays are cropped with `frame` and `crop`, never `set_crop`; every
-`replace_media` is followed by a new crop; previews use `maxSize` 480; each stage
+every `replace_media` is followed by a new crop; previews use `maxSize` 480; each stage
 ends at its checkpoint).
 
 ## facts.json

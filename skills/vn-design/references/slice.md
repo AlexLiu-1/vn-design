@@ -18,7 +18,8 @@ clips are chosen, and that one long video becomes several projects.
 4. The transcript, as an UTF-8 SRT file with the video's own times, saved in the work folder:
    - The user may have one: use it.
    - Otherwise `transcribe_media` with a local engine first (free, nothing leaves the computer).
-     If it returns no text for a video that has speech, try `whisper_base` before anything else.
+     An empty result (no segments) is not an error: the sound is music or silence. Check the file
+     and ask the user. Use `whisper_base` only after `model_download_failed` or when the user asks.
    - A cloud engine spends credits and uploads the audio: quote first (`vn-constraints.md`, "Cost,
      privacy and Pro").
 

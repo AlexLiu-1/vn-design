@@ -309,9 +309,9 @@ The table shows the main flags only.
 | `pack check <pack> [--public]` | checks a pack against the spec; `--public` also checks it is safe to share |
 | `pack brief <pack> [--variant <id>]` | short, stable summary of a pack for the agent |
 | `pack merge <pack> <entries.json>` | adds or updates asset entries |
-| `pack from-project <dump.json> [--out <file>]` | drafts a pack recipe from a VN project you built and checked: its colour clips, texts, stickers, overlays, keyframes, animations, transitions and music become blocks, its words one list input, its SVG overlays reusable files; what has no block yet is listed |
-| `plan <pack> --inputs <file> [--variant <id>] [--mode single-project [--clips n]]` | steps, checkpoints, credits and uploads before anything starts; `--mode single-project` plans one project that holds every clip |
-| `build <pack> --stage <stage> --inputs <file> [--facts <file>] [--variant <id>] [--mode per-clip\|single-project]` | the VN calls of one stage |
+| `pack from-project <dump.json> [--tokens <tokens.json>] [--merge-static] [--out <file>]` | drafts a pack recipe from a VN project you built and checked: its colour clips, texts, stickers, overlays, keyframes, animations, transitions and music become blocks, its words one input per scene with a length limit for each word, its colours roles in `tokens` that a theme can change, its SVG overlays reusable files; what has no block yet is listed |
+| `plan <pack> --inputs <file> [--variant <id>] [--theme <id>] [--mode single-project [--clips n]]` | steps, checkpoints, credits and uploads before anything starts; `--mode single-project` plans one project that holds every clip |
+| `build <pack> --stage <stage> --inputs <file> [--facts <file>] [--variant <id>] [--theme <id>] [--mode per-clip\|single-project]` | the VN calls of one stage; `--theme` builds in one of the pack's colour themes (`tokens/themes/<id>.json`) |
 | `session classify` / `session overlap` | what to do after a VN error; which steps to skip after the user's edits |
 | `verify-export --spec <file> --pack <pack> [--variant <id>]` | technical checks of the exported video |
 | `metrics add <record>` / `metrics summary` | records and sums up production runs |
@@ -322,6 +322,8 @@ The table shows the main flags only.
 | `analyze range <file> --start <s> --end <s> --out <folder>` | pictures of the frames that change in one stretch of a video, or numbers instead: where a colour is in each frame (`--follow`), its outline (`--trace`), brightness (`--curve`), colour grade (`--grade`), how a caption or sticker enters and leaves (`--cue`, with `--crop`) (needs ffmpeg) |
 | `compare video --reference <video> --output <video> [--retime]` | how close a recreation is to its reference, frame by frame: a score, the timing offset, the frames that differ most with what to change in each, dropped frames and the colour grade; `--retime` gives the speed curve that matches your own clip to the reference shot (needs ffmpeg) |
 | `svg audit <file or folder>` | checks SVG elements against the VN-first rule: a reason on the root (`data-vn-reason`), no words unless they change every frame, no background that fills the canvas |
+| `project audit <dump.json>` | how editable a built VN project is: scenes made only of SVG, SVG files without a reason, the most overlay layers on screen at once, groups of still colour blocks that could be one SVG |
+| `recolor <dump.json> --project <id> (--map <file> \| --pack <pack> --theme <id>)` | the VN calls that give a built project new colours, item by item, each with the tool VN takes for it (texts, colour blocks, SVG overlays and stickers; around keyframes where VN needs that) |
 | `analyze timing --narration <file> --silences <file> [--chunks <file>] [--out <file>]` | when each sentence of a voice-over starts and ends, from its silences and VN's voice chunks |
 | `explain sentences` / `explain pages` / `explain captions` | for an explainer video: the sentences of a script, the time of each page from the timing of the narration, the captions |
 | `slice candidates` / `slice check` / `slice captions` | for a long video and its transcript: whole-sentence clip candidates, a check of the chosen clips, the captions of a clip |

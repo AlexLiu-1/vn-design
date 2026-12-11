@@ -2,9 +2,10 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseCommandArgs } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
+import { folderArg } from "../cli/files.js";
 import type { Io } from "../cli/io.js";
 import { type Command, registerCommand } from "../cli/main.js";
-import { isDir, readText, stripBom } from "../pack/files.js";
+import { readText, stripBom } from "../pack/files.js";
 import { type Inputs, isMediaInput, type LoadedPack, loadPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
 import { validateFacts } from "../sequence/facts.js";
@@ -60,12 +61,11 @@ export async function readFacts(file: string | undefined): Promise<Facts> {
 export async function packAt(
   arg: string,
   io: Io,
-  opts: { variant?: unknown; allVariants?: boolean } = {},
+  opts: { variant?: unknown; theme?: unknown; allVariants?: boolean } = {},
 ): Promise<LoadedPack> {
-  const dir = path.resolve(io.cwd, arg);
-  if (!(await isDir(dir))) throw new UsageError(`not a folder: ${dir}`);
+  const dir = await folderArg(io, arg);
   const variant = typeof opts.variant === "string" ? opts.variant : undefined;
-  const pack = await loadPack(dir, variant);
+  const pack = await loadPack(dir, variant, typeof opts.theme === "string" ? opts.theme : undefined);
   if (variant === undefined && pack.variants.length > 0 && !opts.allVariants) {
     throw new UsageError(
       `pack ${pack.name} has several styles: give --variant <id> (${pack.variants.map((v) => v.id).join(", ")})`,
@@ -107,6 +107,7 @@ const build: Command = async (args, io) => {
       out: { type: "string" },
       mode: { type: "string" },
       variant: { type: "string" },
+      theme: { type: "string" },
     },
     1,
   );
@@ -116,7 +117,7 @@ const build: Command = async (args, io) => {
   }
   const mode = parseMode(values.mode);
   if (typeof values.inputs !== "string") throw new UsageError("--inputs <file> is required");
-  const pack = await packAt(positionals[0] as string, io, { variant: values.variant });
+  const pack = await packAt(positionals[0] as string, io, { variant: values.variant, theme: values.theme });
   const inputs = await readInputs(path.resolve(io.cwd, values.inputs), pack);
   const facts = await readFacts(typeof values.facts === "string" ? path.resolve(io.cwd, values.facts) : undefined);
   const seq = buildSequence({ pack, inputs, facts, stage, mode });

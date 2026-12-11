@@ -1,10 +1,12 @@
 import path from "node:path";
 import { exists, listFiles, readJson, readText } from "../files.js";
+import { applyTheme, hasRecipe, THEME_ID } from "../load.js";
 import { normalizeAssetPath } from "../manifest.js";
 import { isObject, type Json, type Problem, type RuleId } from "../types.js";
 
 const CONSTRAINT_KEYS = [
   "maxChars",
+  "maxCharsEach",
   "minChars",
   "aspect",
   "minPixels",
@@ -58,6 +60,10 @@ function constraintProblems(c: unknown): string[] {
     if (typeof c[lo] === "number" && typeof c[hi] === "number" && (c[lo] as number) > (c[hi] as number)) {
       out.push(`${lo} is greater than ${hi}`);
     }
+  }
+  const each = c.maxCharsEach;
+  if (each !== undefined && !(Array.isArray(each) && each.every((n) => Number.isInteger(n) && (n as number) > 0))) {
+    out.push("maxCharsEach must be a list of positive integers, one for each entry");
   }
   const f = c.formats;
   if (f !== undefined && !(Array.isArray(f) && f.length > 0 && f.every((x) => typeof x === "string"))) {
@@ -122,6 +128,15 @@ function checkTokens(tokens: unknown): Problem[] {
     }
   }
   return out;
+}
+
+/** A theme (tokens/themes/<id>.json): new values for colour roles tokens.json already has, nothing else. */
+function checkTheme(tokens: unknown, theme: unknown, file: string): Problem[] {
+  const at = `tokens/themes/${file}`;
+  if (!THEME_ID.test(file.replace(/\.json$/, ""))) {
+    return [p("tokens.theme", `${at}: the name must be lowercase letters, digits and -`)];
+  }
+  return applyTheme(isObject(tokens) ? tokens : {}, theme).problems.map((m) => p("tokens.theme", `${at}: ${m}`));
 }
 
 function checkCard(tokens: unknown, card: string | undefined): Problem[] {
@@ -330,6 +345,11 @@ export async function checkDataFiles(packDir: string, m: Json): Promise<{ proble
   const tokens = await readJson(at("tokens/tokens.json"));
   await route(null, [...checkInputConstraints(m), ...checkProFallback(m)]);
   await route("tokens/tokens.json", checkTokens(tokens));
+  // colour themes are for a build recipe (`--theme`); a pack without one may keep its own engine's files there
+  const themes = hasRecipe(m) ? await listFiles(at("tokens/themes")) : [];
+  for (const theme of themes.filter((f) => f.rel.endsWith(".json"))) {
+    await route(`tokens/themes/${theme.rel}`, checkTheme(tokens, await readJson(theme.abs), theme.rel));
+  }
   await route(null, checkCard(tokens, await readText(at("style-card.md"))));
   const variants = Array.isArray(m.variants)
     ? m.variants.filter(isObject).flatMap((v) => (typeof v.id === "string" ? [v.id] : []))

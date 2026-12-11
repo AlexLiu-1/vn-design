@@ -56,6 +56,7 @@ structure in pages; in a video, a page is a shot or a segment.
 ├── manifest.json          index of every asset and the pack declarations (section 4)
 ├── source/source.json     facts about the reference (path, specs, rights note); never the reference itself
 ├── tokens/tokens.json     design tokens, independent of output format
+├── tokens/themes/         optional: colour themes, one file each (section 4.8)
 ├── checklist.json         acceptance checklist, 8-12 items
 ├── feasibility.json       how each effect is made in VN, or why it cannot be
 ├── unrecovered.json       what could not be confirmed and how to confirm it
@@ -125,7 +126,8 @@ every input it declares.
   of `runs` in `verification.json`, whatever its `result` (read the `result` and the
   `not_checked` list before relying on it). It is kept by hand: `pack check` does not
   compare it with `verification.json`.
-- `pro_required`: VN Pro resources the pack uses. Each entry names a free
+- `pro_required`: VN Pro resources and features the pack uses (resources VN marks `pro: true`,
+  and the `custom` mask shape). Each entry names a free
   fallback: `{ "resource", "kind", "free_fallback", "note" }`. When there is no
   free fallback, `free_fallback` is `null` and `note` says why.
 - `credit_steps`: steps that spend credits (for example AI transitions, cloud
@@ -149,8 +151,10 @@ the step calls (for example `set_transition`).
 `count` is above 1 (or a text such as `"12 or more"`) takes a list of values.
 Allowed constraint keys: `maxChars`, `minChars`, `minPixels`, `minSec`, `maxSec`
 (positive numbers), `minCount`, `maxCount` (positive integers, for list inputs),
-`aspect` (`"9:16"` form) and `formats` (non-empty list of strings).
-`vn-design plan` uses them to validate the user's inputs before any VN call.
+`maxCharsEach` (a list of words: one positive integer for each entry, in place of
+`maxChars` for that entry), `aspect` (`"9:16"` form) and `formats` (non-empty list of strings).
+`vn-design plan` uses them to validate the user's inputs before any VN call; every entry of a
+list of words is checked.
 
 ### 4.3 Assets and rights
 
@@ -246,6 +250,22 @@ the limits (8 to 12 checklist items, 30 rules) then count, for each style, its o
 the ones with no `variant`; `pack brief` shows only the items of the chosen style.
 
 A video has one style: mixing styles card by card is not supported.
+
+### 4.8 Colour themes
+
+A recipe that paints with colour tokens (`{ "$token": "colors.<role>.value" }`, as
+`pack from-project` writes it) can be built in another palette. A theme is
+`tokens/themes/<id>.json` (lowercase letters, digits and `-`): new values for colour roles
+`tokens.json` already has, nothing else.
+
+```json
+{ "colors": { "accent": { "value": "#3366FF" }, "panel": { "value": "#F4F7FB" } } }
+```
+
+`vn-design build` and `vn-design plan` take `--theme <id>`; the roles the theme does not name
+keep their values. A theme works with every variant. `verification.json` records runs of the
+pack's own colours; a theme is not verified on its own. In a pack with a build recipe, `pack check` refuses a theme that names
+a role `tokens.json` lacks or a colour that is not `#RRGGBB` / `#RRGGBBAA` (`tokens.theme`).
 
 ## 5. Style card
 
@@ -401,6 +421,7 @@ marked *public*. Each problem or warning is reported with its rule id and a mess
 | `tokens.file` | `tokens/tokens.json` is missing, invalid, or has an unknown group |
 | `tokens.source` | a token lacks a valid `source`, its `value` (`family` for fonts), or `from` when measured, seen or inferred |
 | `tokens.card_mismatch` | a color value or font family from the tokens does not appear in `style-card.md` |
+| `tokens.theme` | a file in `tokens/themes/` has a bad name, names a colour role `tokens.json` lacks, or a value that is not `#RRGGBB` / `#RRGGBBAA` |
 | `checklist.invalid` | `checklist.json` is missing or invalid, has fewer than 8 or more than 12 items, or has a bad or duplicate id |
 | `feasibility.invalid` | `feasibility.json` is missing or invalid, an effect has a bad status, or an id repeats |
 | `unrecovered.invalid` | `unrecovered.json` is missing or invalid |

@@ -129,8 +129,8 @@ The style's rules in one line each, summarised in `vn-design pack brief`. At mos
 
 ## A project dump (`vn-design.project-dump/1`)
 
-The input of `vn-design pack from-project <dump> [--out <file>]` (without `--out` the result is printed): the agent writes it from VN's answers (`get_project view=items`,
-`get_items` for keyframes), without the source of SVG overlays (it names their files in `assets`).
+The input of `vn-design pack from-project <dump> [--tokens <tokens.json>] [--merge-static] [--out <file>]` (without `--out` the result is printed): the agent writes it from VN's answers (`get_project view=items`,
+`get_items` for keyframes), without the source of SVG overlays (it names their files in `assets`). Each item may carry its `itemId` from `get_project`; `vn-design recolor <dump> --project <id> (--map <file> | --pack <pack> --theme <id>)` needs it, and `vn-design project audit <dump>` reads the same file.
 
 ```json
 {
@@ -157,11 +157,23 @@ and `cutout` (`{ method }`); an overlay `crop`, `layer`, `svgColors`, `mask` (`{
 `backgroundColor`, `letterSpacing`, `lineSpacing`, `track`, `layer` and `mask`; a music item `volume`, `fadeInSec`,
 `fadeOutSec`, `trimStartSec` and `trimEndSec`. Keyframes are written as `get_items` lists them (`atSec` and the values). A text's `textAnimation` is its id or `{ id, durationSec }`. A sticker's `frame` is set again in the style stage, because VN may ignore it when it adds the sticker.
 Each becomes the block that sets it (`background`, `clip_fx`, `cutout_image`, `overlay_edit`, `clip_mask`, `clip_look`,
-`clip_speed`, `audio_edit`, the look of `title_text`); `pro` in the result names VN Pro resources the recipe uses. The result has `build` (a timeline
-recipe), `inputs` and `example` (the inputs are `title`; `texts`, one list input with placeholder text for the words,
-so the project's words never go into the pack; `media` and `overlay_media`, lists of the main-track and overlay
-pictures and clips; and, when the project has them, optional `music` and `captions`), `copy` (SVG files to put in `reusable/`, then list them as reusable assets) and `unconverted`
-(what has no block yet: say so, and record it in `coverage.json`).
+`clip_speed`, `audio_edit`, the look of `title_text`); a mask is kept on a moving item too, and only a custom mask whose
+outline the dump lacks is listed in `unconverted`. The result has `build` (a timeline
+recipe: the project's times and number of scenes are fixed, only the words, media and colours change), `inputs` and
+`example`, `tokens`, `card`, `copy` (SVG files to put in `reusable/`, then list them as reusable assets), `write` (with
+`--merge-static`: the SVG files it drew for groups of still colour blocks, written beside the draft) and
+`unconverted` (what has no block yet: say so, and record it in `coverage.json`). `pro` names the VN Pro features the recipe uses (a `custom` mask shape): put them in `vn.pro_required` with a free fallback.
+
+- Inputs: `title`; the words, one input per scene (`scene3_texts`: the texts that start in the third main-track clip,
+  in order) and `hud_texts` for the texts on screen the whole video, each word with a limit about a fifth above its own
+  length (`maxCharsEach`, or `maxChars` for a scene with one word); `media` and `overlay_media`, lists of the
+  main-track and overlay pictures and clips; and, when the project has them, optional `music` and `captions`. The
+  example gives placeholders as long as each word: the project's words never go into the pack.
+- Colours: every `#RRGGBB` the recipe paints with becomes a colour role of `tokens` (named by what it paints:
+  `scene-1`, `text-1`, `block-1`, `shape-1`; a colour `--tokens` already names keeps that name), and the recipe refers
+  to it with `$token`, so a theme (`tokens/themes/<id>.json`) recolours the whole pack. Put `tokens` into
+  `tokens/tokens.json`, rename the roles by what they do, and add the `card` lines to the style card (it must mention
+  every colour token). A colour with an alpha byte stays as it is.
 
 ## coverage.json (optional)
 

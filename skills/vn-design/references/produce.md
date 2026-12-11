@@ -68,6 +68,10 @@ Stages in order: `setup`, `rough`, `style`, `export`. For each:
      order), and after `duplicate_items` store the copies from `newItemIds` in the
      order of the original ids (its `changedItemIds` also lists clips that moved).
      The original of a split is gone: never use its id again.
+   - A result can also list `alsoRemovedItemIds`, `addedItemIds`, `moved` and
+     `clearedSettings`: VN changed more than the item you named (with `trackLinkage` on,
+     a main-track clip takes the items attached to it). Drop removed ids from facts.json,
+     tell the user what else changed and offer `undo`.
    - A result with `status: "running"` or `"queued"` and a `jobId`: call `get_job`
      with that id and `waitSeconds` until it completes or fails. Never repeat the
      original call.
@@ -75,7 +79,8 @@ Stages in order: `setup`, `rough`, `style`, `export`. For each:
      follow "Cost, privacy and Pro" in `vn-constraints.md`. A quoted step that also
      uploads: say so when you give the price.
    - On an error, run `vn-design session classify --tool <tool> --code <code>
-     [--reason <reason>]` and do what it says.
+     [--reason <reason>]` and do what it says. `job_not_found` does not mean the work
+     failed: read the item's status or the output before starting it again.
    - `preview_frames` steps: look at the frames; say if something is off.
 3. Record every fact in the sequence's `needsFacts`, and read its `notes`.
 4. A step with `checkpoint` (the last step of rough and style, the first of
@@ -90,11 +95,13 @@ When the user says to go on:
 1. Call `get_project_changes` with `sinceRevision` = `facts.revision` (your own
    last revision). Every change after it is the user's. Tell them what changed.
    Its result's `toRevision` is the project's current revision: that is the new
-   `facts.revision` to use (step 5).
+   `facts.revision` to use (step 5). When the result says `truncated`, its lists are
+   cut: read the project again (`get_project`) and treat it as a replan.
 2. Build the next stage's sequence (step 2.1 above).
 3. If anything changed, run `vn-design session overlap --sequence
    sequence.<next stage>.json --from s01 --facts facts.json --changed <ids>`,
-   where `<ids>` are all item ids the changes added, removed or modified. Skip the
+   where `<ids>` are all item ids the changes added, removed or modified (add
+   `--incomplete` when the changes were `truncated`: it then always says `replan`). Skip the
    steps it lists under `skip` and tell the user which and why.
 4. If it says `replan`, the user changed something the rest of the plan depends
    on: stop and ask the user how to go on (keep their version and continue by
@@ -131,7 +138,9 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   `file_not_found`: tell the user which file. `captions_exist`: the project
   already has captions; ask before replacing them.
 - `set_caption_style` replaces the style and font size that `import_srt` set, so a
-  sequence normally has one or the other.
+  sequence normally has one or the other. A caption style change reaches every caption
+  except the translated lines of a bilingual caption (`set_caption_style` lists them in
+  `skippedItemIds`): tell the user.
 - `set_transition` sits between clips: the last clip has none. If VN answers
   `transition_too_long`, `session classify` tells you how to shorten it.
 - `set_clip_speed` changes clip lengths and moves the later clips, so times in
@@ -145,12 +154,16 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   warning that the `frame` was not applied, set the place afterwards with
   `update_overlay` (frame) and say so. After a call that adds several stickers, check
   `get_project_changes`: one such call was seen followed by a step that removed
-  stickers and moved later overlays.
+  stickers and moved later overlays. A library frame that shows VN's placeholder takes only
+  `replace_media`; a shape frame takes no mask and cannot move to the main track; `mediaPath`
+  fills only the first device screen of a frame.
 - `update_audio` and `set_clip_audio` keep VN's fade limit (about half the item's
   length); photos and silent videos have no sound for `set_clip_audio`.
 - `set_mask` with the `custom` shape needs VN Pro (`get_workspace` says whether the
-  user has it). The plan warns about it. A free account gets `pro_required`: use the
-  pack's free fallback or tell the user; never open the purchase page unasked.
+  user has it); a free account gets `pro_required`: use the pack's free fallback or another
+  shape, and offer Pro as `vn-constraints.md` says. `set_mask` refuses an item that
+  already has keyframes (`keyframed`), a text too: add the mask first, then the keyframes.
+  A masked item takes `x`, `y` and `scale` keyframes, and the mask moves with it.
 - `set_clip_appearance` with a filter needs the filter id from `search_resources`.
 - Two different things, both called a text mask:
   - A shape mask on a text: `set_mask` on the text, so only the part of the text inside the shape shows.
@@ -171,7 +184,7 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   A figure that moves by itself (the pack `stickman-director-styles`) is an SVG element (reason `group`, `vn-native.md`)
   over a card of the style; the titles and captions of the scene stay VN texts.
   An effect (`clip_fx`) can be set on that overlay like on a clip: VN's grain effect over an SVG overlay was checked.
-  A video that moves cannot take a mask, so a pack makes it look like a rounded card with two svg overlays
+  A pack can make a moving video look like a rounded card with two svg overlays
   that follow it (the recipe block `rounded_frame`): a drop shadow added before the video, which puts it
   below, and the four corners in the colour of the page added after it. `add_svg` takes the `frame` (checked in
   VN 0.5.2.230); the recipe also sets it with `update_overlay`, which keeps older VN builds right.
@@ -182,7 +195,9 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   be ignored with a warning; set the place afterwards with `update_overlay`.
 - `set_cover` with a photo: png, jpg or jpeg only (convert a heic photo first).
 - `remove_items` deletes for good and a project keeps at least one main-track clip;
-  only run it for what the user asked to delete. `move_clip` can move a transition
+  only run it for what the user asked to delete. With `trackLinkage` on, deleting,
+  trimming or re-timing a main-track clip also deletes or moves the items attached to it
+  (their `attachedToItemId`): check those before you remove a main clip. `move_clip` can move a transition
   to another boundary: read the project afterwards before setting transitions.
 - `update_text` on a caption changes the look of every caption (as in the editor); a
   text template's own look cannot be changed, only its words (`text_index`).
@@ -197,39 +212,52 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   `quote` and `upload` (rules in `vn-constraints.md`, "Cost, privacy and Pro"). The
   call without `maxCredits` answers `credits_confirmation_required` with
   `requiredCredit` and `remainCredit`; the call after the user agrees gives `maxCredits`
-  at least `requiredCredit`. They run as jobs: follow them with `get_job` and never start one again
+  equal to the price they agreed to. They run as jobs: follow them with `get_job` and never start one again
   (it would charge again). Voice ids come from `search_resources` kind `tts_voice`
   (VN online and signed in). A project has one voice-over (`tts_exists`);
   `set_text_voice` cannot voice a plain imported caption on Windows.
 - `set_clip_appearance`: `blendMode` and `chromaKey` are for overlays only (a
   main-track clip is `unsupported_clip`); `color` is for colour blocks only;
-  `applyToAll` goes with `border` / `blendMode` only.
+  `applyToAll` goes with `border`, `blendMode` or a filter.
 - AI and cloud steps follow the same credit rules as voice: `set_transition` with an
   `ai:` style, `set_cutout_image` with `method` `ai` and `generate_captions_in_project`
   with `engine` `cloud` are flagged `quote` and `upload` (the quick cutout and the
   whisper engines are free and local: nothing to ask). Quote them as above, and run them
   as jobs with `get_job`; never repeat one. An
   AI cutout of a photo VN already has the AI result of is not charged again. An AI
-  transition adds a generated clip to the main track and pushes the later clips back:
-  read the project afterwards and rebuild the stages that use timeline times; a pack
-  puts its AI transitions last (`seq.ai_transition_shift` flags a timed step after one).
+  transition adds a generated clip to the main track and can push the later clips back:
+  read the result's placement and the project afterwards, and rebuild the stages that use
+  timeline times; a pack puts its AI transitions last (`seq.ai_transition_shift` flags a
+  timed step after one). `cancel_job` on one only stops the waiting: the placeholder stays
+  and the credits are spent. A removed placeholder comes back with a `videoPath` once the
+  clip is made; one `undo` goes back to the placeholder, a second removes it.
   `generate_captions_in_project` refuses a project that has captions (`captions_exist`)
-  unless `replaceExisting` is true, and the first whisper run downloads a model.
-- `set_keyframes`: a clip with keyframes refuses most of `set_clip_appearance`
-  (opacity, rotation, border, blur, adjust, filter),
-  the volume and mute of `set_clip_audio`, and `set_mask` (`keyframed`), and with `x`,
-  `y` or `scale` keyframes also `set_crop`, so set those first. `move_to_track` keeps
+  unless `replaceExisting` is true, and the first whisper run downloads a model. By default
+  it takes the main-track and picture-in-picture videos: tell the user what it skipped.
+  Check `detectedLanguage` in the result, and ask which language to translate into before
+  a translation. A second language goes in as one bilingual SRT (or VN's cloud translation
+  that keeps the original), not as a second caption track.
+- `set_keyframes`: a clip with keyframes refuses the opacity, rotation, border, blur and
+  adjust of `set_clip_appearance` (a filter is still taken),
+  the volume and mute of `set_clip_audio` (`keyframed`), and with `x`,
+  `y` or `scale` keyframes also `set_crop`, so set those first. Adjust can still go on
+  the whole clip with `overwriteKeyframes: true`, but only after the user chose "the whole
+  clip"; otherwise set it at the current keyframe with `set_keyframes`. `move_to_track` keeps
   the keyframes, but position keyframes are relative to the track's base size: check
   the result with `preview_frames`. Keyframes inside a clip are on the timeline's seconds.
 - `set_keyframes` can also animate adjust, blur, border, filter intensity, a mask the item
   already has and a text's look. Blur, mask and filter need that effect on the item
-  first. A clip that has a mask refuses `x`, `y` and `scale` keyframes, and a clip with
-  those keyframes refuses a mask keyframe; a custom svg mask cannot be keyframed.
+  first. A mask goes with `x`, `y` and `scale` keyframes and moves with the item (a text's
+  mask moves with its animations and can be keyframed for a wipe); a custom svg mask cannot
+  be keyframed. `scale` on a text is its size (1 = its font size): a word can pop in from a
+  larger scale to 1.
 - `export_project` can run long: when it returns `running` with a `jobId`, follow it with
   `get_job` and never start the export again (every edit is `project_busy` meanwhile).
   It is refused for an empty project (`empty_project`), for VN Pro materials without a Pro
-  account (`pro_required`) and while a cutout or an AI transition is still being
-  processed (`project_busy`: wait and try again). Settings the pack
+  account (`pro_required`) and while another export runs (`project_busy`: wait and try
+  again). An item that is still being made (status `generating`: a cutout, an AI
+  transition, denoise, a voice, ...) is left out of the export: before exporting, read
+  `get_project` for items that are `generating` or `failed` and tell the user. Settings the pack
   does not give are VN's automatic ones.
 - `freeze_frame` splits the clip like `split_item` (its id is gone; read the project
   again for the new ids) and inserts a 1.5 s picture. `reverse_clip` mutes the clip.
@@ -239,8 +267,9 @@ Each sequence lists them in `needsFacts`; the ones packs use most:
   `set_locked` items refuse every edit until unlocked.
 - `set_aspect_ratio` clears the crops of main-track clips: change the shape first,
   then crop with `set_crop`. `set_beats` takes no `expectedRevision` and is not an
-  undo step. `set_audio_denoise`, `set_video_quality` and `set_cutout_video` run as
-  jobs: follow them with `get_job` and never repeat the call; they are free.
+  undo step. `set_video_quality` and `set_cutout_video` run as jobs, and `set_audio_denoise`
+  can: when a result has a `jobId`, follow it with `get_job` and never repeat the call; they
+  are free.
 - `set_animation` is refused for main-track clips (to fade, scale or slide one in or out, use `set_keyframes` with `opacity`, `scale`, `x`, `y` or `rotation`; `set_clip_zoom` gives a slow zoom or pan for the whole clip). A text takes `textAnimation` (`id`, and `durationSec` only for the tunable ones: frame, fade-in-fade-out, line-by-line, expanding-lines, shake, zoom, shuffle-letters, typewriter-cursor, widen-letter-spacing, typewriter-background), never with `in`, `out` or `combo` in the same call. The colour of the current word (`activeWordColor` of `update_text`) shows only with an animation that paints it (active-word, active-word-zoom, active-line-pop, active-word-pop, active-word-background, typewriter-background): set the animation first.
 - `add_clips` with large files can return `running` with a `jobId`: follow it with
   `get_job` and do not add the files again. A file that fails to import is skipped and

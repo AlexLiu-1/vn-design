@@ -67,12 +67,13 @@ In this order, one call per step, reading the result of each before the next:
 
 1. `create_project` with the shape.
 2. The voice, if VN's: `generate_tts` (quote first), then read its captions; the pages are cut from them.
-3. `add_clips` (a colour clip of the paper for each scene, as long as the scene).
+3. `add_clips` (a colour clip of the paper for each scene, as long as the scene). When the lengths are known before
+   the voice, these clips can go into step 1 instead, as `create_project`'s `clips` (the same entries as `add_clips`).
 4. The scenes, element by element: `add_text`, `add_sticker`, `add_overlay` with `color` for panels and bars, then
    `set_animation` and `set_keyframes`; an SVG element (`add_overlay` with its file, or `add_svg`) only where the list
    gives a reason.
-5. Captions: `import_srt` (or the voiced captions, given the look with `update_text`). A second language is a second
-   caption track.
+5. Captions: `import_srt` (or the voiced captions, given the look with `update_text`). A second language goes in as
+   one bilingual SRT (or VN's cloud translation keeping the original), not a second caption track.
 6. Transitions, effects, music, if the brief has any.
 
 Stop after the rough cut, after the style and before export, and pick up after each pause, as "The user works in the

@@ -29,6 +29,8 @@ export function overlapRemaining(opts: {
   fromStepId: string;
   facts: Facts;
   changedItemIds: string[];
+  /** get_project_changes cut its lists (truncated): not every change is known, so the stage is planned again. */
+  incomplete?: boolean;
 }): Overlap {
   const start = opts.sequence.steps.findIndex((s) => s.id === opts.fromStepId);
   if (start < 0) throw new UsageError(`no step ${opts.fromStepId} in the sequence`);
@@ -43,5 +45,6 @@ export function overlapRemaining(opts: {
     result.proceed.push(step.id);
     if (step.rebase === "bound" && changed.size > 0) result.replan = true;
   }
+  if (opts.incomplete) result.replan = true;
   return result;
 }

@@ -9,14 +9,20 @@ import { planProduction, planText } from "./plan.js";
 const plan: Command = async (args, io) => {
   const { values, positionals } = parseCommandArgs(
     args,
-    { inputs: { type: "string" }, mode: { type: "string" }, clips: { type: "string" }, variant: { type: "string" } },
+    {
+      inputs: { type: "string" },
+      mode: { type: "string" },
+      clips: { type: "string" },
+      variant: { type: "string" },
+      theme: { type: "string" },
+    },
     1,
   );
   if (typeof values.inputs !== "string") throw new UsageError("--inputs <file> is required");
   const mode = parseMode(values.mode);
   const clips = numberFlag(values, "clips", { positive: true, integer: true });
   if (clips !== undefined && mode !== "single-project") throw new UsageError("--clips is for --mode single-project");
-  const pack = await packAt(positionals[0] as string, io, { variant: values.variant });
+  const pack = await packAt(positionals[0] as string, io, { variant: values.variant, theme: values.theme });
   const { inputs, unused } = await readInputsFile(path.resolve(io.cwd, values.inputs), pack);
   const p = await planProduction({ pack, inputs, unused, mode, clips });
   return { exit: p.ok ? 0 : 1, result: p, text: planText(p) };

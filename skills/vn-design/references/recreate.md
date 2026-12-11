@@ -76,6 +76,9 @@ grows, a colour block that slides, a mask that opens); an SVG only for what `vn-
    into the chat.
 3. `preview_frames` at the times of the events you measured, 480 px, with `reference: { path }` for the pairs. `offsetSec` lines the two up when the project starts later or earlier (reference time = project time + offset); `reference.timesSec` pairs times one by one when the pacing differs. `inspect_media` with `layout: "sheet"` shows a whole video on one or two contact sheets (up to 64 frames, default 16). Compare the same event in both,
    not the same second: does it enter on the same frame, with the same pivot and speed, and does it hand off without a one-frame flash?
+   When the project is built, write it as a dump (`formats/pack-files.md`) and run `vn-design project audit <dump>`: a scene made
+   only of SVG, or an SVG without a reason, is rebuilt from VN items; many layers at once and groups of still colour blocks are
+   reported so you can offer to merge them into one SVG (`vn-native.md`, rule 6).
 4. After an export the user asked for: `vn-design compare video --reference <reference> --output <export> --out <work>`. It gives one
    score, the timing offset if there is one, the frames that agree least, and for each of those what to change with its sign ("drawn too far left by 8%", "1.4x as much
    drawn", "ink colour too dark"): fix those first and look again without reading sheets. VN exports carry no colour

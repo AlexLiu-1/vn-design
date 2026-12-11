@@ -71,9 +71,18 @@ and continue with the measurements that do not need it.
      not the style: say so to the user rather than calling the pack done.
    - When the style was first made as a VN project (a remake, or a video made with `create.md`), do not write the
      recipe by hand: write the project as a dump (`formats/pack-files.md`, from `get_project view=items` and
-     `get_items`) and run `vn-design pack from-project <dump> --out draft.json`. Put its `build`, `inputs` and
-     `example` into the pack, copy the files it lists into `reusable/` and list them as assets, and record what it
-     could not convert (in `coverage.json` when the pack has a reference video).
+     `get_items`) and run `vn-design project audit <dump>` first: a scene made only of SVG, or an SVG without a
+     reason, goes back into the project before it becomes a pack. Then run
+     `vn-design pack from-project <dump> --tokens <pack>/tokens/tokens.json --out draft.json`. Put its `build`,
+     `inputs` and `example` into the pack, its `tokens` into `tokens/tokens.json` (rename the new colour roles by
+     what they do, and add its `card` lines to the style card), copy the files it lists into `reusable/` and list
+     them as assets, and record what it could not convert (in `coverage.json` when the pack has a reference video).
+     Such a pack is a timeline template: the scenes and their times are the project's; tell the user so.
+     When the audit reports groups of still colour blocks and the user will not edit those pieces one by one, add
+     `--merge-static`: each group becomes one SVG with `steps`, drawn beside the draft under `reusable/` (copy those
+     files into the pack and list them as assets); its colours stay colour roles.
+   - A pack the user wants in other colours too: one `tokens/themes/<id>.json` per palette, naming only the colour
+     roles it changes (`spec/style-pack.md` section 4.8); `vn-design plan <pack> --theme <id>` shows it is used.
    - `manifest.json`: `inputs` (what the user brings, with constraints), the `vn`
      block (minimum version, Pro resources, credit steps, uploads) and, to make the
      pack buildable, a `build` recipe made only from vn-design's existing blocks
@@ -98,8 +107,9 @@ and continue with the measurements that do not need it.
 4. If the user wants it, compare a first result with the reference:
    `vn-design compare --reference <frames> --output <frames>` (at most four pairs).
 5. Build the recipe once in VN with the example inputs (`vn-design build` stage by stage, every call made), look at
-   the preview frames and, when the user agrees, add the run to `verification.json`. A pack without a run is not
-   done: `pack check` warns about it, and say so to the user.
+   the preview frames, export, and compare the export with the reference video (`vn-design compare video`) when there
+   is one. When the user agrees, add the run to `verification.json`, with the comparison's score in `checked`. A pack
+   without a run is not done: `pack check` warns about it, and say so to the user.
 
 ## Rules
 

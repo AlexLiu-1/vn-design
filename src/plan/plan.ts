@@ -41,6 +41,8 @@ export interface Plan {
   ok: boolean;
   pack: string;
   flow: string | null;
+  /** The colour theme the pack was loaded with (tokens/themes/<id>.json), if any. */
+  theme?: string;
   stages: StagePlan[];
   totalSteps: { min: number; max: number };
   /** Calls beyond the sequence steps: inspecting the files, reading changes after each stop, checking the export. */
@@ -124,7 +126,6 @@ async function checkInput(
       problems.push(`${input.id}: ${values.length} files, at most ${c.maxCount}`);
     }
   }
-  const value = values[0] as string;
   if (isMediaInput(input)) {
     for (const v of new Set(values)) {
       const shape = pathShapeProblem(v);
@@ -145,11 +146,16 @@ async function checkInput(
     }
     if (media.length) checks.push(`${input.id}: run inspect_media and check ${media.join(", ")}`);
   } else {
-    const chars = [...value].length;
-    if (typeof c.maxChars === "number" && chars > c.maxChars)
-      problems.push(`${input.id}: ${chars} characters, at most ${c.maxChars}`);
-    if (typeof c.minChars === "number" && chars < c.minChars)
-      problems.push(`${input.id}: ${chars} characters, at least ${c.minChars}`);
+    // every entry of a list of words is checked, against its own limit (maxCharsEach) or the input's (maxChars)
+    const each = Array.isArray(c.maxCharsEach) ? c.maxCharsEach : [];
+    values.forEach((v, i) => {
+      const at = list ? `${input.id}[${i}]` : input.id;
+      const chars = [...String(v)].length;
+      const max = typeof each[i] === "number" ? each[i] : c.maxChars;
+      if (typeof max === "number" && chars > max) problems.push(`${at}: ${chars} characters, at most ${max}`);
+      if (typeof c.minChars === "number" && chars < c.minChars)
+        problems.push(`${at}: ${chars} characters, at least ${c.minChars}`);
+    });
   }
   return { problems, checks };
 }
@@ -272,6 +278,7 @@ export async function planProduction(opts: {
   return {
     ok: inputProblems.length === 0,
     pack: pack.name,
+    ...(pack.theme !== undefined ? { theme: pack.theme } : {}),
     flow: pack.build?.name ?? null,
     scriptDriven,
     declared: scriptDriven ? declared : { credits: [], uploads: [] },
@@ -361,7 +368,7 @@ export function planText(p: Plan): string {
       ? `${calls}, one project that holds every clip (${p.clips} clips), exported once and cut into one file per clip`
       : `${calls}, ${p.projects.min} new project`;
   const lines = [
-    `pack ${p.pack} (${p.flow ?? "no flow"}): ${header}`,
+    `pack ${p.pack} (${p.flow ?? "no flow"})${p.theme ? `, theme ${p.theme}` : ""}: ${header}`,
     ...(p.projects.limitHint ? [`projects: ${p.projects.limitHint}`] : []),
     `about ${p.readCalls} more calls to read and check (inspect_media on each file, get_project_changes after each stop, get_workspace, the export check)`,
     ...p.stages.map((s) => `- ${s.stage}: ${s.steps} steps${s.checkpoint ? `, then stop at ${s.checkpoint}` : ""}`),

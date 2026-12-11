@@ -235,9 +235,18 @@ export function newSequenceState(): SequenceState {
   };
 }
 
-/** What the keyframe rules refuse on the calls below (set_clip_appearance only for the values that change over time). */
-const KEYFRAMED_APPEARANCE = ["opacity", "rotation", "border", "blur", "adjust", "filter"];
-/** What update_text refuses on a text that has keyframes (its words are free). */
+/**
+ * What set_clip_appearance refuses on a keyframed clip (the values that change over time), each with the argument that
+ * lets VN take it anyway: adjust with overwriteKeyframes (the user chose the whole clip: the sliders go into every keyframe).
+ */
+const KEYFRAMED_APPEARANCE: Record<string, string | undefined> = {
+  opacity: undefined,
+  rotation: undefined,
+  border: undefined,
+  blur: undefined,
+  adjust: "overwriteKeyframes",
+};
+/** What update_text refuses on a text that has keyframes (its words are free): its opacity, time, place and every look field. */
 const TEXT_KEYFRAMED = [
   "opacity",
   "atSec",
@@ -250,6 +259,12 @@ const TEXT_KEYFRAMED = [
   "alignment",
   "strokeColor",
   "strokeWidth",
+  "backgroundColor",
+  "shadowColor",
+  "shadowBlur",
+  "letterSpacing",
+  "lineSpacing",
+  "textCase",
 ];
 /** What update_audio refuses on an audio item that has volume keyframes. */
 const AUDIO_KEYFRAMED = ["volume", "atSec", "trimStartSec", "trimEndSec", "durationSec"];
@@ -258,7 +273,7 @@ const AUDIO_KEYFRAMED = ["volume", "atSec", "trimStartSec", "trimEndSec", "durat
 export const KEYFRAME_SAME_TIME = 0.04;
 
 /** Whether a keyframe (or the fields of one) moves or resizes the picture. */
-export const movesPicture = (f: object) => "x" in f || "y" in f || "scale" in f || "width" in f || "height" in f;
+const movesPicture = (f: object) => "x" in f || "y" in f || "scale" in f || "width" in f || "height" in f;
 
 /**
  * Forget what the rules know about items the agent has read again and recorded (facts.items.<name>): their ids and indexes
@@ -364,7 +379,12 @@ function refusedOnKeyframed(s: Step, frames: { position: boolean }[]): boolean {
     (s.tool === "update_text" && given(TEXT_KEYFRAMED)) ||
     (s.tool === "update_overlay" && given(["frame"])) ||
     (s.tool === "update_audio" && given(AUDIO_KEYFRAMED)) ||
-    (s.tool === "set_clip_appearance" && given(KEYFRAMED_APPEARANCE)) ||
+    (s.tool === "set_clip_appearance" &&
+      given(
+        Object.entries(KEYFRAMED_APPEARANCE)
+          .filter(([, waiver]) => !(waiver && s.args[waiver] === true))
+          .map(([k]) => k),
+      )) ||
     (s.tool === "set_crop" && frames.some((f) => f.position))
   );
 }
@@ -543,9 +563,6 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
     }
     if (s.tool === "set_keyframes" && targetOrigin !== undefined && targetOrigin !== "known") {
       const frames = (Array.isArray(s.args.keyframes) ? s.args.keyframes : []) as Record<string, unknown>[];
-      if (targetOrigin === "add_svg" && frames.some((f) => "scale" in f)) {
-        v("seq.svg_keyframe_scale", "a plain svg overlay is sized by width and height keyframes, not scale");
-      }
       if (targetOrigin !== "add_svg" && frames.some((f) => "width" in f || "height" in f)) {
         v(
           "seq.keyframe_box",
@@ -573,11 +590,8 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
     if (s.tool === "set_crop" && targetOrigin === "add_svg") {
       v("seq.svg_set_crop", "an svg overlay keeps its own shape and is not cropped");
     }
-    if (s.tool === "set_crop" && targetOrigin === "add_overlay") {
-      v("seq.overlay_set_crop", "crop overlays with update_overlay frame and crop, not set_crop");
-    }
     if (s.tool === "replace_media" && target && !later.some((l) => hasCrop(l) && sameRef(l.args.itemId, target))) {
-      v("seq.replace_without_crop", "replace_media must be followed by a crop for the new picture");
+      v("seq.replace_without_crop", "replace_media clears the crop: set one for the new picture after it");
     }
     if (
       s.tool === "set_aspect_ratio" &&
@@ -586,11 +600,6 @@ export function checkSequence(seq: Sequence, opts: { knownItems: string[]; state
       !later.some(hasCrop)
     ) {
       v("seq.aspect_without_crop_reset", "set_aspect_ratio clears crops; reset them afterwards");
-    }
-    if (s.tool === "add_text" && (s.args.type === "caption" || s.args.type === "subtitle")) {
-      v("seq.caption_text", "captions go through import_srt or generate_captions_in_project");
-    } else if (s.tool === "add_text" && s.args.type !== undefined) {
-      v("seq.text_type", "add_text types other than the default are not available in this VN build; leave type out");
     }
     if (REVISION_TOOLS.has(s.tool) !== s.revision) {
       v("seq.revision_flag", `revision must be ${REVISION_TOOLS.has(s.tool)} for ${s.tool}`);

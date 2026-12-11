@@ -1,7 +1,7 @@
 import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
-import { KEYFRAME_SAME_TIME, movesPicture } from "../../sequence/invariants.js";
+import { KEYFRAME_SAME_TIME } from "../../sequence/invariants.js";
 import { CALLOUT_KINDS, type PageFact } from "../../sequence/types.js";
 import type { BlockSpec } from "../types.js";
 import {
@@ -310,10 +310,6 @@ export const keyframesBlock: BlockSpec = {
     }
     const has = (test: (f: Frame) => boolean) => frames.some(test);
     const uses = (what: string) => has((f) => f.uses.has(what));
-    // VN refuses a mask on a clip whose keyframes move or resize the picture (and the other way round).
-    if (uses("mask") && has((f) => movesPicture(f.fields))) {
-      throw new UsageError(`${ctx.where} keyframes: mask cannot go with x, y or scale keyframes on one clip`);
-    }
     // VN allows the text look only on a text, and the picture effects never on a text.
     if (uses("text") && has((f) => ["adjust", "blur", "border", "filterIntensity"].some((k) => k in f.fields))) {
       throw new UsageError(
@@ -322,11 +318,8 @@ export const keyframesBlock: BlockSpec = {
     }
     const { target } = oneItem(ctx, a);
     ctx.notes.push(
-      "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur, adjust, filter), the volume and mute of set_clip_audio and set_mask, and with x, y or scale keyframes also set_crop; run those first.",
+      "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur; adjust only with overwriteKeyframes once the user chose the whole clip), the volume and mute of set_clip_audio and set_mask, and with x, y or scale keyframes also set_crop; run those first.",
     );
-    if (has((f) => movesPicture(f.fields))) {
-      ctx.notes.push("keyframes: a clip that has a mask refuses x, y and scale keyframes (remove the mask first).");
-    }
     if (uses("blur")) {
       ctx.notes.push(
         "keyframes: blur keyframes need a clip that already has a blur (add it with set_clip_appearance first).",
@@ -334,7 +327,7 @@ export const keyframesBlock: BlockSpec = {
     }
     if (uses("mask")) {
       ctx.notes.push(
-        "keyframes: mask keyframes need an item that already has a mask (add it with set_mask first); only a plain outline of straight points can be keyframed (not one from an svg or with curves), and every keyframe needs as many points as the mask has.",
+        "keyframes: mask keyframes need an item that already has a mask (add it with set_mask before any keyframes, a text too: set_mask refuses an item that has keyframes); x, y and scale keyframes go with a mask, but VN can refuse mask keyframes on an item whose earlier keyframes already move it, so write them in one block; only a plain outline of straight points can be keyframed (not one from an svg or with curves), and every keyframe needs as many points as the mask has.",
       );
     }
     if (uses("filter")) {

@@ -107,12 +107,13 @@ describe("clip_look extras: overlay looks", () => {
 });
 
 describe("clip_look extras: apply to all and colour blocks", () => {
-  it("apply_to_all goes with a border or a blend mode only", () => {
+  it("apply_to_all goes with a border, a blend mode or a filter only", () => {
     expect(args({ border_width: 4, apply_to_all: true })).toMatchObject({ applyToAll: true });
     expect(args({ blend_mode: "screen", apply_to_all: true })).toMatchObject({ applyToAll: true });
+    expect(args({ filter_id: "film", apply_to_all: true })).toMatchObject({ applyToAll: true });
     expect("applyToAll" in (args({ border_width: 4, apply_to_all: false }) ?? {})).toBe(false);
     expect(() => look({ opacity: 0.5, apply_to_all: true })).toThrow(
-      "clip_look.apply_to_all: goes with border_color, border_width or blend_mode",
+      "clip_look.apply_to_all: goes with border_color, border_width, blend_mode or filter_id",
     );
     expect(() => look({ color: "red", border_width: 2, apply_to_all: true })).toThrow(
       "clip_look.color: not with apply_to_all",

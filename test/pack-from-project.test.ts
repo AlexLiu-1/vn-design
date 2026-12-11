@@ -61,7 +61,7 @@ function packOf(r: ReturnType<typeof fromProject>): LoadedPack {
     dir: "/packs/demo",
     kinds: ["video-style"],
     inputs: r.inputs,
-    tokens: {},
+    tokens: r.tokens,
     checklist: [],
     presets: {},
     vn: {},
@@ -95,15 +95,32 @@ describe("pack from-project", () => {
     ]);
   });
 
-  it("never copies the project's words: they become a list input with placeholders", () => {
+  it("never copies the project's words: each scene's words are an input with placeholders as long as the word", () => {
     const r = fromProject(dump);
     expect(JSON.stringify(r.build)).not.toContain("WATCH");
-    expect(r.example.texts).toEqual(["Text 1", "Text 2"]);
+    // "> starting" (0.2 s) is in scene 1, "WATCH" (1.6 s) in scene 2; one word each, so each is a single input
+    expect(r.example).toMatchObject({ scene1_texts: "S1.1xxxxxx", scene2_texts: "S2.1x" });
+    expect(r.inputs.find((i) => i.id === "scene2_texts")?.constraints).toEqual({ maxChars: 6 });
     const roughBlocks = r.build.stages.rough?.blocks ?? [];
     expect(roughBlocks.filter((b) => b.content).map((b) => b.content)).toEqual([
-      { $input: "texts", index: 0 },
-      { $input: "texts", index: 1 },
+      { $input: "scene2_texts" },
+      { $input: "scene1_texts" },
     ]);
+  });
+
+  it("gives a scene with several words a list input with a limit for each word, and the whole-video texts their own", () => {
+    const words = (content: string, atSec: number, durationSec = 0.5) => ({ content, atSec, durationSec });
+    const r = fromProject({
+      ...dump,
+      texts: [words("HEADER", 0, 4), words("ONE", 0.1), words("LONGER WORD", 0.5)],
+    });
+    expect(r.inputs.find((i) => i.id === "hud_texts")?.constraints).toEqual({ maxChars: 8 });
+    expect(r.inputs.find((i) => i.id === "scene1_texts")?.constraints).toEqual({
+      minCount: 2,
+      maxCount: 2,
+      maxCharsEach: [4, 14],
+    });
+    expect(r.example.scene1_texts).toEqual(["S1.", "S1.2xxxxxxx"]);
   });
 
   it("keeps motion as keyframes and animations, and ships the SVG as a reusable file", () => {
@@ -127,7 +144,8 @@ describe("pack from-project", () => {
         },
       ],
     });
-    const block = (r.build.stages.rough?.blocks ?? []).find((b) => b.color === "#000000");
+    const block = (r.build.stages.rough?.blocks ?? []).find((b) => b.block === "overlays" && b.frame);
+    expect(block).toBeDefined();
     expect(block?.crop).toBeUndefined();
   });
 
@@ -150,12 +168,13 @@ describe("pack from-project", () => {
     expect((kf?.frames as Json[] | undefined)?.[0]).toEqual({
       at: 0,
       x: 0.2,
-      stroke_color: "#000000",
+      stroke_color: { $token: "colors.text-1.value" },
       stroke_width: 3,
     });
+    expect(r.tokens).toMatchObject({ colors: { "text-1": { value: "#000000" } } });
   });
 
-  it("puts a text's mask on with set_mask, before its animation, unless the text moves by keyframes", () => {
+  it("puts a text's mask on with set_mask, before its animation and keyframes, moving or not", () => {
     const text = { content: "A", atSec: 0, durationSec: 1, mask: { shape: "circle", size: 0.4 } };
     const r = fromProject({ ...dump, texts: [{ ...text, animation: { in: "fade" } }] });
     const style = (r.build.stages.style?.blocks ?? []).filter((b) => b.ref === "text0").map((b) => b.block);
@@ -173,7 +192,33 @@ describe("pack from-project", () => {
         },
       ],
     });
-    expect(moving.unconverted.map((u) => u.what)).toContain("text 0 mask (circle)");
+    expect(moving.unconverted.filter((u) => u.what.startsWith("text"))).toEqual([]);
+    const blocks = (moving.build.stages.style?.blocks ?? []).filter((b) => b.ref === "text0").map((b) => b.block);
+    expect(blocks).toEqual(["clip_mask", "keyframes"]);
+  });
+
+  it("with mergeStatic, draws a group of still colour blocks as one SVG with steps, its colours reachable by themes", () => {
+    const bar = (x: number) => ({
+      type: "color" as const,
+      color: "#8A8881",
+      atSec: 0,
+      durationSec: 4,
+      frame: { x, y: 0.02, width: 0.1, height: 0.004 },
+      layer: 3,
+    });
+    const still = { ...dump, overlays: [bar(0.1), bar(0.3), bar(0.5), bar(0.7)] };
+    const r = fromProject(still, { mergeStatic: true });
+    expect(r.write.map((w) => w.to)).toEqual(["reusable/merged-1.svg"]);
+    expect(r.write[0]?.content).toContain('data-vn-reason="steps"');
+    expect((r.write[0]?.content.match(/<rect /g) ?? []).length).toBe(4);
+    const rough = (r.build.stages.rough?.blocks ?? []).filter((b) => b.block === "overlays");
+    expect(rough).toEqual([expect.objectContaining({ as: "merged0", paths: { $asset: "reusable/merged-1.svg" } })]);
+    const edit = (r.build.stages.style?.blocks ?? []).find((b) => b.ref === "merged0");
+    expect(edit).toMatchObject({
+      layer: 3,
+      svg_colors: [{ original: "#8A8881", color: { $token: expect.any(String) } }],
+    });
+    expect(fromProject(still).write).toEqual([]);
   });
 
   it("copies an SVG used twice only once", () => {
@@ -284,7 +329,7 @@ describe("pack from-project on dumps of real projects", () => {
     "photo-cards.json": [],
     "explainer-pages.json": [],
     "footage-overlays.json": ["text 0 template"],
-    "native-promo.json": ["text 2 mask (custom)", "overlay 0 crop", "overlay 1 mask (circle)"],
+    "native-promo.json": ["text 2 mask (custom)", "overlay 0 crop"],
   };
   for (const [file, expected] of Object.entries(cases)) {
     it(`${file}: checks, builds every stage, and lists only what VN's tools cannot carry over`, () => {
@@ -304,7 +349,6 @@ describe("pack from-project on dumps of real projects", () => {
 
   it("names VN Pro only for a custom mask shape; a circle mask is free", () => {
     const dump = loadDump("native-promo.json");
-    dump.overlays[1].keyframes = undefined;
     const r = fromProject(dump);
     expect(r.pro).toEqual([]);
     expect(checkRecipe(packOf(r), r.build)).toEqual([]);

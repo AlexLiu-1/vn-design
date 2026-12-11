@@ -84,7 +84,8 @@ With VN's voice the `setup` stage was already run in section 2: do not run it ag
 
 VN's voiced captions have VN's own look, which is large (up to three lines near the bottom): after the `style`
 stage, change one caption with `update_text` to the size, colour and place of the pack's captions
-(`caption_size`, `caption_y`), and VN gives the same look to all of them.
+(`caption_size`, `caption_y`), and VN gives the same look to all of them, except the translated lines of a
+bilingual caption (`set_caption_style` lists those in `skippedItemIds`): tell the user.
 
 Without a chosen voice the plan says so as an input problem: search VN's voices (`search_resources` kind
 `tts_voice`), pick one with the user, and use it in a copy of the pack in the work folder; never edit a pack in

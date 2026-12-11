@@ -6,6 +6,9 @@ export interface Span {
   endSec: number;
 }
 
+/** Whether two time ranges share some time (touching ends do not count). */
+export const spansOverlap = (a: Span, b: Span): boolean => a.startSec < b.endSec && b.startSec < a.endSec;
+
 /** The time range of a clip: an object with finite numbers, 0 <= startSec < endSec. Anything else is a usage error naming `at`. */
 export function spanOf(value: unknown, at: string): Span {
   const v = value as Record<string, unknown> | null;

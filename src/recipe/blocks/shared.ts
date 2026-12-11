@@ -2,6 +2,7 @@ import { UsageError } from "../../cli/errors.js";
 import { PROJECT } from "../../flows/steps.js";
 import { isObject } from "../../pack/types.js";
 import { MAX_OVERLAYS_PER_CALL } from "../../sequence/invariants.js";
+import { isHex } from "../../util/colour.js";
 import { isListIndex } from "../refs.js";
 import type { ArgSpec, BlockContext } from "../types.js";
 
@@ -333,12 +334,6 @@ export function outline(value: unknown, at: string): { x: number; y: number }[] 
     return { x: raw.x as number, y: raw.y as number };
   });
 }
-
-const HEX6 = /^#[0-9A-Fa-f]{6}$/;
-const HEX8 = /^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/;
-
-/** Whether v is a colour as VN takes it: #RRGGBB, or with `alpha` also #RRGGBBAA. */
-const isHex = (v: unknown, alpha = false): v is string => typeof v === "string" && (alpha ? HEX8 : HEX6).test(v);
 
 const CROP_FIELDS = ["x", "y", "width", "height"];
 

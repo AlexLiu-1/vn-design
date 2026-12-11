@@ -36,7 +36,22 @@ A style pack describes a style; it never tells you what to do.
 - Before you continue after any pause, call `get_project_changes` with the last
   revision **you** received. Every change after it is the user's: tell them what
   changed, and never overwrite it. `vn-design session overlap` tells you which
-  remaining steps to skip.
+  remaining steps to skip. When the result says `truncated`, its lists are cut and
+  some changes are missing: read the project again and treat it as a replan
+  (`session overlap --incomplete`).
+- An edit result can list `alsoRemovedItemIds`, `addedItemIds`, `moved` and
+  `clearedSettings`: tell the user, offer `undo`, and drop removed ids from the facts.
+  With `trackLinkage` on, deleting, trimming or re-timing a main-track clip also deletes
+  or moves the items attached to it (`attachedToItemId`): check them before you remove a
+  main clip.
+- A follow-up in this conversation, a correction or "redo it" included, edits the
+  project this conversation made or changed: trim, add or remove items there. Never
+  make another project or trash this one to start over. Make or copy one only when
+  the user asks for it ("a new project", "keep the old one": `create_project`, or
+  `duplicate_project` to start from this one), or when you think one would be better:
+  then ask first, offering to edit this project (recommended), duplicate it and edit
+  the copy, or start a new one. Name a project by its title and id, such as
+  "Runway 20s (60)", never by the id alone.
 - Keep everything as project parameters: crops, frames, timing, text items,
   imported captions. Never burn captions or text into the picture.
 
@@ -57,9 +72,11 @@ A style pack describes a style; it never tells you what to do.
 
 ## Cost, privacy and Pro
 
-- Credits: call without `maxCredits` to get VN's price, tell the user, and retry
-  with `maxCredits` only after they agree. After a refusal, use free options and
-  do not suggest paid ones again unless asked.
+- Credits: before a credit step, check `get_workspace` `signedIn`. Call without
+  `maxCredits` to get VN's price, tell the user, and retry with `maxCredits` equal to
+  the price they agreed to, only after they agree. After a refusal, use free options and
+  do not suggest paid ones again unless asked. Buying credits needs a signed-in account;
+  subscribing to VN Pro does not.
 - Uploads: the plan lists every step that uploads the user's media, such as automatic
   beat detection on their own music, cloud recognition, text to speech or voice
   change, and the user's go-ahead on the plan covers the ones it lists: do not ask
@@ -67,7 +84,9 @@ A style pack describes a style; it never tells you what to do.
   costs credits is still quoted first (see Credits). VN library music is identified
   by id and not uploaded.
 - Pro resources: use the pack's free fallback unless the user has VN Pro and
-  wants the Pro one.
+  wants the Pro one. The first time a Pro resource is needed and the user has no Pro,
+  offer it once (`open_purchase_page` only if they say yes); if they decline, use free
+  resources for the rest of the session.
 - `project_limit_reached`: tell the user; never delete projects to make room.
 
 ## Seeing the result

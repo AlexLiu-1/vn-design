@@ -2,6 +2,7 @@ import path from "node:path";
 import { numberFlag } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
 import { type Command, registerCommand } from "../cli/main.js";
+import { isHex } from "../util/colour.js";
 import { allOk, type CompareOptions, comparePairs, DEFAULT_TOLERANCES } from "./compare.js";
 
 const MAX_PAIRS = 4;
@@ -40,7 +41,7 @@ const compare: Command = async (args, io) => {
     throw new UsageError("give --reference <pictures> and --output <pictures>");
   if (refs.length > MAX_PAIRS) throw new UsageError(`compare takes at most ${MAX_PAIRS} pairs, got ${refs.length}`);
   if (refs.length !== outs.length) throw new UsageError("give as many --output as --reference pictures");
-  if (single.accent !== undefined && !/^#[0-9a-fA-F]{6}$/.test(single.accent)) {
+  if (single.accent !== undefined && !isHex(single.accent)) {
     throw new UsageError(`--accent must look like #RRGGBB: ${single.accent}`);
   }
   let region: CompareOptions["region"];

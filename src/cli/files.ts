@@ -1,7 +1,14 @@
 import path from "node:path";
-import { readText, stripBom, writeFileEnsured } from "../pack/files.js";
+import { isDir, readText, stripBom, writeFileEnsured } from "../pack/files.js";
 import { UsageError } from "./errors.js";
 import type { Io } from "./io.js";
+
+/** A folder the user named (relative to the working folder), as a full path; a usage error when it is not one. */
+export async function folderArg(io: Io, arg: string): Promise<string> {
+  const dir = path.resolve(io.cwd, arg);
+  if (!(await isDir(dir))) throw new UsageError(`not a folder: ${dir}`);
+  return dir;
+}
 
 /** Write a file the user named (relative to the working folder), making its folder; returns the full path. */
 export async function writeOut(io: Io, target: string, text: string): Promise<string> {

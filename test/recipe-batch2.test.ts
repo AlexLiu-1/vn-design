@@ -85,6 +85,11 @@ describe("title_text with a text style", () => {
     expect(bare.notes.join(" ")).toContain("brings its own look");
   });
 
+  it("sends VN's text type (title, subtitle or caption) when given", () => {
+    expect(sent({ content: "Hi", type: "title" })).toMatchObject({ type: "title" });
+    expect(sent({ content: "Hi" })).not.toHaveProperty("type");
+  });
+
   it.each(wordless)("refuses content with the %s style, which takes none", (style) => {
     expect(() => title({ text_style_id: style, content: "x" })).toThrow("takes no content");
     expect(sent({ text_style_id: style })).toMatchObject({ textStyleId: style });

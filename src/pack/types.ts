@@ -43,6 +43,7 @@ export type RuleId =
   | "tokens.file"
   | "tokens.source"
   | "tokens.card_mismatch"
+  | "tokens.theme"
   | "checklist.invalid"
   | "feasibility.invalid"
   | "unrecovered.invalid"
