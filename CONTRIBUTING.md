@@ -32,7 +32,8 @@ npm run guard       # private data, internal names, bundled licences, skill fron
 ```
 
 `npm run format` applies the formatter and the safe lint fixes. `npm run bundle` rebuilds the single-file CLI that ships
-inside the skill (`skills/vn-design/scripts/vn-design.mjs`); run it when you change `src/`, then
+inside the skill (`skills/vn-design/scripts/vn-design.mjs`); it is committed, because `npx skills add` copies the skill
+from the repository, and a test fails when it no longer matches `src/`. Run it when you change `src/`, then
 `node skills/vn-design/scripts/vn-design.mjs setup --packs none --force` to install your copy of the skill for your
 agents. Leave out `--packs none` only if you want the sample packs reinstalled too: with `--force` they replace the
 copies in your style packs folder, including any you changed.

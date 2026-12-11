@@ -249,8 +249,22 @@ and the plan lists them before anything starts.
 - Optional: Python 3, for the packs that ship their own programs (`stickman-svg-layers`, `talk-highlight-clipper`; a few of their helper scripts can use Pillow or jieba); VN-Design itself never runs them
 - Optional: ffmpeg, for the `analyze` pixel, motion and contact sheet commands and `compare`
 
+To install only the skill, with no clone and no npm account, use the [skills CLI](https://github.com/vercel-labs/skills):
+
 ```sh
-git clone https://github.com/cawkit/vn-design.git
+npx skills add cawcut/vn-design -g
+```
+
+`-g` installs for you in every project; leave it out to install into the current project only. Without `-a` the CLI
+installs for the agents it detects (or asks, on a terminal); name one or more with `-a claude-code`,
+`-a claude-code codex`, or `-a '*'` for all (`npx skills add --help` shows the options). It copies the skill, including
+its single-file command line, into each agent's skills folder. The sample style packs are not part of the skill: clone
+the repository and run `setup` (below) to get them.
+
+To install from a clone, or to work on VN-Design:
+
+```sh
+git clone https://github.com/cawcut/vn-design.git
 cd vn-design
 npm ci
 npm run bundle                                       # writes skills/vn-design/scripts/vn-design.mjs
