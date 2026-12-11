@@ -1,5 +1,5 @@
 // sort_photos.js - order photos by capture date (step 2 of the photo workflow)
-// 1) powershell -File scan_photos.ps1 -Dir <photo folder> -Out scan.json
+// 1) node scan_photos.js --dir <photo folder> --out scan.json
 // 2) node sort_photos.js scan.json sorted.json        (also writes sorted.csv beside it)
 // Date rule: EXIF DateTimeOriginal (or DateTime) when present; otherwise the file's modified time.
 // Photos WITHOUT EXIF (WeChat "mmexport*", screenshots, "Image_*", re-saved copies) get src = "mtime":

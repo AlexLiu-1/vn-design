@@ -1,6 +1,6 @@
 {
   "pack": "through-the-year-recap",
-  "version": "2.1",
+  "version": "2.2",
   "spec_version": "2.1",
   "kind": [
     "video-style"
@@ -286,7 +286,7 @@
       "license": "free to use and ship with this pack"
     },
     {
-      "path": "tools/make_matte.ps1",
+      "path": "tools/make_matte.js",
       "module": "video-style",
       "category": "tools",
       "source_time_sec": null,
@@ -300,7 +300,7 @@
       "license": "free to use and ship with this pack"
     },
     {
-      "path": "tools/make_photo_composites.ps1",
+      "path": "tools/make_photo_composites.js",
       "module": "video-style",
       "category": "tools",
       "source_time_sec": null,
@@ -314,7 +314,7 @@
       "license": "free to use and ship with this pack"
     },
     {
-      "path": "tools/make_roll.ps1",
+      "path": "tools/make_roll.js",
       "module": "video-style",
       "category": "tools",
       "source_time_sec": null,
@@ -328,7 +328,7 @@
       "license": "free to use and ship with this pack"
     },
     {
-      "path": "tools/make_sheets.ps1",
+      "path": "tools/make_sheets.js",
       "module": "video-style",
       "category": "tools",
       "source_time_sec": null,
@@ -356,7 +356,7 @@
       "license": "free to use and ship with this pack"
     },
     {
-      "path": "tools/make_zoom_matte.ps1",
+      "path": "tools/make_zoom_matte.js",
       "module": "video-style",
       "category": "tools",
       "source_time_sec": null,
@@ -370,7 +370,7 @@
       "license": "free to use and ship with this pack"
     },
     {
-      "path": "tools/photo_sheets.ps1",
+      "path": "tools/photo_sheets.js",
       "module": "video-style",
       "category": "tools",
       "source_time_sec": null,
@@ -384,7 +384,7 @@
       "license": "free to use and ship with this pack"
     },
     {
-      "path": "tools/scan_matte.ps1",
+      "path": "tools/scan_matte.js",
       "module": "video-style",
       "category": "tools",
       "source_time_sec": null,
@@ -398,7 +398,7 @@
       "license": "free to use and ship with this pack"
     },
     {
-      "path": "tools/scan_photos.ps1",
+      "path": "tools/scan_photos.js",
       "module": "video-style",
       "category": "tools",
       "source_time_sec": null,
@@ -451,6 +451,146 @@
       "rights": "reusable",
       "for_generation": false,
       "origin": "exported from a VN project built with this pack from VN's own colour blocks, 2026-12-11",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/selftest.js",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Self-test of the Node tools (runs on Windows and macOS)",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-11",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/package.json",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Marks the tools folder as CommonJS",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-11",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/lib/args.js",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Command-line parser of the Node tools",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-11",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/lib/png.js",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "PNG reader and writer",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-11",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/lib/ttf.js",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "TrueType font reader",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-11",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/lib/raster.js",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Anti-aliased path fill",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-11",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/lib/layout.js",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Year layout shared by the matte tools",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-11",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/lib/ffmpeg.js",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "ffmpeg helpers",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-11",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/lib/jpeg.js",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Size and EXIF of JPEG and PNG files",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-11",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/lib/bitfont.js",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Pixel font for the sheet labels",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-11",
       "license": "free to use and ship with this pack"
     }
   ]

@@ -21,8 +21,12 @@
       "how_to_confirm": "Try a track near 156 BPM, or pick the cut length from the measured beat, then run tools/beat_cut_check.js."
     },
     {
-      "question": "Whether changing the year or the font works: it needs the Windows scripts and a new zoom point.",
-      "how_to_confirm": "Run make_matte.ps1, scan_matte.ps1 and make_zoom_matte.ps1 on Windows and rebuild."
+      "question": "Whether changing the year or the font works: it needs a new zoom point, and the Node matte tools (which replaced the PowerShell ones) were only run with Arial Bold, not with Poppins ExtraBold.",
+      "how_to_confirm": "Run node tools/selftest.js --font <Poppins ExtraBold .ttf>, then make_matte.js, scan_matte.js and make_zoom_matte.js, compare the digit width and the zoom point with the files in assets/, and rebuild."
+    },
+    {
+      "question": "The Node tools run on Windows: they were ported from PowerShell and run on macOS only (selftest.js passes there).",
+      "how_to_confirm": "Run node tools/selftest.js on a Windows machine and fix what fails."
     }
   ]
 }

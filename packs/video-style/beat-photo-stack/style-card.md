@@ -154,7 +154,7 @@ Sizes and positions are in `style-params.json`. The pack has no other colours: t
 | Beat points | `analyze_music` / `set_beats` / `detect_beats` | `analyze_music`, `set_beats`: 支持; `detect_beats`: 未实测 |
 | Export and loudness | `export_project`, `analyze_audio` | 支持 |
 | Per-card time and angle table | **VN cannot generate these in bulk**; use this pack's `tools/make_slot_table.js` | 做不到 in VN (the pack tool replaces it, 支持) |
-| Measure the sample's card interval | `extract_frame` to pull frames + `tools/measure_card_flips.ps1` (PowerShell + System.Drawing) | 支持 (via the pack tool) |
+| Measure the sample's card interval | `extract_frame` to pull frames + `tools/measure_card_flips.js` (Node) | 支持 (via the pack tool) |
 
 Status words in this table: 支持 (works, checked), 近似 (an approximation or workaround), 做不到 (VN cannot do it), 未实测 (not tried).
 
@@ -224,7 +224,7 @@ Status words in this table: 支持 (works, checked), 近似 (an approximation or
 ## Appendix A: Measured sample data
 **A.1 Basic specs**: 1280×720, 9.467 seconds, 30fps, h264, with audio (Measured); `detect_scenes` at threshold 0.1: cuts only at 0.033 and 9.433 seconds (Measured).
 **A.2 Audio** (whole clip, Measured): integratedLufs -14.2, rangeLu 0.8, truePeak -1.2 dBTP, silence empty, peaks empty.
-**A.3 Card landing times (30fps frame by frame, first 3.3 seconds, 100 frames)**: mean brightness difference between adjacent frames in the center region x30-70%, y20-80% (`tools/measure_card_flips.ps1 -Step 1`), frame time requested as `i/30+0.002`. A new card landing = a local peak at least 2.2 times the neighboring frames' difference.
+**A.3 Card landing times (30fps frame by frame, first 3.3 seconds, 100 frames)**: mean brightness difference between adjacent frames in the center region x30-70%, y20-80% (`tools/measure_card_flips.js --step 1`), frame time requested as `i/30+0.002`. A new card landing = a local peak at least 2.2 times the neighboring frames' difference.
 | Peak time (sec) | 0.233 | 0.433 | 0.633 | 0.833 | 1.033 | 1.233 | 1.433 | 1.633 |
 |---|---|---|---|---|---|---|---|---|
 | Peak / neighbor median | 46/18.5 | 39/12.5 | 52.9/11 | 43.5/12.3 | 33.4/10.2 | 47/8.9 | 43/4.4 | 57.6/4.1 |

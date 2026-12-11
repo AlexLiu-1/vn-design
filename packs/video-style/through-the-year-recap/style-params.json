@@ -47,13 +47,13 @@
     },
     "stageB": {
       "asset": "assets/year-matte-zoomB-poppins.png", "atSec": 4.7, "durationSec": 0.5, "blendMode": "multiply",
-      "render": "tools/make_zoom_matte.ps1 -PX 0.58 -PY 0.70 -S 4.66203 (the matte pre-zoomed 4.662x about the fixed point, so it is identical to stage A at 4.7 s)",
+      "render": "tools/make_zoom_matte.js --px 0.58 --py 0.70 --s 4.66203 (the matte pre-zoomed 4.662x about the fixed point, so it is identical to stage A at 4.7 s)",
       "keyframes": [[4.7, 1.08, 0.5, 0.5], [4.8, 1.3457, 0.4787, 0.4469], [4.9, 1.6767, 0.4523, 0.3807], [5.0, 2.089, 0.4193, 0.2982], [5.1, 2.6029, 0.3782, 0.1954], [5.19, 3.2432, 0.3269, 0.0674]],
       "keyframesBase1": [[4.7, 1, 0.5, 0.5], [4.8, 1.246, 0.4803, 0.4508], [4.9, 1.5525, 0.4558, 0.3895], [5.0, 1.9343, 0.4253, 0.3131], [5.1, 2.4101, 0.3872, 0.218], [5.19, 3.003, 0.3398, 0.0994]], "baseScale": 1.08,
       "keyframeColumns": ["atSec", "scale", "x", "y"], "opacity": 1, "easing": "linear"
     },
     "yearRollOverlay": { "asset": "assets/year-roll-matte-2021-2026-poppins.mp4", "atSec": 0.1, "frame": [-0.04, -0.04, 1.08, 1.08], "durationSec": 2.4, "blendMode": "multiply", "stepStartSec": [0.3, 0.55, 0.85, 1.15, 1.65], "stepDurSec": [0.25, 0.25, 0.28, 0.4, 0.6], "status": "timing estimated from frames about 0.4 s apart", "sampleMotionMeasured": "per-frame mask change (30 fps) falls monotonically from about 33 at 0.13 s to about 1 at 2.5 s: the sample's roll is one continuous ease-out motion, not discrete steps; our five-step roll differs and was not compared visually", "beatSync": "no per-step beat sync needed (no discrete steps in the sample); only the two key points matter: roll end / hold start about 2.5 s (sample onset 2.54 s) and zoom start 4.0 s (sample onset 4.02 s); weak evidence, 0.37 s onset spacing makes coincidences likely" },
-    "numbersAreFor": "Poppins ExtraBold; re-measure with tools/scan_matte.ps1 and re-render stage B for any other font or year text"
+    "numbersAreFor": "Poppins ExtraBold; re-measure with tools/scan_matte.js and re-render stage B for any other font or year text"
   },
   "titleTexts": {
     "note": "titles, the yellow 2026 of the title card and the four corner labels are VN text items (add_text), so the wording can be changed with update_text content; the knockout year of the intro (the 2026 inside the black matte) is NOT text, it is the matte video and images",
@@ -124,7 +124,7 @@
     "portrait": "centre the sharp portrait at height 1080 over a blurred copy of itself (scale to 96x54 then back to 1920x1080) and import as 16:9; boxblur=40:3 is rejected by the bundled ffmpeg",
     "ordering": "if the user asks for age order, sort by the date in the file name; say that camera clocks are unverified",
     "photos": {
-      "workflow": ["tools/scan_photos.ps1", "tools/sort_photos.js", "tools/photo_sheets.ps1", "tools/make_photo_composites.ps1"],
+      "workflow": ["tools/scan_photos.js", "tools/sort_photos.js", "tools/photo_sheets.js", "tools/make_photo_composites.js"],
       "dateRule": "EXIF capture date; file-name dates of re-saved copies disagree; photos without EXIF have only a save date and are not used for age order",
       "built": { "candidates": 137, "used": 60, "openingPhotoSec": 12.4, "fastCutPhotos": 58, "finalPhotoSec": 1.235, "perYear": { "2020": 6, "2021": 3, "2022": 6, "2023": 12, "2024": 12, "2025": 11, "2026": 8 } },
       "composite": "sharp photo fitted to 1920x1080 over a darkened (70/255 black) 96x54-blurred copy; EXIF orientation applied; 4:3 landscape photos fitted, not cropped",

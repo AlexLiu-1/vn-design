@@ -1,7 +1,7 @@
 #!/bin/bash
 # Step 2 of the footage workflow (landscape clips): cut small 1920x1080 / 30 fps / silent slices of the chosen clips. Sources are only read.
 #   SRC=<clips folder> OPEN=<index> END=<index> MOMENTS="i j k ..." [OUT=./recap-slices] [WORK=./work] [FF=...] bash make_slices.sh
-# Indexes are the numbers on the contact sheet (thumbs.sh -> make_sheets.ps1; 0-based). Print the list with:  LIST=1 SRC=<folder> bash make_slices.sh
+# Indexes are the numbers on the contact sheet (thumbs.sh -> make_sheets.js; 0-based). Print the list with:  LIST=1 SRC=<folder> bash make_slices.sh
 #   OPEN     clip for the opening shot (calm, long, not too bright)      OPEN_LEN   seconds, default 12.4 (from the clip start)
 #   END      clip for the final shot (calm)                              END_LEN    seconds, default 1.4 (from END_START, default 1.0)
 #   MOMENTS  clips for the fast cuts, one slice of SLICE_LEN (default 2.6 s) each, starting at 40% of the clip (clamped).

@@ -17,7 +17,7 @@ Music: trimStart so the drop lands just after the first cut (about 12.45 s in th
 ```
 You are building a "Through the Year" year-in-review mini-vlog in VN. Read style-card.md first (its opening block and sections 0.4 and the step-by-step flow) and follow its rules (A*).
 - Prepare footage locally with tools/make_slices.sh (landscape) or tools/make_child_slices.sh (portrait), then tools/gen.js to build the add_clips lists (at most 30 per call).
-- Opening: use the three files in assets/ (matte roll, static matte, zoom matte). Changing the year or font needs the PowerShell matte scripts and the user's font file.
+- Opening: use the three files in assets/ (matte roll, static matte, zoom matte). Changing the year or font needs the matte scripts (`tools/make_matte.js` and the others, Node) and the user's `.ttf` font file.
 - Titles and corner labels are VN text (add_text / update_text); the year inside the knockout opening is a matte graphic, not text.
 - Narration: default to the local Windows voice. Ask before generate_tts (needs sign-in, costs credits). Ask before detect_beats on the user's own music.
 - Footage with other people's likeness (especially minors): everything stays local; no cloud transcription, no uploading frames.

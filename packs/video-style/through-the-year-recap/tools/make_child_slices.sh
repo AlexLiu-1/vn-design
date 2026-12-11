@@ -2,7 +2,7 @@
 # Step 2 of the footage workflow (portrait clips, e.g. phone videos): cut 16:9 1920x1080 / 30 fps / silent slices with the sharp
 # portrait picture in the centre and a blurred copy of the same picture behind it. Sources are only read.
 #   SRC=<clips folder> OPEN=<index> END=<index> MOMENTS="i j k ..." [OUT=./recap-slices] [WORK=./work] [FF=...] bash make_child_slices.sh
-# Indexes are the numbers on the contact sheet (thumbs.sh -> make_sheets.ps1; 0-based), in age/date order if the file names carry dates.
+# Indexes are the numbers on the contact sheet (thumbs.sh -> make_sheets.js; 0-based), in age/date order if the file names carry dates.
 #   OPEN     clip for the opening shot (calm, long)        OPEN_LEN  default 12.4     OPEN_START  default 1.0 (clamped to the clip)
 #   END      clip for the final shot (calm)                END_LEN   default 1.4
 #   MOMENTS  clips for the fast cuts, one slice of SLICE_LEN (default 1.0 s) each, starting at 30% of the clip (clamped).

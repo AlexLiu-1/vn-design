@@ -2,7 +2,7 @@
 # Step 1 of the footage workflow: one numbered thumbnail per source clip (frame at 40% of the clip) + the index list.
 #   SRC=<folder with clips> [WORK=./work] [FF=/path/to/ffmpeg] bash thumbs.sh
 # Writes: $WORK/chrono.txt (index list, one "key|name" per line, 0-based), $WORK/th/000.jpg ..., $WORK/list.txt (index|name|duration), $WORK/thumbs.done
-# Then make the numbered contact sheets:  powershell -File make_sheets.ps1 -ThDir $WORK/th -OutDir $WORK/sheets
+# Then make the numbered contact sheets:  node make_sheets.js --th-dir $WORK/th --out-dir $WORK/sheets
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 [ -d "${SRC:-}" ] || die "set SRC=<folder with the source clips>"
 resolve_ffmpeg
