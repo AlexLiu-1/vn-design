@@ -20,7 +20,7 @@ import {
   placeholderFacts,
   simulateFacts,
 } from "../recipe/engine.js";
-import type { Mode, Stage } from "../sequence/types.js";
+import type { Facts, Mode, Stage } from "../sequence/types.js";
 
 const MEDIA_CHECKS = ["aspect", "minPixels", "minSec", "maxSec"];
 /** Stages of a normal production, in order (replace is only for swapping media later). */
@@ -169,6 +169,11 @@ export async function planProduction(opts: {
   mode?: Mode;
   /** For single-project mode: how many clips; the pack's max_clips when not given. */
   clips?: number | undefined;
+  /**
+   * Facts the user already has (a `timeline`, `callouts`, `pages`): they replace the dry run's placeholders. The project,
+   * its revision and the item ids are left out: a plan is made before there is a project, and simulates them itself.
+   */
+  facts?: Facts | undefined;
 }): Promise<Plan> {
   const { pack, inputs } = opts;
   const mode = opts.mode ?? "per-clip";
@@ -231,7 +236,11 @@ export async function planProduction(opts: {
   const vn = isObject(pack.vn) ? pack.vn : {};
   const declared = { credits: declaredSteps(vn.credit_steps), uploads: declaredSteps(vn.uploads_user_media) };
   if (!scriptDriven) {
-    let facts = placeholderFacts({ slicing, mode, clips: clipCount, explainer, video, pages: assumedPages });
+    const { projectId: _project, revision: _revision, items: _items, ...given } = opts.facts ?? {};
+    let facts: Facts = {
+      ...placeholderFacts({ slicing, mode, clips: clipCount, explainer, video, pages: assumedPages }),
+      ...given,
+    };
     for (const stage of PRODUCTION_STAGES) {
       try {
         const seq = buildSequence({

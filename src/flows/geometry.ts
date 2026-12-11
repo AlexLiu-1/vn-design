@@ -1,3 +1,5 @@
+import { round4 } from "../util/round.js";
+
 /** A rectangle in fractions (0-1) of the canvas or of the picture, origin top left. */
 export interface Rect {
   x: number;
@@ -18,7 +20,6 @@ export interface Cell {
 
 export type RevealOrder = "row-major" | "column-major" | "spiral";
 
-const round4 = (n: number) => Math.round(n * 10000) / 10000;
 const rect = (x: number, y: number, width: number, height: number): Rect => ({
   x: round4(x),
   y: round4(y),

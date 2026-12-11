@@ -1,6 +1,7 @@
 import { UsageError } from "../cli/errors.js";
 import { isObject } from "../pack/types.js";
 import { spanOf } from "../util/spans.js";
+import { checkTimeline } from "./rig-timeline.js";
 import { CALLOUT_KINDS, type Facts } from "./types.js";
 
 const BEAT_SOURCES = ["vn", "vn-auto", "bpm", "interval"] as const;
@@ -97,6 +98,7 @@ export function validateFacts(raw: unknown): Facts {
       checkPages(list, `facts.callouts.${kind}`);
     }
   }
+  if (raw.timeline !== undefined) checkTimeline(raw.timeline, "facts.timeline");
   if (raw.narration !== undefined) {
     const n = raw.narration;
     const ok = isObject(n) && positive(n.durationSec) && (n.path === undefined || typeof n.path === "string");

@@ -152,8 +152,8 @@ function emit(io, r, format) {
   io.stdout(`${JSON.stringify(r.result, null, 2)}
 `);
 }
-function emitError(io, code, message) {
-  io.stderr(`${JSON.stringify({ error: { code, message } }, null, 2)}
+function emitError(io, code2, message) {
+  io.stderr(`${JSON.stringify({ error: { code: code2, message } }, null, 2)}
 `);
 }
 
@@ -386,6 +386,7 @@ function withTheme(tokens2, theme, id) {
 var round1 = (n) => Math.round(n * 10) / 10;
 var round2 = (n) => Math.round(n * 100) / 100;
 var round3 = (n) => Math.round(n * 1e3) / 1e3;
+var round4 = (n) => Math.round(n * 1e4) / 1e4;
 var round5 = (n) => Math.round(n * 1e5) / 1e5;
 
 // src/util/spans.ts
@@ -403,6 +404,91 @@ function startsOf(lengths) {
     at2 += d;
     return start;
   });
+}
+
+// src/util/numbers.ts
+var inRange = (v, min, max) => typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
+var MAX_SECONDS = 36e4;
+
+// src/sequence/rig-timeline.ts
+var RIG_PARAMS = {
+  // the share of an effect after which the reaction expression gives way to the held one, and the share at which the head is at its widest tilt
+  react_share: { default: 0.4, min: 0.05, max: 0.95 },
+  tilt_at: { default: 0.72, min: 0.1, max: 0.99 },
+  // the lean (the other way) at the end of the reaction, and the widest tilt, in degrees
+  lean_deg: { default: 3, min: 0, max: 30 },
+  tilt_deg: { default: 7, min: 0, max: 30 },
+  // how long the headwear takes to pop in, how far below its place it starts (px of the canvas) and how many degrees extra it is turned
+  pop_sec: { default: 0.25, min: 0.06, max: 5 },
+  pop_dy_px: { default: 45, min: -1e3, max: 1e3 },
+  pop_rot_deg: { default: -10, min: -90, max: 90 },
+  // which side the first tilt goes (1 or -1); the sides then alternate
+  start_sign: { default: 1, min: -1, max: 1 }
+};
+var MIN_LENGTH = 0.05;
+var num = (v, at2, min, max) => {
+  if (!inRange(v, min, max)) throw new UsageError(`${at2}: must be a number from ${min} to ${max}`);
+  return v;
+};
+var objectOf = (v, at2) => {
+  if (!isObject(v)) throw new UsageError(`${at2}: must be an object`);
+  return v;
+};
+function checkParams(value, at2) {
+  const given2 = value === void 0 ? {} : objectOf(value, at2);
+  for (const k of Object.keys(given2)) {
+    if (!Object.hasOwn(RIG_PARAMS, k))
+      throw new UsageError(`${at2}.${k}: unknown (${Object.keys(RIG_PARAMS).join(", ")})`);
+  }
+  return Object.fromEntries(
+    Object.entries(given2).map(([k, v]) => {
+      const p2 = RIG_PARAMS[k];
+      return [k, num(v, `${at2}.${k}`, p2.min, p2.max)];
+    })
+  );
+}
+var code = (v, at2) => {
+  if (typeof v !== "string" || v === "") throw new UsageError(`${at2}: must be the name of an expression`);
+  return v;
+};
+function checkTimeline(value, at2) {
+  const o = objectOf(value, at2);
+  const total2 = num(o.total_sec, `${at2}.total_sec`, MIN_LENGTH, MAX_SECONDS);
+  const intro = objectOf(o.intro, `${at2}.intro`);
+  const params = checkParams(o.params, `${at2}.params`);
+  if (!Array.isArray(o.effects) || o.effects.length === 0) {
+    throw new UsageError(`${at2}.effects: needs at least one effect`);
+  }
+  let end = 0;
+  const effects = o.effects.map((raw, i) => {
+    const here = `${at2}.effects[${i}]`;
+    const e = objectOf(raw, here);
+    const t0 = num(e.t0, `${here}.t0`, 0, MAX_SECONDS);
+    const D = num(e.D, `${here}.D`, MIN_LENGTH, MAX_SECONDS);
+    if (t0 < end - 1e-9) throw new UsageError(`${here}.t0: starts before the effect before it ends (${end} s)`);
+    end = t0 + D;
+    if (end > total2 + 1e-9) {
+      throw new UsageError(`${here}: ends at ${Math.round(end * 1e3) / 1e3} s, after total_sec (${total2} s)`);
+    }
+    const hats = e.hats === void 0 ? [] : e.hats;
+    if (!Array.isArray(hats) || !hats.every((h) => typeof h === "string" && h !== "")) {
+      throw new UsageError(`${here}.hats: must be a list of headwear names`);
+    }
+    return {
+      ...typeof e.name === "string" ? { name: e.name } : {},
+      t0,
+      D,
+      react: code(e.react, `${here}.react`),
+      hold: code(e.hold, `${here}.hold`),
+      hats
+    };
+  });
+  return {
+    total: total2,
+    intro: { D: num(intro.D, `${at2}.intro.D`, MIN_LENGTH, MAX_SECONDS), expr: code(intro.expr, `${at2}.intro.expr`) },
+    params,
+    effects
+  };
 }
 
 // src/sequence/types.ts
@@ -488,6 +574,7 @@ function validateFacts(raw) {
       checkPages(list5, `facts.callouts.${kind}`);
     }
   }
+  if (raw.timeline !== void 0) checkTimeline(raw.timeline, "facts.timeline");
   if (raw.narration !== void 0) {
     const n = raw.narration;
     const ok = isObject(n) && positive(n.durationSec) && (n.path === void 0 || typeof n.path === "string");
@@ -1214,7 +1301,6 @@ function eachItem(ctx, tool, ref, indexes, fields, extra = {}) {
     ctx.steps.add(tool, { projectId: PROJECT, itemId: item(ref, k), ...fields }, { targets: [item(ref, k)], ...extra });
   }
 }
-var inRange = (v, min, max) => typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
 var FRAME_FIELDS = /* @__PURE__ */ new Set(["x", "y", "width", "height"]);
 function checkFrame(f, where) {
   if (isObject(f)) {
@@ -1427,7 +1513,6 @@ function cropOf(value, at2, min) {
   if (c.x + c.width > 1 + 1e-9 || c.y + c.height > 1 + 1e-9) throw new UsageError(`${at2}: must lie inside the picture`);
   return { x: c.x, y: c.y, width: c.width, height: c.height };
 }
-var MAX_SECONDS = 36e4;
 function oneItem(ctx, a) {
   const ref = a.ref;
   const index = a.index ?? 0;
@@ -1887,7 +1972,6 @@ function pickBeats(opts) {
 }
 
 // src/flows/geometry.ts
-var round4 = (n) => Math.round(n * 1e4) / 1e4;
 var rect = (x, y, width, height) => ({
   x: round4(x),
   y: round4(y),
@@ -2776,7 +2860,7 @@ function prop(t, key) {
   const style = t.attrs.style?.match(new RegExp(`(?:^|;)\\s*${key}\\s*:\\s*([^;]+)`));
   return (style?.[1] ?? t.attrs[key])?.trim();
 }
-var num = (v, whole) => {
+var num2 = (v, whole) => {
   if (v === void 0 || v === "") return void 0;
   if (v.endsWith("%")) return Number.parseFloat(v) / 100 * whole;
   const n = Number.parseFloat(v);
@@ -2787,20 +2871,20 @@ function canvas(root) {
   if (vb && vb.length === 4 && vb.every(Number.isFinite)) {
     return { x: vb[0], y: vb[1], width: vb[2], height: vb[3] };
   }
-  const width = num(root.attrs.width, 0);
-  const height = num(root.attrs.height, 0);
+  const width = num2(root.attrs.width, 0);
+  const height = num2(root.attrs.height, 0);
   return width && height ? { x: 0, y: 0, width, height } : void 0;
 }
 var invisible = (t) => {
   const fill = prop(t, "fill")?.toLowerCase();
-  return fill === "none" || fill === "transparent" || num(prop(t, "opacity"), 1) === 0 || num(prop(t, "fill-opacity"), 1) === 0;
+  return fill === "none" || fill === "transparent" || num2(prop(t, "opacity"), 1) === 0 || num2(prop(t, "fill-opacity"), 1) === 0;
 };
 function isBackground(t, c) {
   if (t.name !== "rect" || t.hidden || invisible(t) || t.attrs.transform) return false;
-  const x = num(t.attrs.x, c.width) ?? 0;
-  const y = num(t.attrs.y, c.height) ?? 0;
-  const w = num(t.attrs.width, c.width) ?? 0;
-  const h = num(t.attrs.height, c.height) ?? 0;
+  const x = num2(t.attrs.x, c.width) ?? 0;
+  const y = num2(t.attrs.y, c.height) ?? 0;
+  const w = num2(t.attrs.width, c.width) ?? 0;
+  const h = num2(t.attrs.height, c.height) ?? 0;
   return x <= c.x + 1 && y <= c.y + 1 && x + w >= c.x + c.width - 1 && y + h >= c.y + c.height - 1;
 }
 function auditSvg(svg) {
@@ -2864,47 +2948,47 @@ function svgRoot(width, height, reason, inner) {
 var DEFAULT_CANVAS = { width: 1920, height: 1080 };
 var DEFAULT_SHADOW = { dy: 20, blur: 40, opacity: 0.3, color: "#000000" };
 var MODES2 = ["shadow", "corners"];
-var num2 = (v) => String(Math.round(v * 100) / 100);
+var num3 = (v) => String(Math.round(v * 100) / 100);
 var shadowMargin = (shadow) => Math.ceil(shadow.dy + shadow.blur);
-function boxFrame(frame, canvas2, margin = 0) {
+function boxFrame(frame2, canvas2, margin = 0) {
   return {
-    x: round5(frame.x - margin / canvas2.width),
-    y: round5(frame.y - margin / canvas2.height),
-    width: round5(frame.width + 2 * margin / canvas2.width),
-    height: round5(frame.height + 2 * margin / canvas2.height)
+    x: round5(frame2.x - margin / canvas2.width),
+    y: round5(frame2.y - margin / canvas2.height),
+    width: round5(frame2.width + 2 * margin / canvas2.width),
+    height: round5(frame2.height + 2 * margin / canvas2.height)
   };
 }
 var pixels = (f, c) => ({
   width: f.width * c.width,
   height: f.height * c.height
 });
-function shadowSvg(frame, canvas2, radius, shadow) {
+function shadowSvg(frame2, canvas2, radius, shadow) {
   const margin = shadowMargin(shadow);
-  const px = pixels(frame, canvas2);
+  const px = pixels(frame2, canvas2);
   const w = px.width + 2 * margin;
   const h = px.height + 2 * margin;
   const svg = svgRoot(
-    num2(w),
-    num2(h),
+    num3(w),
+    num3(h),
     "undrawable",
-    `<defs><filter id="shadow_filter" filterUnits="userSpaceOnUse" x="0" y="0" width="${num2(w)}" height="${num2(h)}"><feDropShadow dx="0" dy="${num2(shadow.dy)}" stdDeviation="${num2(shadow.blur / 2)}" flood-color="${shadow.color}" flood-opacity="${shadow.opacity}"/></filter></defs><rect id="shadow" x="${margin}" y="${margin}" width="${num2(px.width)}" height="${num2(px.height)}" rx="${num2(radius)}" ry="${num2(radius)}" fill="#FFFFFF" filter="url(#shadow_filter)"/>`
+    `<defs><filter id="shadow_filter" filterUnits="userSpaceOnUse" x="0" y="0" width="${num3(w)}" height="${num3(h)}"><feDropShadow dx="0" dy="${num3(shadow.dy)}" stdDeviation="${num3(shadow.blur / 2)}" flood-color="${shadow.color}" flood-opacity="${shadow.opacity}"/></filter></defs><rect id="shadow" x="${margin}" y="${margin}" width="${num3(px.width)}" height="${num3(px.height)}" rx="${num3(radius)}" ry="${num3(radius)}" fill="#FFFFFF" filter="url(#shadow_filter)"/>`
   );
-  return { svg, frame: boxFrame(frame, canvas2, margin) };
+  return { svg, frame: boxFrame(frame2, canvas2, margin) };
 }
-function cornersSvg(frame, canvas2, radius, color) {
-  const px = pixels(frame, canvas2);
-  const w = num2(px.width);
-  const h = num2(px.height);
-  const r = num2(radius);
+function cornersSvg(frame2, canvas2, radius, color) {
+  const px = pixels(frame2, canvas2);
+  const w = num3(px.width);
+  const h = num3(px.height);
+  const r = num3(radius);
   const outer = `M0 0H${w}V${h}H0Z`;
-  const inner = `M${r} 0H${num2(px.width - radius)}A${r} ${r} 0 0 1 ${w} ${r}V${num2(px.height - radius)}A${r} ${r} 0 0 1 ${num2(px.width - radius)} ${h}H${r}A${r} ${r} 0 0 1 0 ${num2(px.height - radius)}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
+  const inner = `M${r} 0H${num3(px.width - radius)}A${r} ${r} 0 0 1 ${w} ${r}V${num3(px.height - radius)}A${r} ${r} 0 0 1 ${num3(px.width - radius)} ${h}H${r}A${r} ${r} 0 0 1 0 ${num3(px.height - radius)}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
   const svg = svgRoot(
     w,
     h,
     "undrawable",
     `<path id="corners" fill="${color}" fill-rule="evenodd" d="${outer} ${inner}"/>`
   );
-  return { svg, frame };
+  return { svg, frame: frame2 };
 }
 function canvasOf(value, at2) {
   if (value === void 0) return DEFAULT_CANVAS;
@@ -2953,24 +3037,24 @@ var roundedFrameBlock = {
     const mode = a.mode;
     oneOf(mode, [...MODES2], `${at2}.mode`);
     checkFrame(a.frame, at2);
-    const frame = a.frame;
+    const frame2 = a.frame;
     const canvas2 = canvasOf(a.canvas, `${at2}.canvas`);
     const radius = a.radius ?? 8;
-    const px = pixels(frame, canvas2);
+    const px = pixels(frame2, canvas2);
     if (radius * 2 > Math.min(px.width, px.height)) {
       throw new UsageError(
-        `${at2}.radius: ${radius} px is more than half of the frame (${num2(px.width)} x ${num2(px.height)} px)`
+        `${at2}.radius: ${radius} px is more than half of the frame (${num3(px.width)} x ${num3(px.height)} px)`
       );
     }
     let built;
     if (mode === "shadow") {
       if (a.color !== void 0) throw new UsageError(`${at2}.color: only for corners`);
-      built = shadowSvg(frame, canvas2, radius, shadowOf(a.shadow, `${at2}.shadow`));
+      built = shadowSvg(frame2, canvas2, radius, shadowOf(a.shadow, `${at2}.shadow`));
     } else {
       if (a.shadow !== void 0) throw new UsageError(`${at2}.shadow: only for shadow`);
       if (a.color === void 0) throw new UsageError(`${at2}.color: needed for corners (the colour of the page)`);
       colorOf(a.color, `${at2}.color`);
-      built = cornersSvg(frame, canvas2, radius, a.color);
+      built = cornersSvg(frame2, canvas2, radius, a.color);
     }
     if (Buffer.byteLength(built.svg) > MAX_INLINE_SVG_BYTES)
       throw new UsageError(`${at2}: the svg is over ${MAX_INLINE_SVG_BYTES / 1024} KB`);
@@ -5172,6 +5256,270 @@ var overlayEditBlock = {
 };
 var OVERLAY_BLOCKS = [overlaysBlock, overlayEditBlock];
 
+// src/recipe/blocks/rig.ts
+var END_MARGIN = 0.03;
+var coord = (v, at2) => num(v, at2, -1e6, 1e6);
+var pairOf = (v, at2) => {
+  if (!Array.isArray(v) || v.length !== 2) throw new UsageError(`${at2}: must be [x, y]`);
+  return [coord(v[0], `${at2}[0]`), coord(v[1], `${at2}[1]`)];
+};
+var pathOf = (v, at2) => {
+  if (typeof v !== "string" || v === "") throw new UsageError(`${at2}: must be a file (an $asset reference)`);
+  return v;
+};
+var partOf = (v, at2) => {
+  const o = objectOf(v, at2);
+  checkFrame(o.frame, at2);
+  return { path: pathOf(o.path, `${at2}.path`), frame: o.frame };
+};
+var moverOf = (o, at2) => ({
+  center: pairOf(o.center_px, `${at2}.center_px`),
+  amp: coord(o.amp_px, `${at2}.amp_px`)
+});
+function rigOf(value, at2) {
+  const o = objectOf(value, at2);
+  const canvas2 = o.canvas === void 0 ? [1920, 1080] : pairOf(o.canvas, `${at2}.canvas`);
+  if (canvas2[0] <= 0 || canvas2[1] <= 0) throw new UsageError(`${at2}.canvas: needs a width and a height above 0`);
+  const headIn = objectOf(o.head, `${at2}.head`);
+  const faceIn = objectOf(o.face, `${at2}.face`);
+  checkFrame(faceIn.frame, `${at2}.face`);
+  const expressions = objectOf(faceIn.expressions, `${at2}.face.expressions`);
+  const headwearIn = objectOf(o.headwear, `${at2}.headwear`);
+  if (o.background !== void 0) colorOf(o.background, `${at2}.background`, { names: VN_COLORS });
+  return {
+    canvas: canvas2,
+    pivot: pairOf(o.pivot_px, `${at2}.pivot_px`),
+    params: checkParams(o.params, `${at2}.params`),
+    hairBack: partOf(o.hair_back, `${at2}.hair_back`),
+    body: partOf(o.body, `${at2}.body`),
+    head: { ...partOf(headIn, `${at2}.head`), ...moverOf(headIn, `${at2}.head`) },
+    face: {
+      frame: faceIn.frame,
+      ...moverOf(faceIn, `${at2}.face`),
+      expressions: Object.fromEntries(
+        Object.entries(expressions).map(([code2, p2]) => [code2, pathOf(p2, `${at2}.face.expressions.${code2}`)])
+      )
+    },
+    headwear: Object.fromEntries(
+      Object.entries(headwearIn).map(([key, v]) => {
+        const h = objectOf(v, `${at2}.headwear.${key}`);
+        return [
+          key,
+          {
+            ...partOf(h, `${at2}.headwear.${key}`),
+            rot: num(h.rot, `${at2}.headwear.${key}.rot`, -360, 360),
+            amp: coord(h.amp_px, `${at2}.headwear.${key}.amp_px`)
+          }
+        ];
+      })
+    ),
+    ...o.background === void 0 ? {} : { background: o.background }
+  };
+}
+function timelineOf(value, rig, at2) {
+  const shape = checkTimeline(value, at2);
+  const known2 = (code2, where) => {
+    if (!Object.hasOwn(rig.face.expressions, code2)) {
+      throw new UsageError(`${where}: not an expression of the rig (${Object.keys(rig.face.expressions).join(", ")})`);
+    }
+  };
+  known2(shape.intro.expr, `${at2}.intro.expr`);
+  for (const [i, e] of shape.effects.entries()) {
+    known2(e.react, `${at2}.effects[${i}].react`);
+    known2(e.hold, `${at2}.effects[${i}].hold`);
+    for (const [k, h] of e.hats.entries()) {
+      if (!Object.hasOwn(rig.headwear, h)) {
+        throw new UsageError(
+          `${at2}.effects[${i}].hats[${k}]: not headwear of the rig (${Object.keys(rig.headwear).join(", ")})`
+        );
+      }
+    }
+  }
+  const params = Object.fromEntries(
+    Object.keys(RIG_PARAMS).map((k) => [
+      k,
+      shape.params[k] ?? rig.params[k] ?? RIG_PARAMS[k].default
+    ])
+  );
+  return { ...shape, params };
+}
+function pose(rig, center, amp, th, rot0 = 0, dy = 0) {
+  const r = th * Math.PI / 180;
+  const vx = center[0] + amp * th / 8 - rig.pivot[0];
+  const vy = center[1] + dy - rig.pivot[1];
+  const nx = rig.pivot[0] + vx * Math.cos(r) - vy * Math.sin(r);
+  const ny = rig.pivot[1] + vx * Math.sin(r) + vy * Math.cos(r);
+  return { x: round4(nx / rig.canvas[0]), y: round4(ny / rig.canvas[1]), rotation: round2(th + rot0) };
+}
+var frame = (t, p2, easing) => ({
+  atSec: round2(t),
+  ...p2,
+  ...easing ? { easing } : {}
+});
+function inOrder(frames, at2) {
+  const out = [];
+  for (const f of frames) {
+    const before = out[out.length - 1];
+    if (before && f.atSec === before.atSec) continue;
+    if (before && f.atSec - before.atSec <= MIN_GAP) {
+      throw new UsageError(
+        `${at2}: keyframes at ${before.atSec} s and ${f.atSec} s are too close (VN wants more than ${MIN_GAP} s between them): lengthen the effect`
+      );
+    }
+    out.push(f);
+  }
+  return out;
+}
+function layersOf(rig, tl, at2) {
+  const { params: p2, total: total2 } = tl;
+  const last = total2 - END_MARGIN;
+  const place2 = (m, th, rot0 = 0, dy = 0) => pose(rig, m.center, m.amp, th, rot0, dy);
+  const headAt = (th) => place2(rig.head, th);
+  const faceAt = (th) => place2(rig.face, th);
+  const faceLayer = (code2, from, to, keyframes, where) => ({
+    path: rig.face.expressions[code2],
+    atSec: round3(from),
+    durationSec: round3(to - from),
+    frame: rig.face.frame,
+    keyframes: inOrder(keyframes, where)
+  });
+  const still = ({ path: path43, frame: frame2 }) => ({ path: path43, frame: frame2, atSec: 0, durationSec: total2, keyframes: [] });
+  const head = [frame(0, headAt(0))];
+  const faces = [
+    faceLayer(
+      tl.intro.expr,
+      0,
+      tl.intro.D,
+      [frame(0, faceAt(0)), frame(tl.intro.D - END_MARGIN, faceAt(0), "cubic")],
+      `${at2}.intro`
+    )
+  ];
+  const hats = [];
+  let sign = p2.start_sign >= 0 ? 1 : -1;
+  for (const [i, e] of tl.effects.entries()) {
+    const here = `${at2}.effects[${i}]`;
+    const t0 = e.t0;
+    const w1 = t0 + p2.react_share * e.D;
+    const w2 = t0 + p2.tilt_at * e.D;
+    const end = Math.min(t0 + e.D, total2, last);
+    const th1 = -p2.lean_deg * sign;
+    const th2 = p2.tilt_deg * sign;
+    sign = -sign;
+    const swing = [
+      [w1, th1],
+      [w2, th2],
+      [end, 0]
+    ];
+    if (i === 0) head.push(frame(t0, headAt(0), "cubic"));
+    head.push(...swing.map(([t, th]) => frame(t, headAt(th), "cubic")));
+    faces.push(
+      faceLayer(
+        e.react,
+        t0,
+        w1,
+        [frame(t0, faceAt(0)), frame(w1 - END_MARGIN, faceAt(th1), "cubic")],
+        `${here} (the reaction)`
+      ),
+      faceLayer(
+        e.hold,
+        w1,
+        t0 + e.D,
+        [frame(w1, faceAt(th1)), ...swing.slice(1).map(([t, th]) => frame(t, faceAt(th), "cubic"))],
+        `${here} (the held expression)`
+      )
+    );
+    for (const key of e.hats) {
+      const h = rig.headwear[key];
+      const center = [
+        (h.frame.x + h.frame.width / 2) * rig.canvas[0],
+        (h.frame.y + h.frame.height / 2) * rig.canvas[1]
+      ];
+      const hatAt = (th, rot0 = h.rot, dy = 0) => place2({ center, amp: h.amp }, th, rot0, dy);
+      const shown = { opacity: 1, scale: 1 };
+      hats.push({
+        path: h.path,
+        atSec: round3(t0),
+        durationSec: round3(e.D),
+        frame: h.frame,
+        keyframes: inOrder(
+          [
+            frame(t0, { ...hatAt(0, h.rot + p2.pop_rot_deg, p2.pop_dy_px), opacity: 0, scale: 0.55 }),
+            frame(t0 + p2.pop_sec, { ...hatAt(0), ...shown }, "back-out"),
+            ...swing.map(([t, th]) => frame(t, { ...hatAt(th), ...shown }, "cubic"))
+          ],
+          `${here} (${key})`
+        )
+      });
+    }
+  }
+  head.push(frame(last, headAt(0), "cubic"));
+  return {
+    character: [
+      still(rig.hairBack),
+      still(rig.body),
+      { ...still(rig.head), keyframes: inOrder(head, `${at2} (the head)`) }
+    ],
+    faces,
+    hats
+  };
+}
+var effectRigBlock = {
+  name: "effect_rig",
+  kind: "output",
+  args: {
+    // add: the background clip and every item of the rig; move: the keyframes of the items the add part saved under `ref`
+    part: { type: "string", required: true, enum: ["add", "move"] },
+    ref: { type: "string" },
+    // The layers, the faces, the headwear and where they sit (see the pack the block was made for).
+    rig: { type: "object", required: true },
+    // The effects of the video: the facts' `timeline`, or the pack's own when the facts have none.
+    timeline: { type: "any" },
+    fallback: { type: "object" }
+  },
+  run(a, ctx) {
+    const at2 = `${ctx.where} effect_rig`;
+    const rig = rigOf(a.rig, `${at2}.rig`);
+    const source = a.timeline ?? a.fallback;
+    if (source === void 0) throw new UsageError(`${at2}: give timeline (facts.timeline) or fallback`);
+    const timeline = timelineOf(source, rig, `${at2}.timeline`);
+    const groups = layersOf(rig, timeline, `${at2}.timeline`);
+    if (a.part === "add") {
+      if (!ctx.as) throw new UsageError(`${at2}: part add needs "as" (the name its items are saved under)`);
+      if (rig.background === void 0) throw new UsageError(`${at2}.rig.background: needed with part add`);
+      ctx.steps.add(
+        "add_clips",
+        { projectId: PROJECT, clips: [{ color: rig.background, durationSec: timeline.total }] },
+        { saveAs: `${ctx.as}_main`, rebase: "bound" }
+      );
+      ctx.notes.push(
+        "effect_rig: faces share one overlay row and the headwear the row above it; check the rows with get_project after the add: a face must be above the head and the headwear above the faces."
+      );
+      for (const group3 of [groups.character, groups.faces, groups.hats]) {
+        addOverlays(
+          ctx,
+          group3.map(({ keyframes: _keyframes, ...overlay }) => ({ ...overlay, fit: "fit" }))
+        );
+      }
+      return;
+    }
+    if (!a.ref) throw new UsageError(`${at2}.ref: part move needs the name the add part saved the items under`);
+    const ref = a.ref;
+    const layers = [...groups.character, ...groups.faces, ...groups.hats];
+    requireItems(ctx, ref, layers.length);
+    for (const [k, l] of layers.entries()) {
+      for (let i = 0; i < l.keyframes.length; i += MAX_FRAMES) {
+        const target = item(ref, k);
+        ctx.steps.add(
+          "set_keyframes",
+          { projectId: PROJECT, itemId: target, keyframes: l.keyframes.slice(i, i + MAX_FRAMES) },
+          { targets: [target], rebase: "bound" }
+        );
+      }
+    }
+  }
+};
+var RIG_BLOCKS = [effectRigBlock];
+
 // src/recipe/blocks/timeline.ts
 var MAX_REMOVED = 100;
 var MAX_DUPLICATED = 30;
@@ -5345,7 +5693,8 @@ var BLOCKS = Object.fromEntries(
     ...SVG_BLOCKS,
     ...PAGE_BLOCKS,
     ...PATCH_BLOCKS,
-    ...CREDIT_BLOCKS
+    ...CREDIT_BLOCKS,
+    ...RIG_BLOCKS
   ].map((b) => [b.name, b])
 );
 
@@ -5578,9 +5927,24 @@ async function exampleInputs(pack) {
   }
   return inputs;
 }
+function portablePaths(value, dir) {
+  const slashed = (s) => s.replace(/\\/g, "/");
+  const base = `${slashed(dir).replace(/\/$/, "")}/`;
+  const walk = (v) => {
+    if (typeof v === "string") {
+      const s = slashed(v);
+      return s.startsWith(base) ? `${PACK_PLACEHOLDER}/${s.slice(base.length)}` : v;
+    }
+    if (Array.isArray(v)) return v.map(walk);
+    if (isObject(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));
+    return v;
+  };
+  return walk(value);
+}
 async function exampleSequence(pack, inputs, stage) {
   const facts = await readExample(pack, `facts.${stage}.json`);
-  return buildSequence({ pack, inputs, facts: isObject(facts) ? facts : {}, stage });
+  const seq = buildSequence({ pack, inputs, facts: isObject(facts) ? facts : {}, stage });
+  return portablePaths(seq, pack.dir);
 }
 async function exampleSequences(pack) {
   const inputs = await exampleInputs(pack);
@@ -5794,9 +6158,9 @@ async function findTool(name, io) {
   return null;
 }
 function fps(rate) {
-  const [num4, den] = (rate ?? "0/1").split("/").map(Number);
-  if (!num4 || !den) return 0;
-  return Math.round(num4 / den * 1e3) / 1e3;
+  const [num5, den] = (rate ?? "0/1").split("/").map(Number);
+  if (!num5 || !den) return 0;
+  return Math.round(num5 / den * 1e3) / 1e3;
 }
 async function probe(file, io) {
   const ffprobe = await findTool("ffprobe", io);
@@ -7175,16 +7539,16 @@ import path15 from "node:path";
 
 // src/evals/transcript.ts
 var VN_PREFIX = "mcp__VN__";
-var num3 = (v) => typeof v === "number" && Number.isFinite(v) ? v : 0;
+var num4 = (v) => typeof v === "number" && Number.isFinite(v) ? v : 0;
 var SYSTEM_TEXT = /^<(command-name|command-message|local-command|system-reminder|task-notification)/;
 var zero = () => ({ input: 0, cacheCreation: 0, cacheRead: 0, output: 0 });
 function tokensOf2(usage) {
   const u = isObject(usage) ? usage : {};
   return {
-    input: num3(u.input_tokens),
-    cacheCreation: num3(u.cache_creation_input_tokens),
-    cacheRead: num3(u.cache_read_input_tokens),
-    output: num3(u.output_tokens)
+    input: num4(u.input_tokens),
+    cacheCreation: num4(u.cache_creation_input_tokens),
+    cacheRead: num4(u.cache_read_input_tokens),
+    output: num4(u.output_tokens)
   };
 }
 function add(total2, t) {
@@ -9841,7 +10205,11 @@ async function planProduction(opts) {
   const vn = isObject(pack.vn) ? pack.vn : {};
   const declared = { credits: declaredSteps(vn.credit_steps), uploads: declaredSteps(vn.uploads_user_media) };
   if (!scriptDriven) {
-    let facts = placeholderFacts({ slicing, mode, clips: clipCount, explainer, video: video2, pages: assumedPages });
+    const { projectId: _project, revision: _revision, items: _items, ...given2 } = opts.facts ?? {};
+    let facts = {
+      ...placeholderFacts({ slicing, mode, clips: clipCount, explainer, video: video2, pages: assumedPages }),
+      ...given2
+    };
     for (const stage of PRODUCTION_STAGES) {
       try {
         const seq = buildSequence({
@@ -9972,7 +10340,8 @@ var plan = async (args, io) => {
       mode: { type: "string" },
       clips: { type: "string" },
       variant: { type: "string" },
-      theme: { type: "string" }
+      theme: { type: "string" },
+      facts: { type: "string" }
     },
     1
   );
@@ -9982,7 +10351,8 @@ var plan = async (args, io) => {
   if (clips !== void 0 && mode !== "single-project") throw new UsageError("--clips is for --mode single-project");
   const pack = await packAt(positionals[0], io, { variant: values.variant, theme: values.theme });
   const { inputs, unused } = await readInputsFile(path31.resolve(io.cwd, values.inputs), pack);
-  const p2 = await planProduction({ pack, inputs, unused, mode, clips });
+  const facts = typeof values.facts === "string" ? await readFacts(path31.resolve(io.cwd, values.facts)) : void 0;
+  const p2 = await planProduction({ pack, inputs, unused, mode, clips, facts });
   return { exit: p2.ok ? 0 : 1, result: p2, text: planText(p2) };
 };
 registerCommand("plan", plan);
@@ -11224,10 +11594,10 @@ function expectations(pack) {
   return e;
 }
 function checkSpec(spec) {
-  const num4 = (k) => isObject(spec) && typeof spec[k] === "number" && Number.isFinite(spec[k]);
+  const num5 = (k) => isObject(spec) && typeof spec[k] === "number" && Number.isFinite(spec[k]);
   const picture = ["width", "height", "fps"].map((k) => isObject(spec) && spec[k] !== void 0);
-  const wholePicture = picture.every(Boolean) ? ["width", "height", "fps"].every(num4) : !picture.some(Boolean);
-  if (!isObject(spec) || !num4("durationSec") || typeof spec.hasAudio !== "boolean" || !wholePicture) {
+  const wholePicture = picture.every(Boolean) ? ["width", "height", "fps"].every(num5) : !picture.some(Boolean);
+  if (!isObject(spec) || !num5("durationSec") || typeof spec.hasAudio !== "boolean" || !wholePicture) {
     throw new UsageError(
       "spec needs durationSec (a number) and hasAudio (true or false); width, height and fps (numbers) all together for a video, none for a sound-only file"
     );
@@ -12417,14 +12787,14 @@ function dissolveFit(a, b, mids) {
   let resid = 0;
   let rises = 0;
   for (const m of mids) {
-    let num4 = 0;
+    let num5 = 0;
     let den = 0;
     for (let i = 0; i < a.length; i++) {
       const d = b[i] - a[i];
-      num4 += (m[i] - a[i]) * d;
+      num5 += (m[i] - a[i]) * d;
       den += d * d;
     }
-    const alpha = Math.min(1, Math.max(0, den > 0 ? num4 / den : 0));
+    const alpha = Math.min(1, Math.max(0, den > 0 ? num5 / den : 0));
     let r = 0;
     for (let i = 0; i < a.length; i++)
       r += Math.abs(m[i] - (a[i] + alpha * (b[i] - a[i])));
@@ -12966,11 +13336,11 @@ function stairs(shape, steps, c) {
 function band(shape, steps, c) {
   const teeth = 12;
   const amp = shape.edge === "jagged" ? Math.min(shape.jag, 0.08) * Math.min(c.w, c.h) : 0;
-  const side = (u, frame, flip, jag = amp) => {
+  const side = (u, frame2, flip, jag = amp) => {
     const pts = [];
     for (let k = 0; k <= teeth; k++) {
       const v = -c.across + 2 * c.across * k / teeth;
-      const jitter = jag * ((k + frame + flip) % 2 ? -1 : 1) * (0.6 + 0.4 * ((k * 7 + frame * 13) % 5 / 4));
+      const jitter = jag * ((k + frame2 + flip) % 2 ? -1 : 1) * (0.6 + 0.4 * ((k * 7 + frame2 * 13) % 5 / 4));
       pts.push(c.point(u * c.half + jitter, v));
     }
     return pts;
@@ -13370,8 +13740,8 @@ async function readFrames(file, io, opts) {
       }
     });
     child.on("error", reject);
-    child.on("close", (code) => {
-      if (code === 0) resolve3();
+    child.on("close", (code2) => {
+      if (code2 === 0) resolve3();
       else reject(new UsageError(`ffmpeg failed: ${err.trim().split(/\r?\n/).slice(-3).join(" | ")}`));
     });
   });
@@ -14833,14 +15203,14 @@ function makeSheet2(frames, opts) {
   const width = cols * cellW + (cols + 1) * gap;
   const height = rows * cellH + (rows + 1) * gap;
   const px = new Uint8Array(width * height * 3).fill(24);
-  opts.indices.forEach((frame, n) => {
+  opts.indices.forEach((frame2, n) => {
     const x0 = gap + n % cols * (cellW + gap);
     const y0 = gap + Math.floor(n / cols) * (cellH + gap);
-    const src = frames.data[frame];
+    const src = frames.data[frame2];
     for (let y = 0; y < frames.height; y++) {
       px.set(src.subarray(y * cellW * 3, (y + 1) * cellW * 3), ((y0 + y) * width + x0) * 3);
     }
-    const label3 = timeLabel(frames.timeOf(frame));
+    const label3 = timeLabel(frames.timeOf(frame2));
     drawText(
       px,
       width,
@@ -15369,8 +15739,8 @@ var McpClient = class {
       if (name === "TimeoutError" || name === "AbortError") {
         throw new McpError(`the server did not answer within ${this.timeoutMs} ms`);
       }
-      const code = e.cause?.code ?? "no connection";
-      throw new McpError(this.redact(`cannot reach the server (${code})`));
+      const code2 = e.cause?.code ?? "no connection";
+      throw new McpError(this.redact(`cannot reach the server (${code2})`));
     }
     const session = res.headers.get("mcp-session-id");
     if (session) this.session = session;

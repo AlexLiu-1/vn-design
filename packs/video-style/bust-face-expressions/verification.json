@@ -1,0 +1,49 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-11",
+      "platform": "windows",
+      "vn_version": "0.5.2.230",
+      "inputs": "the example inputs: the title \"Bust face expressions\", no theme",
+      "checked": [
+        "plan: 54 VN calls, one new project, no credit step and no upload; the stages setup, rough, style and export planned with the three stops",
+        "setup, rough and style ran through the VN MCP tools from the recipe's own sequences, and VN refused no call: create_project (16:9), add_clips (the navy colour clip, 15 s), 25 add_overlay of the SVG files with a frame, 23 set_keyframes (x, y, rotation, opacity, scale, back-out and cubic easings)",
+        "layers after the adds: hair, body and head on rows 0 to 2, every face on row 3, every piece of headwear on row 4 and the beard, which shows with the Santa hat, on row 5",
+        "the preview at 14 times shows the headwear popping in, the reaction and the held expression, and the tilts, as in the project the pack was made from",
+        "export_project at 1080: 1920x1080, 30 fps, 15 s; vn-design compare video of the export against the export of the first, hand-built project gave a score of 1 (layout 1, detail 0.999, colour 1) over 150 frames, timing lined up"
+      ],
+      "not_checked": [
+        "acceptance checklist C1 to C10 looked at by the user",
+        "the themes snow and forest",
+        "motion: the pop-ins, the tilts and the 0.04 s expression switch were seen as single frames of the preview and the export, not played",
+        "another aspect ratio, and a cold start from the pack alone in a new session",
+        "macOS"
+      ],
+      "result": "partial",
+      "notes": "Version 0.2, the first recipe: made from the project the pack came from, with one SVG for each effect that held two expressions. It is replaced by the run below."
+    },
+    {
+      "date": "2026-12-11",
+      "platform": "windows",
+      "vn_version": "0.5.2.230",
+      "inputs": "the example inputs and the pack's own timeline (no facts.timeline); the recipe of version 0.3, which builds the video with the block effect_rig",
+      "checked": [
+        "plan: one new project, no credit step and no upload; the stages setup, rough, style and export planned with the three stops",
+        "setup, rough and style ran through the VN MCP tools from the recipe's own sequences: create_project (16:9), add_clips (the navy colour clip, 15 s), 3 add_overlay (the character, 21 faces, 11 pieces of headwear) and 33 set_keyframes; VN refused no call",
+        "VN refused one call that is not in the recipe: all 35 overlays in two calls (faces and headwear together) gave invalid_edit, \"would run into the next clip on its track\"; in separate calls for the character, the faces and the headwear every call was accepted, which is how the recipe adds them",
+        "the keyframes of the head, the faces and the headwear match the numbers of the pack's first engine (the test effect-rig compares them)",
+        "export_project at 1080: 1920x1080, 30 fps, 15 s; vn-design compare video of the export against the export of the hand-built project gave 0.999 (layout 1, detail 0.997, colour 1) over 150 frames, timing lined up; the least alike frames are the moments of an expression switch, which is now one frame, not a 0.04 s fade"
+      ],
+      "not_checked": [
+        "a timeline of the facts (example/timeline-as-built.json) in VN: the block is tested with facts, but only the pack's own timeline was built",
+        "the themes snow and forest",
+        "acceptance checklist C1 to C10 looked at by the user",
+        "motion played, not only single frames",
+        "another aspect ratio, and a cold start from the pack alone in a new session",
+        "macOS"
+      ],
+      "result": "partial",
+      "notes": "Version 0.3: the timeline is data (facts.timeline) and the faces are single-expression SVG files, two overlays for each effect."
+    }
+  ]
+}

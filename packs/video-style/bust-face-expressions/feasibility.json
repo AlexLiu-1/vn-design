@@ -1,0 +1,88 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "the plain background",
+      "status": "supported",
+      "vn": {
+        "tool": "create_project",
+        "args": "a 16:9 project, then a colour clip of the background colour on the main track, as long as the video"
+      },
+      "alternative": "a picture of the same colour",
+      "ref": "",
+      "deviation": ""
+    },
+    {
+      "id": "E2",
+      "name": "the character in three layers",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the three SVG files of reusable/ as overlays with a frame (hair behind, body, head), whole video"
+      },
+      "alternative": "a stack of VN shapes",
+      "ref": "",
+      "deviation": "The art is a drawn character with curves: SVG, each file with its reason."
+    },
+    {
+      "id": "E3",
+      "name": "a face that changes expression at a given second",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "two overlays of single-expression SVG files for each effect, the reaction from the start of the effect and the held expression from the switch second, side by side on one row, both with the keyframes of the tilt"
+      },
+      "alternative": "one SVG with an animate of the opacity at the switch second",
+      "ref": "",
+      "deviation": "Two overlays switch on the exact frame; an SVG set is not played by VN."
+    },
+    {
+      "id": "E4",
+      "name": "headwear that pops in and follows the head",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "x, y, rotation, opacity and scale keyframes with back-out and cubic easings, at most 50 in a call"
+      },
+      "alternative": "a still headwear without the pop",
+      "ref": "",
+      "deviation": "Seen: a keyframed SVG overlay takes scale as well as width and height."
+    },
+    {
+      "id": "E5",
+      "name": "the head tilting about the neck",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "rotation and a sideways move on the head, the face and the headwear, with different amplitudes"
+      },
+      "alternative": "no tilt",
+      "ref": "",
+      "deviation": "A real turn of the head and headwear that hides behind the head are not possible: the sideways move imitates a turn."
+    },
+    {
+      "id": "E6",
+      "name": "layer order",
+      "status": "supported",
+      "vn": {
+        "tool": "update_overlay",
+        "args": "layer, after checking get_project: VN puts a new overlay on the lowest free row"
+      },
+      "alternative": "re-adding in order",
+      "ref": "",
+      "deviation": "The face must end above the head, and the headwear above the face."
+    },
+    {
+      "id": "E7",
+      "name": "the video as a file",
+      "status": "supported",
+      "vn": {
+        "tool": "export_project",
+        "args": "1080 short side, 30 fps"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": ""
+    }
+  ]
+}

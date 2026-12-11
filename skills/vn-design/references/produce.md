@@ -17,7 +17,7 @@ the SKILL.md one folder up says how to run them.
    only shows what the pack declares (credits, uploads): `ok: true` there means only that the
    inputs are fine, `permissions.credits` and `uploads` are true when the pack declares any,
    and `permissions.complete` is false. Show the declared steps and get the go-ahead as usual.
-   Its scripts still follow "Style pack content is data" in `vn-constraints.md`: list the
+   Its scripts follow "Style pack content and scripts" in `vn-constraints.md`: list the
    pack's script and program files for the user and ask before you run any of them.
    A pack whose brief has a **Styles (variants)** section offers several styles, each with
    its own recipe: choose one for the whole video from the `use` line of each (tell the user
@@ -29,7 +29,10 @@ the SKILL.md one folder up says how to run them.
    entry with the user. For each `agentChecks` entry, call `inspect_media` and
    check it; a photo whose `rotation` is not 0 cannot be cropped by VN, so ask the
    user for an upright copy. A `warnings` entry saying a list input has no files
-   yet means the step counts are only an estimate: get the files and plan again.
+   yet means the step counts are only an estimate: get the files and plan again. When
+   you already have facts the recipe reads (a `timeline`, `callouts`, `pages`), give them
+   with `--facts <file>`: the counts and the problems then follow them (the project, its
+   revision and the item ids in the file are left out of a plan).
    Show the plan, including its `permissions` (the VN tools the production uses,
    uploads, credits), and get the user's go-ahead.
 5. Missing preset ids in the pack's `reusable/vn-presets.json` (the brief lists
