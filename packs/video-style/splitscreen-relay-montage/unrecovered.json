@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "question": "Other tempos: the pack was built once, with one track (about 99.5 BPM) and one media set; n = 4 at 130 BPM is computed but not built.",
+      "how_to_confirm": "Build a second video with a track near 130 BPM and check every segment start against beatsSec."
+    },
+    {
+      "question": "Local beat fallback: beats from analyze_audio peaks plus set_beats, for users who do not want to upload their music, was not tried.",
+      "how_to_confirm": "Build one video without detect_beats and compare the grid with the cuts."
+    },
+    {
+      "question": "Platform: the pack says it works on Mac and Windows, but the verified build records only VN 1.7.0, not the operating system.",
+      "how_to_confirm": "Run get_workspace on the machine that builds the next video and record the version and platform."
+    },
+    {
+      "question": "Strip cells with video: the build used 3 videos; 0 and 6 videos were not tried.",
+      "how_to_confirm": "Build once with no video and once with six."
+    }
+  ]
+}

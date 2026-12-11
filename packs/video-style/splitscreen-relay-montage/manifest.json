@@ -1,0 +1,140 @@
+{
+  "pack": "splitscreen-relay-montage",
+  "version": "2.0",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-11-25",
+  "summary": "Beat-synced split-screen montage on black: slanted strips, bands, columns, grid, photo flash, film-strip marquee, zoom-blur ending. About 13 s, 16:9, timing derived from VN beat tools.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md",
+    "recipe": "reusable/recipe.json",
+    "checklist": "checklist.json",
+    "feasibility": "feasibility.json",
+    "unrecovered": "unrecovered.json"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": "1.7.0",
+    "verified_on": "VN 1.7.0, 2026-11-26 (one end-to-end build: beat tools, asset analysis, audio finishing, marquee, grid timing)",
+    "pro_required": [
+      {
+        "resource": "set_mask custom (slanted strips in segment A)",
+        "kind": "mask",
+        "free_fallback": "replace the slanted strips by vertical columns and tell the user"
+      }
+    ],
+    "credit_steps": [],
+    "uploads_user_media": [
+      "detect_beats uploads the music file to VN's server (ask first; local fallback exists)"
+    ]
+  },
+  "inputs": [
+    {
+      "id": "images",
+      "role": "slot pictures",
+      "type": "image",
+      "count": 20,
+      "replace_with": "the user's own images, landscape and portrait mixed"
+    },
+    {
+      "id": "videos",
+      "role": "strip and grid cells",
+      "type": "video",
+      "count": 3,
+      "replace_with": "the user's own short videos (0-6)",
+      "optional": true
+    },
+    {
+      "id": "music",
+      "role": "background music",
+      "type": "audio",
+      "count": 1,
+      "replace_with": "one track with a clear pulse, about 80-140 BPM"
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "example/contact-sheet.jpg",
+      "module": "video-style",
+      "category": "example",
+      "source_time_sec": null,
+      "shows": "10-frame contact sheet of a replica built from the pack author's own media",
+      "use": [
+        "visual reference",
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build from the pack author's own media, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "example/preview.mp4",
+      "module": "video-style",
+      "category": "example",
+      "source_time_sec": null,
+      "shows": "silent 854x480 preview of the v2.0 replica (13.3 s)",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build from the pack author's own media, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "reusable/recipe.json",
+      "module": "video-style",
+      "category": "recipe",
+      "source_time_sec": null,
+      "shows": "timing formulas and segment table",
+      "use": [
+        "recipe"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis and parameters, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "reusable/vn-presets.json",
+      "module": "video-style",
+      "category": "presets",
+      "source_time_sec": null,
+      "shows": "VN tool settings and keyframe presets",
+      "use": [
+        "recipe"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis and parameters, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tokens/tokens.json",
+      "module": "core",
+      "category": "tokens",
+      "source_time_sec": null,
+      "shows": "colours and geometry",
+      "use": [
+        "recipe"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis and parameters, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    }
+  ]
+}

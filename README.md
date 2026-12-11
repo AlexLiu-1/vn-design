@@ -1,26 +1,31 @@
 <h1 align="center" style="text-align:center">VN-Design</h1>
 
+<h3 align="center" style="text-align:center">Your agent builds the video. You finish it in VN.</h3>
+
 <p align="center" style="text-align:center">
-  <b>AI-made video that stays editable in VN.</b>
+  AI-made video that stays editable in VN: not just an mp4, but a project where every clip, caption, animated SVG and
+  transition sits on the timeline, ready to change on your computer or your phone.
 </p>
 
+<!-- TODO(DESIGN-01): replace with the three-part hero (agent chat -> VN MCP -> VN timeline with every layer labelled), light and dark versions. Keep the current picture until then. -->
 <p align="center">
   <img src="docs/assets/readme-hero.webp" alt="VN-Design: AI-made video that stays editable in VN. A dark cinematic picture with light streaks and translucent panels." width="100%">
 </p>
 
 <p align="center" style="text-align:center">
-  <a href="#what-it-can-make">What it can make</a> ·
-  <a href="#platform-compatibility">Compatibility</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#three-ways-to-make-a-video">Three ways to make a video</a> ·
   <a href="#why-vn-design">Why</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#get-vn-and-turn-on-its-mcp-server">Get VN</a> ·
+  <a href="#supported-agents">Agents</a> ·
+  <a href="#setup-in-detail">Setup</a> ·
   <a href="#commands">Commands</a> ·
   <a href="#faq">FAQ</a> ·
   <a href="#documentation">Documentation</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
+<!-- TODO(DESIGN-03, DEV-04): community badges (Discord / Feishu / X) once the links exist. -->
 <p align="center">
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-Apache%202.0-blue.svg?style=flat"></a>
   <img alt="status" src="https://img.shields.io/badge/status-pre--alpha-orange.svg?style=flat">
@@ -31,7 +36,7 @@
 
 ## What is VN-Design
 
-VN-Design is an open-source skill that lets an AI agent make video in VN. Give it an idea, a topic or a script: the
+VN-Design is an open-source skill that lets an AI agent make video in **VN**, the photo and video editor by VlogNow (macOS, Windows, Android and iOS). Give it an idea, a topic or a script: the
 agent decides a look and builds the project step by step through [VN MCP](https://vlognow.me/mcp) from VN's own
 items: colour clips, texts, shapes, captions, animations, keyframes, transitions, effects and voice, with an animated SVG
 only for what VN cannot make itself (a figure that moves, a particle cloud, a chart that grows). Clips, overlays, texts,
@@ -42,8 +47,50 @@ That way of working is open and extensible. VN-Design is Apache-2.0 and gives yo
 VN's own items and what as an SVG, bundled open-source skills, style packs to keep a look and share it, and a small command-line tool
 (`vn-design`, alias `vnd`) with local helpers that check packs, plan a production, generate the sequence of VN MCP calls
 and measure a reference video.
+VN itself is a closed-source product and is not part of this repository.
 
-## What it can make
+## An mp4, or a VN project
+
+Most AI video tools hand you a finished file. VN-Design gives you the file **and** the project behind it.
+
+| | A typical AI video tool | VN-Design |
+|---|---|---|
+| What you get | an mp4, or code that renders one | an mp4 **plus** a VN project you can open and edit |
+| Change one caption | regenerate or re-render | change it in VN |
+| Keep editing on your phone | usually not possible | open the same project in VN for Android and iOS |
+| You edited by hand, the agent goes on | your edits are often lost on the next run | the agent reads what you changed and works around it |
+
+<!-- TODO(DESIGN-04): "one output, two results" infographic (an mp4 file icon vs mp4 + VN timeline), light and dark. -->
+<!-- TODO(DESIGN-05): the same project open on VN desktop and VN mobile (needs real screenshots from product). -->
+
+## Quick start
+
+Three steps, about half a minute once VN is installed. You end up with a VN project and, when you export, an mp4.
+
+1. **Get VN and turn on its MCP server.** Install [VN](https://vlognow.me/download/), open **Auto Edit**, then **Config**,
+   and turn on **MCP Server**. Keep VN open while the agent works. Details and a screenshot walk-through: [Get VN](#get-vn-and-turn-on-its-mcp-server).
+2. **Install VN-Design** for your agent with one command: `npx skills add cawcut/vn-design -g`. The sample style packs
+   come from a clone of the repository, see [Install VN-Design](#install-vn-design).
+3. **Ask for a video:**
+
+```text
+Make a 30 second explainer about how tides form, 16:9, a clean white studio look, English voice.
+Make a video in the style of city-grid-beat from this photo: /path/to/photo.jpg
+Remake this video in VN one to one: /path/to/reference.mp4
+Cut vertical clips from this talk, with captions: /path/to/talk.mp4
+Turn this script and my recording into an explainer video.
+```
+
+**Or let your agent do the setup.** Paste this into an MCP-capable agent:
+
+```text
+Read https://github.com/cawcut/vn-design (README.md), install VN-Design for this agent and connect it to the VN MCP
+server, then help me make a video.
+```
+
+<!-- TODO(DESIGN-07): three annotated screenshots of turning on the MCP server in VN (Auto Edit, Config, copy the configuration). Put them in a <details> so they do not take the first screen. -->
+
+## Three ways to make a video
 
 ### From an idea
 
@@ -56,6 +103,7 @@ make, VN's captions and, if you chose VN's voice, the voice. It asks before it s
 rough cut, after styling and before export. The skill is [`skills/vn-design`](skills/vn-design); the file the agent reads
 for this is [`references/create.md`](skills/vn-design/references/create.md).
 
+<!-- TODO(DESIGN-08, DESIGN-09, COPY-05): replace these frames with embedded videos (at least one 16:9 and one 9:16, 15-45 s, each with a cover image), add the time and credits each took (needs a real run from product) and a screenshot of each project's timeline in VN. -->
 <table>
   <tr>
     <td width="50%" valign="top">
@@ -70,64 +118,6 @@ for this is [`references/create.md`](skills/vn-design/references/create.md).
 </table>
 
 <sub>Frames of videos made from an idea, exported from VN: the figures and diagrams are animated SVGs over VN clips, the words are VN captions.</sub>
-
-### From a style pack
-
-The sample packs live in [`packs/`](packs), one folder for each kind of pack. A pack saves a look, with the files, the
-recipe and the honest list of what VN can and cannot reproduce, so the next video is made the same way and others can use
-it. Pick by what you want to make:
-
-#### Talking-head videos
-
-| Sample pack | You give it | You get |
-|---|---|---|
-| [`swiss-grid-stat-cards`](packs/video-style/swiss-grid-stat-cards) | a wide video of someone speaking, a title, captions, when each number is said | a light grid page, the speaker in a rounded frame with a shadow that moves to the free side at each stat card, an off-white intro, navy captions |
-| [`swiss-stat-callouts`](packs/video-style/swiss-stat-callouts) | an upright video of someone speaking, captions, when each number is said | the speaker full screen with callouts that slide in, black-on-white captions, curtain wipes |
-
-#### Cards and titles
-
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <img src="docs/assets/sample-signal-card-promo.webp" alt="A dark card with a big number, a row of names and an orange card with a large title"><br>
-      <sub><b>signal-card-promo</b>: a big number, a row of names and an orange card</sub>
-    </td>
-    <td width="33%" valign="top">
-      <img src="docs/assets/sample-split-panel-quotes.webp" alt="A white panel above a blue one with a large quote across the seam"><br>
-      <sub><b>split-panel-quotes</b>: a white and a blue panel with a quote across the seam</sub>
-    </td>
-    <td width="33%" valign="top">
-      <img src="docs/assets/sample-film-chapter-cards.webp" alt="A wide film title card on a warm light-leak backdrop with a cream serif title"><br>
-      <sub><b>film-chapter-cards</b>: a 2.35:1 title card on a grainy light-leak backdrop</sub>
-    </td>
-  </tr>
-</table>
-
-<sub>Frames of videos made with the sample packs, exported from VN.</sub>
-
-| Sample pack | You give it | You get |
-|---|---|---|
-| [`signal-card-promo`](packs/courseware/signal-card-promo) | a name and a headline for each of 3 to 6 cards, optionally music | a dark stage, a section number, a row of names with the lit one, an orange card with a very large title |
-| [`split-panel-quotes`](packs/courseware/split-panel-quotes) | a name and a one-sentence quote for each of 3 to 6 cards, optionally music | white above and blue below, a large quote across the seam: black on the white, white on the blue |
-| [`glitch-title-cards`](packs/courseware/glitch-title-cards) | a title and a line for each of 3 to 6 cards, optionally music | a near black screen with a faint grid and scanlines, a large title in a pale, a cyan and a magenta copy, small status texts around it, and three glitch bursts in each card |
-| [`typed-cursor-cards`](packs/courseware/typed-cursor-cards) | a small line and a sentence for each of 3 to 6 cards, optionally music | a near black screen with soft light rays, a large white text typed out letter by letter with a block cursor, a small line under it |
-| [`film-chapter-cards`](packs/courseware/film-chapter-cards) | a few titles, each with one short line, optionally music | wide 2.35:1 cards on a grainy light-leak backdrop with scratches, typewriter captions and a cream serif title |
-| [`city-grid-beat`](packs/video-style/city-grid-beat) | a photo, a title, optionally music | one photo cut into a 3x3 grid whose cells appear on the beat |
-| [`bust-face-expressions`](packs/video-style/bust-face-expressions) | a project name (the 15 s timeline is part of the pack) | a flat bust on a plain dark-blue background that tilts its head and changes expression as each of ten pieces of headwear pops in |
-
-#### Clips and explainers
-
-| Sample pack | You give it | You get |
-|---|---|---|
-| [`panel-talk-clips`](packs/clip-slicing/panel-talk-clips) | a long talking video and its transcript | 20 to 60 s vertical clips that start and end on a sentence, cropped around the speaker, with captions and a title: one VN project for each clip, or one for all |
-| [`talk-highlight-clipper`](packs/clip-slicing/talk-highlight-clipper) | a local video you have the right to use | vertical clips found by chapter and score, two-line captions, an optional title and a QA list; needs Python 3, cloud transcription spends credits; no recipe, so `plan` and `build` do not apply |
-| [`science-explainer`](packs/courseware/science-explainer) | a script of `# Title` pages and your recording (or VN's voice) | one page for each step on the main track, timed by the narration, with a title, captions and a dissolve between pages |
-| [`stickman-director-styles`](packs/courseware/stickman-director-styles) | your own animated SVG scenes (one for each page), optionally a caption file and music | eight styles in one pack (`--variant`): minimal, colorful, classic-light, classic-dark, whiteboard (the pen draws the strokes), pixel (a crisp 8-bit grid), modern-studio (a white studio with glowing glass) and retro-tv (a grain and a vignette); each scene SVG is the stick-figure animation layer (per-frame character motion, `data-vn-reason` `group`), an exception kept for that complex motion, over a VN card of the style |
-| [`stickman-svg-layers`](packs/video-style/stickman-svg-layers) | a storyboard (a JSON file) | layered SVG scenes drawn by the pack's Python engine, captions, sound effects and VN's voice (spends credits); its documents are in Chinese; no recipe, so `plan` and `build` do not apply |
-
-A pack may
-be written in any language. A pack of your own comes from a
-reference video or from a video you made from an idea (see [the skill table](#use-it-from-your-agent)).
 
 ### From a reference video
 
@@ -153,10 +143,151 @@ shapes, animations, keyframes, transitions), draws an SVG only for what VN canno
 
 What it measures stays in a work folder, never in a style pack: see [the FAQ](#faq).
 
-## Platform compatibility
+### From a style pack
 
-**VN-Design works with any agent that supports MCP, can read a skills folder and run a command.** The agents below are the ones we list; each of them needs
+The sample packs live in [`packs/`](packs), one folder for each kind of pack. A pack saves a look, with the files, the
+recipe and the honest list of what VN can and cannot reproduce, so the next video is made the same way and others can use
+it. There are 17 sample packs; here are the newest, then one for each kind of video, and the full list is below.
+
+<table>
+  <tr>
+    <td width="240" valign="top">
+      <img src="docs/assets/sample-showreel-hud-promo.gif" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word" width="240"><br>
+      <sub><b><a href="packs/video-style/showreel-hud-promo">showreel-hud-promo</a></b>: a 15 s vertical promo of nine flat ink, orange and cream scenes cut on a 120 BPM beat</sub>
+    </td>
+    <td width="240" valign="top">
+      <img src="docs/assets/sample-pendulum-spotlight-steps.gif" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets" width="240"><br>
+      <sub><b><a href="packs/video-style/pendulum-spotlight-steps">pendulum-spotlight-steps</a></b>: a vertical explainer where a pendulum ball and a spotlight reveal the hooks, then a timeline walks through the steps</sub>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="360" valign="top">
+      <img src="docs/assets/sample-splitscreen-relay-montage.gif" alt="A 16:9 montage on a black background: slanted coloured strips, then bands, columns and a grid of cells fill the frame one after another and cut to black, ending on a full-screen colour field" width="360"><br>
+      <sub><b><a href="packs/video-style/splitscreen-relay-montage">splitscreen-relay-montage</a></b>: a 16:9 split-screen montage on black, cut to the beat of your own music</sub>
+    </td>
+  </tr>
+</table>
+
+| Sample pack | Good for | You get |
+|---|---|---|
+| [`swiss-grid-stat-cards`](packs/video-style/swiss-grid-stat-cards) | talking-head videos | a light grid page, the speaker in a rounded frame that moves aside at each stat card, navy captions |
+| [`signal-card-promo`](packs/courseware/signal-card-promo) | cards and titles | a dark stage, a row of names with the lit one, an orange card with a very large title |
+| [`science-explainer`](packs/courseware/science-explainer) | explainers and courses | one page for each step, timed by the narration, with a title, captions and a dissolve between pages |
+| [`panel-talk-clips`](packs/clip-slicing/panel-talk-clips) | clips from a long video | 20 to 60 s vertical clips that start and end on a sentence, with captions and a title |
+
+<!-- TODO(DESIGN-10): one 16:9 preview per pack, same size and tone (swiss-grid-stat-cards, panel-talk-clips, science-explainer and stickman-director-styles are missing). -->
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="docs/assets/sample-signal-card-promo.webp" alt="A dark card with a big number, a row of names and an orange card with a large title"><br>
+      <sub><b>signal-card-promo</b>: a big number, a row of names and an orange card</sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/assets/sample-split-panel-quotes.webp" alt="A white panel above a blue one with a large quote across the seam"><br>
+      <sub><b>split-panel-quotes</b>: a white and a blue panel with a quote across the seam</sub>
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/assets/sample-film-chapter-cards.webp" alt="A wide film title card on a warm light-leak backdrop with a cream serif title"><br>
+      <sub><b>film-chapter-cards</b>: a 2.35:1 title card on a grainy light-leak backdrop</sub>
+    </td>
+  </tr>
+</table>
+
+<sub>Frames of videos made with the sample packs, exported from VN.</sub>
+
+<details>
+<summary><b>All 17 sample packs</b>, by what you want to make (click to expand)</summary>
+
+#### Talking-head videos
+
+| Sample pack | You give it | You get |
+|---|---|---|
+| [`swiss-grid-stat-cards`](packs/video-style/swiss-grid-stat-cards) | a wide video of someone speaking, a title, captions, when each number is said | a light grid page, the speaker in a rounded frame with a shadow that moves to the free side at each stat card, an off-white intro, navy captions |
+| [`swiss-stat-callouts`](packs/video-style/swiss-stat-callouts) | an upright video of someone speaking, captions, when each number is said | the speaker full screen with callouts that slide in, black-on-white captions, curtain wipes |
+
+#### Cards and titles
+
+| Sample pack | You give it | You get |
+|---|---|---|
+| [`signal-card-promo`](packs/courseware/signal-card-promo) | a name and a headline for each of 3 to 6 cards, optionally music | a dark stage, a section number, a row of names with the lit one, an orange card with a very large title |
+| [`split-panel-quotes`](packs/courseware/split-panel-quotes) | a name and a one-sentence quote for each of 3 to 6 cards, optionally music | white above and blue below, a large quote across the seam: black on the white, white on the blue |
+| [`glitch-title-cards`](packs/courseware/glitch-title-cards) | a title and a line for each of 3 to 6 cards, optionally music | a near black screen with a faint grid and scanlines, a large title in a pale, a cyan and a magenta copy, small status texts around it, and three glitch bursts in each card |
+| [`typed-cursor-cards`](packs/courseware/typed-cursor-cards) | a small line and a sentence for each of 3 to 6 cards, optionally music | a near black screen with soft light rays, a large white text typed out letter by letter with a block cursor, a small line under it |
+| [`film-chapter-cards`](packs/courseware/film-chapter-cards) | a few titles, each with one short line, optionally music | wide 2.35:1 cards on a grainy light-leak backdrop with scratches, typewriter captions and a cream serif title |
+| [`city-grid-beat`](packs/video-style/city-grid-beat) | a photo, a title, optionally music | one photo cut into a 3x3 grid whose cells appear on the beat |
+| [`bust-face-expressions`](packs/video-style/bust-face-expressions) | a project name (the 15 s timeline is part of the pack) | a flat bust on a plain dark-blue background that tilts its head and changes expression as each of ten pieces of headwear pops in |
+
+#### Promos and showreels
+
+| Sample pack | You give it | You get |
+|---|---|---|
+| [`showreel-hud-promo`](packs/video-style/showreel-hud-promo) | a brand name, four payoff words, four verbs, dashboard numbers, a 120 BPM music track | a 15 s 9:16 promo of nine flat ink, orange and cream scenes cut on the beat, with a fixed HUD frame (corner brackets, timecode, progress bar); no credits; Windows not verified |
+| [`splitscreen-relay-montage`](packs/video-style/splitscreen-relay-montage) | about 20 images, 0 to 6 short videos, one music track with a clear pulse | a 13 s 16:9 beat-synced montage on black: slanted strips, bands, columns, a six-cell grid, photo flash and a film-strip marquee; the slanted strips need VN Pro (columns instead without it); one beat upload to VN, no credits |
+
+#### Clips and explainers
+
+| Sample pack | You give it | You get |
+|---|---|---|
+| [`panel-talk-clips`](packs/clip-slicing/panel-talk-clips) | a long talking video and its transcript | 20 to 60 s vertical clips that start and end on a sentence, cropped around the speaker, with captions and a title: one VN project for each clip, or one for all |
+| [`talk-highlight-clipper`](packs/clip-slicing/talk-highlight-clipper) | a long local interview, podcast or live-stream video you have the right to use | vertical clips cut chapter by chapter and scored, with one-line captions (optionally bilingual), an optional title for each clip and a QA list; transcription is local by default, cloud transcription is optional and spends credits; needs Python 3; no recipe, so `plan` and `build` do not apply |
+| [`science-explainer`](packs/courseware/science-explainer) | a script of `# Title` pages and your recording (or VN's voice) | one page for each step on the main track, timed by the narration, with a title, captions and a dissolve between pages |
+| [`stickman-director-styles`](packs/courseware/stickman-director-styles) | your own animated SVG scenes (one for each page), optionally a caption file and music | eight styles in one pack (`--variant`): minimal, colorful, classic-light, classic-dark, whiteboard (the pen draws the strokes), pixel (a crisp 8-bit grid), modern-studio (a white studio with glowing glass) and retro-tv (a grain and a vignette); each scene SVG is the stick-figure animation layer (per-frame character motion, `data-vn-reason` `group`), an exception kept for that complex motion, over a VN card of the style |
+| [`pendulum-spotlight-steps`](packs/video-style/pendulum-spotlight-steps) | five hook lines, a two-line claim, four steps, your logo and a call to action | a 27 s 9:16 explainer with no footage: an orange pendulum ball uncovers the hooks, a spotlight reveals the claim, a rounded timeline walks through the steps; no credits; Windows not verified |
+| [`stickman-svg-layers`](packs/video-style/stickman-svg-layers) | a storyboard (a JSON file) | layered SVG scenes drawn by the pack's Python engine, captions, sound effects and VN's voice (spends credits); its documents are in Chinese; no recipe, so `plan` and `build` do not apply |
+
+A pack may
+be written in any language. A pack of your own comes from a
+reference video or from a video you made from an idea (see [the skill table](#use-it-from-your-agent)).
+
+</details>
+
+## Why VN-Design
+
+- **The result is a VN project, not just an mp4.** Every clip, text, shape, caption and animation is an item on the
+  timeline that you can retype, move, retime, recolour or delete. Nothing is rendered outside VN and nothing is burned in.
+  Open it in VN for Android and iOS too. VN's own items come first: words are VN texts, colours are clips, shapes come from
+  VN's library, motion is VN animations and keyframes. Only what VN cannot make (a figure that moves, a particle cloud, a
+  chart that grows) is an animated SVG, with its reason written on it; `vn-design svg audit` checks that. What VN does not
+  draw at all (shaders, 3D, HTML inside an SVG) the agent tells you instead of faking.
+- **It measures before it draws.** A reference video is read frame by frame (cuts, transitions, camera, tone, sound), and a
+  remake is scored against it with advice on what to change, so the agent fixes numbers and does not guess from stills.
+- **You stay in control, and your edits survive.** The plan lists the calls, the checkpoints, what spends credits and what
+  uploads your media before anything starts, and you stop and look at each checkpoint in VN. After you touch the project in
+  VN, the agent reads what changed and works around it instead of rebuilding.
+- **Open, local and agent-agnostic.** We do not ship an agent. Claude Code, Codex, Cursor or any other agent that supports
+  MCP, can read a skills folder and run a command is the design engine; VN is the editor. Packs, sequences and exports are
+  plain files with a spec, every sample pack passes `pack check --public`, and each effect is marked supported,
+  approximate or impossible, with how VN makes it. A style pack never pretends a deviation away.
+
+<!-- TODO(DESIGN-06): 6-10 s animation: the user turns a caption red in VN, the agent reports it read the change and carries on without undoing it. -->
+
+## How it works
+
+1. **Say what you want.** An idea, a topic or a script, or a style pack and your own media. For an idea the agent writes
+   down the look it will use (palette, type, captions, motion) and you change it; for a pack it reads the pack's short
+   brief, not the whole style card.
+2. **Plan.** With a pack, `vn-design plan` prints the calls, the stops, what costs credits and what uploads your media.
+   From an idea the agent writes the same plan itself. Nothing starts until you agree.
+3. **Build, stage by stage.** The agent builds each scene from VN's own items (and an SVG only where VN cannot) and makes
+   each VN call, recording the ids it gets back. With a pack, `vn-design build` turns its recipe into the calls of one stage.
+4. **Look and adjust.** At each checkpoint the agent shows preview frames; you open the project in VN, change what you
+   like, and say go on.
+5. **Export** from VN, and check the file with `verify-export`.
+6. **Keep the look, if you want to.** Only when you ask, the agent saves what it made as a style pack.
+
+## Supported agents
+
+**VN-Design works with any agent that supports MCP, can read a skills folder and run a command.** Each of them needs
 [VN MCP turned on and connected](#get-vn-and-turn-on-its-mcp-server).
+
+<!-- TODO(DESIGN-13): replace with a logo wall (needs brand logo permissions), light and dark. -->
+![The agents VN-Design supports, and any other agent that supports MCP, can read a skills folder and run a command](docs/assets/agents.webp)
+
+<details>
+<summary><b>The agents we list</b> (click to expand)</summary>
 
 | Agent | Status |
 |---|:---:|
@@ -181,43 +312,9 @@ What it measures stays in a work folder, never in a style pack: see [the FAQ](#f
 | [Hermes Agent](https://github.com/nousresearch/hermes-agent) | ✅ Supported |
 | Any other agent that supports MCP, can read a skills folder and run a command | ✅ Supported |
 
-![The agents VN-Design supports, and any other agent that supports MCP, can read a skills folder and run a command](docs/assets/agents.webp)
+</details>
 
-## Why VN-Design
-
-- **Agent-native, model-agnostic.** We do not ship an agent. Claude Code, Codex, Cursor or any other agent that supports
-  MCP, can read a skills folder and run a command is the design engine; VN is the editor.
-- **The result is a VN project.** Every clip, text, shape, caption and animation is an item on the timeline that you
-  can retype, move, retime, recolour or delete. Nothing is rendered outside VN and nothing is burned in.
-- **It measures before it draws.** A reference video is read frame by frame (cuts, transitions, camera, tone, sound), and a
-  remake is scored against it with advice on what to change, so the agent fixes numbers and does not guess from stills.
-- **VN's own items first, SVG where VN cannot.** Words are VN texts, colours are clips, shapes come from VN's library,
-  motion is VN animations and keyframes. Only what VN cannot make (a figure that moves, a particle cloud, a chart that
-  grows) is an animated SVG, with its reason written on it; `vn-design svg audit` checks that.
-- **You stay in control.** The plan lists the calls, the checkpoints, what spends credits and what uploads your media
-  before anything starts. You stop and look at each checkpoint in VN.
-- **It tells the truth about VN.** Each effect is marked supported, approximate or impossible, with how VN makes it. A
-  style pack never pretends a deviation away.
-- **Local and checkable.** Packs, sequences and exports are plain files with a spec. Every sample pack passes
-  `pack check --public`, and for every pack with a recipe the example sequences are generated and compared by tests.
-- **Your edits survive.** After you touch the project in VN, the agent reads what changed and works around it instead of
-  rebuilding.
-
-## How it works
-
-1. **Say what you want.** An idea, a topic or a script, or a style pack and your own media. For an idea the agent writes
-   down the look it will use (palette, type, captions, motion) and you change it; for a pack it reads the pack's short
-   brief, not the whole style card.
-2. **Plan.** With a pack, `vn-design plan` prints the calls, the stops, what costs credits and what uploads your media.
-   From an idea the agent writes the same plan itself. Nothing starts until you agree.
-3. **Build, stage by stage.** The agent builds each scene from VN's own items (and an SVG only where VN cannot) and makes
-   each VN call, recording the ids it gets back. With a pack, `vn-design build` turns its recipe into the calls of one stage.
-4. **Look and adjust.** At each checkpoint the agent shows preview frames; you open the project in VN, change what you
-   like, and say go on.
-5. **Export** from VN, and check the file with `verify-export`.
-6. **Keep the look, if you want to.** Only when you ask, the agent saves what it made as a style pack.
-
-## Quick start
+## Setup in detail
 
 ### Get VN and turn on its MCP server
 
@@ -280,15 +377,7 @@ uploaded zip, gets a `vn-design.zip` to upload (Customize, Skills). Other flags:
 that is not in the list, `--packs a,b` for some packs only (or `none`), `--dry-run` to see what it would do, `--force`
 to replace what is already there.
 
-Then [turn on the MCP server in VN](#get-vn-and-turn-on-its-mcp-server) and ask the agent for a video:
-
-```text
-Make a 30 second explainer about how tides form, 16:9, a clean white studio look, English voice.
-Make a video in the style of city-grid-beat from this photo: /path/to/photo.jpg
-Remake this video in VN one to one: /path/to/reference.mp4
-Cut vertical clips from this talk, with captions: /path/to/talk.mp4
-Turn this script and my recording into an explainer video.
-```
+Then [turn on the MCP server in VN](#get-vn-and-turn-on-its-mcp-server) and [ask the agent for a video](#quick-start).
 
 ### Use it from your agent
 
@@ -353,14 +442,7 @@ Every command prints JSON, except `doctor` and `setup`, which print text by defa
 `--format json` to choose. Exit code 0 is
 success, 1 a failed check, 2 a usage or input error.
 
-## Permissions
-
-VN-Design runs only on your computer and never runs files from a style pack. In Claude Code,
-you can let the agent run VN-Design itself without asking each time, for example by allowing
-`node <skills folder>/vn-design/scripts/vn-design.mjs *`. Keep confirmations on for every other
-command, and do not "always allow" anything inside a style pack's folder.
-
-## Status and limits
+## Status and roadmap
 
 Pre-alpha. Making a video from an idea is new: it is a skill file (`references/create.md`) and the agent writes
 its own plan, because `vn-design plan` and `build` still need a pack with a recipe. Checking such a plan with the command line is next. The sample packs are built from the source of public templates or from our own designs; the
@@ -378,6 +460,13 @@ Reading a reference video is new too, and has limits:
   fallback.
 - A video longer than about two minutes at 30 fps is read in parts (`--start`, `--end`).
 - What VN does not draw (shaders, 3D, HTML inside an SVG) is named, not faked.
+
+## Permissions
+
+VN-Design runs only on your computer and never runs files from a style pack. In Claude Code,
+you can let the agent run VN-Design itself without asking each time, for example by allowing
+`node <skills folder>/vn-design/scripts/vn-design.mjs *`. Keep confirmations on for every other
+command, and do not "always allow" anything inside a style pack's folder.
 
 ## FAQ
 
@@ -432,4 +521,4 @@ Apache-2.0. See [LICENSE](LICENSE). VN and CawCut are closed-source products and
 vn-design does not include, modify or redistribute them. "VN" and "CawCut" are trademarks of their respective owners,
 used here only to name the products vn-design works with, and do not imply endorsement. The background of the hero
 image was generated with CawCut; the VN logo in it belongs to VN (VlogNow) and is used only to show what VN-Design works
-with. The frames in "What it can make" were exported from VN videos made with VN-Design.
+with. The frames in "Three ways to make a video" were exported from VN videos made with VN-Design.

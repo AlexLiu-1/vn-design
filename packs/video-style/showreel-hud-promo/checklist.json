@@ -1,0 +1,64 @@
+{
+ "items": [
+  {
+   "id": "C1",
+   "text": "Vertical 9:16, 1080x1920, 30 fps, 15 s (14.9-15.1 s).",
+   "how": "inspect_media on the export"
+  },
+  {
+   "id": "C2",
+   "text": "Nine scenes on flat colour fields in the order ink, orange, cream, ink, orange, cream, ink, orange, ink; no photo or footage; no colour outside ink, orange, paper and paper-light (scene 9's warm vignette excepted).",
+   "how": "preview_frames at one time per scene"
+  },
+  {
+   "id": "C3",
+   "text": "The HUD (corner brackets, top-left title, timecode, NN / 07 NAME, 120 BPM, progress line with dot) is present in every scene and its progress fill continues from the previous scene's end.",
+   "how": "preview_frames at the start and end of two neighbouring scenes"
+  },
+  {
+   "id": "C4",
+   "text": "Type uses exactly three families: a heavy sans, an italic serif for lowercase payoff words, a mono for HUD. No other font.",
+   "how": "get_items on all text items"
+  },
+  {
+   "id": "C5",
+   "text": "Cuts and key hits land on the 0.5 s beat grid (cuts within 0.1 s, hits within two frames); manual beats are set on the music.",
+   "how": "get_items on the audio item (beatsSec) and preview_frames around two cuts"
+  },
+  {
+   "id": "C6",
+   "text": "Scene 1: a dot orbits a circle of about 660 px diameter while white outline strokes appear one after another along its trail.",
+   "how": "preview_frames at 0.45, 0.7 and 1.0 s"
+  },
+  {
+   "id": "C7",
+   "text": "Scene 5: five poker-proportion cards (5:7) with rounded corners and a bottom shadow spring from a stack to a spread that runs off both screen edges; each card has a small top-left number, a large glyph and a caps shape name at bottom-left; the two outline marquees are already moving at 6.6 s.",
+   "how": "preview_frames at 7.05, 7.4 and 7.75 s and at 6.65 s for the marquee"
+  },
+  {
+   "id": "C8",
+   "text": "Scene 6: four panels of equal height with black outlines; counter panel on top, bars in the first middle panel, a number plus a toggle below it at the bottom-left of the second middle panel, line chart in the bottom panel.",
+   "how": "preview_frames at 8.7 and 9.1 s; get_items to compare panel heights"
+  },
+  {
+   "id": "C9",
+   "text": "Scene 8: seven full-width bands; rows 1, 4 and 7 are black bands with orange text; bold caps and italic lowercase alternate; the marquee moves in beat-sized steps, left and right rows in opposite directions.",
+   "how": "preview_frames at 11.1, 11.6 and 12.3 s"
+  },
+  {
+   "id": "C10",
+   "text": "Scene 9: no decoration touches the wordmark at any frame (the bouncing period stays clear of the last letter).",
+   "how": "preview_frames at 13.5, 13.8 and 14.5 s"
+  },
+  {
+   "id": "C11",
+   "text": "All text, shapes, bars and chart segments are native VN items (text, colour overlays, masks, keyframes); only the dashed ring (scene 3), the particle sphere (scene 4) and the ripple (scene 7) are SVG.",
+   "how": "get_project: list overlay types"
+  },
+  {
+   "id": "C12",
+   "text": "Scene 2 exit: the last verb is split along the same zigzag edge as the two colour blocks; the top half and bottom half rotate to −8° and leave with their block, and there is no second, whole copy of the word on the text track.",
+   "how": "preview_frames at 3.45, 3.65, 3.75, 3.85 and 3.92 s; get_project items between 3.4 and 3.5 s shows exactly two BUILD texts on the overlay track"
+  }
+ ]
+}

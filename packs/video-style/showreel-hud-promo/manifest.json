@@ -1,0 +1,338 @@
+{
+  "pack": "showreel-hud-promo",
+  "version": "1.1",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-12-09",
+  "summary": "15 s 9:16 showreel promo: nine flat colour scenes (ink, orange, cream) cut on a 120 BPM beat, each a small motion-graphics gesture of geometry and big type (heavy sans plus italic serif plus mono HUD), tied together by a fixed interface frame with timecode and a 7-step progress bar; built natively in VN from colour overlays, masks, keyframes and text, with only three SVG exceptions.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md",
+    "readme": "README.md",
+    "changelog": "CHANGELOG.md",
+    "agent_workflow": "agent-workflow.md",
+    "scene_recipes": "build-spec/scenes.md",
+    "tools": "reusable/tools/README.md",
+    "tokens": "tokens/tokens.json",
+    "layout_numbers": "build-spec/layout-numbers.json"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": "unknown (not recorded; confirm with get_workspace)",
+    "verified_on": "Built and exported on VN for macOS, 2026-12-09 (exact version not recorded; Windows not verified)",
+    "pro_required": [
+      {
+        "resource": "custom-shape mask",
+        "kind": "mask",
+        "free_fallback": "skip the area fill under the line chart (the line itself needs no Pro)"
+      }
+    ],
+    "credit_steps": [],
+    "uploads_user_media": [
+      "detect_beats (optional: uploads the user's music; the pack sets manual beats instead, so no upload by default)"
+    ]
+  },
+  "inputs": [
+    {
+      "id": "brand",
+      "role": "brand or product name for HUD, wordmark, ticker",
+      "type": "text",
+      "count": 1,
+      "replace_with": "the user's own name"
+    },
+    {
+      "id": "payoff_words",
+      "role": "four one-word payoffs for scenes 2, 3, 4 and 7",
+      "type": "text",
+      "count": 4,
+      "replace_with": "the user's own words, lowercase, 3-9 letters"
+    },
+    {
+      "id": "verbs",
+      "role": "four verbs that swap in scene 2",
+      "type": "text",
+      "count": 4,
+      "replace_with": "the user's own verbs, uppercase"
+    },
+    {
+      "id": "terminal",
+      "role": "terminal line and sub-line of scene 1",
+      "type": "text",
+      "count": 2,
+      "replace_with": "the user's own lines"
+    },
+    {
+      "id": "marquees",
+      "role": "outline marquee words of scene 5 and the ticker word of scene 8",
+      "type": "text",
+      "count": 3,
+      "replace_with": "the user's own words"
+    },
+    {
+      "id": "cards",
+      "role": "five card faces (number, glyph, name)",
+      "type": "text",
+      "count": 5,
+      "replace_with": "keep the shapes or use the user's own five glyphs and names"
+    },
+    {
+      "id": "dashboard",
+      "role": "numbers and labels of the four dashboard panels and the toast",
+      "type": "text",
+      "count": 1,
+      "replace_with": "the user's own metrics"
+    },
+    {
+      "id": "closing",
+      "role": "typed caption and button text of scene 9",
+      "type": "text",
+      "count": 2,
+      "replace_with": "the user's own call to action"
+    },
+    {
+      "id": "music",
+      "role": "music bed with a steady 120 BPM pulse",
+      "type": "audio",
+      "count": 1,
+      "replace_with": "the user's own or licensed track, or a VN library track; about 15 s"
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "00-style-board/board.png",
+      "module": "video-style",
+      "category": "style-board",
+      "source_time_sec": null,
+      "shows": "contact sheet of eight scenes of our own rebuild (different words from the reference)",
+      "use": [
+        "visual reference",
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "frames of our own VN export, 2026-12-09",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "00-style-board/s01-result-1.3s.png",
+      "module": "video-style",
+      "category": "keyframes",
+      "source_time_sec": 1.3,
+      "shows": "scene 1: ink field, circle drawn by a dot, ball, ghost wordmark, terminal line",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "frame of our own VN export",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "00-style-board/s02-result-3.0s.png",
+      "module": "video-style",
+      "category": "keyframes",
+      "source_time_sec": 3.0,
+      "shows": "scene 2: orange field, large italic word grown out of a ring, specimen rules",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "frame of our own VN export",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "00-style-board/s03-result-4.6s.png",
+      "module": "video-style",
+      "category": "keyframes",
+      "source_time_sec": 4.6,
+      "shows": "scene 3: cream field, geometric primitives in a poster layout",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "frame of our own VN export",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "00-style-board/s04-result-5.8s.png",
+      "module": "video-style",
+      "category": "keyframes",
+      "source_time_sec": 5.8,
+      "shows": "scene 4: ink field, particle sphere with orbit rings, italic word",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "frame of our own VN export",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "00-style-board/s05-result-7.4s.png",
+      "module": "video-style",
+      "category": "keyframes",
+      "source_time_sec": 7.4,
+      "shows": "scene 5: orange field, five playing-card shapes running off both edges, outline marquees",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "frame of our own VN export",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "00-style-board/s06-result-9.0s.png",
+      "module": "video-style",
+      "category": "keyframes",
+      "source_time_sec": 9.0,
+      "shows": "scene 6: cream field, four equal outlined dashboard panels",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "frame of our own VN export",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "00-style-board/s07-result-10.3s.png",
+      "module": "video-style",
+      "category": "keyframes",
+      "source_time_sec": 10.3,
+      "shows": "scene 7: ink field, concentric rings, glossy orange sphere, italic word",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "frame of our own VN export",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "00-style-board/s08-result-11.8s.png",
+      "module": "video-style",
+      "category": "keyframes",
+      "source_time_sec": 11.8,
+      "shows": "scene 8: seven ticker bands, black and orange, caps and italic",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "frame of our own VN export",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "reusable/tools/README.md",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "notes for the local generator scripts",
+      "use": [
+        "tooling"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "written for this pack, 2026-12-09",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "reusable/tools/gen_line_chart.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "line-chart segments and area polygon",
+      "use": [
+        "tooling"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "written for this pack, 2026-12-09",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "reusable/tools/gen_card_keyframes.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "card, shadow and text keyframes for scene 5",
+      "use": [
+        "tooling"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "written for this pack, 2026-12-09",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "reusable/tools/gen_ticker_keyframes.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "beat-stepped marquee keyframes",
+      "use": [
+        "tooling"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "written for this pack, 2026-12-09",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "reusable/tools/gen_particle_sphere.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "particle-sphere SVG generator (reconstruction)",
+      "use": [
+        "tooling"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "written for this pack, 2026-12-09",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "reusable/tools/selftest.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "self test of the generators",
+      "use": [
+        "tooling"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "written for this pack, 2026-12-09",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "reusable/tools/gen_tear_masks.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "mask polygons and follow keyframes that tear a word along a zigzag edge (scene 2 exit)",
+      "use": [
+        "tooling"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "written for this pack, 2026-12-09",
+      "license": "free to use and ship with this pack"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "items": [
+    {
+      "id": "C1",
+      "text": "Frame 0 is black and the last frame is not black.",
+      "how": "preview_frames at 0 s and at the end"
+    },
+    {
+      "id": "C2",
+      "text": "Every segment start equals a beat in beatsSec (error at most 1 frame).",
+      "how": "get_project beatsSec against the item start times"
+    },
+    {
+      "id": "C3",
+      "text": "Every sub-beat event is segment_start + k*g (error at most 1 frame).",
+      "how": "get_project item times"
+    },
+    {
+      "id": "C4",
+      "text": "A: strips flush to the left edge, even gaps, jelly pop. B and C: the relay picture comes after loading.",
+      "how": "preview_frames in A, B and C"
+    },
+    {
+      "id": "C5",
+      "text": "The first band of B and the first cell of D bounce down.",
+      "how": "preview_frames at the bounce"
+    },
+    {
+      "id": "C6",
+      "text": "E: one photo per half beat, no repeats inside E.",
+      "how": "preview_frames across E"
+    },
+    {
+      "id": "C7",
+      "text": "F: top row right to left, bottom row left to right, black gaps stay visible while sliding, the middle cell is on the top layer and shrinks from full screen, and the ending is a zoom blur.",
+      "how": "preview_frames across F"
+    },
+    {
+      "id": "C8",
+      "text": "Exported audio is -14 +/- 1 LUFS with true peak at most -1 dBTP.",
+      "how": "analyze_audio on the exported file"
+    },
+    {
+      "id": "C9",
+      "text": "Source video clips are muted.",
+      "how": "get_project: clip volume or muted flag"
+    }
+  ]
+}

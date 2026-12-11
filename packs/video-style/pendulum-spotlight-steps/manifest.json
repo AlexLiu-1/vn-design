@@ -1,0 +1,145 @@
+{
+  "pack": "pendulum-spotlight-steps",
+  "version": "1.0",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-12-03",
+  "summary": "Vertical explainer with no footage: an orange pendulum ball uncovers bold hook lines with a comet tail, a black wipe and a soft-edged spotlight reveal the claim, then a rounded vertical timeline shows four steps and an outro card closes. Built only from native VN text, rounded masked overlays and keyframes so the draft stays editable.",
+  "docs": {
+    "readme": "README.md",
+    "style_card": "style-card.md",
+    "prompts": "prompts.md",
+    "tokens": "tokens/tokens.json",
+    "tools": "reusable/tools/pendulum_kit.py",
+    "motion_spec": "reusable/motion-spec.json"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": "unknown (not recorded; confirm with get_workspace)",
+    "verified_on": "VN on macOS, 2026-12-03, one build exported at 1080p 30 fps (Windows not tried; VN version number not recorded)",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "hook_lines",
+      "role": "five bold hook lines, one accent word each",
+      "type": "text",
+      "count": 5,
+      "replace_with": "the user's own lines, each about 18 characters or less"
+    },
+    {
+      "id": "claim",
+      "role": "two-line claim shown in the spotlight",
+      "type": "text",
+      "count": 1,
+      "replace_with": "a bold line and an italic accent line"
+    },
+    {
+      "id": "steps",
+      "role": "timeline steps",
+      "type": "text",
+      "count": 4,
+      "replace_with": "title + italic object + one small widget each"
+    },
+    {
+      "id": "logo",
+      "role": "watermark and brand mark",
+      "type": "image",
+      "count": 1,
+      "replace_with": "the user's logo with a transparent background"
+    },
+    {
+      "id": "cta",
+      "role": "call to action in the outro",
+      "type": "text",
+      "count": 1,
+      "replace_with": "one short line and an address"
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from a third-party reference; analysis only, never shipped",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference; false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "00-style-board/style-board.png",
+      "module": "video-style",
+      "category": "style-board",
+      "source_time_sec": null,
+      "shows": "Nine frames of a build made with this style: hook swing, comet tail, black wipe, spotlight, timeline steps, outro",
+      "use": [
+        "visual reference",
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-03",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "reusable/tools/pendulum_kit.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Keyframe generator for rotation, ball path, comet tail, reveal masks, black wipe and spotlight wedges",
+      "use": [
+        "parameters"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-03",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "reusable/vn-presets.json",
+      "module": "video-style",
+      "category": "presets",
+      "source_time_sec": null,
+      "shows": "Fonts, music and sound effects found in the VN library",
+      "use": [
+        "parameters"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-03",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "reusable/motion-spec.json",
+      "module": "video-style",
+      "category": "parameters",
+      "source_time_sec": null,
+      "shows": "Pendulum, spotlight, timeline, corner radius and layer numbers",
+      "use": [
+        "parameters"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-03",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "example/logo.png",
+      "module": "video-style",
+      "category": "example",
+      "source_time_sec": null,
+      "shows": "Plain orange square standing in for the user's logo in the example inputs",
+      "use": [
+        "parameters"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "generated placeholder, 2026-12-03",
+      "license": "free to use and ship with this pack"
+    }
+  ]
+}

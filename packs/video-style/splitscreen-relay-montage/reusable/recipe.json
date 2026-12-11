@@ -1,0 +1,164 @@
+{
+  "version": "2.0",
+  "units": "seconds, timeline",
+  "inputs": {
+    "beats": "beatsSec of the music item after set_beats (pulse layer)",
+    "b": "median spacing of beats",
+    "g": "b / 4",
+    "n": "clamp(round(1.85 / b), 2, 4)",
+    "S": "n * b",
+    "s": "max(g, round(0.25 / g) * g)",
+    "mE": "2 * n (minimum n if the music is short)",
+    "mF": "ceil(1.25 * n)"
+  },
+  "rules": [
+    "Every segment start is a real beat from beats[].",
+    "Every other event time is segment_start + k * g, k an integer.",
+    "The first slot appears at +g so frame 0 stays black.",
+    "Total length = (4n + mE + mF) beats; the music needs one more pulse beat after the start beat.",
+    "Start beat: prefer a strong beat, but length wins."
+  ],
+  "segments": [
+    {
+      "id": "A",
+      "kind": "slanted_strips",
+      "start_beat": 0,
+      "slots": 4,
+      "slot_times": "g + i*s",
+      "entrance": "jelly_pop",
+      "relay": {
+        "starts": "beat n-1 of the segment",
+        "duration": "b",
+        "direction": "vertical"
+      }
+    },
+    {
+      "id": "B",
+      "kind": "horizontal_bands",
+      "start_beat": "n",
+      "slots": 4,
+      "slot_times": "g + i*s",
+      "first_slot_entrance": "bounce_down",
+      "relay": {
+        "starts": "beat n-1 of the segment",
+        "duration": "b",
+        "direction": "horizontal"
+      }
+    },
+    {
+      "id": "C",
+      "kind": "vertical_columns",
+      "start_beat": "2n",
+      "slots": 4,
+      "slot_times": "g + i*s",
+      "relay": {
+        "starts": "beat n-1 of the segment",
+        "duration": "b",
+        "direction": "vertical"
+      }
+    },
+    {
+      "id": "D",
+      "kind": "grid_2x3",
+      "start_beat": "3n",
+      "slots": 6,
+      "slot_times": "g * [1, 3, 5, 7, 8, 9]",
+      "first_slot_entrance": "bounce_down",
+      "relay": null
+    },
+    {
+      "id": "E",
+      "kind": "photo_flash",
+      "start_beat": "4n",
+      "length_beats": "mE",
+      "photo_interval": "2g",
+      "photo_count": "2 * mE",
+      "note": "last photo becomes the middle cell of F"
+    },
+    {
+      "id": "F",
+      "kind": "film_strip_marquee",
+      "start_beat": "4n + mE",
+      "length_beats": "mF",
+      "load": {
+        "middle_cell_scale": [
+          2.6,
+          1
+        ],
+        "middle_cell_duration": 0.35,
+        "others_scale": [
+          1.5,
+          1
+        ],
+        "others_duration": 0.3
+      },
+      "marquee": {
+        "cells_per_row": 4,
+        "cell_width": 0.33,
+        "pitch": 0.335,
+        "border": {
+          "color": "#000000",
+          "width": 6
+        },
+        "top_row": "right_to_left",
+        "bottom_row": "left_to_right"
+      },
+      "exit": {
+        "start": "F_end - 5g",
+        "mid": "F_end - 2g",
+        "end": "F_end - 0.04",
+        "scale": [
+          1,
+          2,
+          2.6
+        ],
+        "blur": [
+          0,
+          40,
+          100
+        ]
+      }
+    }
+  ],
+  "audio": {
+    "target_lufs": -14,
+    "max_true_peak_dbtp": -1,
+    "measure": "analyze_audio on the used range",
+    "volume": "10^((target - measured) / 20), limited so true_peak + gain <= -1",
+    "fade_out_sec": 0.4,
+    "verify": "export_project, then analyze_audio on the exported file"
+  },
+  "worked_example": {
+    "bpm_estimate": 99.5,
+    "b": 0.603,
+    "g": 0.151,
+    "n": 3,
+    "S": 1.81,
+    "s": 0.302,
+    "total_beats": 22
+  },
+  "geometry": {
+    "canvas": "16:9",
+    "gap_ratio": [
+      0.006,
+      0.01
+    ],
+    "marquee_border_width": 6,
+    "cell_width": 0.33,
+    "marquee_pitch": 0.335,
+    "film_rows": {
+      "top": [
+        0,
+        0.2
+      ],
+      "middle": [
+        0.208,
+        0.786
+      ],
+      "bottom": [
+        0.794,
+        1
+      ]
+    }
+  }
+}

@@ -1,0 +1,220 @@
+{
+ "effects": [
+  {
+   "id": "E1",
+   "name": "Flat colour scene fields",
+   "status": "supported",
+   "vn": {
+    "tool": "add_clips",
+    "args": "one colour clip per scene on the main track (ink, orange, paper), scene lengths from tokens.timing"
+   },
+   "alternative": "",
+   "ref": "whole video",
+   "deviation": ""
+  },
+  {
+   "id": "E2",
+   "name": "HUD frame: corner brackets, rules, progress line",
+   "status": "supported",
+   "vn": {
+    "tool": "add_overlay (color) + set_keyframes",
+    "args": "thin colour rectangles; progress fill grows with a rectangle mask width keyframe"
+   },
+   "alternative": "",
+   "ref": "all scenes",
+   "deviation": "must be rebuilt for every scene because overlays attach to one main clip"
+  },
+  {
+   "id": "E3",
+   "name": "Circle drawn by an orbiting dot",
+   "status": "approximate",
+   "vn": {
+    "tool": "add_overlay x48 (rotated thin rectangles, atSec staggered) + set_keyframes on the dot",
+    "args": "tangent segments around R = 330 px, rotation = angle + 90"
+   },
+   "alternative": "an SVG stroke animation (not editable in VN)",
+   "ref": "0-1 s",
+   "deviation": "a polygon of 48 tiny segments, not a true arc"
+  },
+  {
+   "id": "E4",
+   "name": "Growing and bouncing round ball",
+   "status": "supported",
+   "vn": {
+    "tool": "add_overlay (full-frame colour) + set_mask circle + set_keyframes on mask size and y",
+    "args": "mask size = radius / (frame diagonal / 2); square overlays keep circles round"
+   },
+   "alternative": "",
+   "ref": "0.9-1.6 s",
+   "deviation": ""
+  },
+  {
+   "id": "E5",
+   "name": "Dashed ring and orbit ellipses",
+   "status": "approximate",
+   "vn": {
+    "tool": "add_svg",
+    "args": "stroke-dasharray ring as SVG"
+   },
+   "alternative": "a plain solid ring from an overlay with a circle mask",
+   "ref": "scene 3 and scene 4",
+   "deviation": "SVG, so it is not editable in VN's own controls"
+  },
+  {
+   "id": "E6",
+   "name": "Particle sphere that implodes",
+   "status": "approximate",
+   "vn": {
+    "tool": "add_overlay (svg file from reusable/tools/gen_particle_sphere.py)",
+    "args": "about 170 particles, SMIL animation 1.6 s, full frame"
+   },
+   "alternative": "a handful of circle overlays with keyframes (far fewer particles)",
+   "ref": "scene 4",
+   "deviation": "SVG; VN plays the SMIL animation (animationEndSec is reported)"
+  },
+  {
+   "id": "E7",
+   "name": "Playing-card spring",
+   "status": "supported",
+   "vn": {
+    "tool": "add_overlay + set_mask rectangle cornerRadius 12 + set_keyframes with back-out and damp-4",
+    "args": "shadow overlay with mask feather 25 under each card; texts keyframed with the same easing and offsets"
+   },
+   "alternative": "",
+   "ref": "scene 5",
+   "deviation": "text keyframe x must be 0-1, so text on a card that is cut by the screen edge is clamped to x = 0"
+  },
+  {
+   "id": "E8",
+   "name": "Outline (hollow) marquee text",
+   "status": "supported",
+   "vn": {
+    "tool": "add_text + set_keyframes",
+    "args": "transparent fill colour (alpha 00), strokeColor ink, strokeWidth 3; x keyframes"
+   },
+   "alternative": "",
+   "ref": "scene 5",
+   "deviation": ""
+  },
+  {
+   "id": "E9",
+   "name": "Dashboard panels with outline",
+   "status": "supported",
+   "vn": {
+    "tool": "add_overlay x2 per panel + set_mask rectangle cornerRadius",
+    "args": "outer ink overlay and an inner paper-light overlay inset 4 px"
+   },
+   "alternative": "",
+   "ref": "scene 6",
+   "deviation": "VN overlays have no stroke property, so the outline is a stacked pair"
+  },
+  {
+   "id": "E10",
+   "name": "Line chart with area fill",
+   "status": "approximate",
+   "vn": {
+    "tool": "add_overlay (rotated rectangles) + set_mask custom polygon",
+    "args": "see reusable/tools/gen_line_chart.py; custom mask needs VN Pro"
+   },
+   "alternative": "no area fill (skip the polygon) or a bar chart",
+   "ref": "scene 6",
+   "deviation": "the curve is 36 straight segments; a true curve is impossible in VN"
+  },
+  {
+   "id": "E11",
+   "name": "Toggle switch and cursor click",
+   "status": "supported",
+   "vn": {
+    "tool": "add_overlay + set_mask + set_keyframes",
+    "args": "pill, orange fill appears at the click, knob slides, triangle-masked cursor with a scale dip"
+   },
+   "alternative": "",
+   "ref": "scene 6",
+   "deviation": ""
+  },
+  {
+   "id": "E12",
+   "name": "Toast that drops in and a mask circle that wipes to the next scene",
+   "status": "supported",
+   "vn": {
+    "tool": "add_overlay + set_mask circle with keyframed size",
+    "args": "circle mask anchored at a corner grows from 0.05 to 2 with cubic-in"
+   },
+   "alternative": "",
+   "ref": "9.1-9.5 s",
+   "deviation": "the wipe overlay must be added last so it draws above everything of the scene"
+  },
+  {
+   "id": "E13",
+   "name": "Ripple rings and glossy sphere",
+   "status": "approximate",
+   "vn": {
+    "tool": "add_overlay circle masks + add_svg for the blob",
+    "args": "six rings as 12 circle overlays with scale keyframes"
+   },
+   "alternative": "rings only, flat orange disc",
+   "ref": "scene 7",
+   "deviation": "gloss and ripples are an SVG"
+  },
+  {
+   "id": "E14",
+   "name": "Seven-band ticker with black-band knock-out",
+   "status": "supported",
+   "vn": {
+    "tool": "add_overlay (ink bands) + add_text with Inter-Black and PlayfairDisplay-MediumItalic + set_keyframes",
+    "args": "x steps of 0.125 per 0.25 s with cubic-out"
+   },
+   "alternative": "",
+   "ref": "scene 8",
+   "deviation": "text draws above overlays, so a band can never cover text: the knock-out look is made by text colour, not by a mask"
+  },
+  {
+   "id": "E15",
+   "name": "Typewriter caption, popping wordmark",
+   "status": "supported",
+   "vn": {
+    "tool": "set_animation (typewriter-cursor, popping-lines)",
+    "args": "text animation ids"
+   },
+   "alternative": "",
+   "ref": "scenes 1 and 9",
+   "deviation": ""
+  },
+  {
+   "id": "E16",
+   "name": "Music at 120 BPM with manual beats",
+   "status": "supported",
+   "vn": {
+    "tool": "add_audio + set_beats",
+    "args": "beats every 0.5 s, plus the hit near 13.1 s"
+   },
+   "alternative": "analyze_music / detect_beats (the latter uploads audio)",
+   "ref": "whole video",
+   "deviation": "beats were set by hand from a loudness analysis"
+  },
+  {
+   "id": "E17",
+   "name": "Text above overlays",
+   "status": "impossible",
+   "vn": {
+    "tool": "-",
+    "args": "VN text always draws above every overlay unless added with track overlay"
+   },
+   "alternative": "add text with track overlay on a layer between overlays only when it must sit under or over a given shape (scene 2's tear uses layers 19 and 20 above the blocks); otherwise design so no shape needs to cover text",
+   "ref": "scenes 5, 6, 8",
+   "deviation": "shapes cannot overlap text; the pack's layouts avoid it"
+  },
+  {
+   "id": "E18",
+   "name": "Word torn along a zigzag edge with the colour blocks (scene 2 exit)",
+   "status": "supported",
+   "vn": {
+    "tool": "add_text (track overlay, two copies) + set_mask custom + set_keyframes",
+    "args": "each copy masked to one side of the edge in text-box coordinates, rotation 0 to -8 and position keyframes equal to the block it rides on"
+   },
+   "alternative": "if custom masks are not available (no VN Pro): let the single word slide off with the top block and skip the split",
+   "ref": "scene 2, 3.34-3.95 s",
+   "deviation": "a faint seam is visible along the edge before the tear starts; the bottom copy's end position is capped at (1, 1) because text keyframes take 0-1"
+  }
+ ]
+}

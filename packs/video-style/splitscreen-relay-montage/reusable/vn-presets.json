@@ -1,0 +1,33 @@
+{
+  "vn_min_version": "1.7.0",
+  "resources_used": [],
+  "note": "No library transitions, effects or stickers are used. Everything is built from overlays, masks and keyframes.",
+  "tools": {
+    "beats": ["detect_beats (uploads music, ask first)", "analyze_music", "analyze_audio", "set_beats"],
+    "layout": ["add_overlay frame", "set_mask custom (Pro)", "set_mask rectangle"],
+    "motion": ["set_keyframes scale|x|y|border|blur|mask|volume"],
+    "audio": ["update_audio volume, fadeOutSec", "add_audio trimStartSec trimEndSec"],
+    "check": ["preview_frames", "get_project", "export_project"]
+  },
+  "keyframe_presets": {
+    "jelly_pop": { "times_from_start": [0, 0.12, 0.22, 0.31, 0.4], "scale": [0.2, 1.12, 0.94, 1.03, 1], "easing": ["linear", "ease-out", "ease", "ease", "ease"] },
+    "bounce_down": { "times_from_start": [0, 0.15, 0.25, 0.35, 0.45], "y": ["0", "target+0.03", "target-0.015", "target+0.005", "target"], "easing": ["linear", "ease-out", "ease", "ease", "ease"] },
+    "relay_vertical": { "mask": { "shape": "rectangle", "x": 0.5, "y": 0.5, "width": 1, "height": [0.02, 1.02] }, "easing": "ease-out", "duration": "b" },
+    "relay_horizontal": { "mask": { "shape": "rectangle", "x": 0.5, "y": 0.5, "width": [0.02, 1.02], "height": 1 }, "easing": "ease-out", "duration": "b" },
+    "zoom_out_in": { "middle_cell": { "scale": [2.6, 1], "duration": 0.35 }, "others": { "scale": [1.5, 1], "duration": 0.3 } },
+    "exit_zoom_blur": { "scale": [1, 2, 2.6], "blur_strength": [0, 40, 100], "opacity": 1 }
+  },
+  "marquee_cell_centres": {
+    "top_row_start": [0.165, 0.5, 0.835, 1.0],
+    "top_row_end": [0, 0.165, 0.5, 0.835],
+    "bottom_row": "mirror: x -> 1 - x",
+    "add_order_per_row": ["c3", "c0", "c1", "c2"]
+  },
+  "slanted_strips": {
+    "inner_boundary_top_x": "0.25*i + 0.05",
+    "inner_boundary_bottom_x": "0.25*i - 0.05",
+    "gap": 0.006,
+    "polygon_per_strip": "bounding rectangle as overlay frame; mask points are 0-1 inside that overlay"
+  },
+  "user_must_supply": ["about 20 images", "0-6 short videos", "one music track with a clear pulse"]
+}

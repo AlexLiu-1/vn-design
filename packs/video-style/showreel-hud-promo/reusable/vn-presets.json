@@ -1,0 +1,22 @@
+{
+  "note": "Resources used by the rebuild. Tool namespace mcp__VN__*. Nothing here is Pro-only except what search_resources reports; confirm with get_workspace and get_resource before use. Music is not shipped: choose a track and set manual beats.",
+  "fonts": [
+    { "kind": "font", "id": null, "tool_value": "Inter-Black", "pro": null, "note": "display sans; installed on the author's Mac; if missing, search_resources kind=font and choose a heavy grotesque" },
+    { "kind": "font", "id": null, "tool_value": "PlayfairDisplay-MediumItalic", "pro": null, "note": "italic serif payoff words; alternative: any high-contrast italic serif" },
+    { "kind": "font", "id": null, "tool_value": "Menlo-Regular", "pro": null, "note": "HUD mono; macOS system font; on Windows choose Consolas or any mono" }
+  ],
+  "text_animations": [
+    { "kind": "text_animation", "id": "typewriter-cursor", "tool_value": "typewriter-cursor", "pro": null, "note": "scene 9 caption line (set_animation); scene 1 terminal line is typed with the same id" },
+    { "kind": "text_animation", "id": "popping-lines", "tool_value": "popping-lines", "pro": null, "note": "scene 9 wordmark entry" }
+  ],
+  "easings": {
+    "note": "VN keyframe easings used",
+    "values": ["linear", "ease", "cubic-out", "cubic-in", "back-out", "damp-4", "ease-in", "ease-out"],
+    "invalid": ["ease-in-out"]
+  },
+  "music": {
+    "kind": "music",
+    "id": null,
+    "note": "Leave null until the user chooses. Requirement: steady 120 BPM pulse, about 15 s, a quiet bar before the last hit. Set manual beats every 0.5 s with set_beats; do not call detect_beats (it uploads audio) unless the plan lists it."
+  }
+}

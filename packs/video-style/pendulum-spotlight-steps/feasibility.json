@@ -1,0 +1,196 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "Cream background with vignette",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "a cream picture as the main clip, scaleMode fill"
+      },
+      "alternative": "set_background with a flat colour (no vignette)",
+      "ref": "whole video",
+      "deviation": ""
+    },
+    {
+      "id": "E2",
+      "name": "Round orange ball and round glow",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay + set_mask",
+        "args": "square overlay, circle mask size 0.707, feather for the glow"
+      },
+      "alternative": "",
+      "ref": "hook and timeline",
+      "deviation": "a non-square overlay makes the glow an ellipse; keep it square"
+    },
+    {
+      "id": "E3",
+      "name": "Pendulum swing of the line",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay + set_mask + set_keyframes",
+        "args": "oversized overlay half masked so it rotates about the pivot; rotation = -theta; keyframes every 0.1 s"
+      },
+      "alternative": "",
+      "ref": "0-5.5 s",
+      "deviation": "approximate pendulum: sine easing is built from linear keyframes"
+    },
+    {
+      "id": "E4",
+      "name": "Ball path and comet tail",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "x and y keyframes; 4 ghosts with the same path delayed 0.05 s each, falling opacity"
+      },
+      "alternative": "fewer ghosts (2) for a lighter project",
+      "ref": "0-5.5 s",
+      "deviation": ""
+    },
+    {
+      "id": "E5",
+      "name": "Text uncovered by the ball",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "mask {x,y,width,height} keyframes on the text item, edge follows the ball x"
+      },
+      "alternative": "set_animation typewriter-cursor for a simpler reveal",
+      "ref": "0.1-4.4 s",
+      "deviation": "edge follows the ball within a few pixels"
+    },
+    {
+      "id": "E6",
+      "name": "Black wipe that replaces the background",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "inverted custom polygon mask on a black overlay; left edge follows the ball"
+      },
+      "alternative": "a plain fade to black",
+      "ref": "4.4-5.5 s",
+      "deviation": "mask points must stay in -0.5..1.5"
+    },
+    {
+      "id": "E7",
+      "name": "Spotlight cone with soft edge",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "inverted custom polygon mask, feather 25, 5 points, wedge keyframes"
+      },
+      "alternative": "",
+      "ref": "6.1-9.2 s",
+      "deviation": "a point-collapse needs tiny triangles; collinear points are rejected"
+    },
+    {
+      "id": "E8",
+      "name": "Claim text only visible in the light",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text with layer below the dark overlay",
+        "args": "explicit layer on the overlay track"
+      },
+      "alternative": "",
+      "ref": "6.1-9.2 s",
+      "deviation": "text on the text track would draw above the overlay and ruin it"
+    },
+    {
+      "id": "E9",
+      "name": "Rounded cards, toggle, buttons, bars, timeline line",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay + set_mask",
+        "args": "rectangle mask cornerRadius 35-100"
+      },
+      "alternative": "",
+      "ref": "timeline",
+      "deviation": "set_mask refuses keyframed items: put cornerRadius inside set_keyframes mask instead"
+    },
+    {
+      "id": "E10",
+      "name": "Timeline line drawn downward",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "reveal mask height keyframes"
+      },
+      "alternative": "",
+      "ref": "9.9-24 s",
+      "deviation": ""
+    },
+    {
+      "id": "E10b",
+      "name": "Paginated How it Works page (more than 4 steps)",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes + add_overlay",
+        "args": "fade out page 1 items, rebuild title, line, nodes and ball for page 2"
+      },
+      "alternative": "shorten step copy to fit one page",
+      "ref": "timeline",
+      "deviation": "not run end to end yet; written from the rule, check on the first 5+ step video"
+    },
+    {
+      "id": "E11",
+      "name": "Typed command in the terminal chip",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_animation",
+        "args": "textAnimation typewriter-cursor"
+      },
+      "alternative": "reveal mask on the text",
+      "ref": "step 3",
+      "deviation": "cursor style may differ from the reference"
+    },
+    {
+      "id": "E12",
+      "name": "Progress bar fill",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "fill overlay mask width keyframes inside a rounded track"
+      },
+      "alternative": "",
+      "ref": "step 4",
+      "deviation": ""
+    },
+    {
+      "id": "E13",
+      "name": "Italic serif accent inside a bold line",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text x2",
+        "args": "two text items side by side with different fonts"
+      },
+      "alternative": "one item, one font",
+      "ref": "titles",
+      "deviation": "VN text has one font per item, so widths are measured and the two items placed by hand"
+    },
+    {
+      "id": "E14",
+      "name": "Monospace font",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "system font Menlo"
+      },
+      "alternative": "bold sans",
+      "ref": "labels",
+      "deviation": "the VN library has no monospace; a system font may not exist on other machines"
+    },
+    {
+      "id": "E15",
+      "name": "Whole animation as one SVG",
+      "status": "impossible",
+      "vn": {
+        "tool": "add_svg",
+        "args": ""
+      },
+      "alternative": "use the native items above",
+      "ref": "",
+      "deviation": "an SVG animation cannot be edited item by item in the VN editor; this pack deliberately avoids it"
+    }
+  ]
+}

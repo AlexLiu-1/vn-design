@@ -1,0 +1,124 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "Slots and relay pictures",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "frame, atSec and durationSec for every picture"
+      },
+      "alternative": "",
+      "ref": "all segments",
+      "deviation": ""
+    },
+    {
+      "id": "E2",
+      "name": "Slanted strips",
+      "status": "supported",
+      "vn": {
+        "tool": "set_mask",
+        "args": "custom mask with four corners as 0-1 coordinates inside the overlay (VN Pro)"
+      },
+      "alternative": "vertical columns when the user has no Pro",
+      "ref": "segment A",
+      "deviation": "Needs VN Pro."
+    },
+    {
+      "id": "E3",
+      "name": "Centre expand",
+      "status": "supported",
+      "vn": {
+        "tool": "set_mask + set_keyframes",
+        "args": "rectangle mask at 0.5, 0.5 with keyframed size"
+      },
+      "alternative": "",
+      "ref": "segments A, B, C",
+      "deviation": ""
+    },
+    {
+      "id": "E4",
+      "name": "Pop, bounce, marquee slide, zoom",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "scale, x, y, border and blur; x and y stay within 0-1"
+      },
+      "alternative": "",
+      "ref": "all segments",
+      "deviation": "Jelly pop is uniform scaling because VN has no scaleX or scaleY keyframes."
+    },
+    {
+      "id": "E5",
+      "name": "Blur ending",
+      "status": "supported",
+      "vn": {
+        "tool": "set_clip_appearance + set_keyframes",
+        "args": "set blur gaussian strength 0 before adding keyframes, then keyframe blur.strength"
+      },
+      "alternative": "",
+      "ref": "end of F",
+      "deviation": ""
+    },
+    {
+      "id": "E6",
+      "name": "Beat grid from the music",
+      "status": "supported",
+      "vn": {
+        "tool": "detect_beats + analyze_music + set_beats",
+        "args": "pick the pulse layer with spacing 0.4-0.8 s"
+      },
+      "alternative": "local fallback from analyze_audio peaks (untested)",
+      "ref": "all segments",
+      "deviation": "detect_beats uploads the music to VN's server."
+    },
+    {
+      "id": "E7",
+      "name": "Music level and fade",
+      "status": "supported",
+      "vn": {
+        "tool": "update_audio",
+        "args": "volume from the measured LUFS of the used range, fadeOutSec 0.4"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": ""
+    },
+    {
+      "id": "E8",
+      "name": "Mute the sound of video clips",
+      "status": "supported",
+      "vn": {
+        "tool": "set_clip_audio",
+        "args": "muted before keyframes are added; volume 0 inside the keyframes afterwards"
+      },
+      "alternative": "",
+      "ref": "video cells",
+      "deviation": ""
+    },
+    {
+      "id": "E9",
+      "name": "One large letter-shaped mask in A",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_mask",
+        "args": "four slanted strips"
+      },
+      "alternative": "",
+      "ref": "segment A",
+      "deviation": "The reference uses one letter-shaped mask; the pack uses four strips."
+    },
+    {
+      "id": "E10",
+      "name": "Marquee travel of 0.68",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "one cell pitch (0.335) with outer cells sliding under or out from under their neighbour"
+      },
+      "alternative": "",
+      "ref": "segment F",
+      "deviation": "VN keyframe x is limited to 0-1."
+    }
+  ]
+}

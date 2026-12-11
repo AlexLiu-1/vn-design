@@ -1,0 +1,13 @@
+{
+  "items": [
+    { "question": "Exact reference colours: colours were judged by eye on frames, not sampled with analyze colors on flat areas", "how_to_confirm": "extract_frame at a flat area per scene and run vn-design analyze colors --at x,y" },
+    { "question": "Reference font identities: the heavy sans and the italic serif were matched by look to Inter-Black and PlayfairDisplay-MediumItalic", "how_to_confirm": "compare letter shapes at large size; pick a different pair only if the user supplies the original" },
+    { "question": "Reference music: tempo (120 BPM), the quiet break and the hit were read from a loudness analysis; the recording is not part of this pack and was not analysed for key or mood beyond that", "how_to_confirm": "run analyze_music on the user's own track" },
+    { "question": "Scene 2 (before the exit), 3 and 7 recipes are described at design level (ring-grown letter, primitives snap, ripple and sphere); scene 2's exit (the torn word) is exact since 1.1; their exact keyframe lists live only in the author's VN project and are not exported", "how_to_confirm": "rebuild from build-spec/scenes.md and compare with preview_frames" },
+    { "question": "Particle sphere generator is a reconstruction; the original script was lost, so particle positions differ from the author's video", "how_to_confirm": "run reusable/tools/gen_particle_sphere.py and preview scene 4" },
+    { "question": "Windows: only macOS was used; Menlo does not exist on Windows", "how_to_confirm": "choose Consolas or another mono and re-check text widths" },
+    { "question": "Audio mix: the export was not listened to for level balance", "how_to_confirm": "play the export; adjust with update_audio, aim near -14 LUFS" },
+    { "question": "VN version: minimum VN version was not recorded exactly", "how_to_confirm": "get_workspace on the build machine and fill manifest.vn.min_version" },
+    { "question": "Final export check: the last export was reviewed from preview frames only", "how_to_confirm": "inspect_media and vn-design verify-export on the export, then watch it" }
+  ]
+}

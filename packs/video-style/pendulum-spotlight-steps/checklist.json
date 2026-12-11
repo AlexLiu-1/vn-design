@@ -1,0 +1,64 @@
+{
+  "items": [
+    {
+      "id": "C1",
+      "text": "Vertical 9:16, 1080x1920, 30 fps, total length 30 s or less.",
+      "how": "inspect_media on the export"
+    },
+    {
+      "id": "C2",
+      "text": "Hook: one bold uppercase line per swing, each uncovered by the ball. One accent word per line in orange or blue.",
+      "how": "preview_frames at the end of each swing"
+    },
+    {
+      "id": "C3",
+      "text": "The ball is round, never an ellipse, and has a visible short comet tail while it swings.",
+      "how": "preview_frames mid swing"
+    },
+    {
+      "id": "C4",
+      "text": "The pendulum line is long enough that the ball reaches the height of the text lines.",
+      "how": "preview_frames"
+    },
+    {
+      "id": "C5",
+      "text": "After the last hook line one extra swing turns the cream background black, following the ball.",
+      "how": "preview_frames during the transition swing"
+    },
+    {
+      "id": "C6",
+      "text": "The claim text appears only inside the spotlight cone and sits below the dark overlay layer.",
+      "how": "preview_frames while the cone opens; get_items layer order"
+    },
+    {
+      "id": "C7",
+      "text": "The spotlight edge is soft (feathered), not a hard line.",
+      "how": "preview_frames, zoom on the cone edge"
+    },
+    {
+      "id": "C8",
+      "text": "No sharp-cornered blocks: cards, toggle, buttons, bars and timeline line all have rounded corners.",
+      "how": "preview_frames on the steps; mask cornerRadius in get_items"
+    },
+    {
+      "id": "C9",
+      "text": "Steps are aligned (same left edge, even gaps); current step strong, finished steps dimmed. Up to 4 steps sit on one page; more than 4 paginate onto a clean second page; each step has exactly one panel and no orphan cards, nodes or labels.",
+      "how": "preview_frames at the end of each step"
+    },
+    {
+      "id": "C10",
+      "text": "Each step stays on screen at least 2.5 s so the text can be read.",
+      "how": "get_items start and end times"
+    },
+    {
+      "id": "C11",
+      "text": "All text and shapes are native VN items the user can edit. Only logos are image files.",
+      "how": "get_items: no svg items except optional icons"
+    },
+    {
+      "id": "C12",
+      "text": "Outro shows the wordmark, the ball, a pill with the call to action and a down arrow, and stays at least 2.5 s.",
+      "how": "preview_frames near the end"
+    }
+  ]
+}
