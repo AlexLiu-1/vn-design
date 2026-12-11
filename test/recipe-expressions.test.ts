@@ -196,9 +196,8 @@ describe("files named by an expression", () => {
       { let: { files: { beard: { $asset: "reusable/hat-beard.svg" } } } },
       overlay({ $get: [{ $var: "files" }, "beard"] }),
     ]);
-    expect((ok.steps[0]?.args.overlays as Array<{ path: string }>).map((o) => o.path)[0]).toBe(
-      path.join(dir, "reusable", "hat-beard.svg"),
-    );
+    const overlays = (ok.steps[0]?.args.overlays ?? []) as Array<{ path: string }>;
+    expect(overlays[0]?.path).toBe(path.join(dir, "reusable", "hat-beard.svg"));
     expect(() =>
       run([{ let: { files: { x: "C:/secret.svg" } } }, overlay({ $get: [{ $var: "files" }, "x"] })]),
     ).toThrow("neither an $input nor an $asset");
