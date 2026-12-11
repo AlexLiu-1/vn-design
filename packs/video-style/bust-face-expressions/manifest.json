@@ -1,6 +1,6 @@
 {
   "pack": "bust-face-expressions",
-  "version": "0.3",
+  "version": "0.4",
   "spec_version": "2.1",
   "kind": [
     "video-style"
@@ -392,6 +392,156 @@
     "name": "bust-face-expressions",
     "params": {
       "aspect": "16:9",
+      "pivot_x": 960,
+      "pivot_y": 770,
+      "canvas_w": 1920,
+      "canvas_h": 1080,
+      "frame_hair": {
+        "x": 0.38958,
+        "y": 0.30926,
+        "width": 0.22083,
+        "height": 0.59444
+      },
+      "frame_body": {
+        "x": 0.35833,
+        "y": 0.63704,
+        "width": 0.28333,
+        "height": 0.36296
+      },
+      "frame_head": {
+        "x": 0.39583,
+        "y": 0.31296,
+        "width": 0.20833,
+        "height": 0.41111
+      },
+      "frame_face": {
+        "x": 0.44063,
+        "y": 0.45,
+        "width": 0.11875,
+        "height": 0.22963
+      },
+      "head": {
+        "cx": 960,
+        "cy": 560,
+        "amp": 15
+      },
+      "face": {
+        "cx": 960,
+        "cy": 610,
+        "amp": 26
+      },
+      "headwear": {
+        "SantaA": {
+          "frame": {
+            "x": 0.38906,
+            "y": 0.07379,
+            "width": 0.22396,
+            "height": 0.3614
+          },
+          "rot": -3,
+          "amp": 11
+        },
+        "SantaC": {
+          "frame": {
+            "x": 0.38906,
+            "y": 0.0872,
+            "width": 0.22396,
+            "height": 0.34799
+          },
+          "rot": -3,
+          "amp": 11
+        },
+        "Beard": {
+          "frame": {
+            "x": 0.42969,
+            "y": 0.57222,
+            "width": 0.14062,
+            "height": 0.2438
+          },
+          "rot": 0,
+          "amp": 22
+        },
+        "TreeHat": {
+          "frame": {
+            "x": 0.47526,
+            "y": 0.16424,
+            "width": 0.09115,
+            "height": 0.20856
+          },
+          "rot": 10,
+          "amp": 11
+        },
+        "Headband": {
+          "frame": {
+            "x": 0.38281,
+            "y": 0.13344,
+            "width": 0.23438,
+            "height": 0.29434
+          },
+          "rot": 0,
+          "amp": 11
+        },
+        "TreeClips": {
+          "frame": {
+            "x": 0.40104,
+            "y": 0.18998,
+            "width": 0.19792,
+            "height": 0.22391
+          },
+          "rot": 0,
+          "amp": 11
+        },
+        "Frost": {
+          "frame": {
+            "x": 0.39323,
+            "y": 0.17858,
+            "width": 0.21354,
+            "height": 0.23068
+          },
+          "rot": 0,
+          "amp": 11
+        },
+        "RedAnt": {
+          "frame": {
+            "x": 0.39062,
+            "y": 0.14922,
+            "width": 0.21875,
+            "height": 0.27855
+          },
+          "rot": 0,
+          "amp": 11
+        },
+        "Velvet": {
+          "frame": {
+            "x": 0.47031,
+            "y": 0.28017,
+            "width": 0.13021,
+            "height": 0.14335
+          },
+          "rot": 12,
+          "amp": 11
+        },
+        "Candy": {
+          "frame": {
+            "x": 0.4,
+            "y": 0.28274,
+            "width": 0.13021,
+            "height": 0.13821
+          },
+          "rot": -12,
+          "amp": 11
+        },
+        "Gold": {
+          "frame": {
+            "x": 0.41406,
+            "y": 0.11683,
+            "width": 0.17188,
+            "height": 0.30169
+          },
+          "rot": 0,
+          "amp": 11
+        }
+      },
       "timeline": {
         "total_sec": 15.0,
         "intro": {
@@ -542,262 +692,439 @@
         ],
         "record": [
           "items.rig_main",
-          "items.rig"
+          "items.rig_char",
+          "items.rig_faces",
+          "items.rig_hats"
         ],
         "blocks": [
           {
-            "block": "effect_rig",
-            "part": "add",
-            "as": "rig",
-            "rig": {
-              "canvas": [
-                1920,
-                1080
-              ],
-              "pivot_px": [
-                960,
-                770
-              ],
-              "background": {
-                "$token": "colors.background.value"
+            "let": {
+              "tl": {
+                "$default": [
+                  {
+                    "$fact": "timeline"
+                  },
+                  {
+                    "$param": "timeline"
+                  }
+                ]
               },
-              "hair_back": {
-                "path": {
-                  "$asset": "reusable/character-hair-back.svg"
+              "total": {
+                "$var": "tl.total_sec"
+              },
+              "last": {
+                "$sub": [
+                  {
+                    "$var": "total"
+                  },
+                  0.03
+                ]
+              },
+              "m": {
+                "react_share": {
+                  "$default": [
+                    {
+                      "$var": "tl.params.react_share"
+                    },
+                    0.4
+                  ]
                 },
-                "frame": {
-                  "x": 0.38958,
-                  "y": 0.30926,
-                  "width": 0.22083,
-                  "height": 0.59444
+                "tilt_at": {
+                  "$default": [
+                    {
+                      "$var": "tl.params.tilt_at"
+                    },
+                    0.72
+                  ]
+                },
+                "lean_deg": {
+                  "$default": [
+                    {
+                      "$var": "tl.params.lean_deg"
+                    },
+                    3
+                  ]
+                },
+                "tilt_deg": {
+                  "$default": [
+                    {
+                      "$var": "tl.params.tilt_deg"
+                    },
+                    7
+                  ]
+                },
+                "pop_sec": {
+                  "$default": [
+                    {
+                      "$var": "tl.params.pop_sec"
+                    },
+                    0.25
+                  ]
+                },
+                "pop_dy_px": {
+                  "$default": [
+                    {
+                      "$var": "tl.params.pop_dy_px"
+                    },
+                    45
+                  ]
+                },
+                "pop_rot_deg": {
+                  "$default": [
+                    {
+                      "$var": "tl.params.pop_rot_deg"
+                    },
+                    -10
+                  ]
+                },
+                "s0": {
+                  "$if": [
+                    {
+                      "$lt": [
+                        {
+                          "$default": [
+                            {
+                              "$var": "tl.params.start_sign"
+                            },
+                            1
+                          ]
+                        },
+                        0
+                      ]
+                    },
+                    -1,
+                    1
+                  ]
+                },
+                "total": {
+                  "$var": "total"
+                },
+                "last": {
+                  "$var": "last"
+                }
+              }
+            }
+          },
+          {
+            "let": {
+              "faces": {
+                "faceA": {
+                  "$asset": "reusable/expression-a-grin.svg"
+                },
+                "faceB": {
+                  "$asset": "reusable/expression-b-wink-right.svg"
+                },
+                "faceC": {
+                  "$asset": "reusable/expression-c-wink-left.svg"
+                },
+                "faceD": {
+                  "$asset": "reusable/expression-d-cool-smirk.svg"
+                },
+                "faceH": {
+                  "$asset": "reusable/expression-h-heart-eyes.svg"
+                },
+                "faceK": {
+                  "$asset": "reusable/expression-k-kiss.svg"
+                },
+                "faceL": {
+                  "$asset": "reusable/expression-l-big-laugh.svg"
+                },
+                "faceR": {
+                  "$asset": "reusable/expression-r-star-eyes.svg"
+                },
+                "faceS": {
+                  "$asset": "reusable/expression-s-surprise.svg"
+                },
+                "faceT": {
+                  "$asset": "reusable/expression-t-tongue-wink.svg"
+                },
+                "faceY": {
+                  "$asset": "reusable/expression-y-shy.svg"
                 }
               },
-              "body": {
-                "path": {
-                  "$asset": "reusable/character-body.svg"
+              "hat_files": {
+                "SantaA": {
+                  "$asset": "reusable/hat-santa-hat.svg"
                 },
-                "frame": {
-                  "x": 0.35833,
-                  "y": 0.63704,
-                  "width": 0.28333,
-                  "height": 0.36296
+                "SantaC": {
+                  "$asset": "reusable/hat-santa-hat-beard-effect.svg"
+                },
+                "Beard": {
+                  "$asset": "reusable/hat-beard.svg"
+                },
+                "TreeHat": {
+                  "$asset": "reusable/hat-tree-hat.svg"
+                },
+                "Headband": {
+                  "$asset": "reusable/hat-reindeer-headband.svg"
+                },
+                "TreeClips": {
+                  "$asset": "reusable/hat-tree-clips.svg"
+                },
+                "Frost": {
+                  "$asset": "reusable/hat-frost-antlers.svg"
+                },
+                "RedAnt": {
+                  "$asset": "reusable/hat-red-antlers.svg"
+                },
+                "Velvet": {
+                  "$asset": "reusable/hat-velvet-bow.svg"
+                },
+                "Candy": {
+                  "$asset": "reusable/hat-candy-bow.svg"
+                },
+                "Gold": {
+                  "$asset": "reusable/hat-gold-antlers.svg"
                 }
               },
-              "head": {
-                "path": {
-                  "$asset": "reusable/character-head.svg"
+              "prev_end": 0
+            }
+          },
+          {
+            "for_each": {
+              "$var": "tl.effects"
+            },
+            "item": "e",
+            "index": "i",
+            "blocks": [
+              {
+                "assert": {
+                  "$lt": [
+                    {
+                      "$sub": [
+                        {
+                          "$var": "prev_end"
+                        },
+                        {
+                          "$var": "e.t0"
+                        }
+                      ]
+                    },
+                    1e-06
+                  ]
                 },
-                "frame": {
-                  "x": 0.39583,
-                  "y": 0.31296,
-                  "width": 0.20833,
-                  "height": 0.41111
-                },
-                "center_px": [
-                  960,
-                  560
-                ],
-                "amp_px": 15
+                "message": "an effect starts before the effect before it ends"
               },
-              "face": {
-                "frame": {
-                  "x": 0.44063,
-                  "y": 0.45,
-                  "width": 0.11875,
-                  "height": 0.22963
-                },
-                "center_px": [
-                  960,
-                  610
-                ],
-                "amp_px": 26,
-                "expressions": {
-                  "faceA": {
-                    "$asset": "reusable/expression-a-grin.svg"
-                  },
-                  "faceB": {
-                    "$asset": "reusable/expression-b-wink-right.svg"
-                  },
-                  "faceC": {
-                    "$asset": "reusable/expression-c-wink-left.svg"
-                  },
-                  "faceD": {
-                    "$asset": "reusable/expression-d-cool-smirk.svg"
-                  },
-                  "faceH": {
-                    "$asset": "reusable/expression-h-heart-eyes.svg"
-                  },
-                  "faceK": {
-                    "$asset": "reusable/expression-k-kiss.svg"
-                  },
-                  "faceL": {
-                    "$asset": "reusable/expression-l-big-laugh.svg"
-                  },
-                  "faceR": {
-                    "$asset": "reusable/expression-r-star-eyes.svg"
-                  },
-                  "faceS": {
-                    "$asset": "reusable/expression-s-surprise.svg"
-                  },
-                  "faceT": {
-                    "$asset": "reusable/expression-t-tongue-wink.svg"
-                  },
-                  "faceY": {
-                    "$asset": "reusable/expression-y-shy.svg"
+              {
+                "let": {
+                  "prev_end": {
+                    "$add": [
+                      {
+                        "$var": "e.t0"
+                      },
+                      {
+                        "$var": "e.D"
+                      }
+                    ]
                   }
                 }
               },
-              "headwear": {
-                "SantaA": {
-                  "path": {
-                    "$asset": "reusable/hat-santa-hat.svg"
-                  },
-                  "frame": {
-                    "x": 0.38906,
-                    "y": 0.07379,
-                    "width": 0.22396,
-                    "height": 0.3614
-                  },
-                  "rot": -3,
-                  "amp_px": 11
+              {
+                "assert": {
+                  "$lt": [
+                    {
+                      "$sub": [
+                        {
+                          "$var": "prev_end"
+                        },
+                        {
+                          "$var": "total"
+                        }
+                      ]
+                    },
+                    1e-06
+                  ]
                 },
-                "SantaC": {
-                  "path": {
-                    "$asset": "reusable/hat-santa-hat-beard-effect.svg"
-                  },
-                  "frame": {
-                    "x": 0.38906,
-                    "y": 0.0872,
-                    "width": 0.22396,
-                    "height": 0.34799
-                  },
-                  "rot": -3,
-                  "amp_px": 11
-                },
-                "Beard": {
-                  "path": {
-                    "$asset": "reusable/hat-beard.svg"
-                  },
-                  "frame": {
-                    "x": 0.42969,
-                    "y": 0.57222,
-                    "width": 0.14062,
-                    "height": 0.2438
-                  },
-                  "rot": 0,
-                  "amp_px": 22
-                },
-                "TreeHat": {
-                  "path": {
-                    "$asset": "reusable/hat-tree-hat.svg"
-                  },
-                  "frame": {
-                    "x": 0.47526,
-                    "y": 0.16424,
-                    "width": 0.09115,
-                    "height": 0.20856
-                  },
-                  "rot": 10,
-                  "amp_px": 11
-                },
-                "Headband": {
-                  "path": {
-                    "$asset": "reusable/hat-reindeer-headband.svg"
-                  },
-                  "frame": {
-                    "x": 0.38281,
-                    "y": 0.13344,
-                    "width": 0.23438,
-                    "height": 0.29434
-                  },
-                  "rot": 0,
-                  "amp_px": 11
-                },
-                "TreeClips": {
-                  "path": {
-                    "$asset": "reusable/hat-tree-clips.svg"
-                  },
-                  "frame": {
-                    "x": 0.40104,
-                    "y": 0.18998,
-                    "width": 0.19792,
-                    "height": 0.22391
-                  },
-                  "rot": 0,
-                  "amp_px": 11
-                },
-                "Frost": {
-                  "path": {
-                    "$asset": "reusable/hat-frost-antlers.svg"
-                  },
-                  "frame": {
-                    "x": 0.39323,
-                    "y": 0.17858,
-                    "width": 0.21354,
-                    "height": 0.23068
-                  },
-                  "rot": 0,
-                  "amp_px": 11
-                },
-                "RedAnt": {
-                  "path": {
-                    "$asset": "reusable/hat-red-antlers.svg"
-                  },
-                  "frame": {
-                    "x": 0.39062,
-                    "y": 0.14922,
-                    "width": 0.21875,
-                    "height": 0.27855
-                  },
-                  "rot": 0,
-                  "amp_px": 11
-                },
-                "Velvet": {
-                  "path": {
-                    "$asset": "reusable/hat-velvet-bow.svg"
-                  },
-                  "frame": {
-                    "x": 0.47031,
-                    "y": 0.28017,
-                    "width": 0.13021,
-                    "height": 0.14335
-                  },
-                  "rot": 12,
-                  "amp_px": 11
-                },
-                "Candy": {
-                  "path": {
-                    "$asset": "reusable/hat-candy-bow.svg"
-                  },
-                  "frame": {
-                    "x": 0.4,
-                    "y": 0.28274,
-                    "width": 0.13021,
-                    "height": 0.13821
-                  },
-                  "rot": -12,
-                  "amp_px": 11
-                },
-                "Gold": {
-                  "path": {
-                    "$asset": "reusable/hat-gold-antlers.svg"
-                  },
-                  "frame": {
-                    "x": 0.41406,
-                    "y": 0.11683,
-                    "width": 0.17188,
-                    "height": 0.30169
-                  },
-                  "rot": 0,
-                  "amp_px": 11
-                }
+                "message": "an effect ends after total_sec"
               }
+            ]
+          },
+          {
+            "block": "color_clip",
+            "as": "rig_main",
+            "color": {
+              "$token": "colors.background.value"
             },
-            "timeline": {
-              "$fact": "timeline"
-            },
-            "fallback": {
-              "$param": "timeline"
+            "duration": {
+              "$var": "total"
+            }
+          },
+          {
+            "block": "overlay_items",
+            "as": "rig_char",
+            "items": [
+              {
+                "path": {
+                  "$asset": "reusable/character-hair-back.svg"
+                },
+                "at": 0,
+                "duration": {
+                  "$var": "total"
+                },
+                "frame": {
+                  "$param": "frame_hair"
+                },
+                "fit": "fit"
+              },
+              {
+                "path": {
+                  "$asset": "reusable/character-body.svg"
+                },
+                "at": 0,
+                "duration": {
+                  "$var": "total"
+                },
+                "frame": {
+                  "$param": "frame_body"
+                },
+                "fit": "fit"
+              },
+              {
+                "path": {
+                  "$asset": "reusable/character-head.svg"
+                },
+                "at": 0,
+                "duration": {
+                  "$var": "total"
+                },
+                "frame": {
+                  "$param": "frame_head"
+                },
+                "fit": "fit"
+              }
+            ]
+          },
+          {
+            "block": "overlay_items",
+            "as": "rig_faces",
+            "items": {
+              "$flat": [
+                [
+                  {
+                    "path": {
+                      "$get": [
+                        {
+                          "$var": "faces"
+                        },
+                        {
+                          "$var": "tl.intro.expr"
+                        }
+                      ]
+                    },
+                    "at": 0,
+                    "duration": {
+                      "$round": [
+                        {
+                          "$var": "tl.intro.D"
+                        },
+                        3
+                      ]
+                    },
+                    "frame": {
+                      "$param": "frame_face"
+                    },
+                    "fit": "fit"
+                  }
+                ],
+                {
+                  "$flat": {
+                    "$map": [
+                      {
+                        "$var": "tl.effects"
+                      },
+                      [
+                        "e",
+                        "i"
+                      ],
+                      {
+                        "$call": [
+                          "face_items",
+                          {
+                            "e": {
+                              "$var": "e"
+                            },
+                            "i": {
+                              "$var": "i"
+                            },
+                            "m": {
+                              "$var": "m"
+                            },
+                            "faces": {
+                              "$var": "faces"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "block": "overlay_items",
+            "as": "rig_hats",
+            "items": {
+              "$flat": {
+                "$map": [
+                  {
+                    "$var": "tl.effects"
+                  },
+                  "e",
+                  {
+                    "$map": [
+                      {
+                        "$var": "e.hats"
+                      },
+                      "hk",
+                      {
+                        "path": {
+                          "$get": [
+                            {
+                              "$var": "hat_files"
+                            },
+                            {
+                              "$var": "hk"
+                            }
+                          ]
+                        },
+                        "at": {
+                          "$round": [
+                            {
+                              "$var": "e.t0"
+                            },
+                            3
+                          ]
+                        },
+                        "duration": {
+                          "$round": [
+                            {
+                              "$var": "e.D"
+                            },
+                            3
+                          ]
+                        },
+                        "frame": {
+                          "$get": [
+                            {
+                              "$get": [
+                                {
+                                  "$param": "headwear"
+                                },
+                                {
+                                  "$var": "hk"
+                                }
+                              ]
+                            },
+                            "frame"
+                          ]
+                        },
+                        "fit": "fit"
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           },
           {
@@ -812,264 +1139,599 @@
       "style": {
         "requires": [
           "projectId",
-          "items.rig"
+          "items.rig_char",
+          "items.rig_faces"
         ],
         "record": [],
         "blocks": [
           {
-            "block": "effect_rig",
-            "part": "move",
-            "ref": "rig",
-            "rig": {
-              "canvas": [
-                1920,
-                1080
-              ],
-              "pivot_px": [
-                960,
-                770
-              ],
-              "background": {
-                "$token": "colors.background.value"
+            "let": {
+              "tl": {
+                "$default": [
+                  {
+                    "$fact": "timeline"
+                  },
+                  {
+                    "$param": "timeline"
+                  }
+                ]
               },
-              "hair_back": {
-                "path": {
-                  "$asset": "reusable/character-hair-back.svg"
+              "total": {
+                "$var": "tl.total_sec"
+              },
+              "last": {
+                "$sub": [
+                  {
+                    "$var": "total"
+                  },
+                  0.03
+                ]
+              },
+              "m": {
+                "react_share": {
+                  "$default": [
+                    {
+                      "$var": "tl.params.react_share"
+                    },
+                    0.4
+                  ]
                 },
-                "frame": {
-                  "x": 0.38958,
-                  "y": 0.30926,
-                  "width": 0.22083,
-                  "height": 0.59444
+                "tilt_at": {
+                  "$default": [
+                    {
+                      "$var": "tl.params.tilt_at"
+                    },
+                    0.72
+                  ]
+                },
+                "lean_deg": {
+                  "$default": [
+                    {
+                      "$var": "tl.params.lean_deg"
+                    },
+                    3
+                  ]
+                },
+                "tilt_deg": {
+                  "$default": [
+                    {
+                      "$var": "tl.params.tilt_deg"
+                    },
+                    7
+                  ]
+                },
+                "pop_sec": {
+                  "$default": [
+                    {
+                      "$var": "tl.params.pop_sec"
+                    },
+                    0.25
+                  ]
+                },
+                "pop_dy_px": {
+                  "$default": [
+                    {
+                      "$var": "tl.params.pop_dy_px"
+                    },
+                    45
+                  ]
+                },
+                "pop_rot_deg": {
+                  "$default": [
+                    {
+                      "$var": "tl.params.pop_rot_deg"
+                    },
+                    -10
+                  ]
+                },
+                "s0": {
+                  "$if": [
+                    {
+                      "$lt": [
+                        {
+                          "$default": [
+                            {
+                              "$var": "tl.params.start_sign"
+                            },
+                            1
+                          ]
+                        },
+                        0
+                      ]
+                    },
+                    -1,
+                    1
+                  ]
+                },
+                "total": {
+                  "$var": "total"
+                },
+                "last": {
+                  "$var": "last"
                 }
-              },
-              "body": {
-                "path": {
-                  "$asset": "reusable/character-body.svg"
+              }
+            }
+          },
+          {
+            "let": {
+              "hn": 0,
+              "last_e": {
+                "$at": [
+                  {
+                    "$var": "tl.effects"
+                  },
+                  {
+                    "$sub": [
+                      {
+                        "$len": [
+                          {
+                            "$var": "tl.effects"
+                          }
+                        ]
+                      },
+                      1
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "block": "keyframes",
+            "ref": "rig_char",
+            "index": 2,
+            "frames": {
+              "$flat": [
+                [
+                  {
+                    "$call": [
+                      "head_kf",
+                      {
+                        "t": 0,
+                        "th": 0,
+                        "easing": ""
+                      }
+                    ]
+                  }
+                ],
+                {
+                  "$flat": {
+                    "$map": [
+                      {
+                        "$var": "tl.effects"
+                      },
+                      [
+                        "e",
+                        "i"
+                      ],
+                      {
+                        "$call": [
+                          "head_effect",
+                          {
+                            "e": {
+                              "$var": "e"
+                            },
+                            "i": {
+                              "$var": "i"
+                            },
+                            "m": {
+                              "$var": "m"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
                 },
-                "frame": {
-                  "x": 0.35833,
-                  "y": 0.63704,
-                  "width": 0.28333,
-                  "height": 0.36296
+                {
+                  "$if": [
+                    {
+                      "$eq": [
+                        {
+                          "$round": [
+                            {
+                              "$min": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "last_e.t0"
+                                    },
+                                    {
+                                      "$var": "last_e.D"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "total"
+                                },
+                                {
+                                  "$var": "last"
+                                }
+                              ]
+                            },
+                            2
+                          ]
+                        },
+                        {
+                          "$round": [
+                            {
+                              "$var": "last"
+                            },
+                            2
+                          ]
+                        }
+                      ]
+                    },
+                    [],
+                    [
+                      {
+                        "$call": [
+                          "head_kf",
+                          {
+                            "t": {
+                              "$var": "last"
+                            },
+                            "th": 0,
+                            "easing": "cubic"
+                          }
+                        ]
+                      }
+                    ]
+                  ]
                 }
+              ]
+            }
+          },
+          {
+            "block": "keyframes",
+            "ref": "rig_faces",
+            "index": 0,
+            "frames": [
+              {
+                "$call": [
+                  "face_kf",
+                  {
+                    "t": 0,
+                    "th": 0,
+                    "easing": ""
+                  }
+                ]
               },
-              "head": {
-                "path": {
-                  "$asset": "reusable/character-head.svg"
-                },
-                "frame": {
-                  "x": 0.39583,
-                  "y": 0.31296,
-                  "width": 0.20833,
-                  "height": 0.41111
-                },
-                "center_px": [
-                  960,
-                  560
-                ],
-                "amp_px": 15
-              },
-              "face": {
-                "frame": {
-                  "x": 0.44063,
-                  "y": 0.45,
-                  "width": 0.11875,
-                  "height": 0.22963
-                },
-                "center_px": [
-                  960,
-                  610
-                ],
-                "amp_px": 26,
-                "expressions": {
-                  "faceA": {
-                    "$asset": "reusable/expression-a-grin.svg"
-                  },
-                  "faceB": {
-                    "$asset": "reusable/expression-b-wink-right.svg"
-                  },
-                  "faceC": {
-                    "$asset": "reusable/expression-c-wink-left.svg"
-                  },
-                  "faceD": {
-                    "$asset": "reusable/expression-d-cool-smirk.svg"
-                  },
-                  "faceH": {
-                    "$asset": "reusable/expression-h-heart-eyes.svg"
-                  },
-                  "faceK": {
-                    "$asset": "reusable/expression-k-kiss.svg"
-                  },
-                  "faceL": {
-                    "$asset": "reusable/expression-l-big-laugh.svg"
-                  },
-                  "faceR": {
-                    "$asset": "reusable/expression-r-star-eyes.svg"
-                  },
-                  "faceS": {
-                    "$asset": "reusable/expression-s-surprise.svg"
-                  },
-                  "faceT": {
-                    "$asset": "reusable/expression-t-tongue-wink.svg"
-                  },
-                  "faceY": {
-                    "$asset": "reusable/expression-y-shy.svg"
+              {
+                "$call": [
+                  "face_kf",
+                  {
+                    "t": {
+                      "$sub": [
+                        {
+                          "$var": "tl.intro.D"
+                        },
+                        0.03
+                      ]
+                    },
+                    "th": 0,
+                    "easing": "cubic"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "for_each": {
+              "$var": "tl.effects"
+            },
+            "item": "e",
+            "index": "i",
+            "blocks": [
+              {
+                "let": {
+                  "b": {
+                    "$call": [
+                      "beats",
+                      {
+                        "e": {
+                          "$var": "e"
+                        },
+                        "i": {
+                          "$var": "i"
+                        },
+                        "m": {
+                          "$var": "m"
+                        }
+                      }
+                    ]
                   }
                 }
               },
-              "headwear": {
-                "SantaA": {
-                  "path": {
-                    "$asset": "reusable/hat-santa-hat.svg"
-                  },
-                  "frame": {
-                    "x": 0.38906,
-                    "y": 0.07379,
-                    "width": 0.22396,
-                    "height": 0.3614
-                  },
-                  "rot": -3,
-                  "amp_px": 11
+              {
+                "block": "keyframes",
+                "ref": "rig_faces",
+                "index": {
+                  "$add": [
+                    1,
+                    {
+                      "$mul": [
+                        2,
+                        {
+                          "$var": "i"
+                        }
+                      ]
+                    }
+                  ]
                 },
-                "SantaC": {
-                  "path": {
-                    "$asset": "reusable/hat-santa-hat-beard-effect.svg"
+                "frames": [
+                  {
+                    "$call": [
+                      "face_kf",
+                      {
+                        "t": {
+                          "$var": "b.t0"
+                        },
+                        "th": 0,
+                        "easing": ""
+                      }
+                    ]
                   },
-                  "frame": {
-                    "x": 0.38906,
-                    "y": 0.0872,
-                    "width": 0.22396,
-                    "height": 0.34799
-                  },
-                  "rot": -3,
-                  "amp_px": 11
+                  {
+                    "$call": [
+                      "face_kf",
+                      {
+                        "t": {
+                          "$sub": [
+                            {
+                              "$var": "b.w1"
+                            },
+                            0.03
+                          ]
+                        },
+                        "th": {
+                          "$var": "b.th1"
+                        },
+                        "easing": "cubic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "block": "keyframes",
+                "ref": "rig_faces",
+                "index": {
+                  "$add": [
+                    2,
+                    {
+                      "$mul": [
+                        2,
+                        {
+                          "$var": "i"
+                        }
+                      ]
+                    }
+                  ]
                 },
-                "Beard": {
-                  "path": {
-                    "$asset": "reusable/hat-beard.svg"
+                "frames": [
+                  {
+                    "$call": [
+                      "face_kf",
+                      {
+                        "t": {
+                          "$var": "b.w1"
+                        },
+                        "th": {
+                          "$var": "b.th1"
+                        },
+                        "easing": ""
+                      }
+                    ]
                   },
-                  "frame": {
-                    "x": 0.42969,
-                    "y": 0.57222,
-                    "width": 0.14062,
-                    "height": 0.2438
+                  {
+                    "$call": [
+                      "face_kf",
+                      {
+                        "t": {
+                          "$var": "b.w2"
+                        },
+                        "th": {
+                          "$var": "b.th2"
+                        },
+                        "easing": "cubic"
+                      }
+                    ]
                   },
-                  "rot": 0,
-                  "amp_px": 22
+                  {
+                    "$call": [
+                      "face_kf",
+                      {
+                        "t": {
+                          "$var": "b.end"
+                        },
+                        "th": 0,
+                        "easing": "cubic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "for_each": {
+                  "$var": "e.hats"
                 },
-                "TreeHat": {
-                  "path": {
-                    "$asset": "reusable/hat-tree-hat.svg"
+                "item": "hk",
+                "index": "j",
+                "blocks": [
+                  {
+                    "let": {
+                      "h": {
+                        "$get": [
+                          {
+                            "$param": "headwear"
+                          },
+                          {
+                            "$var": "hk"
+                          }
+                        ]
+                      }
+                    }
                   },
-                  "frame": {
-                    "x": 0.47526,
-                    "y": 0.16424,
-                    "width": 0.09115,
-                    "height": 0.20856
+                  {
+                    "block": "keyframes",
+                    "ref": "rig_hats",
+                    "index": {
+                      "$var": "hn"
+                    },
+                    "frames": [
+                      {
+                        "$call": [
+                          "hat_kf",
+                          {
+                            "t": {
+                              "$var": "b.t0"
+                            },
+                            "th": 0,
+                            "easing": "",
+                            "h": {
+                              "$var": "h"
+                            },
+                            "rot0": {
+                              "$add": [
+                                {
+                                  "$var": "h.rot"
+                                },
+                                {
+                                  "$var": "m.pop_rot_deg"
+                                }
+                              ]
+                            },
+                            "dy": {
+                              "$var": "m.pop_dy_px"
+                            },
+                            "extra": {
+                              "opacity": 0,
+                              "scale": 0.55
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "$call": [
+                          "hat_kf",
+                          {
+                            "t": {
+                              "$add": [
+                                {
+                                  "$var": "b.t0"
+                                },
+                                {
+                                  "$var": "m.pop_sec"
+                                }
+                              ]
+                            },
+                            "th": 0,
+                            "easing": "back-out",
+                            "h": {
+                              "$var": "h"
+                            },
+                            "rot0": {
+                              "$var": "h.rot"
+                            },
+                            "dy": 0,
+                            "extra": {
+                              "opacity": 1,
+                              "scale": 1
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "$call": [
+                          "hat_kf",
+                          {
+                            "t": {
+                              "$var": "b.w1"
+                            },
+                            "th": {
+                              "$var": "b.th1"
+                            },
+                            "easing": "cubic",
+                            "h": {
+                              "$var": "h"
+                            },
+                            "rot0": {
+                              "$var": "h.rot"
+                            },
+                            "dy": 0,
+                            "extra": {
+                              "opacity": 1,
+                              "scale": 1
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "$call": [
+                          "hat_kf",
+                          {
+                            "t": {
+                              "$var": "b.w2"
+                            },
+                            "th": {
+                              "$var": "b.th2"
+                            },
+                            "easing": "cubic",
+                            "h": {
+                              "$var": "h"
+                            },
+                            "rot0": {
+                              "$var": "h.rot"
+                            },
+                            "dy": 0,
+                            "extra": {
+                              "opacity": 1,
+                              "scale": 1
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "$call": [
+                          "hat_kf",
+                          {
+                            "t": {
+                              "$var": "b.end"
+                            },
+                            "th": 0,
+                            "easing": "cubic",
+                            "h": {
+                              "$var": "h"
+                            },
+                            "rot0": {
+                              "$var": "h.rot"
+                            },
+                            "dy": 0,
+                            "extra": {
+                              "opacity": 1,
+                              "scale": 1
+                            }
+                          }
+                        ]
+                      }
+                    ]
                   },
-                  "rot": 10,
-                  "amp_px": 11
-                },
-                "Headband": {
-                  "path": {
-                    "$asset": "reusable/hat-reindeer-headband.svg"
-                  },
-                  "frame": {
-                    "x": 0.38281,
-                    "y": 0.13344,
-                    "width": 0.23438,
-                    "height": 0.29434
-                  },
-                  "rot": 0,
-                  "amp_px": 11
-                },
-                "TreeClips": {
-                  "path": {
-                    "$asset": "reusable/hat-tree-clips.svg"
-                  },
-                  "frame": {
-                    "x": 0.40104,
-                    "y": 0.18998,
-                    "width": 0.19792,
-                    "height": 0.22391
-                  },
-                  "rot": 0,
-                  "amp_px": 11
-                },
-                "Frost": {
-                  "path": {
-                    "$asset": "reusable/hat-frost-antlers.svg"
-                  },
-                  "frame": {
-                    "x": 0.39323,
-                    "y": 0.17858,
-                    "width": 0.21354,
-                    "height": 0.23068
-                  },
-                  "rot": 0,
-                  "amp_px": 11
-                },
-                "RedAnt": {
-                  "path": {
-                    "$asset": "reusable/hat-red-antlers.svg"
-                  },
-                  "frame": {
-                    "x": 0.39062,
-                    "y": 0.14922,
-                    "width": 0.21875,
-                    "height": 0.27855
-                  },
-                  "rot": 0,
-                  "amp_px": 11
-                },
-                "Velvet": {
-                  "path": {
-                    "$asset": "reusable/hat-velvet-bow.svg"
-                  },
-                  "frame": {
-                    "x": 0.47031,
-                    "y": 0.28017,
-                    "width": 0.13021,
-                    "height": 0.14335
-                  },
-                  "rot": 12,
-                  "amp_px": 11
-                },
-                "Candy": {
-                  "path": {
-                    "$asset": "reusable/hat-candy-bow.svg"
-                  },
-                  "frame": {
-                    "x": 0.4,
-                    "y": 0.28274,
-                    "width": 0.13021,
-                    "height": 0.13821
-                  },
-                  "rot": -12,
-                  "amp_px": 11
-                },
-                "Gold": {
-                  "path": {
-                    "$asset": "reusable/hat-gold-antlers.svg"
-                  },
-                  "frame": {
-                    "x": 0.41406,
-                    "y": 0.11683,
-                    "width": 0.17188,
-                    "height": 0.30169
-                  },
-                  "rot": 0,
-                  "amp_px": 11
-                }
+                  {
+                    "let": {
+                      "hn": {
+                        "$add": [
+                          {
+                            "$var": "hn"
+                          },
+                          1
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
-            },
-            "timeline": {
-              "$fact": "timeline"
-            },
-            "fallback": {
-              "$param": "timeline"
-            }
+            ]
           },
           {
             "block": "preview",
@@ -1095,6 +1757,891 @@
           },
           {
             "block": "export_video"
+          }
+        ]
+      }
+    },
+    "defs": {
+      "pose": {
+        "params": [
+          "cx",
+          "cy",
+          "amp",
+          "th",
+          "rot0",
+          "dy"
+        ],
+        "let": {
+          "vx": {
+            "$sub": [
+              {
+                "$add": [
+                  {
+                    "$var": "cx"
+                  },
+                  {
+                    "$div": [
+                      {
+                        "$mul": [
+                          {
+                            "$var": "amp"
+                          },
+                          {
+                            "$var": "th"
+                          }
+                        ]
+                      },
+                      8
+                    ]
+                  }
+                ]
+              },
+              {
+                "$param": "pivot_x"
+              }
+            ]
+          },
+          "vy": {
+            "$sub": [
+              {
+                "$add": [
+                  {
+                    "$var": "cy"
+                  },
+                  {
+                    "$var": "dy"
+                  }
+                ]
+              },
+              {
+                "$param": "pivot_y"
+              }
+            ]
+          }
+        },
+        "return": {
+          "x": {
+            "$round": [
+              {
+                "$div": [
+                  {
+                    "$add": [
+                      {
+                        "$param": "pivot_x"
+                      },
+                      {
+                        "$sub": [
+                          {
+                            "$mul": [
+                              {
+                                "$var": "vx"
+                              },
+                              {
+                                "$cos": [
+                                  {
+                                    "$var": "th"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "$mul": [
+                              {
+                                "$var": "vy"
+                              },
+                              {
+                                "$sin": [
+                                  {
+                                    "$var": "th"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "$param": "canvas_w"
+                  }
+                ]
+              },
+              4
+            ]
+          },
+          "y": {
+            "$round": [
+              {
+                "$div": [
+                  {
+                    "$add": [
+                      {
+                        "$param": "pivot_y"
+                      },
+                      {
+                        "$add": [
+                          {
+                            "$mul": [
+                              {
+                                "$var": "vx"
+                              },
+                              {
+                                "$sin": [
+                                  {
+                                    "$var": "th"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "$mul": [
+                              {
+                                "$var": "vy"
+                              },
+                              {
+                                "$cos": [
+                                  {
+                                    "$var": "th"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "$param": "canvas_h"
+                  }
+                ]
+              },
+              4
+            ]
+          },
+          "rotation": {
+            "$round": [
+              {
+                "$add": [
+                  {
+                    "$var": "th"
+                  },
+                  {
+                    "$var": "rot0"
+                  }
+                ]
+              },
+              2
+            ]
+          }
+        }
+      },
+      "kf": {
+        "params": [
+          "t",
+          "easing",
+          "extra",
+          "cx",
+          "cy",
+          "amp",
+          "th",
+          "rot0",
+          "dy"
+        ],
+        "return": {
+          "$merge": [
+            {
+              "at": {
+                "$round": [
+                  {
+                    "$var": "t"
+                  },
+                  2
+                ]
+              }
+            },
+            {
+              "$if": [
+                {
+                  "$var": "easing"
+                },
+                {
+                  "easing": {
+                    "$var": "easing"
+                  }
+                },
+                {}
+              ]
+            },
+            {
+              "$call": [
+                "pose",
+                {
+                  "cx": {
+                    "$var": "cx"
+                  },
+                  "cy": {
+                    "$var": "cy"
+                  },
+                  "amp": {
+                    "$var": "amp"
+                  },
+                  "th": {
+                    "$var": "th"
+                  },
+                  "rot0": {
+                    "$var": "rot0"
+                  },
+                  "dy": {
+                    "$var": "dy"
+                  }
+                }
+              ]
+            },
+            {
+              "$var": "extra"
+            }
+          ]
+        }
+      },
+      "head_kf": {
+        "params": [
+          "t",
+          "th",
+          "easing"
+        ],
+        "return": {
+          "$call": [
+            "kf",
+            {
+              "t": {
+                "$var": "t"
+              },
+              "easing": {
+                "$var": "easing"
+              },
+              "extra": {},
+              "cx": {
+                "$get": [
+                  {
+                    "$param": "head"
+                  },
+                  "cx"
+                ]
+              },
+              "cy": {
+                "$get": [
+                  {
+                    "$param": "head"
+                  },
+                  "cy"
+                ]
+              },
+              "amp": {
+                "$get": [
+                  {
+                    "$param": "head"
+                  },
+                  "amp"
+                ]
+              },
+              "th": {
+                "$var": "th"
+              },
+              "rot0": 0,
+              "dy": 0
+            }
+          ]
+        }
+      },
+      "face_kf": {
+        "params": [
+          "t",
+          "th",
+          "easing"
+        ],
+        "return": {
+          "$call": [
+            "kf",
+            {
+              "t": {
+                "$var": "t"
+              },
+              "easing": {
+                "$var": "easing"
+              },
+              "extra": {},
+              "cx": {
+                "$get": [
+                  {
+                    "$param": "face"
+                  },
+                  "cx"
+                ]
+              },
+              "cy": {
+                "$get": [
+                  {
+                    "$param": "face"
+                  },
+                  "cy"
+                ]
+              },
+              "amp": {
+                "$get": [
+                  {
+                    "$param": "face"
+                  },
+                  "amp"
+                ]
+              },
+              "th": {
+                "$var": "th"
+              },
+              "rot0": 0,
+              "dy": 0
+            }
+          ]
+        }
+      },
+      "hat_kf": {
+        "params": [
+          "t",
+          "th",
+          "easing",
+          "h",
+          "rot0",
+          "dy",
+          "extra"
+        ],
+        "return": {
+          "$call": [
+            "kf",
+            {
+              "t": {
+                "$var": "t"
+              },
+              "easing": {
+                "$var": "easing"
+              },
+              "extra": {
+                "$var": "extra"
+              },
+              "cx": {
+                "$mul": [
+                  {
+                    "$add": [
+                      {
+                        "$get": [
+                          {
+                            "$get": [
+                              {
+                                "$var": "h"
+                              },
+                              "frame"
+                            ]
+                          },
+                          "x"
+                        ]
+                      },
+                      {
+                        "$div": [
+                          {
+                            "$get": [
+                              {
+                                "$get": [
+                                  {
+                                    "$var": "h"
+                                  },
+                                  "frame"
+                                ]
+                              },
+                              "width"
+                            ]
+                          },
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "$param": "canvas_w"
+                  }
+                ]
+              },
+              "cy": {
+                "$mul": [
+                  {
+                    "$add": [
+                      {
+                        "$get": [
+                          {
+                            "$get": [
+                              {
+                                "$var": "h"
+                              },
+                              "frame"
+                            ]
+                          },
+                          "y"
+                        ]
+                      },
+                      {
+                        "$div": [
+                          {
+                            "$get": [
+                              {
+                                "$get": [
+                                  {
+                                    "$var": "h"
+                                  },
+                                  "frame"
+                                ]
+                              },
+                              "height"
+                            ]
+                          },
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "$param": "canvas_h"
+                  }
+                ]
+              },
+              "amp": {
+                "$get": [
+                  {
+                    "$var": "h"
+                  },
+                  "amp"
+                ]
+              },
+              "th": {
+                "$var": "th"
+              },
+              "rot0": {
+                "$var": "rot0"
+              },
+              "dy": {
+                "$var": "dy"
+              }
+            }
+          ]
+        }
+      },
+      "beats": {
+        "params": [
+          "e",
+          "i",
+          "m"
+        ],
+        "let": {
+          "t0": {
+            "$get": [
+              {
+                "$var": "e"
+              },
+              "t0"
+            ]
+          },
+          "sign": {
+            "$if": [
+              {
+                "$eq": [
+                  {
+                    "$mod": [
+                      {
+                        "$var": "i"
+                      },
+                      2
+                    ]
+                  },
+                  0
+                ]
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "m"
+                  },
+                  "s0"
+                ]
+              },
+              {
+                "$mul": [
+                  -1,
+                  {
+                    "$get": [
+                      {
+                        "$var": "m"
+                      },
+                      "s0"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "return": {
+          "t0": {
+            "$var": "t0"
+          },
+          "w1": {
+            "$add": [
+              {
+                "$var": "t0"
+              },
+              {
+                "$mul": [
+                  {
+                    "$get": [
+                      {
+                        "$var": "m"
+                      },
+                      "react_share"
+                    ]
+                  },
+                  {
+                    "$get": [
+                      {
+                        "$var": "e"
+                      },
+                      "D"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "w2": {
+            "$add": [
+              {
+                "$var": "t0"
+              },
+              {
+                "$mul": [
+                  {
+                    "$get": [
+                      {
+                        "$var": "m"
+                      },
+                      "tilt_at"
+                    ]
+                  },
+                  {
+                    "$get": [
+                      {
+                        "$var": "e"
+                      },
+                      "D"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "end": {
+            "$min": [
+              {
+                "$add": [
+                  {
+                    "$var": "t0"
+                  },
+                  {
+                    "$get": [
+                      {
+                        "$var": "e"
+                      },
+                      "D"
+                    ]
+                  }
+                ]
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "m"
+                  },
+                  "total"
+                ]
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "m"
+                  },
+                  "last"
+                ]
+              }
+            ]
+          },
+          "th1": {
+            "$mul": [
+              -1,
+              {
+                "$mul": [
+                  {
+                    "$get": [
+                      {
+                        "$var": "m"
+                      },
+                      "lean_deg"
+                    ]
+                  },
+                  {
+                    "$var": "sign"
+                  }
+                ]
+              }
+            ]
+          },
+          "th2": {
+            "$mul": [
+              {
+                "$get": [
+                  {
+                    "$var": "m"
+                  },
+                  "tilt_deg"
+                ]
+              },
+              {
+                "$var": "sign"
+              }
+            ]
+          }
+        }
+      },
+      "head_effect": {
+        "params": [
+          "e",
+          "i",
+          "m"
+        ],
+        "let": {
+          "b": {
+            "$call": [
+              "beats",
+              {
+                "e": {
+                  "$var": "e"
+                },
+                "i": {
+                  "$var": "i"
+                },
+                "m": {
+                  "$var": "m"
+                }
+              }
+            ]
+          }
+        },
+        "return": {
+          "$flat": [
+            {
+              "$if": [
+                {
+                  "$eq": [
+                    {
+                      "$var": "i"
+                    },
+                    0
+                  ]
+                },
+                [
+                  {
+                    "$call": [
+                      "head_kf",
+                      {
+                        "t": {
+                          "$var": "b.t0"
+                        },
+                        "th": 0,
+                        "easing": "cubic"
+                      }
+                    ]
+                  }
+                ],
+                []
+              ]
+            },
+            [
+              {
+                "$call": [
+                  "head_kf",
+                  {
+                    "t": {
+                      "$var": "b.w1"
+                    },
+                    "th": {
+                      "$var": "b.th1"
+                    },
+                    "easing": "cubic"
+                  }
+                ]
+              },
+              {
+                "$call": [
+                  "head_kf",
+                  {
+                    "t": {
+                      "$var": "b.w2"
+                    },
+                    "th": {
+                      "$var": "b.th2"
+                    },
+                    "easing": "cubic"
+                  }
+                ]
+              },
+              {
+                "$call": [
+                  "head_kf",
+                  {
+                    "t": {
+                      "$var": "b.end"
+                    },
+                    "th": 0,
+                    "easing": "cubic"
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      },
+      "face_items": {
+        "params": [
+          "e",
+          "i",
+          "m",
+          "faces"
+        ],
+        "let": {
+          "b": {
+            "$call": [
+              "beats",
+              {
+                "e": {
+                  "$var": "e"
+                },
+                "i": {
+                  "$var": "i"
+                },
+                "m": {
+                  "$var": "m"
+                }
+              }
+            ]
+          }
+        },
+        "return": [
+          {
+            "path": {
+              "$get": [
+                {
+                  "$var": "faces"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "e"
+                    },
+                    "react"
+                  ]
+                }
+              ]
+            },
+            "at": {
+              "$round": [
+                {
+                  "$var": "b.t0"
+                },
+                3
+              ]
+            },
+            "duration": {
+              "$round": [
+                {
+                  "$sub": [
+                    {
+                      "$var": "b.w1"
+                    },
+                    {
+                      "$var": "b.t0"
+                    }
+                  ]
+                },
+                3
+              ]
+            },
+            "frame": {
+              "$param": "frame_face"
+            },
+            "fit": "fit"
+          },
+          {
+            "path": {
+              "$get": [
+                {
+                  "$var": "faces"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "e"
+                    },
+                    "hold"
+                  ]
+                }
+              ]
+            },
+            "at": {
+              "$round": [
+                {
+                  "$var": "b.w1"
+                },
+                3
+              ]
+            },
+            "duration": {
+              "$round": [
+                {
+                  "$sub": [
+                    {
+                      "$add": [
+                        {
+                          "$var": "b.t0"
+                        },
+                        {
+                          "$get": [
+                            {
+                              "$var": "e"
+                            },
+                            "D"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$var": "b.w1"
+                    }
+                  ]
+                },
+                3
+              ]
+            },
+            "frame": {
+              "$param": "frame_face"
+            },
+            "fit": "fit"
           }
         ]
       }

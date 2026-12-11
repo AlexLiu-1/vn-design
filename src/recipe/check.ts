@@ -9,6 +9,7 @@ import {
   blockSpec,
   callArgs,
   evaluateStage,
+  isBlockCall,
   isExplainerPack,
   isSlicingPack,
   isVideoStylePack,
@@ -17,14 +18,46 @@ import {
   sequenceProblems,
   simulateFacts,
 } from "./engine.js";
-import { assetRefError, isListIndex, LIST_INDEX_ERROR, MAX_DEPTH } from "./refs.js";
-import type { BuildRecipe } from "./types.js";
+import { assetRefError, isFileExpr, isListIndex, LIST_INDEX_ERROR, MAX_DEPTH } from "./refs.js";
+import type { BlockCall, BuildRecipe, RecipeEntry } from "./types.js";
 
 const problem = (message: string): Problem => ({ rule: "build.invalid", message });
 const isFactPath = (v: unknown) =>
   typeof v === "string" ||
   (isObject(v) && typeof v.path === "string" && (MODES as readonly unknown[]).includes(v.when_mode));
 const isFactPaths = (v: unknown) => Array.isArray(v) && v.every(isFactPath);
+
+/** The keys that make an entry of a stage a let, a for_each or an assert and not a block call. */
+const CONTROL_KEYS = ["let", "for_each", "assert"] as const;
+
+/** The shape of the entries of a stage: block calls, and lets, for_each loops (with entries of their own) and asserts. */
+function entryShapes(entries: unknown[], at: string): string[] {
+  return entries.flatMap((e, i) => {
+    const here = `${at}[${i}]`;
+    if (!isObject(e)) return [`${here}: must be a block call or a let, for_each or assert`];
+    const control = CONTROL_KEYS.filter((k) => Object.hasOwn(e, k));
+    if (typeof e.block === "string")
+      return control.length ? [`${here}: a block call cannot also have ${control.join(", ")}`] : [];
+    if (control.length === 0) return [`${here}: must name a block, or be a let, for_each or assert`];
+    const out: string[] = [];
+    if (e.let !== undefined && !isObject(e.let)) out.push(`${here}.let: must be an object of names and values`);
+    if (e.for_each !== undefined) {
+      if (!Array.isArray(e.blocks)) out.push(`${here}.blocks: a for_each needs the entries to repeat`);
+      else out.push(...entryShapes(e.blocks, `${here}.blocks`));
+      for (const k of ["item", "index"]) {
+        if (e[k] !== undefined && (typeof e[k] !== "string" || !AS_VAR.test(e[k] as string))) {
+          out.push(`${here}.${k}: must be a name like e or hat_index`);
+        }
+      }
+    } else if (e.blocks !== undefined) out.push(`${here}.blocks: only a for_each has blocks`);
+    if (e.assert !== undefined && typeof e.message !== "string")
+      out.push(`${here}.message: an assert needs what to say`);
+    return out;
+  });
+}
+
+/** Names of loop variables and of values a let works out. */
+const AS_VAR = /^[A-Za-z][A-Za-z0-9_]*$/;
 
 /** Check that the build block has the recipe shape; returns the problems (empty when it does). */
 function checkShape(raw: unknown): string[] {
@@ -33,6 +66,7 @@ function checkShape(raw: unknown): string[] {
   if (typeof raw.name !== "string" || raw.name === "") out.push("build.name: must be text");
   if (!isObject(raw.params)) out.push("build.params: must be an object");
   if (raw.expect !== undefined && !isObject(raw.expect)) out.push("build.expect: must be an object");
+  if (raw.defs !== undefined) out.push(...defShapes(raw.defs));
   if (!isObject(raw.stages)) return [...out, "build.stages: must be an object"];
   for (const [stage, body] of Object.entries(raw.stages)) {
     if (!(STAGES as readonly string[]).includes(stage)) {
@@ -48,17 +82,39 @@ function checkShape(raw: unknown): string[] {
       if (!isFactPaths(body[key]))
         out.push(`${at}.${key}: must be a list of fact paths, each a path or { path, when_mode }`);
     }
-    if (!Array.isArray(body.blocks) || !body.blocks.every((b) => isObject(b) && typeof b.block === "string")) {
-      out.push(`${at}.blocks: must be a list of block calls`);
-    }
+    if (!Array.isArray(body.blocks)) out.push(`${at}.blocks: must be a list of block calls`);
+    else out.push(...entryShapes(body.blocks, `${at}.blocks`));
   }
   return out;
+}
+
+/** The shape of build.defs: each a function with parameters, optional lets and a result. */
+function defShapes(defs: unknown): string[] {
+  if (!isObject(defs)) return ["build.defs: must be an object of functions"];
+  return Object.entries(defs).flatMap(([name, d]) => {
+    const at = `build.defs.${name}`;
+    if (!isObject(d)) return [`${at}: must be { "params": [...], "let": {...}, "return": ... }`];
+    const out: string[] = [];
+    if (!Array.isArray(d.params) || !d.params.every((p) => typeof p === "string" && AS_VAR.test(p))) {
+      out.push(`${at}.params: must be a list of names`);
+    }
+    if (d.let !== undefined && !isObject(d.let)) out.push(`${at}.let: must be an object of names and values`);
+    if (!Object.hasOwn(d, "return")) out.push(`${at}.return: missing`);
+    return out;
+  });
 }
 
 /** Walk a value for references that can be checked without running anything. */
 function staticRefs(
   value: unknown,
-  known: { params: Json; inputs: Set<string>; vars: Set<string>; presets: Set<string>; assets: Set<string> },
+  known: {
+    params: Json;
+    inputs: Set<string>;
+    vars: Set<string>;
+    presets: Set<string>;
+    assets: Set<string>;
+    defs: Set<string>;
+  },
   depth = 0,
 ): string[] {
   if (depth > MAX_DEPTH) return [`values are nested more than ${MAX_DEPTH} levels deep`];
@@ -70,7 +126,20 @@ function staticRefs(
   if (has("$input") && !known.inputs.has(name("$input"))) return [`unknown input ${name("$input")}`];
   if (has("$input") && has("index") && !isListIndex(value.index)) return [LIST_INDEX_ERROR];
   if (has("$asset") && !known.assets.has(name("$asset"))) return [assetRefError(name("$asset"))];
-  if (has("$var") && !known.vars.has(name("$var"))) return [`$var ${name("$var")} is used before it is defined`];
+  if (has("$var") && !known.vars.has(name("$var").split(".")[0] as string)) {
+    return [`$var ${name("$var").split(".")[0]} is used before it is defined`];
+  }
+  // a $map names its item (and place) for its body only
+  if (has("$map") && Array.isArray(value.$map) && value.$map.length === 3) {
+    const [list, names, body] = value.$map;
+    const bound = (Array.isArray(names) ? names : [names]).filter((n): n is string => typeof n === "string");
+    const inner = { ...known, vars: new Set([...known.vars, ...bound]) };
+    return [...staticRefs(list, known, depth + 1), ...staticRefs(body, inner, depth + 1)];
+  }
+  if (has("$call")) {
+    const fname = Array.isArray(value.$call) ? String(value.$call[0]) : name("$call");
+    if (!known.defs.has(fname)) return [`$call ${fname}: no such function in build.defs`];
+  }
   if (has("$preset") && !known.presets.has(name("$preset"))) {
     return [`preset role ${name("$preset")} is not in reusable/vn-presets.json`];
   }
@@ -107,6 +176,7 @@ function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
     inputs: new Set(pack.inputs.map((x) => x.id)),
     presets: new Set(Object.keys(pack.presets)),
     assets: new Set(pack.assets),
+    defs: new Set(Object.keys(recipe.defs ?? {})),
   };
   for (const stage of STAGES) {
     const body = recipe.stages[stage];
@@ -115,8 +185,7 @@ function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
     const known = { ...shared, vars };
     // The "as" names in use, for each mode: two blocks of different modes may share a name, they never both run.
     const names = new Map<Mode, Set<string>>(MODES.map((m) => [m, new Set<string>()]));
-    body.blocks.forEach((call, i) => {
-      const where = `build.stages.${stage}[${i}]`;
+    const visitCall = (call: BlockCall, where: string) => {
       const spec = blockSpec(call.block);
       if (!spec) {
         out.push(`${where}: unknown block ${call.block}`);
@@ -128,12 +197,15 @@ function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
       for (const [k, v] of Object.entries(callArgs(call))) {
         const arg = Object.hasOwn(spec.args, k) ? spec.args[k] : undefined;
         if (!arg) out.push(`${where} ${spec.name}: unknown argument ${k}`);
-        else if (arg.fromInput && !isFileRef(v)) {
+        else if (arg.fromInput && !isFileRef(v) && !isFileExpr(v)) {
           out.push(
             `${where} ${spec.name}.${k}: must be an $input or $asset reference (a pack names files only as $input or $asset)`,
           );
         } else if (arg.itemInputs) {
           out.push(...itemInputProblems(`${where} ${spec.name}.${k}`, arg.itemInputs, v));
+        } else if (arg.itemFiles && !isFileExpr(v)) {
+          // a list written out: each file is an $input or $asset; one built by an expression is checked when it is built
+          out.push(...itemInputProblems(`${where} ${spec.name}.${k}`, arg.itemFiles, v));
         }
       }
       out.push(...new Set(staticRefs(callArgs(call), known).map((m) => `${where}: ${m}`)));
@@ -148,7 +220,35 @@ function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
         for (const used of taken) used.add(call.as);
         if (spec.kind === "compute") vars.add(call.as);
       }
-    });
+    };
+    const visit = (entries: RecipeEntry[], at: string) => {
+      entries.forEach((entry, i) => {
+        const where = `${at}[${i}]`;
+        if (isBlockCall(entry)) {
+          if (entry.when !== undefined) out.push(...staticRefs(entry.when, known).map((m) => `${where}.when: ${m}`));
+          visitCall(entry, where);
+          return;
+        }
+        // in the order the entry runs: its when, its let (each value may use the ones before it), then the rest
+        const refsOf = (k: string, v: unknown) =>
+          out.push(...new Set(staticRefs(v, known).map((m) => `${where}.${k}: ${m}`)));
+        if (entry.when !== undefined) refsOf("when", entry.when);
+        for (const [name, value] of Object.entries(entry.let ?? {})) {
+          refsOf(`let.${name}`, value);
+          vars.add(name);
+        }
+        for (const [k, v] of Object.entries(entry)) if (!["blocks", "let", "when"].includes(k)) refsOf(k, v);
+        if (entry.for_each !== undefined) {
+          // the loop names are known inside the loop only, as the engine gives them back afterwards
+          const names = [entry.item ?? "item", entry.index ?? "index"];
+          const fresh = names.filter((n) => !vars.has(n));
+          for (const n of names) vars.add(n);
+          visit(entry.blocks ?? [], `${where}.blocks`);
+          for (const n of fresh) vars.delete(n);
+        }
+      });
+    };
+    visit(body.blocks, `build.stages.${stage}`);
   }
   return out;
 }

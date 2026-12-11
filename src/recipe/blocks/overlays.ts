@@ -14,6 +14,7 @@ import {
   cropOf,
   exactlyOne,
   given,
+  inRange,
   MAX_SECONDS,
   MIN_DURATION,
   needAtLeastOne,
@@ -249,4 +250,71 @@ const overlayEditBlock: BlockSpec = {
   },
 };
 
-export const OVERLAY_BLOCKS: BlockSpec[] = [overlaysBlock, overlayEditBlock];
+/** What an item of overlay_items may hold. */
+const ITEM_FIELDS = new Set(["path", "color", "at", "duration", "frame", "fit", "crop", "opacity", "rotation"]);
+/** The most overlays one overlay_items adds (in calls of at most 30). */
+const MAX_ITEMS = 500;
+
+/**
+ * Overlays given one by one, each with its own file or colour, start, length and frame, added in that order in as few
+ * calls as VN takes. A recipe builds the list with expressions ($map) when the overlays follow data (a timeline).
+ */
+const overlayItemsBlock: BlockSpec = {
+  name: "overlay_items",
+  kind: "output",
+  needsAs: true,
+  args: { items: { type: "array", required: true, ownLimit: true, itemFiles: ["path"] } },
+  run(a, ctx) {
+    const where = `${ctx.where} overlay_items`;
+    const list = a.items as unknown[];
+    if (list.length > MAX_ITEMS) throw new UsageError(`${where}.items: at most ${MAX_ITEMS} overlays`);
+    if (list.length === 0) {
+      ctx.notes.push("overlay_items: the list is empty, so no overlay is added.");
+      return;
+    }
+    const overlays = list.map((raw, i) => {
+      const here = `${where}.items[${i}]`;
+      if (!isObject(raw)) throw new UsageError(`${here}: must be an object`);
+      for (const k of Object.keys(raw)) if (!ITEM_FIELDS.has(k)) throw new UsageError(`${here}.${k}: unknown field`);
+      if ((raw.path === undefined) === (raw.color === undefined)) throw new UsageError(`${here}: give path or color`);
+      const problem = timeProblem(raw.at);
+      if (problem) throw new UsageError(`${here}.at: ${problem}`);
+      if (!inRange(raw.duration, MIN_DURATION, MAX_SECONDS)) {
+        throw new UsageError(`${here}.duration: must be a number from ${MIN_DURATION} to ${MAX_SECONDS}`);
+      }
+      const svg = typeof raw.path === "string" && isSvg(raw.path);
+      if (raw.path !== undefined && (typeof raw.path !== "string" || raw.path === "")) {
+        throw new UsageError(`${here}.path: must be a file`);
+      }
+      if (raw.color !== undefined) colorOf(raw.color, `${here}.color`, { names: VN_COLORS });
+      if (raw.frame !== undefined) checkFrame(raw.frame, here);
+      if (raw.fit !== undefined) {
+        if (raw.fit !== "fill" && raw.fit !== "fit") throw new UsageError(`${here}.fit: must be fill or fit`);
+        if (raw.frame === undefined) throw new UsageError(`${here}.fit: needs frame`);
+        if (svg && raw.fit === "fill") throw new UsageError(`${here}.fit: fill is not for an svg file (use fit)`);
+      }
+      if (raw.crop !== undefined) {
+        if (raw.frame === undefined) throw new UsageError(`${here}.crop: needs frame`);
+        if (svg) throw new UsageError(`${here}.crop: not for an svg file`);
+        cropOf(raw.crop, `${here}.crop`, TINY);
+      }
+      if (raw.opacity !== undefined && !inRange(raw.opacity, 0, 1))
+        throw new UsageError(`${here}.opacity: must be 0 to 1`);
+      if (raw.rotation !== undefined && !inRange(raw.rotation, -3600, 3600)) {
+        throw new UsageError(`${here}.rotation: must be -3600 to 3600`);
+      }
+      return {
+        ...(raw.path !== undefined ? { path: raw.path } : { color: raw.color }),
+        atSec: raw.at,
+        durationSec: raw.duration,
+        ...given(raw, { frame: "frame", fit: "fit", crop: "crop", opacity: "opacity", rotation: "rotation" }),
+      };
+    });
+    ctx.notes.push(
+      "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other.",
+    );
+    addOverlays(ctx, overlays);
+  },
+};
+
+export const OVERLAY_BLOCKS: BlockSpec[] = [overlaysBlock, overlayEditBlock, overlayItemsBlock];

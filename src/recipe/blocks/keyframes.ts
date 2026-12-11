@@ -20,6 +20,8 @@ import { boxFrame, canvasOf, type Frame as RectFrame, shadowMargin, shadowOf } f
 
 /** set_keyframes takes at most this many keyframes per call. */
 export const MAX_FRAMES = 50;
+/** The most frames one keyframes block takes (in calls of MAX_FRAMES). */
+const MAX_LIST_FRAMES = 500;
 /** Two keyframes of one call must be more than this far apart (seconds). */
 export const MIN_GAP = 0.05;
 /** A custom curve has at most this many points, each at least this far (as a fraction of the stretch) from its neighbours. */
@@ -284,7 +286,9 @@ export const keyframesBlock: BlockSpec = {
       throw new UsageError(`${ctx.where} keyframes: replace cannot go with remove`);
     }
     const list = (a.frames ?? []) as unknown[];
-    if (list.length > MAX_FRAMES) throw new UsageError(`${ctx.where} keyframes.frames: at most ${MAX_FRAMES} frames`);
+    if (list.length > MAX_LIST_FRAMES) {
+      throw new UsageError(`${ctx.where} keyframes.frames: at most ${MAX_LIST_FRAMES} frames`);
+    }
     if (Array.isArray(a.remove) && a.remove.length > MAX_FRAMES) {
       throw new UsageError(`${ctx.where} keyframes.remove: at most ${MAX_FRAMES} times`);
     }
@@ -344,17 +348,21 @@ export const keyframesBlock: BlockSpec = {
       );
     }
     // The times are seconds of the timeline: if the user moved clips before this one they no longer fit, so the stage is rebuilt.
-    ctx.steps.add(
-      "set_keyframes",
-      {
-        projectId: PROJECT,
-        itemId: target,
-        ...(a.frames !== undefined ? { keyframes: frames.map((f) => ({ atSec: f.atSec, ...f.fields })) } : {}),
-        ...(a.remove !== undefined ? { remove: a.remove } : {}),
-        ...(a.replace !== undefined ? { replace: a.replace } : {}),
-      },
-      { targets: [target], rebase: "bound" },
-    );
+    // VN takes at most MAX_FRAMES keyframes in a call: more go in the calls after it (replace and remove go with the first).
+    const all = frames.map((f) => ({ atSec: f.atSec, ...f.fields }));
+    for (let i = 0; i === 0 || i < all.length; i += MAX_FRAMES) {
+      ctx.steps.add(
+        "set_keyframes",
+        {
+          projectId: PROJECT,
+          itemId: target,
+          ...(a.frames !== undefined ? { keyframes: all.slice(i, i + MAX_FRAMES) } : {}),
+          ...(i === 0 && a.remove !== undefined ? { remove: a.remove } : {}),
+          ...(i === 0 && a.replace !== undefined ? { replace: a.replace } : {}),
+        },
+        { targets: [target], rebase: "bound" },
+      );
+    }
   },
 };
 

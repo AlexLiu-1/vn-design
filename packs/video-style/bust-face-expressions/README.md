@@ -34,4 +34,4 @@ Nothing else is needed: the pack has a timeline of its own, 15 s with ten effect
 
 ## Status
 
-0.3: the timeline of the video is data (`facts.timeline`), built by the block `effect_rig`. See `verification.json` for what the runs checked and what they did not.
+0.4: the recipe builds the character with expressions (`let`, `for_each`, `assert`, functions in `build.defs`), with no block of its own; the timeline of the video is data (`facts.timeline`). The recipe makes the same overlays and keyframes as the block it replaces, which was built and exported in VN. See `verification.json` for what the runs checked and what they did not.

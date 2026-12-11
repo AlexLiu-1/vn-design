@@ -95,12 +95,13 @@ describe("glitch_keyframes", () => {
     expect(f.map((k) => k.atSec)).toEqual([0, 1, 1.08, 1.16, 1.24, 3, 3.08, 3.16, 3.24]);
   });
 
-  it("refuses a burst that does not fit in its page, a step VN cannot take and keyframes beyond its limit", () => {
+  it("refuses a burst that does not fit in its page and a step VN cannot take; more than 50 keyframes go in more calls", () => {
     expect(() => glitch({ at: [4.9] })).toThrow("does not end before page a ends");
     expect(() => glitch({ step_sec: 0.04 })).toThrow("step_sec");
-    expect(() => glitch({ at: Array.from({ length: 20 }, (_, i) => i * 1.2), pages: [page("a", 0, 30)] })).toThrow(
-      "at most 50",
-    );
+    const many = glitch({ at: Array.from({ length: 20 }, (_, i) => i * 1.2), pages: [page("a", 0, 30)] });
+    const calls = many.map((s) => (s.args.keyframes as unknown[]).length);
+    expect(calls.length).toBeGreaterThan(1);
+    expect(Math.max(...calls)).toBe(50);
   });
 
   it("refuses what is missing or wrong", () => {

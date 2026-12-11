@@ -43,7 +43,29 @@
         "macOS"
       ],
       "result": "partial",
-      "notes": "Version 0.3: the timeline is data (facts.timeline) and the faces are single-expression SVG files, two overlays for each effect."
+      "notes": "Version 0.3: the timeline is data (facts.timeline) and the faces are single-expression SVG files, two overlays for each effect. Version 0.4 replaces the block effect_rig with a recipe in expressions that makes the same overlays and keyframes, number for number (tested), with the overlays in the same three calls and the keyframes in the same 33 calls (42 VN calls, as the block made). That recipe was built in VN in the run below."
+    },
+    {
+      "date": "2026-12-11",
+      "platform": "windows",
+      "vn_version": "0.5.2.230",
+      "inputs": "the example inputs and the pack's own timeline (no facts.timeline); the recipe of version 0.4, written with expressions (let, for_each, assert, functions, $map, overlay_items), no block of its own",
+      "checked": [
+        "plan: 42 VN calls, one new project, no credit step and no upload; the stages setup, rough, style and export planned with the three stops",
+        "setup, rough and style ran through the VN MCP tools from the recipe's own sequences, and VN refused no call: create_project (16:9), add_clips (the navy colour clip, 15 s), 3 add_overlay (the character, 21 faces, 11 pieces of headwear) and 33 set_keyframes",
+        "the preview at 14 times shows the headwear popping in, the reaction and the held expression, and the tilts, as in the earlier runs",
+        "export_project at 1080: 1920x1080, 30 fps, 15 s; vn-design compare video of the export against the export of the run made with the block it replaces gave 1 (layout 1, detail 1, colour 1) over 150 frames, timing lined up"
+      ],
+      "not_checked": [
+        "a timeline of the facts (example/timeline-as-built.json) in VN: it is tested with facts, but only the pack's own timeline was built",
+        "the themes snow and forest",
+        "acceptance checklist C1 to C10 looked at by the user",
+        "motion played, not only single frames",
+        "another aspect ratio, and a cold start from the pack alone in a new session",
+        "macOS"
+      ],
+      "result": "partial",
+      "notes": "Version 0.4. The recipe makes the same sequences as the block it replaced and the export matches it frame for frame."
     }
   ]
 }

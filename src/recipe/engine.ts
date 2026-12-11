@@ -1,3 +1,4 @@
+import path from "node:path";
 import { UsageError } from "../cli/errors.js";
 import { StepList } from "../flows/steps.js";
 import type { Inputs, LoadedPack } from "../pack/load.js";
@@ -16,8 +17,8 @@ import {
 } from "../sequence/types.js";
 import { validateArgs } from "./args.js";
 import { BLOCKS } from "./blocks/index.js";
-import { getPath, type RefContext, resolveValue } from "./refs.js";
-import type { BlockCall, BlockSpec, BuildRecipe, FactPath } from "./types.js";
+import { getPath, isFileExpr, MAX_WORK, type RefContext, resolveValue, truthy } from "./refs.js";
+import type { BlockCall, BlockSpec, BuildRecipe, FactPath, RecipeEntry } from "./types.js";
 
 export interface RecipeEnv {
   pack: LoadedPack;
@@ -34,7 +35,19 @@ export interface StageOutput {
   needsFacts: string[];
 }
 
-const RESERVED = new Set(["block", "as", "when_mode"]);
+const RESERVED = new Set(["block", "as", "when_mode", "when"]);
+
+/** The most items a for_each may repeat over, and the most entries one stage may run: a recipe cannot run away. */
+export const MAX_LOOP = 500;
+export const MAX_ENTRIES = 5000;
+
+/** Every block call of a list of entries, the ones inside a for_each too, in order. */
+export function blockCallsOf(entries: RecipeEntry[]): BlockCall[] {
+  return entries.flatMap((e) => (isBlockCall(e) ? [e] : blockCallsOf(e.blocks ?? [])));
+}
+
+/** Whether a stage entry is a block call (it names a block) and not a let, for_each or assert. */
+export const isBlockCall = (e: RecipeEntry): e is BlockCall => typeof e.block === "string";
 
 /** Whether the pack is a clip-slicing pack: its recipe works on one long video and its clips. */
 export const isSlicingPack = (pack: LoadedPack) => Array.isArray(pack.kinds) && pack.kinds.includes("clip-slicing");
@@ -104,6 +117,43 @@ function checkRequires(facts: Facts, paths: string[], stage: Stage): void {
   }
 }
 
+/** The files a pack may name: its own reusable assets and the files the user gave. */
+function allowedFiles(env: RecipeEnv): Set<string> {
+  const files = new Set<string>();
+  for (const a of env.pack.assets ?? []) files.add(path.join(env.pack.dir, ...a.split("/")));
+  for (const v of Object.values(env.inputs))
+    for (const f of Array.isArray(v) ? v : [v]) if (typeof f === "string") files.add(f);
+  return files;
+}
+
+/**
+ * A pack names files only as $input or $asset. An argument that takes files may be written as an expression ($var,
+ * $get, ...) so that a recipe can pick one by name, but what it comes to must still be one of those files.
+ */
+function checkFiles(
+  spec: BlockSpec,
+  call: BlockCall,
+  args: Record<string, unknown>,
+  allowed: Set<string>,
+  where: string,
+): void {
+  const refuse = (k: string, f: unknown) => {
+    if (typeof f === "string" && !allowed.has(f)) {
+      throw new UsageError(`${where} ${spec.name}.${k}: ${f} is neither an $input nor an $asset of the pack`);
+    }
+  };
+  for (const [k, arg] of Object.entries(spec.args)) {
+    if (arg.itemFiles && Array.isArray(args[k])) {
+      for (const item of args[k] as unknown[]) {
+        if (isObject(item)) for (const field of arg.itemFiles) refuse(`${k}.${field}`, item[field]);
+      }
+    }
+    // a plain $input or $asset is the pack's own by what it is; an expression is looked at for what it comes to
+    if (!arg.fromInput || !isFileExpr(call[k]) || args[k] === undefined || args[k] === null) continue;
+    for (const f of Array.isArray(args[k]) ? args[k] : [args[k]]) refuse(k, f);
+  }
+}
+
 /** The arguments of a block call (everything except "block" and "as"). */
 export function callArgs(call: BlockCall): Record<string, unknown> {
   return Object.fromEntries(Object.entries(call).filter(([k]) => !RESERVED.has(k)));
@@ -126,17 +176,18 @@ export function evaluateStage(env: RecipeEnv, stage: Stage): StageOutput {
     presets: env.pack.presets,
     packDir: env.pack.dir,
     assets: env.pack.assets,
+    ...(env.recipe.defs ? { defs: env.recipe.defs } : {}),
+    budget: { left: MAX_WORK },
   };
   const steps = new StepList();
   const notes: string[] = [];
-  stageRecipe.blocks.forEach((call, i) => {
-    const where = `build.stages.${stage}[${i}]`;
-    const spec = blockSpec(call.block);
-    if (!spec) throw new UsageError(`${where}: unknown block ${call.block}`);
-    if (call.when_mode !== undefined && call.when_mode !== mode) return;
+  const allowed = allowedFiles(env);
+  let ran = 0;
+  const runBlock = (spec: BlockSpec, call: BlockCall, where: string) => {
     if (spec.needsAs && !call.as) throw new UsageError(`${where} ${spec.name}: needs "as"`);
     const args = resolveValue(callArgs(call), refs, where) as Record<string, unknown>;
     checkInputArgs(spec, call, args, stage);
+    checkFiles(spec, call, args, allowed, where);
     validateArgs(spec, args, where);
     const result = spec.run(args, {
       pack: env.pack,
@@ -150,7 +201,49 @@ export function evaluateStage(env: RecipeEnv, stage: Stage): StageOutput {
       as: call.as,
     });
     if (spec.kind === "compute" && call.as) vars.set(call.as, result);
-  });
+  };
+  const runEntries = (entries: RecipeEntry[], at: string) => {
+    entries.forEach((entry, i) => {
+      const where = `${at}[${i}]`;
+      if (++ran > MAX_ENTRIES) throw new UsageError(`${where}: the stage runs more than ${MAX_ENTRIES} entries`);
+      if (isBlockCall(entry)) {
+        // a block is looked up before its mode is: a misspelt block fails in both modes
+        const spec = blockSpec(entry.block);
+        if (!spec) throw new UsageError(`${where}: unknown block ${entry.block}`);
+        if (entry.when_mode !== undefined && entry.when_mode !== mode) return;
+        if (entry.when !== undefined && !truthy(resolveValue(entry.when, refs, `${where}.when`))) return;
+        runBlock(spec, entry, where);
+        return;
+      }
+      if (entry.when !== undefined && !truthy(resolveValue(entry.when, refs, `${where}.when`))) return;
+      if (entry.let !== undefined) {
+        for (const [name, expr] of Object.entries(entry.let))
+          vars.set(name, resolveValue(expr, refs, `${where}.let.${name}`));
+      }
+      if (entry.assert !== undefined && !truthy(resolveValue(entry.assert, refs, `${where}.assert`))) {
+        throw new UsageError(`${where}: ${entry.message ?? "assert failed"}`);
+      }
+      if (entry.for_each !== undefined) {
+        const list = resolveValue(entry.for_each, refs, `${where}.for_each`);
+        if (!Array.isArray(list)) throw new UsageError(`${where}.for_each: must be a list`);
+        if (list.length > MAX_LOOP) throw new UsageError(`${where}.for_each: more than ${MAX_LOOP} items`);
+        const names = [entry.item ?? "item", entry.index ?? "index"] as const;
+        const before = names.map((n) => (vars.has(n) ? [vars.get(n)] : []));
+        list.forEach((value, n) => {
+          vars.set(names[0], value);
+          vars.set(names[1], n);
+          // the place of an entry in the loop names the turn, so an error says which item it came from
+          runEntries(entry.blocks ?? [], `${where}(${names[0]} ${n}).blocks`);
+        });
+        names.forEach((n, k) => {
+          const old = before[k] as unknown[];
+          if (old.length > 0) vars.set(n, old[0]);
+          else vars.delete(n);
+        });
+      }
+    });
+  };
+  runEntries(stageRecipe.blocks, `build.stages.${stage}`);
   // A block that runs once for each item (a title for each page) says the same thing each time: once is enough.
   return {
     steps: steps.steps,

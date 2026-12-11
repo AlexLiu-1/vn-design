@@ -213,36 +213,12 @@ const SAMPLES: Record<string, Json> = {
     easing: "ease-out",
     end: { x: 0.5, y: 0.5, scale: 1.5 },
   },
-  effect_rig: {
-    part: "add",
-    as: "rig",
-    rig: {
-      canvas: [1920, 1080],
-      pivot_px: [960, 770],
-      background: "#1B2644",
-      hair_back: { path: "/work/hair.svg", frame: { x: 0.39, y: 0.31, width: 0.22, height: 0.59 } },
-      body: { path: "/work/body.svg", frame: { x: 0.36, y: 0.64, width: 0.28, height: 0.36 } },
-      head: {
-        path: "/work/head.svg",
-        frame: { x: 0.4, y: 0.31, width: 0.21, height: 0.41 },
-        center_px: [960, 560],
-        amp_px: 15,
-      },
-      face: {
-        frame: { x: 0.44, y: 0.45, width: 0.12, height: 0.23 },
-        center_px: [960, 610],
-        amp_px: 26,
-        expressions: { faceA: "/work/a.svg", faceL: "/work/l.svg" },
-      },
-      headwear: {
-        Hat: { path: "/work/hat.svg", frame: { x: 0.39, y: 0.07, width: 0.22, height: 0.36 }, rot: 0, amp_px: 11 },
-      },
-    },
-    timeline: {
-      total_sec: 3,
-      intro: { D: 0.5, expr: "faceA" },
-      effects: [{ t0: 0.5, D: 2, react: "faceL", hold: "faceA", hats: ["Hat"] }],
-    },
+  overlay_items: {
+    as: "items",
+    items: [
+      { path: "/work/logo.svg", at: 0, duration: 2, frame: { x: 0, y: 0, width: 0.2, height: 0.2 }, fit: "fit" },
+      { color: "#112233", at: 1, duration: 1, frame: { x: 0.5, y: 0.5, width: 0.2, height: 0.2 }, opacity: 0.5 },
+    ],
   },
   glitch_keyframes: {
     ref: "shots",

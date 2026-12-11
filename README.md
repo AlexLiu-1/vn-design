@@ -27,8 +27,6 @@
   <img alt="agents" src="https://img.shields.io/badge/agents-any%20MCP%20agent-green.svg?style=flat">
 </p>
 
-> **Pre-alpha.** Interfaces and file formats will change. VN-Design is not published to npm; you run it from source, see [Install VN-Design](#install-vn-design).
-
 ---
 
 ## What is VN-Design

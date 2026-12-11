@@ -10,7 +10,6 @@ import { OUTPUT_BLOCKS } from "./output.js";
 import { OVERLAY_BLOCKS } from "./overlays.js";
 import { PAGE_BLOCKS } from "./pages.js";
 import { PATCH_BLOCKS } from "./patches.js";
-import { RIG_BLOCKS } from "./rig.js";
 import { SVG_BLOCKS } from "./svg.js";
 import { TIMELINE_BLOCKS } from "./timeline.js";
 import { VOICE_BLOCKS } from "./voice.js";
@@ -32,6 +31,5 @@ export const BLOCKS: Record<string, BlockSpec> = Object.fromEntries(
     ...PAGE_BLOCKS,
     ...PATCH_BLOCKS,
     ...CREDIT_BLOCKS,
-    ...RIG_BLOCKS,
   ].map((b) => [b.name, b]),
 );

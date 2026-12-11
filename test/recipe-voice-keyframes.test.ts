@@ -235,9 +235,14 @@ describe("keyframes", () => {
     expect(() => run({ block: "keyframes", ref: "shots", frames: f(1, 1.04) })).toThrow(
       "keyframes.frames[1].at: must be more than 0.05 s after the frame before",
     );
+    // VN takes 50 keyframes in a call: more go in the calls after it, the first one replacing what was there
     const many = Array.from({ length: 51 }, (_, i) => ({ at: i, opacity: 1 }));
-    expect(() => run({ block: "keyframes", ref: "shots", frames: many })).toThrow(
-      "keyframes.frames: at most 50 frames",
+    const split = run({ block: "keyframes", ref: "shots", frames: many, replace: true });
+    expect(split.steps.map((s) => (s.args.keyframes as unknown[]).length)).toEqual([50, 1]);
+    expect(split.steps.map((s) => s.args.replace)).toEqual([true, undefined]);
+    const tooMany = Array.from({ length: 501 }, (_, i) => ({ at: i, opacity: 1 }));
+    expect(() => run({ block: "keyframes", ref: "shots", frames: tooMany })).toThrow(
+      "keyframes.frames: at most 500 frames",
     );
   });
 

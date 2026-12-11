@@ -13,6 +13,7 @@ import {
 import { isObject, type Json } from "../pack/types.js";
 import { placeholderCount, placeholderInputs } from "../recipe/check.js";
 import {
+  blockCallsOf,
   isExplainerPack,
   isSlicingPack,
   isVideoStylePack,
@@ -81,7 +82,7 @@ const CROPPING_BLOCKS = new Set(["grid_cells", "overlay_cells", "replace_cells"]
 
 function cropsPhotos(pack: LoadedPack): boolean {
   const stages = Object.values(pack.build?.stages ?? {});
-  return stages.some((s) => s.blocks.some((b) => CROPPING_BLOCKS.has(b.block)));
+  return stages.some((s) => blockCallsOf(s.blocks).some((b) => CROPPING_BLOCKS.has(b.block)));
 }
 
 /**
