@@ -82,7 +82,7 @@ export interface Facts {
    * shaped like a page (a title, a text and its time), so the page blocks can draw them.
    */
   callouts?: Partial<Record<CalloutKind, PageFact[]>>;
-  /** The effects of a rig video (`effect_rig`): `total_sec`, `intro`, optional `params` and `effects`; the block checks its shape. */
+  /** A timeline a recipe reads (`$fact timeline`), in the shape that pack names: the recipe checks it with its asserts. */
   timeline?: unknown;
   /** The narration of an explainer video: the recording (when the user made one) and its length. */
   narration?: NarrationFact;

@@ -2,7 +2,7 @@
 
 // src/flows/commands.ts
 import { writeFile as writeFile3 } from "node:fs/promises";
-import path8 from "node:path";
+import path9 from "node:path";
 
 // src/cli/args.ts
 import { parseArgs } from "node:util";
@@ -152,15 +152,15 @@ function emit(io, r, format) {
   io.stdout(`${JSON.stringify(r.result, null, 2)}
 `);
 }
-function emitError(io, code2, message) {
-  io.stderr(`${JSON.stringify({ error: { code: code2, message } }, null, 2)}
+function emitError(io, code, message) {
+  io.stderr(`${JSON.stringify({ error: { code, message } }, null, 2)}
 `);
 }
 
 // src/cli/main.ts
 var commands = /* @__PURE__ */ new Map();
-function registerCommand(path43, cmd, opts = {}) {
-  commands.set(path43, { cmd, defaultFormat: opts.defaultFormat ?? "json" });
+function registerCommand(path44, cmd, opts = {}) {
+  commands.set(path44, { cmd, defaultFormat: opts.defaultFormat ?? "json" });
 }
 function packageVersion() {
   if (true) return "0.1.4";
@@ -187,8 +187,8 @@ function takeFormat(argv) {
 }
 function resolve(rest) {
   for (const words of [2, 1]) {
-    const path43 = rest.slice(0, words).join(" ");
-    const found = rest.length >= words ? commands.get(path43) : void 0;
+    const path44 = rest.slice(0, words).join(" ");
+    const found = rest.length >= words ? commands.get(path44) : void 0;
     if (found) return { ...found, args: rest.slice(words) };
   }
   return null;
@@ -406,91 +406,6 @@ function startsOf(lengths) {
   });
 }
 
-// src/util/numbers.ts
-var inRange = (v, min, max) => typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
-var MAX_SECONDS = 36e4;
-
-// src/sequence/rig-timeline.ts
-var RIG_PARAMS = {
-  // the share of an effect after which the reaction expression gives way to the held one, and the share at which the head is at its widest tilt
-  react_share: { default: 0.4, min: 0.05, max: 0.95 },
-  tilt_at: { default: 0.72, min: 0.1, max: 0.99 },
-  // the lean (the other way) at the end of the reaction, and the widest tilt, in degrees
-  lean_deg: { default: 3, min: 0, max: 30 },
-  tilt_deg: { default: 7, min: 0, max: 30 },
-  // how long the headwear takes to pop in, how far below its place it starts (px of the canvas) and how many degrees extra it is turned
-  pop_sec: { default: 0.25, min: 0.06, max: 5 },
-  pop_dy_px: { default: 45, min: -1e3, max: 1e3 },
-  pop_rot_deg: { default: -10, min: -90, max: 90 },
-  // which side the first tilt goes (1 or -1); the sides then alternate
-  start_sign: { default: 1, min: -1, max: 1 }
-};
-var MIN_LENGTH = 0.05;
-var num = (v, at2, min, max) => {
-  if (!inRange(v, min, max)) throw new UsageError(`${at2}: must be a number from ${min} to ${max}`);
-  return v;
-};
-var objectOf = (v, at2) => {
-  if (!isObject(v)) throw new UsageError(`${at2}: must be an object`);
-  return v;
-};
-function checkParams(value, at2) {
-  const given2 = value === void 0 ? {} : objectOf(value, at2);
-  for (const k of Object.keys(given2)) {
-    if (!Object.hasOwn(RIG_PARAMS, k))
-      throw new UsageError(`${at2}.${k}: unknown (${Object.keys(RIG_PARAMS).join(", ")})`);
-  }
-  return Object.fromEntries(
-    Object.entries(given2).map(([k, v]) => {
-      const p2 = RIG_PARAMS[k];
-      return [k, num(v, `${at2}.${k}`, p2.min, p2.max)];
-    })
-  );
-}
-var code = (v, at2) => {
-  if (typeof v !== "string" || v === "") throw new UsageError(`${at2}: must be the name of an expression`);
-  return v;
-};
-function checkTimeline(value, at2) {
-  const o = objectOf(value, at2);
-  const total2 = num(o.total_sec, `${at2}.total_sec`, MIN_LENGTH, MAX_SECONDS);
-  const intro = objectOf(o.intro, `${at2}.intro`);
-  const params = checkParams(o.params, `${at2}.params`);
-  if (!Array.isArray(o.effects) || o.effects.length === 0) {
-    throw new UsageError(`${at2}.effects: needs at least one effect`);
-  }
-  let end = 0;
-  const effects = o.effects.map((raw, i) => {
-    const here = `${at2}.effects[${i}]`;
-    const e = objectOf(raw, here);
-    const t0 = num(e.t0, `${here}.t0`, 0, MAX_SECONDS);
-    const D = num(e.D, `${here}.D`, MIN_LENGTH, MAX_SECONDS);
-    if (t0 < end - 1e-9) throw new UsageError(`${here}.t0: starts before the effect before it ends (${end} s)`);
-    end = t0 + D;
-    if (end > total2 + 1e-9) {
-      throw new UsageError(`${here}: ends at ${Math.round(end * 1e3) / 1e3} s, after total_sec (${total2} s)`);
-    }
-    const hats = e.hats === void 0 ? [] : e.hats;
-    if (!Array.isArray(hats) || !hats.every((h) => typeof h === "string" && h !== "")) {
-      throw new UsageError(`${here}.hats: must be a list of headwear names`);
-    }
-    return {
-      ...typeof e.name === "string" ? { name: e.name } : {},
-      t0,
-      D,
-      react: code(e.react, `${here}.react`),
-      hold: code(e.hold, `${here}.hold`),
-      hats
-    };
-  });
-  return {
-    total: total2,
-    intro: { D: num(intro.D, `${at2}.intro.D`, MIN_LENGTH, MAX_SECONDS), expr: code(intro.expr, `${at2}.intro.expr`) },
-    params,
-    effects
-  };
-}
-
 // src/sequence/types.ts
 var SEQUENCE_FORMAT = "vn-design.sequence/1";
 var STAGES = ["setup", "rough", "style", "export", "replace"];
@@ -574,7 +489,6 @@ function validateFacts(raw) {
       checkPages(list5, `facts.callouts.${kind}`);
     }
   }
-  if (raw.timeline !== void 0) checkTimeline(raw.timeline, "facts.timeline");
   if (raw.narration !== void 0) {
     const n = raw.narration;
     const ok = isObject(n) && positive(n.durationSec) && (n.path === void 0 || typeof n.path === "string");
@@ -590,6 +504,9 @@ function validateFacts(raw) {
   }
   return raw;
 }
+
+// src/recipe/engine.ts
+import path7 from "node:path";
 
 // src/sequence/invariants.ts
 var SUPPORTED_TOOLS = /* @__PURE__ */ new Set([
@@ -1182,6 +1099,13 @@ function validateArgs(spec, args, where) {
 
 // src/recipe/refs.ts
 import path5 from "node:path";
+var MAX_MAP = 500;
+var MAX_WORK = 5e5;
+var spend = (ctx, bad) => {
+  if (ctx.budget && --ctx.budget.left < 0)
+    bad(`the expressions do more than ${MAX_WORK} steps (a $map inside a $map, or a function calling itself?)`);
+};
+var MAX_CALLS = 16;
 var assetRefError = (name) => `$asset ${name} is not a reusable asset of the pack (listed in assets, under reusable/)`;
 var isListIndex = (i) => typeof i === "number" && Number.isInteger(i) && i >= 0;
 var LIST_INDEX_ERROR = "$input index must be a whole number, 0 or more";
@@ -1195,6 +1119,9 @@ var ARITHMETIC = {
 };
 var MAX_DEPTH = 64;
 var clean = (n) => Math.round(n * 1e6) / 1e6;
+var isFileExpr = (v) => isObject(v) && ["$var", "$get", "$at", "$if", "$default", "$call", "$map", "$flat"].some((k) => Object.hasOwn(v, k));
+var truthy = (v) => v !== void 0 && v !== null && v !== false && v !== 0 && v !== "";
+var numberOf = (v, op, bad) => typeof v === "number" && Number.isFinite(v) ? v : bad(`${op} needs a number`);
 function getPath(value, dotted) {
   let cur = value;
   for (const key of dotted.split(".")) {
@@ -1202,6 +1129,66 @@ function getPath(value, dotted) {
     cur = cur[key];
   }
   return cur;
+}
+var NO_OP = /* @__PURE__ */ Symbol("not an operator");
+var NUMBER_OPS = ["$sin", "$cos", "$abs"];
+var LIST_OPS = ["$round", "$mod", "$at", "$len", "$get", "$eq", "$lt", "$gt", "$merge", "$flat"];
+function resolveOp(ref, name, ctx, where, depth, bad) {
+  if (!NUMBER_OPS.includes(ref) && !LIST_OPS.includes(ref)) return NO_OP;
+  const resolved = resolveValue(name, ctx, where, depth + 1);
+  if (ref === "$flat") {
+    return Array.isArray(resolved) && resolved.every(Array.isArray) ? resolved.flat() : bad("$flat needs a list of lists");
+  }
+  const args = Array.isArray(name) ? resolved : [resolved];
+  const n = (i) => numberOf(args[i], ref, bad);
+  const result = opValue(ref, args, n, bad);
+  if (typeof result === "number" && !Number.isFinite(result)) return bad(`${ref} does not come to a number`);
+  return result;
+}
+function opValue(ref, args, n, bad) {
+  switch (ref) {
+    // angles are in degrees
+    case "$sin":
+      return Math.sin(n(0) * Math.PI / 180);
+    case "$cos":
+      return Math.cos(n(0) * Math.PI / 180);
+    case "$abs":
+      return Math.abs(n(0));
+    case "$round": {
+      const digits = args[1] === void 0 ? 0 : n(1);
+      return Math.round(n(0) * 10 ** digits) / 10 ** digits;
+    }
+    case "$mod":
+      return n(0) - n(1) * Math.floor(n(0) / n(1));
+    case "$eq":
+      return JSON.stringify(args[0]) === JSON.stringify(args[1]);
+    case "$lt":
+      return n(0) < n(1);
+    case "$gt":
+      return n(0) > n(1);
+    case "$len":
+      return Array.isArray(args[0]) || typeof args[0] === "string" ? args[0].length : isObject(args[0]) ? Object.keys(args[0]).length : bad("$len needs a list, text or object");
+    case "$at": {
+      const [list5, i] = args;
+      if (!Array.isArray(list5) || !Number.isInteger(i)) return bad("$at needs [list, whole number]");
+      if (i < 0 || i >= list5.length) {
+        return bad(`$at: no item ${String(i)} in a list of ${list5.length}`);
+      }
+      return list5[i];
+    }
+    case "$get": {
+      const [obj, key] = args;
+      if (!isObject(obj) || typeof key !== "string" && typeof key !== "number")
+        return bad("$get needs [object, key]");
+      if (!Object.hasOwn(obj, String(key)))
+        return bad(`$get: no ${String(key)} (there is ${Object.keys(obj).join(", ")})`);
+      return obj[String(key)];
+    }
+    case "$merge":
+      return args.every(isObject) ? Object.assign({}, ...args) : bad("$merge needs objects");
+    default:
+      return NO_OP;
+  }
 }
 function resolveValue(value, ctx, where, depth = 0) {
   if (depth > MAX_DEPTH) throw new UsageError(`${where}: values are nested more than ${MAX_DEPTH} levels deep`);
@@ -1230,8 +1217,60 @@ function resolveValue(value, ctx, where, depth = 0) {
       return ctx.packDir && ctx.assets?.includes(String(name)) ? path5.join(ctx.packDir, ...String(name).split("/")) : bad(assetRefError(String(name)));
     case "$fact":
       return getPath(ctx.facts, String(name));
-    case "$var":
-      return ctx.vars.has(String(name)) ? ctx.vars.get(String(name)) : bad(`$var ${String(name)} is used before it is defined`);
+    case "$var": {
+      const [head = "", ...rest] = String(name).split(".");
+      if (!ctx.vars.has(head)) return bad(`$var ${head} is used before it is defined`);
+      const v = ctx.vars.get(head);
+      return rest.length === 0 ? v : getPath(v, rest.join("."));
+    }
+    // worked out only when needed: the branch not taken is not looked at
+    case "$if": {
+      const [cond, yes, no] = Array.isArray(name) ? name : [];
+      if (!Array.isArray(name) || name.length !== 3) return bad("$if needs [condition, then, else]");
+      return resolveValue(truthy(resolveValue(cond, ctx, where, depth + 1)) ? yes : no, ctx, where, depth + 1);
+    }
+    case "$default": {
+      if (!Array.isArray(name) || name.length !== 2) return bad("$default needs [value, other]");
+      const first = resolveValue(name[0], ctx, where, depth + 1);
+      return first === void 0 || first === null ? resolveValue(name[1], ctx, where, depth + 1) : first;
+    }
+    // { "$map": [list, "e", body] } or [list, ["e", "i"], body]: body worked out once for each item, the item (and its
+    // place) under those names; the list it gives is as long as the one it was given
+    case "$map": {
+      if (!Array.isArray(name) || name.length !== 3) return bad('$map needs [list, "name", body]');
+      const [listExpr, names, body] = name;
+      const [itemName, indexName] = Array.isArray(names) ? names : [names];
+      if (typeof itemName !== "string" || indexName !== void 0 && typeof indexName !== "string") {
+        return bad('$map: the names must be text, "e" or ["e", "i"]');
+      }
+      const list5 = resolveValue(listExpr, ctx, where, depth + 1);
+      if (!Array.isArray(list5)) return bad("$map needs a list");
+      if (list5.length > MAX_MAP) return bad(`$map: more than ${MAX_MAP} items`);
+      return list5.map((item2, i) => {
+        spend(ctx, bad);
+        const vars = new Map(ctx.vars);
+        vars.set(itemName, item2);
+        if (indexName !== void 0) vars.set(indexName, i);
+        return resolveValue(body, { ...ctx, vars }, where, depth + 1);
+      });
+    }
+    case "$call": {
+      const [fname, given2 = {}] = Array.isArray(name) ? name : [name];
+      const def = ctx.defs && Object.hasOwn(ctx.defs, String(fname)) ? ctx.defs[String(fname)] : void 0;
+      if (!def) return bad(`$call ${String(fname)}: no such function in build.defs`);
+      if ((ctx.calls ?? 0) >= MAX_CALLS) return bad(`$call ${String(fname)}: functions call each other too deep`);
+      spend(ctx, bad);
+      const argv = resolveValue(given2, ctx, where, depth + 1);
+      if (!isObject(argv)) return bad(`$call ${String(fname)}: the arguments must be an object`);
+      const scope = /* @__PURE__ */ new Map();
+      for (const param of def.params) {
+        if (!Object.hasOwn(argv, param)) return bad(`$call ${String(fname)}: needs the argument ${param}`);
+        scope.set(param, argv[param]);
+      }
+      const inner = { ...ctx, vars: scope, calls: (ctx.calls ?? 0) + 1, exact: true };
+      for (const [k, expr] of Object.entries(def.let ?? {})) scope.set(k, resolveValue(expr, inner, where, depth + 1));
+      return resolveValue(def.return, inner, where, depth + 1);
+    }
     case "$token": {
       const v = getPath(ctx.tokens, String(name));
       return typeof v === "string" && v !== "" ? v : void 0;
@@ -1244,16 +1283,24 @@ function resolveValue(value, ctx, where, depth = 0) {
       return v === void 0 || v === "" ? null : v;
     }
     default: {
+      const value2 = resolveOp(ref, name, ctx, where, depth, bad);
+      if (value2 !== NO_OP) return value2;
       const op = Object.hasOwn(ARITHMETIC, ref) ? ARITHMETIC[ref] : void 0;
       if (!op) return bad(`unknown reference ${ref}`);
       const args = resolveValue(name, ctx, where, depth + 1);
       if (!Array.isArray(args) || args.length === 0 || !args.every((n) => typeof n === "number" && Number.isFinite(n))) {
         return bad(`${ref} needs numbers`);
       }
-      return clean(op(args));
+      const result = op(args);
+      if (!Number.isFinite(result)) return bad(`${ref} does not come to a number`);
+      return ctx.exact ? result : clean(result);
     }
   }
 }
+
+// src/util/numbers.ts
+var inRange = (v, min, max) => typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
+var MAX_SECONDS = 36e4;
 
 // src/recipe/blocks/shared.ts
 var MIN_DURATION = 0.05;
@@ -2860,7 +2907,7 @@ function prop(t, key) {
   const style = t.attrs.style?.match(new RegExp(`(?:^|;)\\s*${key}\\s*:\\s*([^;]+)`));
   return (style?.[1] ?? t.attrs[key])?.trim();
 }
-var num2 = (v, whole) => {
+var num = (v, whole) => {
   if (v === void 0 || v === "") return void 0;
   if (v.endsWith("%")) return Number.parseFloat(v) / 100 * whole;
   const n = Number.parseFloat(v);
@@ -2871,20 +2918,20 @@ function canvas(root) {
   if (vb && vb.length === 4 && vb.every(Number.isFinite)) {
     return { x: vb[0], y: vb[1], width: vb[2], height: vb[3] };
   }
-  const width = num2(root.attrs.width, 0);
-  const height = num2(root.attrs.height, 0);
+  const width = num(root.attrs.width, 0);
+  const height = num(root.attrs.height, 0);
   return width && height ? { x: 0, y: 0, width, height } : void 0;
 }
 var invisible = (t) => {
   const fill = prop(t, "fill")?.toLowerCase();
-  return fill === "none" || fill === "transparent" || num2(prop(t, "opacity"), 1) === 0 || num2(prop(t, "fill-opacity"), 1) === 0;
+  return fill === "none" || fill === "transparent" || num(prop(t, "opacity"), 1) === 0 || num(prop(t, "fill-opacity"), 1) === 0;
 };
 function isBackground(t, c) {
   if (t.name !== "rect" || t.hidden || invisible(t) || t.attrs.transform) return false;
-  const x = num2(t.attrs.x, c.width) ?? 0;
-  const y = num2(t.attrs.y, c.height) ?? 0;
-  const w = num2(t.attrs.width, c.width) ?? 0;
-  const h = num2(t.attrs.height, c.height) ?? 0;
+  const x = num(t.attrs.x, c.width) ?? 0;
+  const y = num(t.attrs.y, c.height) ?? 0;
+  const w = num(t.attrs.width, c.width) ?? 0;
+  const h = num(t.attrs.height, c.height) ?? 0;
   return x <= c.x + 1 && y <= c.y + 1 && x + w >= c.x + c.width - 1 && y + h >= c.y + c.height - 1;
 }
 function auditSvg(svg) {
@@ -2948,47 +2995,47 @@ function svgRoot(width, height, reason, inner) {
 var DEFAULT_CANVAS = { width: 1920, height: 1080 };
 var DEFAULT_SHADOW = { dy: 20, blur: 40, opacity: 0.3, color: "#000000" };
 var MODES2 = ["shadow", "corners"];
-var num3 = (v) => String(Math.round(v * 100) / 100);
+var num2 = (v) => String(Math.round(v * 100) / 100);
 var shadowMargin = (shadow) => Math.ceil(shadow.dy + shadow.blur);
-function boxFrame(frame2, canvas2, margin = 0) {
+function boxFrame(frame, canvas2, margin = 0) {
   return {
-    x: round5(frame2.x - margin / canvas2.width),
-    y: round5(frame2.y - margin / canvas2.height),
-    width: round5(frame2.width + 2 * margin / canvas2.width),
-    height: round5(frame2.height + 2 * margin / canvas2.height)
+    x: round5(frame.x - margin / canvas2.width),
+    y: round5(frame.y - margin / canvas2.height),
+    width: round5(frame.width + 2 * margin / canvas2.width),
+    height: round5(frame.height + 2 * margin / canvas2.height)
   };
 }
 var pixels = (f, c) => ({
   width: f.width * c.width,
   height: f.height * c.height
 });
-function shadowSvg(frame2, canvas2, radius, shadow) {
+function shadowSvg(frame, canvas2, radius, shadow) {
   const margin = shadowMargin(shadow);
-  const px = pixels(frame2, canvas2);
+  const px = pixels(frame, canvas2);
   const w = px.width + 2 * margin;
   const h = px.height + 2 * margin;
   const svg = svgRoot(
-    num3(w),
-    num3(h),
+    num2(w),
+    num2(h),
     "undrawable",
-    `<defs><filter id="shadow_filter" filterUnits="userSpaceOnUse" x="0" y="0" width="${num3(w)}" height="${num3(h)}"><feDropShadow dx="0" dy="${num3(shadow.dy)}" stdDeviation="${num3(shadow.blur / 2)}" flood-color="${shadow.color}" flood-opacity="${shadow.opacity}"/></filter></defs><rect id="shadow" x="${margin}" y="${margin}" width="${num3(px.width)}" height="${num3(px.height)}" rx="${num3(radius)}" ry="${num3(radius)}" fill="#FFFFFF" filter="url(#shadow_filter)"/>`
+    `<defs><filter id="shadow_filter" filterUnits="userSpaceOnUse" x="0" y="0" width="${num2(w)}" height="${num2(h)}"><feDropShadow dx="0" dy="${num2(shadow.dy)}" stdDeviation="${num2(shadow.blur / 2)}" flood-color="${shadow.color}" flood-opacity="${shadow.opacity}"/></filter></defs><rect id="shadow" x="${margin}" y="${margin}" width="${num2(px.width)}" height="${num2(px.height)}" rx="${num2(radius)}" ry="${num2(radius)}" fill="#FFFFFF" filter="url(#shadow_filter)"/>`
   );
-  return { svg, frame: boxFrame(frame2, canvas2, margin) };
+  return { svg, frame: boxFrame(frame, canvas2, margin) };
 }
-function cornersSvg(frame2, canvas2, radius, color) {
-  const px = pixels(frame2, canvas2);
-  const w = num3(px.width);
-  const h = num3(px.height);
-  const r = num3(radius);
+function cornersSvg(frame, canvas2, radius, color) {
+  const px = pixels(frame, canvas2);
+  const w = num2(px.width);
+  const h = num2(px.height);
+  const r = num2(radius);
   const outer = `M0 0H${w}V${h}H0Z`;
-  const inner = `M${r} 0H${num3(px.width - radius)}A${r} ${r} 0 0 1 ${w} ${r}V${num3(px.height - radius)}A${r} ${r} 0 0 1 ${num3(px.width - radius)} ${h}H${r}A${r} ${r} 0 0 1 0 ${num3(px.height - radius)}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
+  const inner = `M${r} 0H${num2(px.width - radius)}A${r} ${r} 0 0 1 ${w} ${r}V${num2(px.height - radius)}A${r} ${r} 0 0 1 ${num2(px.width - radius)} ${h}H${r}A${r} ${r} 0 0 1 0 ${num2(px.height - radius)}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
   const svg = svgRoot(
     w,
     h,
     "undrawable",
     `<path id="corners" fill="${color}" fill-rule="evenodd" d="${outer} ${inner}"/>`
   );
-  return { svg, frame: frame2 };
+  return { svg, frame };
 }
 function canvasOf(value, at2) {
   if (value === void 0) return DEFAULT_CANVAS;
@@ -3037,24 +3084,24 @@ var roundedFrameBlock = {
     const mode = a.mode;
     oneOf(mode, [...MODES2], `${at2}.mode`);
     checkFrame(a.frame, at2);
-    const frame2 = a.frame;
+    const frame = a.frame;
     const canvas2 = canvasOf(a.canvas, `${at2}.canvas`);
     const radius = a.radius ?? 8;
-    const px = pixels(frame2, canvas2);
+    const px = pixels(frame, canvas2);
     if (radius * 2 > Math.min(px.width, px.height)) {
       throw new UsageError(
-        `${at2}.radius: ${radius} px is more than half of the frame (${num3(px.width)} x ${num3(px.height)} px)`
+        `${at2}.radius: ${radius} px is more than half of the frame (${num2(px.width)} x ${num2(px.height)} px)`
       );
     }
     let built;
     if (mode === "shadow") {
       if (a.color !== void 0) throw new UsageError(`${at2}.color: only for corners`);
-      built = shadowSvg(frame2, canvas2, radius, shadowOf(a.shadow, `${at2}.shadow`));
+      built = shadowSvg(frame, canvas2, radius, shadowOf(a.shadow, `${at2}.shadow`));
     } else {
       if (a.shadow !== void 0) throw new UsageError(`${at2}.shadow: only for shadow`);
       if (a.color === void 0) throw new UsageError(`${at2}.color: needed for corners (the colour of the page)`);
       colorOf(a.color, `${at2}.color`);
-      built = cornersSvg(frame2, canvas2, radius, a.color);
+      built = cornersSvg(frame, canvas2, radius, a.color);
     }
     if (Buffer.byteLength(built.svg) > MAX_INLINE_SVG_BYTES)
       throw new UsageError(`${at2}: the svg is over ${MAX_INLINE_SVG_BYTES / 1024} KB`);
@@ -3078,6 +3125,7 @@ var SVG_BLOCKS = [roundedFrameBlock];
 
 // src/recipe/blocks/keyframes.ts
 var MAX_FRAMES = 50;
+var MAX_LIST_FRAMES = 500;
 var MIN_GAP = 0.05;
 var MAX_CURVE_POINTS = 5;
 var MIN_CURVE_GAP = 0.01;
@@ -3305,7 +3353,9 @@ var keyframesBlock = {
       throw new UsageError(`${ctx.where} keyframes: replace cannot go with remove`);
     }
     const list5 = a.frames ?? [];
-    if (list5.length > MAX_FRAMES) throw new UsageError(`${ctx.where} keyframes.frames: at most ${MAX_FRAMES} frames`);
+    if (list5.length > MAX_LIST_FRAMES) {
+      throw new UsageError(`${ctx.where} keyframes.frames: at most ${MAX_LIST_FRAMES} frames`);
+    }
     if (Array.isArray(a.remove) && a.remove.length > MAX_FRAMES) {
       throw new UsageError(`${ctx.where} keyframes.remove: at most ${MAX_FRAMES} times`);
     }
@@ -3359,17 +3409,20 @@ var keyframesBlock = {
         "keyframes: a stroke, shadow or background colour turns it on for the whole text: give it in every keyframe."
       );
     }
-    ctx.steps.add(
-      "set_keyframes",
-      {
-        projectId: PROJECT,
-        itemId: target,
-        ...a.frames !== void 0 ? { keyframes: frames.map((f) => ({ atSec: f.atSec, ...f.fields })) } : {},
-        ...a.remove !== void 0 ? { remove: a.remove } : {},
-        ...a.replace !== void 0 ? { replace: a.replace } : {}
-      },
-      { targets: [target], rebase: "bound" }
-    );
+    const all = frames.map((f) => ({ atSec: f.atSec, ...f.fields }));
+    for (let i = 0; i === 0 || i < all.length; i += MAX_FRAMES) {
+      ctx.steps.add(
+        "set_keyframes",
+        {
+          projectId: PROJECT,
+          itemId: target,
+          ...a.frames !== void 0 ? { keyframes: all.slice(i, i + MAX_FRAMES) } : {},
+          ...i === 0 && a.remove !== void 0 ? { remove: a.remove } : {},
+          ...i === 0 && a.replace !== void 0 ? { replace: a.replace } : {}
+        },
+        { targets: [target], rebase: "bound" }
+      );
+    }
   }
 };
 function placeOf(value, at2) {
@@ -3915,7 +3968,7 @@ var mediaClipsBlock = {
     }
     const how = given(a, { duration: "durationSec", trim_start: "trimStartSec", trim_end: "trimEndSec" });
     const look2 = a.crop === void 0 ? {} : { crop: cropOf(a.crop, `${ctx.where} media_clips.crop`, MIN_CROP) };
-    const clips = a.segments === void 0 ? paths.map((path43) => ({ path: path43, ...how, ...look2 })) : segmentClips(a, paths, look2, `${ctx.where} media_clips.segments`);
+    const clips = a.segments === void 0 ? paths.map((path44) => ({ path: path44, ...how, ...look2 })) : segmentClips(a, paths, look2, `${ctx.where} media_clips.segments`);
     if (a.insert_at !== void 0) {
       ctx.notes.push(
         "media_clips insert_at puts the clips before the one at that position: later clips move back, so use it before blocks that use timeline times. A list of more than 30 files goes in several calls, each placed after the last on the assumption that every file imports."
@@ -4569,8 +4622,8 @@ var pageClipsBlock = {
       "page_clips: each page is a clip on the main track as long as the page; VN has no page tool; set the transitions between the pages in the style stage with transitions, when the ids of the clips are known."
     );
     const clips = pages.map((p2, i) => {
-      const path43 = media[i];
-      return path43 === void 0 ? { color: colour, durationSec: p2.durationSec } : { path: path43, durationSec: p2.durationSec };
+      const path44 = media[i];
+      return path44 === void 0 ? { color: colour, durationSec: p2.durationSec } : { path: path44, durationSec: p2.durationSec };
     });
     for (let i = 0; i < clips.length; i += MAX_CLIPS_PER_CALL) {
       ctx.steps.add(
@@ -5106,7 +5159,7 @@ var overlaysBlock = {
         }
       }
       svg = paths.some(isSvg);
-      sources = paths.map((path43) => ({ path: path43 }));
+      sources = paths.map((path44) => ({ path: path44 }));
     } else {
       const color = a.color;
       colorOf(color, `${at2}.color`, { names: VN_COLORS });
@@ -5254,271 +5307,66 @@ var overlayEditBlock = {
     );
   }
 };
-var OVERLAY_BLOCKS = [overlaysBlock, overlayEditBlock];
-
-// src/recipe/blocks/rig.ts
-var END_MARGIN = 0.03;
-var coord = (v, at2) => num(v, at2, -1e6, 1e6);
-var pairOf = (v, at2) => {
-  if (!Array.isArray(v) || v.length !== 2) throw new UsageError(`${at2}: must be [x, y]`);
-  return [coord(v[0], `${at2}[0]`), coord(v[1], `${at2}[1]`)];
-};
-var pathOf = (v, at2) => {
-  if (typeof v !== "string" || v === "") throw new UsageError(`${at2}: must be a file (an $asset reference)`);
-  return v;
-};
-var partOf = (v, at2) => {
-  const o = objectOf(v, at2);
-  checkFrame(o.frame, at2);
-  return { path: pathOf(o.path, `${at2}.path`), frame: o.frame };
-};
-var moverOf = (o, at2) => ({
-  center: pairOf(o.center_px, `${at2}.center_px`),
-  amp: coord(o.amp_px, `${at2}.amp_px`)
-});
-function rigOf(value, at2) {
-  const o = objectOf(value, at2);
-  const canvas2 = o.canvas === void 0 ? [1920, 1080] : pairOf(o.canvas, `${at2}.canvas`);
-  if (canvas2[0] <= 0 || canvas2[1] <= 0) throw new UsageError(`${at2}.canvas: needs a width and a height above 0`);
-  const headIn = objectOf(o.head, `${at2}.head`);
-  const faceIn = objectOf(o.face, `${at2}.face`);
-  checkFrame(faceIn.frame, `${at2}.face`);
-  const expressions = objectOf(faceIn.expressions, `${at2}.face.expressions`);
-  const headwearIn = objectOf(o.headwear, `${at2}.headwear`);
-  if (o.background !== void 0) colorOf(o.background, `${at2}.background`, { names: VN_COLORS });
-  return {
-    canvas: canvas2,
-    pivot: pairOf(o.pivot_px, `${at2}.pivot_px`),
-    params: checkParams(o.params, `${at2}.params`),
-    hairBack: partOf(o.hair_back, `${at2}.hair_back`),
-    body: partOf(o.body, `${at2}.body`),
-    head: { ...partOf(headIn, `${at2}.head`), ...moverOf(headIn, `${at2}.head`) },
-    face: {
-      frame: faceIn.frame,
-      ...moverOf(faceIn, `${at2}.face`),
-      expressions: Object.fromEntries(
-        Object.entries(expressions).map(([code2, p2]) => [code2, pathOf(p2, `${at2}.face.expressions.${code2}`)])
-      )
-    },
-    headwear: Object.fromEntries(
-      Object.entries(headwearIn).map(([key, v]) => {
-        const h = objectOf(v, `${at2}.headwear.${key}`);
-        return [
-          key,
-          {
-            ...partOf(h, `${at2}.headwear.${key}`),
-            rot: num(h.rot, `${at2}.headwear.${key}.rot`, -360, 360),
-            amp: coord(h.amp_px, `${at2}.headwear.${key}.amp_px`)
-          }
-        ];
-      })
-    ),
-    ...o.background === void 0 ? {} : { background: o.background }
-  };
-}
-function timelineOf(value, rig, at2) {
-  const shape = checkTimeline(value, at2);
-  const known2 = (code2, where) => {
-    if (!Object.hasOwn(rig.face.expressions, code2)) {
-      throw new UsageError(`${where}: not an expression of the rig (${Object.keys(rig.face.expressions).join(", ")})`);
-    }
-  };
-  known2(shape.intro.expr, `${at2}.intro.expr`);
-  for (const [i, e] of shape.effects.entries()) {
-    known2(e.react, `${at2}.effects[${i}].react`);
-    known2(e.hold, `${at2}.effects[${i}].hold`);
-    for (const [k, h] of e.hats.entries()) {
-      if (!Object.hasOwn(rig.headwear, h)) {
-        throw new UsageError(
-          `${at2}.effects[${i}].hats[${k}]: not headwear of the rig (${Object.keys(rig.headwear).join(", ")})`
-        );
-      }
-    }
-  }
-  const params = Object.fromEntries(
-    Object.keys(RIG_PARAMS).map((k) => [
-      k,
-      shape.params[k] ?? rig.params[k] ?? RIG_PARAMS[k].default
-    ])
-  );
-  return { ...shape, params };
-}
-function pose(rig, center, amp, th, rot0 = 0, dy = 0) {
-  const r = th * Math.PI / 180;
-  const vx = center[0] + amp * th / 8 - rig.pivot[0];
-  const vy = center[1] + dy - rig.pivot[1];
-  const nx = rig.pivot[0] + vx * Math.cos(r) - vy * Math.sin(r);
-  const ny = rig.pivot[1] + vx * Math.sin(r) + vy * Math.cos(r);
-  return { x: round4(nx / rig.canvas[0]), y: round4(ny / rig.canvas[1]), rotation: round2(th + rot0) };
-}
-var frame = (t, p2, easing) => ({
-  atSec: round2(t),
-  ...p2,
-  ...easing ? { easing } : {}
-});
-function inOrder(frames, at2) {
-  const out = [];
-  for (const f of frames) {
-    const before = out[out.length - 1];
-    if (before && f.atSec === before.atSec) continue;
-    if (before && f.atSec - before.atSec <= MIN_GAP) {
-      throw new UsageError(
-        `${at2}: keyframes at ${before.atSec} s and ${f.atSec} s are too close (VN wants more than ${MIN_GAP} s between them): lengthen the effect`
-      );
-    }
-    out.push(f);
-  }
-  return out;
-}
-function layersOf(rig, tl, at2) {
-  const { params: p2, total: total2 } = tl;
-  const last = total2 - END_MARGIN;
-  const place2 = (m, th, rot0 = 0, dy = 0) => pose(rig, m.center, m.amp, th, rot0, dy);
-  const headAt = (th) => place2(rig.head, th);
-  const faceAt = (th) => place2(rig.face, th);
-  const faceLayer = (code2, from, to, keyframes, where) => ({
-    path: rig.face.expressions[code2],
-    atSec: round3(from),
-    durationSec: round3(to - from),
-    frame: rig.face.frame,
-    keyframes: inOrder(keyframes, where)
-  });
-  const still = ({ path: path43, frame: frame2 }) => ({ path: path43, frame: frame2, atSec: 0, durationSec: total2, keyframes: [] });
-  const head = [frame(0, headAt(0))];
-  const faces = [
-    faceLayer(
-      tl.intro.expr,
-      0,
-      tl.intro.D,
-      [frame(0, faceAt(0)), frame(tl.intro.D - END_MARGIN, faceAt(0), "cubic")],
-      `${at2}.intro`
-    )
-  ];
-  const hats = [];
-  let sign = p2.start_sign >= 0 ? 1 : -1;
-  for (const [i, e] of tl.effects.entries()) {
-    const here = `${at2}.effects[${i}]`;
-    const t0 = e.t0;
-    const w1 = t0 + p2.react_share * e.D;
-    const w2 = t0 + p2.tilt_at * e.D;
-    const end = Math.min(t0 + e.D, total2, last);
-    const th1 = -p2.lean_deg * sign;
-    const th2 = p2.tilt_deg * sign;
-    sign = -sign;
-    const swing = [
-      [w1, th1],
-      [w2, th2],
-      [end, 0]
-    ];
-    if (i === 0) head.push(frame(t0, headAt(0), "cubic"));
-    head.push(...swing.map(([t, th]) => frame(t, headAt(th), "cubic")));
-    faces.push(
-      faceLayer(
-        e.react,
-        t0,
-        w1,
-        [frame(t0, faceAt(0)), frame(w1 - END_MARGIN, faceAt(th1), "cubic")],
-        `${here} (the reaction)`
-      ),
-      faceLayer(
-        e.hold,
-        w1,
-        t0 + e.D,
-        [frame(w1, faceAt(th1)), ...swing.slice(1).map(([t, th]) => frame(t, faceAt(th), "cubic"))],
-        `${here} (the held expression)`
-      )
-    );
-    for (const key of e.hats) {
-      const h = rig.headwear[key];
-      const center = [
-        (h.frame.x + h.frame.width / 2) * rig.canvas[0],
-        (h.frame.y + h.frame.height / 2) * rig.canvas[1]
-      ];
-      const hatAt = (th, rot0 = h.rot, dy = 0) => place2({ center, amp: h.amp }, th, rot0, dy);
-      const shown = { opacity: 1, scale: 1 };
-      hats.push({
-        path: h.path,
-        atSec: round3(t0),
-        durationSec: round3(e.D),
-        frame: h.frame,
-        keyframes: inOrder(
-          [
-            frame(t0, { ...hatAt(0, h.rot + p2.pop_rot_deg, p2.pop_dy_px), opacity: 0, scale: 0.55 }),
-            frame(t0 + p2.pop_sec, { ...hatAt(0), ...shown }, "back-out"),
-            ...swing.map(([t, th]) => frame(t, { ...hatAt(th), ...shown }, "cubic"))
-          ],
-          `${here} (${key})`
-        )
-      });
-    }
-  }
-  head.push(frame(last, headAt(0), "cubic"));
-  return {
-    character: [
-      still(rig.hairBack),
-      still(rig.body),
-      { ...still(rig.head), keyframes: inOrder(head, `${at2} (the head)`) }
-    ],
-    faces,
-    hats
-  };
-}
-var effectRigBlock = {
-  name: "effect_rig",
+var ITEM_FIELDS = /* @__PURE__ */ new Set(["path", "color", "at", "duration", "frame", "fit", "crop", "opacity", "rotation"]);
+var MAX_ITEMS = 500;
+var overlayItemsBlock = {
+  name: "overlay_items",
   kind: "output",
-  args: {
-    // add: the background clip and every item of the rig; move: the keyframes of the items the add part saved under `ref`
-    part: { type: "string", required: true, enum: ["add", "move"] },
-    ref: { type: "string" },
-    // The layers, the faces, the headwear and where they sit (see the pack the block was made for).
-    rig: { type: "object", required: true },
-    // The effects of the video: the facts' `timeline`, or the pack's own when the facts have none.
-    timeline: { type: "any" },
-    fallback: { type: "object" }
-  },
+  needsAs: true,
+  args: { items: { type: "array", required: true, ownLimit: true, itemFiles: ["path"] } },
   run(a, ctx) {
-    const at2 = `${ctx.where} effect_rig`;
-    const rig = rigOf(a.rig, `${at2}.rig`);
-    const source = a.timeline ?? a.fallback;
-    if (source === void 0) throw new UsageError(`${at2}: give timeline (facts.timeline) or fallback`);
-    const timeline = timelineOf(source, rig, `${at2}.timeline`);
-    const groups = layersOf(rig, timeline, `${at2}.timeline`);
-    if (a.part === "add") {
-      if (!ctx.as) throw new UsageError(`${at2}: part add needs "as" (the name its items are saved under)`);
-      if (rig.background === void 0) throw new UsageError(`${at2}.rig.background: needed with part add`);
-      ctx.steps.add(
-        "add_clips",
-        { projectId: PROJECT, clips: [{ color: rig.background, durationSec: timeline.total }] },
-        { saveAs: `${ctx.as}_main`, rebase: "bound" }
-      );
-      ctx.notes.push(
-        "effect_rig: faces share one overlay row and the headwear the row above it; check the rows with get_project after the add: a face must be above the head and the headwear above the faces."
-      );
-      for (const group3 of [groups.character, groups.faces, groups.hats]) {
-        addOverlays(
-          ctx,
-          group3.map(({ keyframes: _keyframes, ...overlay }) => ({ ...overlay, fit: "fit" }))
-        );
-      }
+    const where = `${ctx.where} overlay_items`;
+    const list5 = a.items;
+    if (list5.length > MAX_ITEMS) throw new UsageError(`${where}.items: at most ${MAX_ITEMS} overlays`);
+    if (list5.length === 0) {
+      ctx.notes.push("overlay_items: the list is empty, so no overlay is added.");
       return;
     }
-    if (!a.ref) throw new UsageError(`${at2}.ref: part move needs the name the add part saved the items under`);
-    const ref = a.ref;
-    const layers = [...groups.character, ...groups.faces, ...groups.hats];
-    requireItems(ctx, ref, layers.length);
-    for (const [k, l] of layers.entries()) {
-      for (let i = 0; i < l.keyframes.length; i += MAX_FRAMES) {
-        const target = item(ref, k);
-        ctx.steps.add(
-          "set_keyframes",
-          { projectId: PROJECT, itemId: target, keyframes: l.keyframes.slice(i, i + MAX_FRAMES) },
-          { targets: [target], rebase: "bound" }
-        );
+    const overlays = list5.map((raw, i) => {
+      const here = `${where}.items[${i}]`;
+      if (!isObject(raw)) throw new UsageError(`${here}: must be an object`);
+      for (const k of Object.keys(raw)) if (!ITEM_FIELDS.has(k)) throw new UsageError(`${here}.${k}: unknown field`);
+      if (raw.path === void 0 === (raw.color === void 0)) throw new UsageError(`${here}: give path or color`);
+      const problem3 = timeProblem(raw.at);
+      if (problem3) throw new UsageError(`${here}.at: ${problem3}`);
+      if (!inRange(raw.duration, MIN_DURATION, MAX_SECONDS)) {
+        throw new UsageError(`${here}.duration: must be a number from ${MIN_DURATION} to ${MAX_SECONDS}`);
       }
-    }
+      const svg = typeof raw.path === "string" && isSvg(raw.path);
+      if (raw.path !== void 0 && (typeof raw.path !== "string" || raw.path === "")) {
+        throw new UsageError(`${here}.path: must be a file`);
+      }
+      if (raw.color !== void 0) colorOf(raw.color, `${here}.color`, { names: VN_COLORS });
+      if (raw.frame !== void 0) checkFrame(raw.frame, here);
+      if (raw.fit !== void 0) {
+        if (raw.fit !== "fill" && raw.fit !== "fit") throw new UsageError(`${here}.fit: must be fill or fit`);
+        if (raw.frame === void 0) throw new UsageError(`${here}.fit: needs frame`);
+        if (svg && raw.fit === "fill") throw new UsageError(`${here}.fit: fill is not for an svg file (use fit)`);
+      }
+      if (raw.crop !== void 0) {
+        if (raw.frame === void 0) throw new UsageError(`${here}.crop: needs frame`);
+        if (svg) throw new UsageError(`${here}.crop: not for an svg file`);
+        cropOf(raw.crop, `${here}.crop`, TINY);
+      }
+      if (raw.opacity !== void 0 && !inRange(raw.opacity, 0, 1))
+        throw new UsageError(`${here}.opacity: must be 0 to 1`);
+      if (raw.rotation !== void 0 && !inRange(raw.rotation, -3600, 3600)) {
+        throw new UsageError(`${here}.rotation: must be -3600 to 3600`);
+      }
+      return {
+        ...raw.path !== void 0 ? { path: raw.path } : { color: raw.color },
+        atSec: raw.at,
+        durationSec: raw.duration,
+        ...given(raw, { frame: "frame", fit: "fit", crop: "crop", opacity: "opacity", rotation: "rotation" })
+      };
+    });
+    ctx.notes.push(
+      "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+    );
+    addOverlays(ctx, overlays);
   }
 };
-var RIG_BLOCKS = [effectRigBlock];
+var OVERLAY_BLOCKS = [overlaysBlock, overlayEditBlock, overlayItemsBlock];
 
 // src/recipe/blocks/timeline.ts
 var MAX_REMOVED = 100;
@@ -5693,13 +5541,18 @@ var BLOCKS = Object.fromEntries(
     ...SVG_BLOCKS,
     ...PAGE_BLOCKS,
     ...PATCH_BLOCKS,
-    ...CREDIT_BLOCKS,
-    ...RIG_BLOCKS
+    ...CREDIT_BLOCKS
   ].map((b) => [b.name, b])
 );
 
 // src/recipe/engine.ts
-var RESERVED = /* @__PURE__ */ new Set(["block", "as", "when_mode"]);
+var RESERVED = /* @__PURE__ */ new Set(["block", "as", "when_mode", "when"]);
+var MAX_LOOP = 500;
+var MAX_ENTRIES = 5e3;
+function blockCallsOf(entries) {
+  return entries.flatMap((e) => isBlockCall(e) ? [e] : blockCallsOf(e.blocks ?? []));
+}
+var isBlockCall = (e) => typeof e.block === "string";
 var isSlicingPack = (pack) => Array.isArray(pack.kinds) && pack.kinds.includes("clip-slicing");
 var isExplainerPack = (pack) => Array.isArray(pack.kinds) && pack.kinds.includes("courseware");
 var isVideoStylePack = (pack) => Array.isArray(pack.kinds) && pack.kinds.includes("video-style");
@@ -5754,6 +5607,29 @@ function checkRequires(facts, paths, stage) {
     }
   }
 }
+function allowedFiles(env) {
+  const files = /* @__PURE__ */ new Set();
+  for (const a of env.pack.assets ?? []) files.add(path7.join(env.pack.dir, ...a.split("/")));
+  for (const v of Object.values(env.inputs))
+    for (const f of Array.isArray(v) ? v : [v]) if (typeof f === "string") files.add(f);
+  return files;
+}
+function checkFiles(spec, call, args, allowed, where) {
+  const refuse = (k, f) => {
+    if (typeof f === "string" && !allowed.has(f)) {
+      throw new UsageError(`${where} ${spec.name}.${k}: ${f} is neither an $input nor an $asset of the pack`);
+    }
+  };
+  for (const [k, arg] of Object.entries(spec.args)) {
+    if (arg.itemFiles && Array.isArray(args[k])) {
+      for (const item2 of args[k]) {
+        if (isObject(item2)) for (const field of arg.itemFiles) refuse(`${k}.${field}`, item2[field]);
+      }
+    }
+    if (!arg.fromInput || !isFileExpr(call[k]) || args[k] === void 0 || args[k] === null) continue;
+    for (const f of Array.isArray(args[k]) ? args[k] : [args[k]]) refuse(k, f);
+  }
+}
 function callArgs(call) {
   return Object.fromEntries(Object.entries(call).filter(([k]) => !RESERVED.has(k)));
 }
@@ -5772,18 +5648,19 @@ function evaluateStage(env, stage) {
     tokens: env.pack.tokens,
     presets: env.pack.presets,
     packDir: env.pack.dir,
-    assets: env.pack.assets
+    assets: env.pack.assets,
+    ...env.recipe.defs ? { defs: env.recipe.defs } : {},
+    budget: { left: MAX_WORK }
   };
   const steps = new StepList();
   const notes = [];
-  stageRecipe.blocks.forEach((call, i) => {
-    const where = `build.stages.${stage}[${i}]`;
-    const spec = blockSpec(call.block);
-    if (!spec) throw new UsageError(`${where}: unknown block ${call.block}`);
-    if (call.when_mode !== void 0 && call.when_mode !== mode) return;
+  const allowed = allowedFiles(env);
+  let ran = 0;
+  const runBlock = (spec, call, where) => {
     if (spec.needsAs && !call.as) throw new UsageError(`${where} ${spec.name}: needs "as"`);
     const args = resolveValue(callArgs(call), refs, where);
     checkInputArgs(spec, call, args, stage);
+    checkFiles(spec, call, args, allowed, where);
     validateArgs(spec, args, where);
     const result = spec.run(args, {
       pack: env.pack,
@@ -5797,7 +5674,47 @@ function evaluateStage(env, stage) {
       as: call.as
     });
     if (spec.kind === "compute" && call.as) vars.set(call.as, result);
-  });
+  };
+  const runEntries = (entries, at2) => {
+    entries.forEach((entry, i) => {
+      const where = `${at2}[${i}]`;
+      if (++ran > MAX_ENTRIES) throw new UsageError(`${where}: the stage runs more than ${MAX_ENTRIES} entries`);
+      if (isBlockCall(entry)) {
+        const spec = blockSpec(entry.block);
+        if (!spec) throw new UsageError(`${where}: unknown block ${entry.block}`);
+        if (entry.when_mode !== void 0 && entry.when_mode !== mode) return;
+        if (entry.when !== void 0 && !truthy(resolveValue(entry.when, refs, `${where}.when`))) return;
+        runBlock(spec, entry, where);
+        return;
+      }
+      if (entry.when !== void 0 && !truthy(resolveValue(entry.when, refs, `${where}.when`))) return;
+      if (entry.let !== void 0) {
+        for (const [name, expr] of Object.entries(entry.let))
+          vars.set(name, resolveValue(expr, refs, `${where}.let.${name}`));
+      }
+      if (entry.assert !== void 0 && !truthy(resolveValue(entry.assert, refs, `${where}.assert`))) {
+        throw new UsageError(`${where}: ${entry.message ?? "assert failed"}`);
+      }
+      if (entry.for_each !== void 0) {
+        const list5 = resolveValue(entry.for_each, refs, `${where}.for_each`);
+        if (!Array.isArray(list5)) throw new UsageError(`${where}.for_each: must be a list`);
+        if (list5.length > MAX_LOOP) throw new UsageError(`${where}.for_each: more than ${MAX_LOOP} items`);
+        const names = [entry.item ?? "item", entry.index ?? "index"];
+        const before = names.map((n) => vars.has(n) ? [vars.get(n)] : []);
+        list5.forEach((value, n) => {
+          vars.set(names[0], value);
+          vars.set(names[1], n);
+          runEntries(entry.blocks ?? [], `${where}(${names[0]} ${n}).blocks`);
+        });
+        names.forEach((n, k) => {
+          const old = before[k];
+          if (old.length > 0) vars.set(n, old[0]);
+          else vars.delete(n);
+        });
+      }
+    });
+  };
+  runEntries(stageRecipe.blocks, `build.stages.${stage}`);
   return {
     steps: steps.steps,
     notes: [...new Set(notes)],
@@ -5898,19 +5815,19 @@ function buildSequence(input) {
 
 // src/flows/snapshot.ts
 import { mkdir as mkdir2, readFile as readFile2, writeFile as writeFile2 } from "node:fs/promises";
-import path7 from "node:path";
+import path8 from "node:path";
 var SNAPSHOT_STAGES = ["setup", "rough", "style", "export"];
 var PACK_PLACEHOLDER = "<pack>";
 var snapshotStages = (pack) => [
   ...SNAPSHOT_STAGES,
   ...pack.build?.stages.replace ? ["replace"] : []
 ];
-var exampleDir = (pack) => pack.variant === void 0 ? path7.join(pack.dir, "example") : path7.join(pack.dir, "example", pack.variant);
-var exampleFile = (pack, name) => path7.join(exampleDir(pack), name);
+var exampleDir = (pack) => pack.variant === void 0 ? path8.join(pack.dir, "example") : path8.join(pack.dir, "example", pack.variant);
+var exampleFile = (pack, name) => path8.join(exampleDir(pack), name);
 var exampleRel = (pack, name) => pack.variant === void 0 ? `example/${name}` : `example/${pack.variant}/${name}`;
 async function readExample(pack, name) {
   if (pack.variant !== void 0 && await readText(exampleFile(pack, name)) === void 0) {
-    return readJson(path7.join(pack.dir, "example", name));
+    return readJson(path8.join(pack.dir, "example", name));
   }
   return readJson(exampleFile(pack, name));
 }
@@ -5921,7 +5838,7 @@ async function exampleInputs(pack) {
   const media = new Set(pack.inputs.filter(isMediaInput).map((i) => i.id));
   const inputs = {};
   for (const [k, v] of Object.entries(isObject(raw) ? raw : {})) {
-    const place2 = (x) => media.has(k) ? path7.posix.normalize(`${PACK_PLACEHOLDER}/${exampleRel(pack, x)}`) : x;
+    const place2 = (x) => media.has(k) ? path8.posix.normalize(`${PACK_PLACEHOLDER}/${exampleRel(pack, x)}`) : x;
     if (typeof v === "string") inputs[k] = place2(v);
     else if (Array.isArray(v)) inputs[k] = v.filter((x) => typeof x === "string").map(place2);
   }
@@ -6003,7 +5920,7 @@ async function readInputsFile(file, pack) {
   if (!isObject(raw)) throw new UsageError(`inputs file must contain a JSON object: ${file}`);
   const media = new Set(pack.inputs.filter(isMediaInput).map((i) => i.id));
   const out = {};
-  const resolve3 = (k, v) => media.has(k) ? path8.resolve(path8.dirname(file), v) : v;
+  const resolve3 = (k, v) => media.has(k) ? path9.resolve(path9.dirname(file), v) : v;
   for (const [k, v] of Object.entries(raw)) {
     if (typeof v === "string") out[k] = resolve3(k, v);
     else if (Array.isArray(v) && v.every((x) => typeof x === "string")) out[k] = v.map((x) => resolve3(k, x));
@@ -6067,11 +5984,11 @@ var build = async (args, io) => {
   const mode = parseMode(values.mode);
   if (typeof values.inputs !== "string") throw new UsageError("--inputs <file> is required");
   const pack = await packAt(positionals[0], io, { variant: values.variant, theme: values.theme });
-  const inputs = await readInputs(path8.resolve(io.cwd, values.inputs), pack);
-  const facts = await readFacts(typeof values.facts === "string" ? path8.resolve(io.cwd, values.facts) : void 0);
+  const inputs = await readInputs(path9.resolve(io.cwd, values.inputs), pack);
+  const facts = await readFacts(typeof values.facts === "string" ? path9.resolve(io.cwd, values.facts) : void 0);
   const seq = buildSequence({ pack, inputs, facts, stage, mode });
   if (typeof values.out !== "string") return { exit: 0, result: seq, text: sequenceText(seq) };
-  const out = path8.resolve(io.cwd, values.out);
+  const out = path9.resolve(io.cwd, values.out);
   await writeFile3(out, `${JSON.stringify(seq, null, 2)}
 `);
   const summary2 = { out, stage, steps: seq.steps.length, needsFacts: seq.needsFacts, notes: seq.notes };
@@ -6097,14 +6014,14 @@ registerCommand("dev sequences", devSequences);
 
 // src/analyze/commands.ts
 import { readdir as readdir2 } from "node:fs/promises";
-import path13 from "node:path";
+import path14 from "node:path";
 
 // src/media/ffmpeg.ts
 import { execFile as execFile2 } from "node:child_process";
 import { promisify as promisify2 } from "node:util";
 
 // src/platform/index.ts
-import path9 from "node:path";
+import path10 from "node:path";
 function platformInfo(io) {
   const override = io.env.STYLE_PACKS_ROOT;
   const root = (fallback) => override ? override : fallback;
@@ -6112,7 +6029,7 @@ function platformInfo(io) {
     case "win32":
       return {
         os: "windows",
-        packsRoot: root(path9.join(io.home, "Videos", "StylePacks")),
+        packsRoot: root(path10.join(io.home, "Videos", "StylePacks")),
         vnInboxDir: null,
         ffmpegInstallHint: "winget install Gyan.FFmpeg",
         videoCutout: true
@@ -6120,15 +6037,15 @@ function platformInfo(io) {
     case "darwin":
       return {
         os: "macos",
-        packsRoot: root(path9.join(io.home, "Movies", "StylePacks")),
-        vnInboxDir: path9.join(io.home, "Movies", "VN", "MCP", "inbox"),
+        packsRoot: root(path10.join(io.home, "Movies", "StylePacks")),
+        vnInboxDir: path10.join(io.home, "Movies", "VN", "MCP", "inbox"),
         ffmpegInstallHint: "brew install ffmpeg",
         videoCutout: true
       };
     default:
       return {
         os: "linux",
-        packsRoot: root(path9.join(io.home, "StylePacks")),
+        packsRoot: root(path10.join(io.home, "StylePacks")),
         vnInboxDir: null,
         ffmpegInstallHint: "Install ffmpeg with your package manager",
         videoCutout: false
@@ -6139,7 +6056,7 @@ function platformInfo(io) {
 // src/media/ffprobe.ts
 import { execFile } from "node:child_process";
 import { stat as stat2 } from "node:fs/promises";
-import path10 from "node:path";
+import path11 from "node:path";
 import { promisify } from "node:util";
 var run = promisify(execFile);
 async function findTool(name, io) {
@@ -6148,7 +6065,7 @@ async function findTool(name, io) {
   const names = win ? [`${name}.exe`, ...name === "vnd" ? [`${name}.cmd`] : [], name] : [name];
   for (const dir of pathVar.split(win ? ";" : ":").filter(Boolean)) {
     for (const n of names) {
-      const candidate = path10.join(dir, n);
+      const candidate = path11.join(dir, n);
       try {
         if ((await stat2(candidate)).isFile()) return candidate;
       } catch {
@@ -6158,9 +6075,9 @@ async function findTool(name, io) {
   return null;
 }
 function fps(rate) {
-  const [num5, den] = (rate ?? "0/1").split("/").map(Number);
-  if (!num5 || !den) return 0;
-  return Math.round(num5 / den * 1e3) / 1e3;
+  const [num4, den] = (rate ?? "0/1").split("/").map(Number);
+  if (!num4 || !den) return 0;
+  return Math.round(num4 / den * 1e3) / 1e3;
 }
 async function probe(file, io) {
   const ffprobe = await findTool("ffprobe", io);
@@ -6369,7 +6286,7 @@ async function contentRows(file, region, io, maxDistance = 25) {
 }
 
 // src/analyze/draft.ts
-import path11 from "node:path";
+import path12 from "node:path";
 var SOURCE_RIGHTS = "Third-party creator's work. Reference only: do not publish its picture, voice, text, handle or series name.";
 function isEmptyJson(v) {
   if (Array.isArray(v)) return v.every(isEmptyJson);
@@ -6437,8 +6354,8 @@ function cardSkeleton(pack, m) {
   ].join("\n");
 }
 async function writeDraft(packDir, m, opts) {
-  const manifest2 = await readJson(path11.join(packDir, "manifest.json"));
-  const pack = isObject(manifest2) && typeof manifest2.pack === "string" ? manifest2.pack : path11.basename(packDir);
+  const manifest2 = await readJson(path12.join(packDir, "manifest.json"));
+  const pack = isObject(manifest2) && typeof manifest2.pack === "string" ? manifest2.pack : path12.basename(packDir);
   const files = {
     "tokens/tokens.json": `${JSON.stringify(tokensOf(m), null, 2)}
 `,
@@ -6448,7 +6365,7 @@ async function writeDraft(packDir, m, opts) {
   };
   const written = [];
   const skipped = [];
-  const sourceFile = path11.join(packDir, "source", "source.json");
+  const sourceFile = path12.join(packDir, "source", "source.json");
   const existing = await readJson(sourceFile);
   const record = isObject(existing) ? existing : {};
   await writeFileEnsured(
@@ -6468,7 +6385,7 @@ async function writeDraft(packDir, m, opts) {
   );
   written.push("source/source.json");
   for (const [rel, text] of Object.entries(files)) {
-    const file = path11.join(packDir, ...rel.split("/"));
+    const file = path12.join(packDir, ...rel.split("/"));
     if (!opts.force && await hasContent(file, rel)) {
       skipped.push(rel);
       continue;
@@ -6480,7 +6397,7 @@ async function writeDraft(packDir, m, opts) {
 }
 
 // src/pack/check/data.ts
-import path12 from "node:path";
+import path13 from "node:path";
 var CONSTRAINT_KEYS = [
   "maxChars",
   "maxCharsEach",
@@ -6741,7 +6658,7 @@ function checkRules(data, variants) {
   return out;
 }
 async function checkDataFiles(packDir, m) {
-  const at2 = (rel) => path12.join(packDir, ...rel.split("/"));
+  const at2 = (rel) => path13.join(packDir, ...rel.split("/"));
   const problems = [];
   const warnings = [];
   const route = async (rel, found, required = false) => {
@@ -6804,7 +6721,7 @@ async function checkUnlistedFiles(packDir, assets) {
   );
   const out = [];
   for (const dir of SHIPPED_DIRS) {
-    for (const f of await listFiles(path12.join(packDir, dir))) {
+    for (const f of await listFiles(path13.join(packDir, dir))) {
       const rel = `${dir}/${f.rel}`;
       if (!DATA_FILES.some((re) => re.test(rel)) && !listed.has(rel)) {
         out.push(p("public.asset_unlisted", `file not listed in assets (needs origin and license): ${rel}`));
@@ -7157,7 +7074,7 @@ function defaultVoEnd(silences, chunks) {
 // src/analyze/commands.ts
 var transcript = async (args, io) => {
   const { positionals } = parseCommandArgs(args, {}, 1);
-  const file = path13.resolve(io.cwd, positionals[0]);
+  const file = path14.resolve(io.cwd, positionals[0]);
   const text = await readText(file);
   if (text === void 0) throw new UsageError(`SRT file not found: ${file}`);
   const { cues, skipped } = parseSrt(text);
@@ -7185,7 +7102,7 @@ var colors = async (args, io) => {
     { at: { type: "string", multiple: true }, region: { type: "string", multiple: true } },
     1
   );
-  const file = path13.resolve(io.cwd, positionals[0]);
+  const file = path14.resolve(io.cwd, positionals[0]);
   const points = list2(values.at).map((v) => numbers("at", v, 2));
   const regions = list2(values.region).map((v) => numbers("region", v, 4));
   if (points.length + regions.length === 0) throw new UsageError("give at least one --at or --region");
@@ -7204,11 +7121,11 @@ var draft = async (args, io) => {
     { measurements: { type: "string" }, force: { type: "boolean" } },
     1
   );
-  const dir = path13.resolve(io.cwd, positionals[0]);
+  const dir = path14.resolve(io.cwd, positionals[0]);
   if (!await isDir(dir)) throw new UsageError(`not a folder: ${dir}`);
   if (typeof values.measurements !== "string")
     throw new UsageError("give --measurements <file> (vn-design.measurements/1)");
-  const file = path13.resolve(io.cwd, values.measurements);
+  const file = path14.resolve(io.cwd, values.measurements);
   if (await readText(file) === void 0) throw new UsageError(`measurements file not found: ${file}`);
   const raw = await readJson(file);
   const problems = checkMeasurements(raw);
@@ -7229,7 +7146,7 @@ var PICTURE = /\.(png|jpe?g)$/i;
 var positiveInt = (values, flag2, fallback) => numberFlag(values, flag2, { positive: true, integer: true }) ?? fallback;
 async function pictures(dir, skip = []) {
   const names = (await readdir2(dir).catch(() => [])).filter((n) => PICTURE.test(n) && !skip.includes(n));
-  return names.sort((a, b) => a.localeCompare(b, "en", { numeric: true })).map((n) => path13.join(dir, n));
+  return names.sort((a, b) => a.localeCompare(b, "en", { numeric: true })).map((n) => path14.join(dir, n));
 }
 async function makeSheet(files, out, columns, tileWidth, io) {
   if (files.length > MAX_SHEET_FRAMES)
@@ -7244,12 +7161,12 @@ var sheet = async (args, io) => {
     1
   );
   if (typeof values.out !== "string") throw new UsageError("give --out <file.png>");
-  const dir = path13.resolve(io.cwd, positionals[0]);
+  const dir = path14.resolve(io.cwd, positionals[0]);
   const files = await pictures(dir);
   if (files.length === 0) throw new UsageError(`no pictures (png, jpg) in ${dir}`);
   const r = await makeSheet(
     files,
-    path13.resolve(io.cwd, values.out),
+    path14.resolve(io.cwd, values.out),
     positiveInt(values, "columns", 4),
     positiveInt(values, "tile-width", 320),
     io
@@ -7258,16 +7175,16 @@ var sheet = async (args, io) => {
 };
 var board = async (args, io) => {
   const { values, positionals } = parseCommandArgs(args, { columns: { type: "string" } }, 1);
-  const dir = path13.join(path13.resolve(io.cwd, positionals[0]), "00-style-board");
+  const dir = path14.join(path14.resolve(io.cwd, positionals[0]), "00-style-board");
   const files = await pictures(dir, ["board.png"]);
   if (files.length === 0)
     throw new UsageError(`no pictures (png, jpg) in ${dir}: put the style board frames in 00-style-board`);
-  const r = await makeSheet(files, path13.join(dir, "board.png"), positiveInt(values, "columns", 4), 320, io);
+  const r = await makeSheet(files, path14.join(dir, "board.png"), positiveInt(values, "columns", 4), 320, io);
   return { exit: 0, result: r, text: `wrote ${r.out} (${r.frames} frames)` };
 };
 async function jsonFile(io, flag2, value) {
   if (typeof value !== "string") throw new UsageError(`give --${flag2} <file>`);
-  const file = path13.resolve(io.cwd, value);
+  const file = path14.resolve(io.cwd, value);
   if (await readText(file) === void 0) throw new UsageError(`--${flag2} file not found: ${file}`);
   const raw = await readJson(file);
   if (raw === void 0) throw new UsageError(`--${flag2} file is not valid JSON: ${file}`);
@@ -7297,7 +7214,7 @@ var timing = async (args, io) => {
   const result = sentenceTimes({ sentences, silences, chunks, voEnd });
   let wrote;
   if (typeof values.out === "string") {
-    wrote = path13.resolve(io.cwd, values.out);
+    wrote = path14.resolve(io.cwd, values.out);
     const file = {
       method: "measured",
       vo_end: result.voEnd,
@@ -7413,7 +7330,7 @@ registerCommand("captions group", async (args, io) => {
 });
 
 // src/compare/commands.ts
-import path14 from "node:path";
+import path15 from "node:path";
 
 // src/compare/compare.ts
 var DEFAULT_TOLERANCES = { brightnessTol: 0.1, detailTol: 0.35, heightTol: 0.1, accentTol: 0.35 };
@@ -7520,8 +7437,8 @@ var compare = async (args, io) => {
     accentTol: tolerance(single, "accent-tol", DEFAULT_TOLERANCES.accentTol)
   };
   const pairs = refs.map((r, i) => ({
-    reference: path14.resolve(io.cwd, r),
-    output: path14.resolve(io.cwd, outs[i])
+    reference: path15.resolve(io.cwd, r),
+    output: path15.resolve(io.cwd, outs[i])
   }));
   const results = await comparePairs(pairs, opts, io);
   const ok = allOk(results);
@@ -7535,20 +7452,20 @@ registerCommand("compare", compare);
 
 // src/evals/commands.ts
 import { readdir as readdir3, writeFile as writeFile4 } from "node:fs/promises";
-import path15 from "node:path";
+import path16 from "node:path";
 
 // src/evals/transcript.ts
 var VN_PREFIX = "mcp__VN__";
-var num4 = (v) => typeof v === "number" && Number.isFinite(v) ? v : 0;
+var num3 = (v) => typeof v === "number" && Number.isFinite(v) ? v : 0;
 var SYSTEM_TEXT = /^<(command-name|command-message|local-command|system-reminder|task-notification)/;
 var zero = () => ({ input: 0, cacheCreation: 0, cacheRead: 0, output: 0 });
 function tokensOf2(usage) {
   const u = isObject(usage) ? usage : {};
   return {
-    input: num4(u.input_tokens),
-    cacheCreation: num4(u.cache_creation_input_tokens),
-    cacheRead: num4(u.cache_read_input_tokens),
-    output: num4(u.output_tokens)
+    input: num3(u.input_tokens),
+    cacheCreation: num3(u.cache_creation_input_tokens),
+    cacheRead: num3(u.cache_read_input_tokens),
+    output: num3(u.output_tokens)
   };
 }
 function add(total2, t) {
@@ -7736,14 +7653,14 @@ function recordOf(stats, values, io) {
   };
 }
 async function subagentTexts(sessionFile) {
-  const dir = path15.join(path15.dirname(sessionFile), path15.basename(sessionFile, ".jsonl"), "subagents");
+  const dir = path16.join(path16.dirname(sessionFile), path16.basename(sessionFile, ".jsonl"), "subagents");
   const names = (await readdir3(dir).catch(() => [])).filter((n) => n.endsWith(".jsonl")).sort();
-  const texts = await Promise.all(names.map((n) => readText(path15.join(dir, n))));
+  const texts = await Promise.all(names.map((n) => readText(path16.join(dir, n))));
   return texts.filter((t) => t !== void 0);
 }
 var evalReport = async (args, io) => {
   const { values, positionals } = parseCommandArgs(args, OPTIONS, 1);
-  const file = path15.resolve(io.cwd, positionals[0]);
+  const file = path16.resolve(io.cwd, positionals[0]);
   const text = await readText(file);
   if (text === void 0) throw new UsageError(`session file not found: ${file}`);
   const stats = readTranscript(text, {
@@ -7754,7 +7671,7 @@ var evalReport = async (args, io) => {
   });
   let recordFile;
   if (typeof values.record === "string") {
-    recordFile = path15.resolve(io.cwd, values.record);
+    recordFile = path16.resolve(io.cwd, values.record);
     if (values.force !== true && await exists(recordFile)) {
       throw new UsageError(`${recordFile} already exists: use --force to replace it`);
     }
@@ -7976,7 +7893,7 @@ registerCommand("explain captions", async (args, io) => {
 // src/guard/index.ts
 import { execFile as execFile3 } from "node:child_process";
 import { readdir as readdir4, readFile as readFile4, stat as stat4 } from "node:fs/promises";
-import path23 from "node:path";
+import path24 from "node:path";
 import { promisify as promisify3 } from "node:util";
 
 // src/evals/evals.ts
@@ -8019,7 +7936,7 @@ function checkEvalFile(json) {
 }
 
 // src/pack/check/index.ts
-import path21 from "node:path";
+import path22 from "node:path";
 
 // src/verify/expect.ts
 var EXPECT_KEYS = ["duration_sec", "aspect", "resolution"];
@@ -8121,12 +8038,39 @@ function expectProblems(expect, steps) {
 var problem = (message) => ({ rule: "build.invalid", message });
 var isFactPath = (v) => typeof v === "string" || isObject(v) && typeof v.path === "string" && MODES.includes(v.when_mode);
 var isFactPaths = (v) => Array.isArray(v) && v.every(isFactPath);
+var CONTROL_KEYS = ["let", "for_each", "assert"];
+function entryShapes(entries, at2) {
+  return entries.flatMap((e, i) => {
+    const here = `${at2}[${i}]`;
+    if (!isObject(e)) return [`${here}: must be a block call or a let, for_each or assert`];
+    const control = CONTROL_KEYS.filter((k) => Object.hasOwn(e, k));
+    if (typeof e.block === "string")
+      return control.length ? [`${here}: a block call cannot also have ${control.join(", ")}`] : [];
+    if (control.length === 0) return [`${here}: must name a block, or be a let, for_each or assert`];
+    const out = [];
+    if (e.let !== void 0 && !isObject(e.let)) out.push(`${here}.let: must be an object of names and values`);
+    if (e.for_each !== void 0) {
+      if (!Array.isArray(e.blocks)) out.push(`${here}.blocks: a for_each needs the entries to repeat`);
+      else out.push(...entryShapes(e.blocks, `${here}.blocks`));
+      for (const k of ["item", "index"]) {
+        if (e[k] !== void 0 && (typeof e[k] !== "string" || !AS_VAR.test(e[k]))) {
+          out.push(`${here}.${k}: must be a name like e or hat_index`);
+        }
+      }
+    } else if (e.blocks !== void 0) out.push(`${here}.blocks: only a for_each has blocks`);
+    if (e.assert !== void 0 && typeof e.message !== "string")
+      out.push(`${here}.message: an assert needs what to say`);
+    return out;
+  });
+}
+var AS_VAR = /^[A-Za-z][A-Za-z0-9_]*$/;
 function checkShape(raw) {
   if (!isObject(raw)) return ["build: must be an object with name, params and stages"];
   const out = [];
   if (typeof raw.name !== "string" || raw.name === "") out.push("build.name: must be text");
   if (!isObject(raw.params)) out.push("build.params: must be an object");
   if (raw.expect !== void 0 && !isObject(raw.expect)) out.push("build.expect: must be an object");
+  if (raw.defs !== void 0) out.push(...defShapes(raw.defs));
   if (!isObject(raw.stages)) return [...out, "build.stages: must be an object"];
   for (const [stage, body] of Object.entries(raw.stages)) {
     if (!STAGES.includes(stage)) {
@@ -8142,11 +8086,24 @@ function checkShape(raw) {
       if (!isFactPaths(body[key]))
         out.push(`${at2}.${key}: must be a list of fact paths, each a path or { path, when_mode }`);
     }
-    if (!Array.isArray(body.blocks) || !body.blocks.every((b) => isObject(b) && typeof b.block === "string")) {
-      out.push(`${at2}.blocks: must be a list of block calls`);
-    }
+    if (!Array.isArray(body.blocks)) out.push(`${at2}.blocks: must be a list of block calls`);
+    else out.push(...entryShapes(body.blocks, `${at2}.blocks`));
   }
   return out;
+}
+function defShapes(defs) {
+  if (!isObject(defs)) return ["build.defs: must be an object of functions"];
+  return Object.entries(defs).flatMap(([name, d]) => {
+    const at2 = `build.defs.${name}`;
+    if (!isObject(d)) return [`${at2}: must be { "params": [...], "let": {...}, "return": ... }`];
+    const out = [];
+    if (!Array.isArray(d.params) || !d.params.every((p2) => typeof p2 === "string" && AS_VAR.test(p2))) {
+      out.push(`${at2}.params: must be a list of names`);
+    }
+    if (d.let !== void 0 && !isObject(d.let)) out.push(`${at2}.let: must be an object of names and values`);
+    if (!Object.hasOwn(d, "return")) out.push(`${at2}.return: missing`);
+    return out;
+  });
 }
 function staticRefs(value, known2, depth = 0) {
   if (depth > MAX_DEPTH) return [`values are nested more than ${MAX_DEPTH} levels deep`];
@@ -8158,7 +8115,19 @@ function staticRefs(value, known2, depth = 0) {
   if (has("$input") && !known2.inputs.has(name("$input"))) return [`unknown input ${name("$input")}`];
   if (has("$input") && has("index") && !isListIndex(value.index)) return [LIST_INDEX_ERROR];
   if (has("$asset") && !known2.assets.has(name("$asset"))) return [assetRefError(name("$asset"))];
-  if (has("$var") && !known2.vars.has(name("$var"))) return [`$var ${name("$var")} is used before it is defined`];
+  if (has("$var") && !known2.vars.has(name("$var").split(".")[0])) {
+    return [`$var ${name("$var").split(".")[0]} is used before it is defined`];
+  }
+  if (has("$map") && Array.isArray(value.$map) && value.$map.length === 3) {
+    const [list5, names, body] = value.$map;
+    const bound = (Array.isArray(names) ? names : [names]).filter((n) => typeof n === "string");
+    const inner = { ...known2, vars: /* @__PURE__ */ new Set([...known2.vars, ...bound]) };
+    return [...staticRefs(list5, known2, depth + 1), ...staticRefs(body, inner, depth + 1)];
+  }
+  if (has("$call")) {
+    const fname = Array.isArray(value.$call) ? String(value.$call[0]) : name("$call");
+    if (!known2.defs.has(fname)) return [`$call ${fname}: no such function in build.defs`];
+  }
   if (has("$preset") && !known2.presets.has(name("$preset"))) {
     return [`preset role ${name("$preset")} is not in reusable/vn-presets.json`];
   }
@@ -8182,7 +8151,8 @@ function checkBlocks(pack, recipe) {
     params: recipe.params,
     inputs: new Set(pack.inputs.map((x) => x.id)),
     presets: new Set(Object.keys(pack.presets)),
-    assets: new Set(pack.assets)
+    assets: new Set(pack.assets),
+    defs: new Set(Object.keys(recipe.defs ?? {}))
   };
   for (const stage of STAGES) {
     const body = recipe.stages[stage];
@@ -8190,8 +8160,7 @@ function checkBlocks(pack, recipe) {
     const vars = /* @__PURE__ */ new Set();
     const known2 = { ...shared, vars };
     const names = new Map(MODES.map((m) => [m, /* @__PURE__ */ new Set()]));
-    body.blocks.forEach((call, i) => {
-      const where = `build.stages.${stage}[${i}]`;
+    const visitCall = (call, where) => {
       const spec = blockSpec(call.block);
       if (!spec) {
         out.push(`${where}: unknown block ${call.block}`);
@@ -8203,12 +8172,14 @@ function checkBlocks(pack, recipe) {
       for (const [k, v] of Object.entries(callArgs(call))) {
         const arg = Object.hasOwn(spec.args, k) ? spec.args[k] : void 0;
         if (!arg) out.push(`${where} ${spec.name}: unknown argument ${k}`);
-        else if (arg.fromInput && !isFileRef(v)) {
+        else if (arg.fromInput && !isFileRef(v) && !isFileExpr(v)) {
           out.push(
             `${where} ${spec.name}.${k}: must be an $input or $asset reference (a pack names files only as $input or $asset)`
           );
         } else if (arg.itemInputs) {
           out.push(...itemInputProblems(`${where} ${spec.name}.${k}`, arg.itemInputs, v));
+        } else if (arg.itemFiles && !isFileExpr(v)) {
+          out.push(...itemInputProblems(`${where} ${spec.name}.${k}`, arg.itemFiles, v));
         }
       }
       out.push(...new Set(staticRefs(callArgs(call), known2).map((m) => `${where}: ${m}`)));
@@ -8223,7 +8194,32 @@ function checkBlocks(pack, recipe) {
         for (const used of taken) used.add(call.as);
         if (spec.kind === "compute") vars.add(call.as);
       }
-    });
+    };
+    const visit = (entries, at2) => {
+      entries.forEach((entry, i) => {
+        const where = `${at2}[${i}]`;
+        if (isBlockCall(entry)) {
+          if (entry.when !== void 0) out.push(...staticRefs(entry.when, known2).map((m) => `${where}.when: ${m}`));
+          visitCall(entry, where);
+          return;
+        }
+        const refsOf2 = (k, v) => out.push(...new Set(staticRefs(v, known2).map((m) => `${where}.${k}: ${m}`)));
+        if (entry.when !== void 0) refsOf2("when", entry.when);
+        for (const [name, value] of Object.entries(entry.let ?? {})) {
+          refsOf2(`let.${name}`, value);
+          vars.add(name);
+        }
+        for (const [k, v] of Object.entries(entry)) if (!["blocks", "let", "when"].includes(k)) refsOf2(k, v);
+        if (entry.for_each !== void 0) {
+          const names2 = [entry.item ?? "item", entry.index ?? "index"];
+          const fresh = names2.filter((n) => !vars.has(n));
+          for (const n of names2) vars.add(n);
+          visit(entry.blocks ?? [], `${where}.blocks`);
+          for (const n of fresh) vars.delete(n);
+        }
+      });
+    };
+    visit(body.blocks, `build.stages.${stage}`);
   }
   return out;
 }
@@ -8364,12 +8360,12 @@ function checkRecipe(pack, raw) {
 }
 
 // src/pack/check/base.ts
-import path16 from "node:path";
+import path17 from "node:path";
 async function checkDocs(packDir) {
   const problems = [];
   for (const doc of REQUIRED_DOCS) {
     if (doc === "manifest.json") continue;
-    if (!await exists(path16.join(packDir, doc)))
+    if (!await exists(path17.join(packDir, doc)))
       problems.push({ rule: "docs.missing", message: `missing doc: ${doc}` });
   }
   return problems;
@@ -8387,7 +8383,7 @@ async function checkAssets(packDir, assets) {
       problems.push({ rule: "asset.outside_pack", message: `asset path outside the pack: ${raw}` });
       continue;
     }
-    if (!await exists(path16.join(packDir, rel)))
+    if (!await exists(path17.join(packDir, rel)))
       problems.push({ rule: "asset.missing_file", message: `missing file: ${raw}` });
     if (!RIGHTS.includes(asset.rights)) {
       problems.push({ rule: "asset.rights_unset", message: `rights not set: ${raw}` });
@@ -8417,9 +8413,9 @@ function checkGeneration(manifest2, gen) {
 }
 
 // src/pack/check/native.ts
-import path17 from "node:path";
+import path18 from "node:path";
 async function checkReusableSvgs(packDir) {
-  const dir = path17.join(packDir, "reusable");
+  const dir = path18.join(packDir, "reusable");
   if (!await isDir(dir)) return { problems: [], warnings: [] };
   const report = await auditSvgPath(dir);
   const of = (file, x) => ({
@@ -8434,13 +8430,13 @@ async function checkReusableSvgs(packDir) {
 
 // src/pack/check/public.ts
 import { readFile as readFile3, stat as stat3 } from "node:fs/promises";
-import path18 from "node:path";
+import path19 from "node:path";
 var TEXT_SUFFIXES = /* @__PURE__ */ new Set([".md", ".json", ".txt", ".yaml", ".yml"]);
 var SIGNED_URL = /X-Amz-|[?&]Signature=|[?&]Expires=|[?&]token=/i;
 async function scanSignedUrls(packDir) {
   const hits = [];
   for (const f of await listFiles(packDir)) {
-    if (!TEXT_SUFFIXES.has(path18.extname(f.rel).toLowerCase()) || path18.basename(f.rel) === "local.json") continue;
+    if (!TEXT_SUFFIXES.has(path19.extname(f.rel).toLowerCase()) || path19.basename(f.rel) === "local.json") continue;
     if ((await stat3(f.abs)).size > MAX_SCAN_BYTES) continue;
     if (SIGNED_URL.test(await readFile3(f.abs, "utf8"))) hits.push(f.rel);
   }
@@ -8448,7 +8444,7 @@ async function scanSignedUrls(packDir) {
 }
 async function checkPublic(packDir, m, assets) {
   const problems = [];
-  const source = await readJson(path18.join(packDir, "source", "source.json"));
+  const source = await readJson(path19.join(packDir, "source", "source.json"));
   if (isObject(source) && typeof source.original_file === "string" && /[\\/]/.test(source.original_file)) {
     problems.push({
       rule: "public.source_path",
@@ -8486,7 +8482,7 @@ async function checkPublic(packDir, m, assets) {
       problems.push({ rule: "public.cawcut_ref_private_id", message: `private id in cawcut.references: ${label3}` });
     }
   }
-  if (await exists(path18.join(packDir, "local.json"))) {
+  if (await exists(path19.join(packDir, "local.json"))) {
     problems.push({
       rule: "public.local_json",
       message: "local.json present: it holds private ids, remove it before publishing"
@@ -8499,7 +8495,7 @@ async function checkPublic(packDir, m, assets) {
 }
 
 // src/pack/check/structure.ts
-import path19 from "node:path";
+import path20 from "node:path";
 function checkKind(m) {
   const kind = m.kind;
   if (!Array.isArray(kind) || kind.length === 0)
@@ -8542,13 +8538,13 @@ function checkCawcut(m) {
 }
 async function checkStructure(packDir, m, assets) {
   const problems = [...checkKind(m), ...checkVn(m), ...checkInputs(m), ...checkCawcut(m)];
-  if (!await isDir(path19.join(packDir, "tokens"))) {
+  if (!await isDir(path20.join(packDir, "tokens"))) {
     problems.push({ rule: "tokens.folder_missing", message: "missing folder: tokens/ (design tokens)" });
   }
   const kinds = Array.isArray(m.kind) ? m.kind : [];
   for (const k of kinds) {
     const dir = KIND_DIRS[k];
-    if (dir && !await isDir(path19.join(packDir, dir))) {
+    if (dir && !await isDir(path20.join(packDir, dir))) {
       problems.push({ rule: "kind.folder_missing", message: `missing folder: ${dir}/ (needed by kind ${String(k)})` });
     }
   }
@@ -8565,7 +8561,7 @@ async function checkStructure(packDir, m, assets) {
 }
 
 // src/pack/check/variants.ts
-import path20 from "node:path";
+import path21 from "node:path";
 var problem2 = (message) => ({ rule: "build.invalid", message });
 var ID = /^[a-z0-9][a-z0-9-]*$/;
 async function checkVariants(packDir, manifest2) {
@@ -8599,7 +8595,7 @@ async function checkVariants(packDir, manifest2) {
       problems.push(problem2(`${at2}.build: must be a .json file inside the pack, such as builds/${String(id)}.json`));
       continue;
     }
-    const recipe = await readJson(path20.join(packDir, ...build2.split("/")));
+    const recipe = await readJson(path21.join(packDir, ...build2.split("/")));
     if (!isObject(recipe)) {
       problems.push(problem2(`${at2}.build: ${build2} is missing or is not a JSON object`));
       continue;
@@ -8649,7 +8645,7 @@ async function checkPack(packDir, opts) {
       ...await checkUnlistedFiles(packDir, assets)
     );
   }
-  const reusableFiles = (await listFiles(path21.join(packDir, "reusable"))).length;
+  const reusableFiles = (await listFiles(path22.join(packDir, "reusable"))).length;
   return {
     ok: problems.length === 0,
     specVersion: version,
@@ -8661,7 +8657,7 @@ async function checkPack(packDir, opts) {
 }
 
 // src/guard/hygiene.ts
-import path22 from "node:path";
+import path23 from "node:path";
 var INTERNAL_SEGMENTS = /* @__PURE__ */ new Set(["reference", "specs", "plans", "vn-mcp", "runs"]);
 var PRIVATE_FILES = /* @__PURE__ */ new Set(["local.json", "metrics.jsonl"]);
 function scanPaths(paths) {
@@ -8750,7 +8746,7 @@ function scanVnFixture(file, json) {
 var SKIP_CONTENT = /* @__PURE__ */ new Set(["package-lock.json", "guard.config.json"]);
 var BINARY_SNIFF_BYTES = 8e3;
 function isScannedText(file, head) {
-  if (SKIP_CONTENT.has(path22.posix.basename(file))) return false;
+  if (SKIP_CONTENT.has(path23.posix.basename(file))) return false;
   return !head.subarray(0, BINARY_SNIFF_BYTES).includes(0);
 }
 function isVnFixture(file) {
@@ -8875,7 +8871,7 @@ var run3 = promisify3(execFile3);
 async function repoRoot(dir) {
   try {
     const { stdout } = await run3("git", ["rev-parse", "--show-toplevel"], { cwd: dir });
-    return path23.resolve(stdout.trim());
+    return path24.resolve(stdout.trim());
   } catch {
     throw new UsageError(`not inside a git repository: ${dir}`);
   }
@@ -8888,7 +8884,7 @@ async function gitFiles(root) {
   return [...new Set(stdout.split("\0").filter(Boolean))].sort();
 }
 async function loadConfig(root) {
-  const raw = await readJson(path23.join(root, "guard.config.json"));
+  const raw = await readJson(path24.join(root, "guard.config.json"));
   const list5 = (v) => Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
   const c = isObject(raw) ? raw : {};
   const findings = [];
@@ -8907,7 +8903,7 @@ async function loadConfig(root) {
   return { cfg, findings };
 }
 async function scanFile(root, file, cfg) {
-  const abs = path23.join(root, ...file.split("/"));
+  const abs = path24.join(root, ...file.split("/"));
   let text;
   try {
     if ((await stat4(abs)).size > MAX_SCAN_BYTES) return [];
@@ -8932,13 +8928,13 @@ async function scanSkills(root, files) {
   for (const file of files) {
     const m = /^skills\/([^/]+)\/SKILL\.md$/.exec(file);
     if (!m) continue;
-    const text = await readFile4(path23.join(root, ...file.split("/")), "utf8").catch(() => void 0);
+    const text = await readFile4(path24.join(root, ...file.split("/")), "utf8").catch(() => void 0);
     if (text === void 0) continue;
     const prefix = `skills/${m[1]}/references/`;
     const references = await Promise.all(
       files.filter((f) => f.startsWith(prefix) && f.endsWith(".md") && !f.slice(prefix.length).includes("/")).map(async (f) => ({
         name: f.slice(prefix.length),
-        text: await readFile4(path23.join(root, ...f.split("/")), "utf8").catch(() => "")
+        text: await readFile4(path24.join(root, ...f.split("/")), "utf8").catch(() => "")
       }))
     );
     for (const message of checkSkill(m[1], text, references)) {
@@ -8967,7 +8963,7 @@ async function scanKeptAsIs(root, files, dirs) {
       problem3(dir, "no SOURCE.md: say where this comes from (Source:, License:, Commit:)");
       continue;
     }
-    const text = await readFile4(path23.join(root, ...dir.split("/"), "SOURCE.md"), "utf8").catch(() => "");
+    const text = await readFile4(path24.join(root, ...dir.split("/"), "SOURCE.md"), "utf8").catch(() => "");
     for (const key of ["Source", "License", "Commit"]) {
       if (!new RegExp(`^${key}:[ \\t]*\\S`, "m").test(text)) problem3(dir, `SOURCE.md has no ${key}: line`);
     }
@@ -8976,7 +8972,7 @@ async function scanKeptAsIs(root, files, dirs) {
 }
 async function scanEvals(root) {
   const file = "evals/evals.json";
-  const text = await readFile4(path23.join(root, "evals", "evals.json"), "utf8").catch(() => void 0);
+  const text = await readFile4(path24.join(root, "evals", "evals.json"), "utf8").catch(() => void 0);
   if (text === void 0) return [];
   let json;
   try {
@@ -8990,7 +8986,7 @@ async function scanEvals(root) {
     const inputs = isObject(c) && isObject(c.inputs) ? c.inputs : {};
     for (const [id, v] of Object.entries(inputs)) {
       if (typeof v !== "string" || problems.some((p2) => p2.startsWith(`evals[${i}].inputs.${id}:`))) continue;
-      if (!await stat4(path23.join(root, ...v.split("/"))).catch(() => void 0)) {
+      if (!await stat4(path24.join(root, ...v.split("/"))).catch(() => void 0)) {
         problems.push(`evals[${i}].inputs.${id}: file not found: ${v}`);
       }
     }
@@ -9005,13 +9001,13 @@ async function looksLikePack(dir) {
 }
 async function samplePacks(root) {
   const out = [];
-  for (const name of await subdirs(path23.join(root, "packs"))) {
-    const dir = path23.join(root, "packs", name);
-    if (await stat4(path23.join(dir, "manifest.json")).catch(() => void 0) || await looksLikePack(dir)) {
+  for (const name of await subdirs(path24.join(root, "packs"))) {
+    const dir = path24.join(root, "packs", name);
+    if (await stat4(path24.join(dir, "manifest.json")).catch(() => void 0) || await looksLikePack(dir)) {
       out.push({ dir, file: `packs/${name}` });
       continue;
     }
-    for (const pack of await subdirs(dir)) out.push({ dir: path23.join(dir, pack), file: `packs/${name}/${pack}` });
+    for (const pack of await subdirs(dir)) out.push({ dir: path24.join(dir, pack), file: `packs/${name}/${pack}` });
   }
   return out;
 }
@@ -9054,11 +9050,11 @@ var guard = async (args, io) => {
 registerCommand("guard", guard);
 
 // src/metrics/commands.ts
-import path25 from "node:path";
+import path26 from "node:path";
 
 // src/metrics/metrics.ts
 import { appendFile, mkdir as mkdir3, readFile as readFile5 } from "node:fs/promises";
-import path24 from "node:path";
+import path25 from "node:path";
 var NUMBERS = ["steps", "minutes", "creditsLocal", "creditsCloud", "interventions"];
 var STRINGS = ["time", "pack", "packVersion", "kind", "platform", "vnVersion"];
 function validate(r) {
@@ -9083,7 +9079,7 @@ function validate(r) {
 }
 async function addMetric(file, record) {
   const r = validate(record);
-  await mkdir3(path24.dirname(file), { recursive: true });
+  await mkdir3(path25.dirname(file), { recursive: true });
   await appendFile(file, `${JSON.stringify(r)}
 `);
 }
@@ -9144,12 +9140,12 @@ async function summarize(file, since) {
 
 // src/metrics/commands.ts
 function metricsFile(value, io) {
-  if (typeof value === "string") return path25.resolve(io.cwd, value);
-  return path25.join(path25.dirname(platformInfo(io).packsRoot), "vn-design-runs", "metrics.jsonl");
+  if (typeof value === "string") return path26.resolve(io.cwd, value);
+  return path26.join(path26.dirname(platformInfo(io).packsRoot), "vn-design-runs", "metrics.jsonl");
 }
 var add2 = async (args, io) => {
   const { values, positionals } = parseCommandArgs(args, { file: { type: "string" } }, 1);
-  const recordFile = path25.resolve(io.cwd, positionals[0]);
+  const recordFile = path26.resolve(io.cwd, positionals[0]);
   const record = await readJson(recordFile);
   if (record === void 0) throw new UsageError(`not a JSON file: ${recordFile}`);
   const file = metricsFile(values.file, io);
@@ -9179,7 +9175,7 @@ registerCommand("metrics add", add2);
 registerCommand("metrics summary", summary);
 
 // src/pack/commands.ts
-import path29 from "node:path";
+import path30 from "node:path";
 
 // src/pack/brief.ts
 var TOKEN_GROUPS2 = ["colors", "fonts", "type_scale", "spacing"];
@@ -9262,7 +9258,7 @@ function packBrief(pack) {
 }
 
 // src/pack/from-project.ts
-import path26 from "node:path";
+import path27 from "node:path";
 
 // src/project/dump.ts
 var DUMP_FORMAT = "vn-design.project-dump/1";
@@ -9664,7 +9660,7 @@ function fromProject(raw, opts = {}) {
       block = { block: "overlays", as: ref, color: o.color, count: 1, ...timing2, ...place2 };
     else if (o.type === "svg" && file) {
       const taken = copy.find((c) => c.from === file)?.to;
-      const plain = `reusable/${path26.basename(file)}`;
+      const plain = `reusable/${path27.basename(file)}`;
       const to = taken ?? (copy.some((c) => c.to === plain) ? plain.replace(/(\.[^./]+)?$/, `-${i}$1`) : plain);
       if (!taken) copy.push({ from: file, to });
       block = {
@@ -9821,7 +9817,7 @@ function fromProject(raw, opts = {}) {
 // src/pack/init.ts
 import { constants } from "node:fs";
 import { copyFile, mkdir as mkdir4, writeFile as writeFile5 } from "node:fs/promises";
-import path27 from "node:path";
+import path28 from "node:path";
 var CORE_FOLDERS = ["00-style-board", "source", "tokens", "reusable", "example"];
 var KIND_FOLDERS = {
   "video-style": [
@@ -9912,17 +9908,17 @@ async function initPack(opts, io) {
       throw new UsageError(`unknown kind: ${k} (known: ${KNOWN_KINDS.join(", ")})`);
   }
   const platform = platformInfo(io);
-  const pack = path27.join(platform.packsRoot, opts.name);
-  if (await exists(path27.join(pack, "manifest.json"))) {
+  const pack = path28.join(platform.packsRoot, opts.name);
+  if (await exists(path28.join(pack, "manifest.json"))) {
     throw new UsageError(`pack already exists: ${pack} (pick another name or edit it)`);
   }
-  const src = opts.source ? path27.resolve(io.cwd, opts.source) : null;
+  const src = opts.source ? path28.resolve(io.cwd, opts.source) : null;
   if (src && !await exists(src)) throw new UsageError(`reference not found: ${src}`);
   const folders = [...CORE_FOLDERS, ...kinds.flatMap((k) => KIND_FOLDERS[k]), ...opts.cawcut ? [CAWCUT_FOLDER] : []];
-  for (const f of folders) await mkdir4(path27.join(pack, ...f.split("/")), { recursive: true });
+  for (const f of folders) await mkdir4(path28.join(pack, ...f.split("/")), { recursive: true });
   let inboxCopy = null;
   if (src && platform.vnInboxDir && !opts.noCopy) {
-    inboxCopy = path27.join(platform.vnInboxDir, `${opts.name}${path27.extname(src).toLowerCase()}`);
+    inboxCopy = path28.join(platform.vnInboxDir, `${opts.name}${path28.extname(src).toLowerCase()}`);
     await mkdir4(platform.vnInboxDir, { recursive: true });
     if (!await exists(inboxCopy)) await copyFile(src, inboxCopy, constants.COPYFILE_FICLONE);
   }
@@ -9934,28 +9930,28 @@ async function initPack(opts, io) {
       warnings.push(`ffprobe not found, reference specs not recorded. Install it: ${platform.ffmpegInstallHint}`);
   }
   const date = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-  await writeJson(path27.join(pack, "source", "source.json"), {
+  await writeJson(path28.join(pack, "source", "source.json"), {
     // The record names the reference by file name; its folder is nobody else's business.
-    original_file: src ? path27.basename(src) : null,
+    original_file: src ? path28.basename(src) : null,
     vn_inbox_copy: inboxCopy,
     ...specs ?? {},
     language: opts.language,
     rights: SOURCE_RIGHTS2
   });
-  await writeJson(path27.join(pack, "manifest.json"), manifest(opts.name, kinds, opts.cawcut, date));
-  await writeFile5(path27.join(pack, "README.md"), readme(opts.name, kinds, date));
-  await writeJson(path27.join(pack, "tokens", "tokens.json"), {});
-  await writeJson(path27.join(pack, "checklist.json"), { items: [] });
-  await writeJson(path27.join(pack, "feasibility.json"), { effects: [] });
-  await writeJson(path27.join(pack, "unrecovered.json"), { items: [] });
-  await writeJson(path27.join(pack, "coverage.json"), { unit: "scene", items: [] });
-  await writeJson(path27.join(pack, "example", "inputs.json"), {});
+  await writeJson(path28.join(pack, "manifest.json"), manifest(opts.name, kinds, opts.cawcut, date));
+  await writeFile5(path28.join(pack, "README.md"), readme(opts.name, kinds, date));
+  await writeJson(path28.join(pack, "tokens", "tokens.json"), {});
+  await writeJson(path28.join(pack, "checklist.json"), { items: [] });
+  await writeJson(path28.join(pack, "feasibility.json"), { effects: [] });
+  await writeJson(path28.join(pack, "unrecovered.json"), { items: [] });
+  await writeJson(path28.join(pack, "coverage.json"), { unit: "scene", items: [] });
+  await writeJson(path28.join(pack, "example", "inputs.json"), {});
   return { pack, kind: kinds, cawcut: opts.cawcut, vnInboxCopy: inboxCopy, specs, warnings };
 }
 
 // src/pack/merge.ts
 import { writeFile as writeFile6 } from "node:fs/promises";
-import path28 from "node:path";
+import path29 from "node:path";
 async function mergeAssets(packDir, entries) {
   const { manifest: manifest2, problems } = await readManifest(packDir);
   if (!manifest2) throw new UsageError(problems[0]?.message ?? "manifest.json is not usable");
@@ -9974,7 +9970,7 @@ async function mergeAssets(packDir, entries) {
     byPath.set(entry.path, merged);
   }
   manifest2.assets = [...byPath.values()];
-  await writeFile6(path28.join(packDir, "manifest.json"), `${JSON.stringify(manifest2, null, 2)}
+  await writeFile6(path29.join(packDir, "manifest.json"), `${JSON.stringify(manifest2, null, 2)}
 `);
   return byPath.size;
 }
@@ -10025,7 +10021,7 @@ var packInit = async (args, io) => {
 var packMerge = async (args, io) => {
   const { positionals } = parseCommandArgs(args, {}, 2);
   const dir = await folderArg(io, positionals[0]);
-  const file = path29.resolve(io.cwd, positionals[1]);
+  const file = path30.resolve(io.cwd, positionals[1]);
   const entries = await readJson(file);
   if (!Array.isArray(entries)) throw new UsageError(`entries file must contain a JSON list: ${file}`);
   const count = await mergeAssets(dir, entries);
@@ -10060,7 +10056,7 @@ var packFromProject = async (args, io) => {
     `${JSON.stringify(r, null, 2)}
 `
   );
-  await Promise.all(r.write.map((w) => writeFileEnsured(path29.join(path29.dirname(file), ...w.to.split("/")), w.content)));
+  await Promise.all(r.write.map((w) => writeFileEnsured(path30.join(path30.dirname(file), ...w.to.split("/")), w.content)));
   const note = `${r.unconverted.length} item(s) not converted, ${r.copy.length} file(s) to copy into the pack` + (r.write.length ? `, ${r.write.length} SVG file(s) drawn beside it` : "");
   return {
     exit: 0,
@@ -10075,10 +10071,10 @@ registerCommand("pack init", packInit);
 registerCommand("pack merge", packMerge);
 
 // src/plan/commands.ts
-import path31 from "node:path";
+import path32 from "node:path";
 
 // src/plan/plan.ts
-import path30 from "node:path";
+import path31 from "node:path";
 var MEDIA_CHECKS = ["aspect", "minPixels", "minSec", "maxSec"];
 var PRODUCTION_STAGES = ["setup", "rough", "style", "export"];
 var CONDITIONAL_BEAT_STEPS = 2;
@@ -10089,7 +10085,7 @@ function constraintsOf(input) {
 var CROPPING_BLOCKS = /* @__PURE__ */ new Set(["grid_cells", "overlay_cells", "replace_cells"]);
 function cropsPhotos(pack) {
   const stages = Object.values(pack.build?.stages ?? {});
-  return stages.some((s) => s.blocks.some((b) => CROPPING_BLOCKS.has(b.block)));
+  return stages.some((s) => blockCallsOf(s.blocks).some((b) => CROPPING_BLOCKS.has(b.block)));
 }
 function pathShapeProblem(p2) {
   const slashes = p2.replace(/\//g, "\\");
@@ -10131,7 +10127,7 @@ async function checkInput(input, raw, crops) {
         continue;
       }
       if (!await exists(v)) problems.push(`${input.id}: file not found: ${v}`);
-      const ext = path30.extname(v).slice(1).toLowerCase();
+      const ext = path31.extname(v).slice(1).toLowerCase();
       if (Array.isArray(c.formats) && !c.formats.includes(ext)) {
         problems.push(`${input.id}: format ${ext} is not one of ${c.formats.join(", ")}`);
       }
@@ -10350,15 +10346,15 @@ var plan = async (args, io) => {
   const clips = numberFlag(values, "clips", { positive: true, integer: true });
   if (clips !== void 0 && mode !== "single-project") throw new UsageError("--clips is for --mode single-project");
   const pack = await packAt(positionals[0], io, { variant: values.variant, theme: values.theme });
-  const { inputs, unused } = await readInputsFile(path31.resolve(io.cwd, values.inputs), pack);
-  const facts = typeof values.facts === "string" ? await readFacts(path31.resolve(io.cwd, values.facts)) : void 0;
+  const { inputs, unused } = await readInputsFile(path32.resolve(io.cwd, values.inputs), pack);
+  const facts = typeof values.facts === "string" ? await readFacts(path32.resolve(io.cwd, values.facts)) : void 0;
   const p2 = await planProduction({ pack, inputs, unused, mode, clips, facts });
   return { exit: p2.ok ? 0 : 1, result: p2, text: planText(p2) };
 };
 registerCommand("plan", plan);
 
 // src/project/commands.ts
-import path32 from "node:path";
+import path33 from "node:path";
 
 // src/project/audit.ts
 async function auditProject(raw, read = readText) {
@@ -10575,7 +10571,7 @@ var recolorCommand = async (args, io) => {
     const dir = await folderArg(io, values.pack);
     const [{ manifest: manifest2, problems }, tokens2] = await Promise.all([
       readManifest(dir),
-      readJson(path32.join(dir, "tokens", "tokens.json"))
+      readJson(path33.join(dir, "tokens", "tokens.json"))
     ]);
     if (!manifest2) throw new UsageError(problems[0]?.message ?? "manifest.json is not usable");
     const own = isObject(tokens2) ? tokens2 : {};
@@ -10605,7 +10601,7 @@ var recolorCommand = async (args, io) => {
 registerCommand("recolor", recolorCommand);
 
 // src/session/commands.ts
-import path33 from "node:path";
+import path34 from "node:path";
 
 // src/session/classify.ts
 var PRO = {
@@ -10767,10 +10763,10 @@ var overlap = async (args, io) => {
   if (typeof values.sequence !== "string" || typeof values.from !== "string") {
     throw new UsageError("--sequence <file> and --from <step id> are required");
   }
-  const file = path33.resolve(io.cwd, values.sequence);
+  const file = path34.resolve(io.cwd, values.sequence);
   const seq = await readJson(file);
   if (!isObject(seq) || !Array.isArray(seq.steps)) throw new UsageError(`not a sequence file: ${file}`);
-  const facts = await readFacts(typeof values.facts === "string" ? path33.resolve(io.cwd, values.facts) : void 0);
+  const facts = await readFacts(typeof values.facts === "string" ? path34.resolve(io.cwd, values.facts) : void 0);
   const changed = typeof values.changed === "string" ? values.changed.split(",").map((s) => s.trim()).filter(Boolean) : [];
   const r = overlapRemaining({
     sequence: seq,
@@ -10790,8 +10786,8 @@ registerCommand("session classify", classify);
 registerCommand("session overlap", overlap);
 
 // src/setup/agents.ts
-import path34 from "node:path";
-var home = (io, ...parts) => path34.join(io.home, ...parts);
+import path35 from "node:path";
+var home = (io, ...parts) => path35.join(io.home, ...parts);
 var moved = (io, variable, fallback) => io.env[variable] || fallback;
 var agentsDir = (io) => home(io, ".agents", "skills");
 var AGENT_LIST = [
@@ -10813,22 +10809,22 @@ var AGENT_LIST = [
   {
     id: "reasonix",
     name: "DeepSeek Reasonix",
-    skillsDir: (io) => io.platform === "win32" ? path34.join(
-      moved(io, "REASONIX_HOME", path34.join(io.env.APPDATA || home(io, "AppData", "Roaming"), "reasonix")),
+    skillsDir: (io) => io.platform === "win32" ? path35.join(
+      moved(io, "REASONIX_HOME", path35.join(io.env.APPDATA || home(io, "AppData", "Roaming"), "reasonix")),
       "skills"
-    ) : path34.join(moved(io, "REASONIX_HOME", home(io, ".reasonix")), "skills"),
+    ) : path35.join(moved(io, "REASONIX_HOME", home(io, ".reasonix")), "skills"),
     confirmed: "confirmed"
   },
   {
     id: "deepseek-harness",
     name: "DeepSeek Harness",
-    skillsDir: (io) => path34.join(moved(io, "DSH_HOME", home(io, ".dsh")), "skills"),
+    skillsDir: (io) => path35.join(moved(io, "DSH_HOME", home(io, ".dsh")), "skills"),
     confirmed: "confirmed"
   },
   {
     id: "raven",
     name: "Raven",
-    skillsDir: (io) => path34.join(moved(io, "RAVEN_HOME", home(io, ".raven")), "workspace", "skills"),
+    skillsDir: (io) => path35.join(moved(io, "RAVEN_HOME", home(io, ".raven")), "workspace", "skills"),
     confirmed: "inferred",
     note: "The default home of Raven on Windows was not found in its documentation: set RAVEN_HOME if yours is elsewhere."
   },
@@ -10878,17 +10874,17 @@ var AGENT_LIST = [
   {
     id: "vibe",
     name: "Mistral Vibe CLI",
-    skillsDir: (io) => path34.join(moved(io, "VIBE_HOME", home(io, ".vibe")), "skills"),
+    skillsDir: (io) => path35.join(moved(io, "VIBE_HOME", home(io, ".vibe")), "skills"),
     confirmed: "confirmed"
   },
   {
     id: "hermes",
     name: "Hermes Agent",
-    skillsDir: (io) => path34.join(
+    skillsDir: (io) => path35.join(
       moved(
         io,
         "HERMES_HOME",
-        io.platform === "win32" ? path34.join(io.env.LOCALAPPDATA || home(io, "AppData", "Local"), "hermes") : home(io, ".hermes")
+        io.platform === "win32" ? path35.join(io.env.LOCALAPPDATA || home(io, "AppData", "Local"), "hermes") : home(io, ".hermes")
       ),
       "skills"
     ),
@@ -10921,12 +10917,12 @@ function pickAgents(list5) {
 
 // src/setup/setup.ts
 import { cp, mkdir as mkdir6, readdir as readdir5, rm } from "node:fs/promises";
-import path36 from "node:path";
+import path37 from "node:path";
 import { fileURLToPath } from "node:url";
 
 // src/setup/zip.ts
 import { mkdir as mkdir5, readFile as readFile6, writeFile as writeFile7 } from "node:fs/promises";
-import path35 from "node:path";
+import path36 from "node:path";
 import { crc32, deflateRawSync } from "node:zlib";
 var DOS_TIME = 0;
 var DOS_DATE = 2026 - 1980 << 9 | 1 << 5 | 1;
@@ -11005,18 +11001,18 @@ async function zipFolder(dir, prefix, out) {
     u16(0)
   ]);
   const all = Buffer.concat([...parts, centralBuf, end]);
-  await mkdir5(path35.dirname(out), { recursive: true });
+  await mkdir5(path36.dirname(out), { recursive: true });
   await writeFile7(out, all);
   return { files: files.length, bytes: all.length };
 }
 
 // src/setup/setup.ts
 async function packageRoot() {
-  let dir = path36.dirname(fileURLToPath(import.meta.url));
+  let dir = path37.dirname(fileURLToPath(import.meta.url));
   for (let i = 0; i < 8; i++) {
-    const pkg = await readJson(path36.join(dir, "package.json"));
+    const pkg = await readJson(path37.join(dir, "package.json"));
     if (pkg && typeof pkg === "object" && pkg.name === "vn-design") return dir;
-    const up = path36.dirname(dir);
+    const up = path37.dirname(dir);
     if (up === dir) return null;
     dir = up;
   }
@@ -11026,9 +11022,9 @@ async function samplePacks2(packsDir) {
   const out = [];
   for (const kind of await readdir5(packsDir, { withFileTypes: true }).catch(() => [])) {
     if (!kind.isDirectory()) continue;
-    for (const pack of await readdir5(path36.join(packsDir, kind.name), { withFileTypes: true })) {
-      const dir = path36.join(packsDir, kind.name, pack.name);
-      if (pack.isDirectory() && await exists(path36.join(dir, "manifest.json"))) out.push({ name: pack.name, dir });
+    for (const pack of await readdir5(path37.join(packsDir, kind.name), { withFileTypes: true })) {
+      const dir = path37.join(packsDir, kind.name, pack.name);
+      if (pack.isDirectory() && await exists(path37.join(dir, "manifest.json"))) out.push({ name: pack.name, dir });
     }
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
@@ -11038,7 +11034,7 @@ async function place(from, to, flags) {
   if (there && !flags.force) return "skipped";
   if (!flags.dryRun) {
     if (there) await rm(to, { recursive: true, force: true });
-    await mkdir6(path36.dirname(to), { recursive: true });
+    await mkdir6(path37.dirname(to), { recursive: true });
     await cp(from, to, { recursive: true });
   }
   return there ? "updated" : "installed";
@@ -11062,20 +11058,20 @@ async function runSetup(opts, io) {
     agents.push(...picked.agents);
   }
   const root = opts.root ?? await packageRoot();
-  const skillFrom = root ? path36.join(root, "skills", "vn-design") : null;
-  if (!root || !skillFrom || !await exists(path36.join(skillFrom, "SKILL.md"))) {
+  const skillFrom = root ? path37.join(root, "skills", "vn-design") : null;
+  if (!root || !skillFrom || !await exists(path37.join(skillFrom, "SKILL.md"))) {
     throw new UsageError(
       "setup runs from the vn-design folder (a clone or the installed package): skills/vn-design not found"
     );
   }
-  if (!await exists(path36.join(skillFrom, "scripts", "vn-design.mjs"))) {
+  if (!await exists(path37.join(skillFrom, "scripts", "vn-design.mjs"))) {
     throw new UsageError(
       "the skill has no scripts/vn-design.mjs yet: run `npm run bundle` in the vn-design folder first"
     );
   }
-  const packsRoot = opts.packsRoot ? path36.resolve(io.cwd, opts.packsRoot) : platformInfo(io).packsRoot;
+  const packsRoot = opts.packsRoot ? path37.resolve(io.cwd, opts.packsRoot) : platformInfo(io).packsRoot;
   const flags = { force: opts.force === true, dryRun: opts.dryRun === true };
-  const available = await isDir(path36.join(root, "packs")) ? await samplePacks2(path36.join(root, "packs")) : [];
+  const available = await isDir(path37.join(root, "packs")) ? await samplePacks2(path37.join(root, "packs")) : [];
   const want = opts.packs ?? "all";
   let chosen = available;
   if (want === "none") chosen = [];
@@ -11100,16 +11096,16 @@ async function runSetup(opts, io) {
     const action = zip ? await placeZip(skillFrom, to, flags) : await place(skillFrom, to, flags);
     skills.push({ agents: [agent], from: skillFrom, to, action, ...zip ? { zip: true } : {} });
   };
-  if (opts.target) await addSkill("target", path36.join(path36.resolve(io.cwd, opts.target), "vn-design"), false);
+  if (opts.target) await addSkill("target", path37.join(path37.resolve(io.cwd, opts.target), "vn-design"), false);
   for (const a of agents) {
     const dir = a.skillsDir(io);
-    if (dir === null) await addSkill(a.id, path36.join(path36.resolve(io.cwd, opts.zipDir ?? "."), "vn-design.zip"), true);
-    else await addSkill(a.id, path36.join(dir, "vn-design"), false);
+    if (dir === null) await addSkill(a.id, path37.join(path37.resolve(io.cwd, opts.zipDir ?? "."), "vn-design.zip"), true);
+    else await addSkill(a.id, path37.join(dir, "vn-design"), false);
     if (a.note) notes.push(`${a.name}: ${a.note}`);
   }
   const packs = [];
   for (const p2 of chosen) {
-    const dest = path36.join(packsRoot, p2.name);
+    const dest = path37.join(packsRoot, p2.name);
     packs.push({ name: p2.name, from: p2.dir, to: dest, action: await place(p2.dir, dest, flags) });
   }
   if ([...skills.map((x) => x.action), ...packs.map((p2) => p2.action)].includes("skipped")) {
@@ -11176,7 +11172,7 @@ registerCommand(
 );
 
 // src/slice/commands.ts
-import path37 from "node:path";
+import path38 from "node:path";
 
 // src/analyze/sentences.ts
 var END_MARKS = /* @__PURE__ */ new Set([...SENTENCE_END, ...charSet(8230)]);
@@ -11326,7 +11322,7 @@ function checkSelection(clips, sentences, opts) {
 // src/slice/commands.ts
 async function readTranscript2(io, value) {
   if (typeof value !== "string") throw new UsageError("give --transcript <file.srt>");
-  const file = path37.resolve(io.cwd, value);
+  const file = path38.resolve(io.cwd, value);
   const text = await readText(file);
   if (text === void 0) throw new UsageError(`transcript not found: ${file}`);
   const parsed = parseSrt(text);
@@ -11465,10 +11461,10 @@ registerCommand("slice captions", async (args, io) => {
 });
 
 // src/svg/commands.ts
-import path38 from "node:path";
+import path39 from "node:path";
 var svgAudit = async (args, io) => {
   const { positionals } = parseCommandArgs(args, {}, 1);
-  const r = await auditSvgPath(path38.resolve(io.cwd, positionals[0]));
+  const r = await auditSvgPath(path39.resolve(io.cwd, positionals[0]));
   const lines = r.files.flatMap((f) => [
     `${f.file}${f.reason ? ` (${f.reason})` : ""}`,
     ...findingLines(f.problems, f.warnings).map((l) => `  ${l}`)
@@ -11479,11 +11475,11 @@ var svgAudit = async (args, io) => {
 registerCommand("svg audit", svgAudit);
 
 // src/verify/commands.ts
-import path40 from "node:path";
+import path41 from "node:path";
 
 // src/doctor/doctor.ts
 import { open, readFile as readFile7, realpath } from "node:fs/promises";
-import path39 from "node:path";
+import path40 from "node:path";
 var MIN_NODE_MAJOR = 22;
 var PACKAGE_SEARCH_DEPTH = 6;
 async function isVnDesign(file) {
@@ -11496,11 +11492,11 @@ async function isVnDesign(file) {
     } finally {
       await handle.close();
     }
-    let dir = path39.dirname(await realpath(file));
+    let dir = path40.dirname(await realpath(file));
     for (let i = 0; i < PACKAGE_SEARCH_DEPTH; i++) {
-      const pkg = await readFile7(path39.join(dir, "package.json"), "utf8").catch(() => null);
+      const pkg = await readFile7(path40.join(dir, "package.json"), "utf8").catch(() => null);
       if (pkg !== null) return JSON.parse(pkg).name === "vn-design";
-      const up = path39.dirname(dir);
+      const up = path40.dirname(dir);
       if (up === dir) break;
       dir = up;
     }
@@ -11533,12 +11529,12 @@ async function runDoctor(opts, io) {
   checks.push(
     await isDir(platform.packsRoot) ? { id: "packs_root", status: "ok", detail: platform.packsRoot } : { id: "packs_root", status: "warn", detail: `${platform.packsRoot} does not exist yet; pack init creates it` }
   );
-  const skill = path39.join(io.home, ".claude", "skills", "vn-design", "SKILL.md");
+  const skill = path40.join(io.home, ".claude", "skills", "vn-design", "SKILL.md");
   checks.push(
-    await exists(skill) ? { id: "skills", status: "ok", detail: path39.dirname(skill) } : {
+    await exists(skill) ? { id: "skills", status: "ok", detail: path40.dirname(skill) } : {
       id: "skills",
       status: "warn",
-      detail: `the vn-design skill was not found in ${path39.dirname(path39.dirname(skill))}`
+      detail: `the vn-design skill was not found in ${path40.dirname(path40.dirname(skill))}`
     }
   );
   checks.push(await checkVnd(io));
@@ -11594,10 +11590,10 @@ function expectations(pack) {
   return e;
 }
 function checkSpec(spec) {
-  const num5 = (k) => isObject(spec) && typeof spec[k] === "number" && Number.isFinite(spec[k]);
+  const num4 = (k) => isObject(spec) && typeof spec[k] === "number" && Number.isFinite(spec[k]);
   const picture = ["width", "height", "fps"].map((k) => isObject(spec) && spec[k] !== void 0);
-  const wholePicture = picture.every(Boolean) ? ["width", "height", "fps"].every(num5) : !picture.some(Boolean);
-  if (!isObject(spec) || !num5("durationSec") || typeof spec.hasAudio !== "boolean" || !wholePicture) {
+  const wholePicture = picture.every(Boolean) ? ["width", "height", "fps"].every(num4) : !picture.some(Boolean);
+  if (!isObject(spec) || !num4("durationSec") || typeof spec.hasAudio !== "boolean" || !wholePicture) {
     throw new UsageError(
       "spec needs durationSec (a number) and hasAudio (true or false); width, height and fps (numbers) all together for a video, none for a sound-only file"
     );
@@ -11613,7 +11609,7 @@ var verify = async (args, io) => {
   if (typeof values.spec !== "string" || typeof values.pack !== "string") {
     throw new UsageError("--spec <file> and --pack <pack> are required");
   }
-  const specFile = path40.resolve(io.cwd, values.spec);
+  const specFile = path41.resolve(io.cwd, values.spec);
   const spec = checkSpec(await readJson(specFile));
   const pack = await packAt(values.pack, io, { variant: values.variant });
   const expect = expectations(pack);
@@ -11637,7 +11633,7 @@ registerCommand("doctor", doctor, { defaultFormat: "text" });
 
 // src/video/commands.ts
 import { readdir as readdir6, rm as rm2 } from "node:fs/promises";
-import path41 from "node:path";
+import path42 from "node:path";
 
 // src/video/num.ts
 var luma601 = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
@@ -12787,14 +12783,14 @@ function dissolveFit(a, b, mids) {
   let resid = 0;
   let rises = 0;
   for (const m of mids) {
-    let num5 = 0;
+    let num4 = 0;
     let den = 0;
     for (let i = 0; i < a.length; i++) {
       const d = b[i] - a[i];
-      num5 += (m[i] - a[i]) * d;
+      num4 += (m[i] - a[i]) * d;
       den += d * d;
     }
-    const alpha = Math.min(1, Math.max(0, den > 0 ? num5 / den : 0));
+    const alpha = Math.min(1, Math.max(0, den > 0 ? num4 / den : 0));
     let r = 0;
     for (let i = 0; i < a.length; i++)
       r += Math.abs(m[i] - (a[i] + alpha * (b[i] - a[i])));
@@ -13336,11 +13332,11 @@ function stairs(shape, steps, c) {
 function band(shape, steps, c) {
   const teeth = 12;
   const amp = shape.edge === "jagged" ? Math.min(shape.jag, 0.08) * Math.min(c.w, c.h) : 0;
-  const side = (u, frame2, flip, jag = amp) => {
+  const side = (u, frame, flip, jag = amp) => {
     const pts = [];
     for (let k = 0; k <= teeth; k++) {
       const v = -c.across + 2 * c.across * k / teeth;
-      const jitter = jag * ((k + frame2 + flip) % 2 ? -1 : 1) * (0.6 + 0.4 * ((k * 7 + frame2 * 13) % 5 / 4));
+      const jitter = jag * ((k + frame + flip) % 2 ? -1 : 1) * (0.6 + 0.4 * ((k * 7 + frame * 13) % 5 / 4));
       pts.push(c.point(u * c.half + jitter, v));
     }
     return pts;
@@ -13740,8 +13736,8 @@ async function readFrames(file, io, opts) {
       }
     });
     child.on("error", reject);
-    child.on("close", (code2) => {
-      if (code2 === 0) resolve3();
+    child.on("close", (code) => {
+      if (code === 0) resolve3();
       else reject(new UsageError(`ffmpeg failed: ${err.trim().split(/\r?\n/).slice(-3).join(" | ")}`));
     });
   });
@@ -14280,10 +14276,10 @@ function retime(reference, clip) {
   let end = 0;
   const last = cost[n - 1];
   for (let k = 1; k < m; k++) if (last[k] < last[end]) end = k;
-  const path43 = new Array(n);
+  const path44 = new Array(n);
   let j = end;
   for (let i = n - 1; i >= 0; i--) {
-    path43[i] = j;
+    path44[i] = j;
     j -= from[i][j];
   }
   const points = [];
@@ -14293,8 +14289,8 @@ function retime(reference, clip) {
     const dt = (k - i) / reference.fps;
     points.push({
       t: round3(reference.timeOf(i)),
-      source: round3(clip.timeOf(path43[i])),
-      speed: dt > 0 ? round3((path43[k] - path43[i]) / clip.fps / dt) : 1
+      source: round3(clip.timeOf(path44[i])),
+      speed: dt > 0 ? round3((path44[k] - path44[i]) / clip.fps / dt) : 1
     });
   }
   return { points, cost: round3(last[end] / n) };
@@ -14405,14 +14401,14 @@ function cameraMove(frames) {
   let scale = 1;
   let x = 0;
   let y = 0;
-  const path43 = [{ t: frames.timeOf(0), scale: 1, x: 0, y: 0 }];
+  const path44 = [{ t: frames.timeOf(0), scale: 1, x: 0, y: 0 }];
   steps.forEach((s, k) => {
     if (!s.still && s.gain >= MIN_GAIN) {
       scale *= s.s;
       x += s.dx / w;
       y += s.dy / h;
     }
-    path43.push({ t: frames.timeOf(Math.min(frames.count - 1, (k + 1) * gap)), scale, x, y });
+    path44.push({ t: frames.timeOf(Math.min(frames.count - 1, (k + 1) * gap)), scale, x, y });
   });
   const lnScale = Math.log(scale);
   const dxs = explained.map((s) => s.dx / w);
@@ -14430,10 +14426,10 @@ function cameraMove(frames) {
   const zoomed2 = Math.abs(lnScale) >= 0.05;
   const panned = Math.max(Math.abs(x), Math.abs(y)) >= 0.04;
   if (!zoomed2 && !panned && shake < 6e-3) return null;
-  const count = Math.min(8, path43.length);
+  const count = Math.min(8, path44.length);
   const points = Array.from(
     { length: count },
-    (_, k) => path43[Math.round(k * (path43.length - 1) / Math.max(1, count - 1))]
+    (_, k) => path44[Math.round(k * (path44.length - 1) / Math.max(1, count - 1))]
   ).map((p2) => ({
     t: round3(p2.t),
     scale: round3(p2.scale),
@@ -15203,14 +15199,14 @@ function makeSheet2(frames, opts) {
   const width = cols * cellW + (cols + 1) * gap;
   const height = rows * cellH + (rows + 1) * gap;
   const px = new Uint8Array(width * height * 3).fill(24);
-  opts.indices.forEach((frame2, n) => {
+  opts.indices.forEach((frame, n) => {
     const x0 = gap + n % cols * (cellW + gap);
     const y0 = gap + Math.floor(n / cols) * (cellH + gap);
-    const src = frames.data[frame2];
+    const src = frames.data[frame];
     for (let y = 0; y < frames.height; y++) {
       px.set(src.subarray(y * cellW * 3, (y + 1) * cellW * 3), ((y0 + y) * width + x0) * 3);
     }
-    const label3 = timeLabel(frames.timeOf(frame2));
+    const label3 = timeLabel(frames.timeOf(frame));
     drawText(
       px,
       width,
@@ -15290,7 +15286,7 @@ var MAX_ANALYSED_FRAMES = 3600;
 var MAX_RETIME_SEC = 120;
 async function clearFolder(dir, ending) {
   for (const name of await readdir6(dir).catch(() => [])) {
-    if (name.endsWith(ending)) await rm2(path41.join(dir, name), { force: true });
+    if (name.endsWith(ending)) await rm2(path42.join(dir, name), { force: true });
   }
 }
 var video = async (args, io) => {
@@ -15305,9 +15301,9 @@ var video = async (args, io) => {
     },
     1
   );
-  const file = path41.resolve(io.cwd, positionals[0]);
+  const file = path42.resolve(io.cwd, positionals[0]);
   if (typeof values.out !== "string") throw new UsageError("give --out <folder> for the analysis files");
-  const out = path41.resolve(io.cwd, values.out);
+  const out = path42.resolve(io.cwd, values.out);
   const width = numberFlag(values, "width", { positive: true, integer: true }) ?? 96;
   const maxSec = numberFlag(values, "max-sec", { positive: true }) ?? 2.5;
   const start = numberFlag(values, "start") ?? 0;
@@ -15344,7 +15340,7 @@ var video = async (args, io) => {
     start
   ) : null;
   const analysis = {
-    file: path41.basename(file),
+    file: path42.basename(file),
     durationSec: specs.duration_sec,
     fps: specs.fps,
     width: specs.width,
@@ -15356,12 +15352,12 @@ var video = async (args, io) => {
     boundaries,
     sections: analyseSections(inside(big), boundaries, start, end ?? specs.duration_sec)
   };
-  await clearFolder(path41.join(out, "transitions"), ".svg");
-  await clearFolder(path41.join(out, "sections"), ".md");
+  await clearFolder(path42.join(out, "transitions"), ".svg");
+  await clearFolder(path42.join(out, "sections"), ".md");
   for (const b of boundaries) {
     if (b.shape && b.vn.support === "unsupported" && b.vn.file) {
       await writeFileEnsured(
-        path41.join(out, b.vn.file),
+        path42.join(out, b.vn.file),
         coverSvg(b.shape, {
           width: specs.width,
           height: specs.height,
@@ -15372,18 +15368,18 @@ var video = async (args, io) => {
     }
   }
   const md = analysisMarkdown(analysis);
-  await writeFileEnsured(path41.join(out, "analysis.md"), md);
-  await writeFileEnsured(path41.join(out, "analysis.json"), `${JSON.stringify(analysis, null, 2)}
+  await writeFileEnsured(path42.join(out, "analysis.md"), md);
+  await writeFileEnsured(path42.join(out, "analysis.json"), `${JSON.stringify(analysis, null, 2)}
 `);
   for (const sec of analysis.sections) {
-    await writeFileEnsured(path41.join(out, "sections", `${sec.index}.md`), sectionMarkdown(sec));
+    await writeFileEnsured(path42.join(out, "sections", `${sec.index}.md`), sectionMarkdown(sec));
   }
   const cuts = boundaries.filter((b) => b.kind === "cut").length;
   const uncertain = boundaries.filter((b) => b.kind === "uncertain").length;
   const text = [
     `${boundaries.length} boundaries in ${analysis.durationSec} s: ${cuts} cuts, ${boundaries.length - cuts - uncertain} transitions, ${uncertain} uncertain`,
-    `read first: ${path41.join(out, "analysis.md")} (about ${estimateTokens(md)} tokens)`,
-    `for programs, not for reading: ${path41.join(out, "analysis.json")}`
+    `read first: ${path42.join(out, "analysis.md")} (about ${estimateTokens(md)} tokens)`,
+    `for programs, not for reading: ${path42.join(out, "analysis.json")}`
   ].join("\n");
   return {
     exit: 0,
@@ -15434,9 +15430,9 @@ var range3 = async (args, io) => {
     },
     1
   );
-  const file = path41.resolve(io.cwd, positionals[0]);
+  const file = path42.resolve(io.cwd, positionals[0]);
   if (typeof values.out !== "string") throw new UsageError("give --out <folder> for the pictures");
-  const out = path41.resolve(io.cwd, values.out);
+  const out = path42.resolve(io.cwd, values.out);
   const start = numberFlag(values, "start", { required: true });
   const end = numberFlag(values, "end", { required: true });
   if (end <= start) throw new UsageError("--end must be after --start");
@@ -15470,11 +15466,11 @@ var range3 = async (args, io) => {
     if (follow) {
       const spots = followColour(frames, follow.rgb, tolerance2, scale);
       const name = `follow-${follow.hex}-${start}-${end}.json`;
-      await writeFileEnsured(path41.join(out, name), `${JSON.stringify(spots, null, 1)}
+      await writeFileEnsured(path42.join(out, name), `${JSON.stringify(spots, null, 1)}
 `);
       const seen = spots.filter((x) => x !== null);
       const speed = speedOf(spots);
-      result.follow = { file: path41.join(out, name), seen: seen.length, speed };
+      result.follow = { file: path42.join(out, name), seen: seen.length, speed };
       const step = Math.max(1, Math.ceil(spots.length / 12));
       lines.push(
         `#${follow.hex}: seen in ${seen.length} of ${frames.count} frames; t area cx cy width height angle (video px), every ${step} frame(s):`
@@ -15489,7 +15485,7 @@ var range3 = async (args, io) => {
         lines.push(
           `centre moves ${speed.avgPxPerSec} px/s on average, at most ${speed.maxStepPx} px between two frames`
         );
-      lines.push(`all frames: ${path41.join(out, name)}`);
+      lines.push(`all frames: ${path42.join(out, name)}`);
     }
     if (curve) {
       const points = frames.data.map((rgb, i) => {
@@ -15513,16 +15509,16 @@ var range3 = async (args, io) => {
       });
       const name = `curve-${start}-${end}.json`;
       await writeFileEnsured(
-        path41.join(out, name),
+        path42.join(out, name),
         `${JSON.stringify(points)}
 `
       );
-      result.curve = { file: path41.join(out, name), frames: points.length };
+      result.curve = { file: path42.join(out, name), frames: points.length };
       const step = Math.max(1, Math.ceil(points.length / 40));
       lines.push(
         `brightness (0-255) of ${crop ? "the crop" : "the picture"} from ${points[0]?.t} s, one value per ${step} frame(s) of ${frames.fps} fps:`,
         points.filter((_, i) => i % step === 0).map((x) => x.luma).join(" "),
-        `all frames, with the colour means: ${path41.join(out, name)}`
+        `all frames, with the colour means: ${path42.join(out, name)}`
       );
     }
     if (cue && crop) {
@@ -15547,11 +15543,11 @@ var range3 = async (args, io) => {
         return { t: round3(frames.timeOf(i)), d: outlinePath(polys, scale) };
       });
       const name = `trace-${trace.hex}-${start}-${end}.json`;
-      await writeFileEnsured(path41.join(out, name), `${JSON.stringify(outlines)}
+      await writeFileEnsured(path42.join(out, name), `${JSON.stringify(outlines)}
 `);
-      result.trace = { file: path41.join(out, name), bytes: JSON.stringify(outlines).length };
+      result.trace = { file: path42.join(out, name), bytes: JSON.stringify(outlines).length };
       lines.push(
-        `outlines of #${trace.hex}, one SVG path per frame, in video px: ${path41.join(out, name)} (keep it in the work folder: it is the reference's own shape, not for a style pack)`
+        `outlines of #${trace.hex}, one SVG path per frame, in video px: ${path42.join(out, name)} (keep it in the work folder: it is the reference's own shape, not for a style pack)`
       );
     }
     return { exit: 0, result, text: lines.join("\n") };
@@ -15564,9 +15560,9 @@ var range3 = async (args, io) => {
     const part = picked.slice(k, k + perSheet);
     const sheet2 = makeSheet2(frames, { columns: Math.min(columns, part.length), indices: part });
     const name = `range-${start}-${end}${picked.length > perSheet ? `-${files.length + 1}` : ""}.png`;
-    await writeFileEnsured(path41.join(out, name), sheet2.png);
+    await writeFileEnsured(path42.join(out, name), sheet2.png);
     files.push({
-      file: path41.join(out, name),
+      file: path42.join(out, name),
       times: part.map((i) => Math.round(frames.timeOf(i) * 1e3) / 1e3),
       width: sheet2.width,
       height: sheet2.height,
@@ -15595,9 +15591,9 @@ var compareVideo = async (args, io) => {
   );
   if (typeof values.reference !== "string" || typeof values.output !== "string")
     throw new UsageError("give --reference <video> and --output <video>");
-  const ref = path41.resolve(io.cwd, values.reference);
-  const outFile = path41.resolve(io.cwd, values.output);
-  const folder = typeof values.out === "string" ? path41.resolve(io.cwd, values.out) : void 0;
+  const ref = path42.resolve(io.cwd, values.reference);
+  const outFile = path42.resolve(io.cwd, values.output);
+  const folder = typeof values.out === "string" ? path42.resolve(io.cwd, values.out) : void 0;
   const every = numberFlag(values, "every", { positive: true }) ?? 0.1;
   const worst = numberFlag(values, "worst", { positive: true, integer: true }) ?? 8;
   const maxLag = numberFlag(values, "max-lag", { positive: true }) ?? 3;
@@ -15647,9 +15643,9 @@ var compareVideo = async (args, io) => {
     };
     const pairs = refIdx.map((l, i) => ({ l, r: i }));
     const made = makePairSheet(small, outFrames, pairs, Math.max(1, Math.min(3, pairs.length)));
-    sheet2 = path41.join(folder, "compare-worst.png");
+    sheet2 = path42.join(folder, "compare-worst.png");
     await writeFileEnsured(sheet2, made.png);
-    await writeFileEnsured(path41.join(folder, "compare.json"), `${JSON.stringify(result, null, 1)}
+    await writeFileEnsured(path42.join(folder, "compare.json"), `${JSON.stringify(result, null, 1)}
 `);
   }
   const advice = refIdx.flatMap((l, i) => {
@@ -15692,7 +15688,7 @@ var compareVideo = async (args, io) => {
 registerCommand("compare video", compareVideo);
 
 // src/vn/commands.ts
-import path42 from "node:path";
+import path43 from "node:path";
 
 // src/vn/mcp.ts
 var McpError = class extends UsageError {
@@ -15739,8 +15735,8 @@ var McpClient = class {
       if (name === "TimeoutError" || name === "AbortError") {
         throw new McpError(`the server did not answer within ${this.timeoutMs} ms`);
       }
-      const code2 = e.cause?.code ?? "no connection";
-      throw new McpError(this.redact(`cannot reach the server (${code2})`));
+      const code = e.cause?.code ?? "no connection";
+      throw new McpError(this.redact(`cannot reach the server (${code})`));
     }
     const session = res.headers.get("mcp-session-id");
     if (session) this.session = session;
@@ -15884,28 +15880,28 @@ var snapshotTools = async (args, io) => {
     throw new UsageError("--timeout-ms must be a positive whole number");
   }
   const client = new McpClient(url, token, timeout);
-  const out = path42.resolve(io.cwd, values.out);
+  const out = path43.resolve(io.cwd, values.out);
   const server = await client.initialize();
   const tools = await client.listTools();
   const guide = await client.callTool("get_guide");
   const workspace = textOf2(await client.callTool("get_workspace"));
-  await writeJson2(path42.join(out, "server.json"), server, token);
-  await writeJson2(path42.join(out, "tools.json"), { tools }, token);
-  await writeJson2(path42.join(out, "guides", "index.json"), guide, token);
+  await writeJson2(path43.join(out, "server.json"), server, token);
+  await writeJson2(path43.join(out, "tools.json"), { tools }, token);
+  await writeJson2(path43.join(out, "guides", "index.json"), guide, token);
   const platform = values.platform ?? /\bon (windows|macos)\b/i.exec(workspace)?.[1]?.toLowerCase() ?? platformInfo(io).os;
   const vnVersion = /\bVN (\d+(?:\.\d+)+)/.exec(workspace)?.[1] ?? "unknown";
   const result = { out, tools: tools.length, platform, vnVersion };
   const lines = [`wrote the snapshot of ${tools.length} tools to ${out}`];
   if (typeof values["capabilities-dir"] === "string") {
-    const dir = path42.resolve(io.cwd, values["capabilities-dir"]);
+    const dir = path43.resolve(io.cwd, values["capabilities-dir"]);
     const name = `${platform}-${vnVersion}.json`;
     const caps = capabilitiesOf(tools, platform, vnVersion);
     const previous = await latestCapabilityFile(dir, platform, name);
-    await writeJson2(path42.join(dir, name), caps, token);
-    result.capabilities = path42.join(dir, name);
+    await writeJson2(path43.join(dir, name), caps, token);
+    result.capabilities = path43.join(dir, name);
     lines.push(`wrote ${result.capabilities}`);
     if (previous) {
-      const before = await readJson(path42.join(dir, previous));
+      const before = await readJson(path43.join(dir, previous));
       if (before?.tools) {
         const diff = diffCapabilities(before, caps);
         result.diff = { against: previous, ...diff };

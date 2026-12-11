@@ -132,8 +132,8 @@ groups: `vn-design captions group --srt <file.srt> --max-words 3 --out <file.srt
 at most that many words (a Chinese, Japanese or Korean character counts as a third of a word), ending a group
 after a comma or a sentence end, and shares the caption's time among its groups by their letters.
 
-A video of a character that reacts to a series of things (the sample pack `bust-face-expressions`, block `effect_rig`)
-uses `timeline`: when each effect starts, how long it lasts, the expression of its reaction and of the held face after
+A video of a character that reacts to a series of things (the sample pack `bust-face-expressions`, whose recipe is written
+with expressions) uses `timeline`: when each effect starts, how long it lasts, the expression of its reaction and of the held face after
 it, and the pieces of headwear it shows. A pack has a timeline of its own in its recipe; the facts' `timeline` replaces it,
 so the agent writes it when the user wants other effects or other timing:
 
@@ -154,7 +154,10 @@ Each effect starts at `t0` (seconds, after the effect before it ends) and lasts 
 optional, each value too: the reaction lasts `react_share` of an effect, the head is at its widest tilt (`tilt_deg`
 degrees) at `tilt_at`, leans `lean_deg` degrees the other way before that, the headwear takes `pop_sec` to pop in from
 `pop_dy_px` below its place and `pop_rot_deg` degrees turned, and `start_sign` (1 or -1) is the side of the first tilt.
-Every effect needs room for the keyframes inside it (VN wants more than 0.05 s between two), or the block refuses it. The shape of the timeline is checked when the facts file is read (`build`, `plan`, `session`), and the names of the expressions and the headwear when the stage is built or planned: `plan --facts <file>` shows both kinds of problem before anything is built.
+The timeline is checked by the recipe that reads it: an expression or a piece of headwear the pack does not have, an
+effect that starts before the one before it ends, or one that ends after `total_sec` stops the stage with a message, and
+VN's 0.05 s between two keyframes refuses an effect too short for its keyframes. `plan --facts <file>` shows these
+problems, and the number of calls, before anything is built.
 
 `clip` is used in mode `per-clip`, `clips` (in playing order) in mode `single-project`;
 `startSec` is at least 0 and before `endSec`. `export.outputPath` is the file the export step wrote,

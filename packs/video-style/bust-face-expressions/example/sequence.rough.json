@@ -1,7 +1,7 @@
 {
   "format": "vn-design.sequence/1",
   "pack": "bust-face-expressions",
-  "packVersion": "0.3",
+  "packVersion": "0.4",
   "flow": "bust-face-expressions",
   "stage": "rough",
   "steps": [
@@ -37,43 +37,43 @@
         "overlays": [
           {
             "path": "<pack>/reusable/character-hair-back.svg",
+            "atSec": 0,
+            "durationSec": 15,
             "frame": {
               "x": 0.38958,
               "y": 0.30926,
               "width": 0.22083,
               "height": 0.59444
             },
-            "atSec": 0,
-            "durationSec": 15,
             "fit": "fit"
           },
           {
             "path": "<pack>/reusable/character-body.svg",
+            "atSec": 0,
+            "durationSec": 15,
             "frame": {
               "x": 0.35833,
               "y": 0.63704,
               "width": 0.28333,
               "height": 0.36296
             },
-            "atSec": 0,
-            "durationSec": 15,
             "fit": "fit"
           },
           {
             "path": "<pack>/reusable/character-head.svg",
+            "atSec": 0,
+            "durationSec": 15,
             "frame": {
               "x": 0.39583,
               "y": 0.31296,
               "width": 0.20833,
               "height": 0.41111
             },
-            "atSec": 0,
-            "durationSec": 15,
             "fit": "fit"
           }
         ]
       },
-      "saveAs": "rig",
+      "saveAs": "rig_char",
       "targets": [],
       "rebase": "bound",
       "checkpoint": null,
@@ -343,7 +343,7 @@
           }
         ]
       },
-      "saveAs": "rig",
+      "saveAs": "rig_faces",
       "targets": [],
       "rebase": "bound",
       "checkpoint": null,
@@ -493,7 +493,7 @@
           }
         ]
       },
-      "saveAs": "rig",
+      "saveAs": "rig_hats",
       "targets": [],
       "rebase": "bound",
       "checkpoint": null,
@@ -524,10 +524,12 @@
   ],
   "needsFacts": [
     "items.rig_main",
-    "items.rig",
+    "items.rig_char",
+    "items.rig_faces",
+    "items.rig_hats",
     "revision"
   ],
   "notes": [
-    "effect_rig: faces share one overlay row and the headwear the row above it; check the rows with get_project after the add: a face must be above the head and the headwear above the faces."
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
   ]
 }
