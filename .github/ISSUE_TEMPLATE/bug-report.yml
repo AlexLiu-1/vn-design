@@ -1,0 +1,76 @@
+name: Bug report
+description: Something in VN-Design does not work as it should.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search [open issues](https://github.com/cawcut/vn-design/issues?q=is%3Aissue) first, and remove private paths, project
+        ids, signed URLs and tokens from anything you paste. A fault in VN or its MCP server belongs to the vendor.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it go wrong?
+      options:
+        - A style pack (its files, or a video built from it)
+        - The skill (the agent did the wrong thing or skipped a step)
+        - The command-line tool (`vn-design` / `vnd`)
+        - Setup (`vn-design setup`, installing the skill)
+        - Docs
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened, and what did you expect?
+      placeholder: When I ask for X, the agent does Y. I expected Z.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The prompt you gave the agent, or the exact command, and the pack involved.
+      placeholder: |
+        1. vn-design pack check packs/video-style/<name>
+        2. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `vn-design --version` and `vn-design doctor`
+      description: Not needed for a docs problem. It prints folder paths, so replace your home folder with `~`.
+      render: shell
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Operating system
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Windows
+        - Linux
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: vn
+    attributes:
+      label: VN version and coding agent
+      description: Leave empty if the problem involves neither.
+      placeholder: e.g. VN for PC 1.x, Claude Code
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else (optional)
+      description: Command output or the VN call that failed, a preview frame or screenshot, other context.

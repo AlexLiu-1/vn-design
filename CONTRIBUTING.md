@@ -4,8 +4,8 @@ Thanks for wanting to help. Most of VN-Design's value lives in files an agent re
 references, the style packs and the open-source skills bundled with it. So most contributions are one folder or one file,
 and you do not need to know TypeScript to make a good one.
 
-The project is pre-alpha and interfaces still change. For anything larger than a pack or a fix, open an issue first so we
-can agree on the shape before you write it.
+The project is pre-alpha and interfaces still change. For anything beyond a pack, a fix or a docs change, see
+[Issues](#issues): we agree on the shape before you write it.
 
 ## What you can contribute
 
@@ -136,28 +136,38 @@ Never commit absolute user paths, tokens, e-mail addresses, `local.json`, run fo
 responses used as test fixtures replace project ids, paths and user names with placeholder values containing the word
 `fixture`. `npm run guard` checks this.
 
+## Issues
+
+Issues are for bugs and proposals. Blank issues are off: pick the
+[bug report](https://github.com/cawcut/vn-design/issues/new?template=bug-report.yml) or the
+[feature request](https://github.com/cawcut/vn-design/issues/new?template=feature-request.yml); the forms list what we
+need. Search first, and strip private paths, project ids and tokens from anything you paste. A fault in VN, its MCP server
+or CawCut belongs to the vendor. For anything else, see [SUPPORT.md](SUPPORT.md).
+
+**Open an issue before the pull request when** the change adds a command, changes how a mode of the skill behaves,
+touches the pack spec, adds a bundled skill, or is larger than one folder or a handful of files. A style pack, a typo or a
+clear bug fix needs no issue: send the pull request.
+
 ## Commits and pull requests
 
 - One concern per pull request. Keep unrelated formatting out of it.
-- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...).
-- In the description: what changed, why, how you tested it, and for anything that touches VN, the VN version and the
-  agent you used. Screenshots or preview frames help for packs and skill changes.
-- All checks in [Local setup](#local-setup) pass before you ask for review.
+- Commit messages and the pull request title follow [Conventional Commits](https://www.conventionalcommits.org/)
+  (`feat:`, `fix:`, `docs:`, ...). We squash when we merge, so the title becomes the commit message.
+- Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md) and delete the parts that do not apply. Link the
+  issue with `Fixes #123`.
+- A bug fix comes with a test that fails without it (see [Tests](#tests)).
+- All checks in [Local setup](#local-setup) pass before you ask for review. CI runs only when a maintainer starts it, so
+  run them yourself; a draft pull request is fine for early feedback.
+- Keep the branch up to date with `main`, and avoid force-pushing while someone is reviewing.
 
-## Reporting bugs
+A maintainer reads each pull request for scope, the rules in this guide, licences and whether the change works with a real
+agent and VN. Expect questions and requested changes. An issue or pull request that waits 30 days for its author's answer may
+be closed; reopen it when you have the details.
 
-Open an issue with:
+## Security and conduct
 
-- the output of `vn-design --version` and `vn-design doctor`,
-- your operating system, VN version and coding agent,
-- the pack and the command (or the VN call) that went wrong, with its JSON output,
-- what you expected, and a preview frame or screenshot if it is about how the video looks.
-
-Remove private paths, project ids and tokens before you paste anything.
-
-## Security
-
-Do not open a public issue for a security problem. See [SECURITY.md](SECURITY.md).
+Never in a public issue. Use the private report form: see [SECURITY.md](SECURITY.md) and
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## What we don't accept
 
