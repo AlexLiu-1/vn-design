@@ -1,0 +1,428 @@
+{
+  "_meta": {
+    "style": "Beat Photo Stack",
+    "name": "Beat Photo Stack - moving background + beat-timed photo card pile + fixed 2x2 text with brackets",
+    "version": "1.0",
+    "rule_prefix": "PP",
+    "sample": "a third-party sample video, file name omitted (1280x720, 9.47 s) - measured with VN inspect_media / detect_scenes / analyze_audio / extract_frame",
+    "evidence_levels": [
+      "measured",
+      "eyeballed",
+      "inferred",
+      "chosen",
+      "unverified"
+    ],
+    "note": "Every value carries a level in _level. measured = read from the sample by a tool; eyeballed = from frames at 480-1280 px; inferred = deduced, no direct proof; chosen = our decision; unverified = not tested. x / y / width / height are fractions of the canvas (x of width, y of height, origin top-left)."
+  },
+  "canvas": {
+    "sample": {
+      "w": 1280,
+      "h": 720,
+      "aspect": "16:9",
+      "fps": 30,
+      "codec": "h264",
+      "_level": "measured",
+      "_note": "v1.0 draft wrongly said 20 fps; that came from rounding the requested frame times (use i/30 + 0.002). Frame by frame extraction shows 30 distinct-time frames per second."
+    },
+    "build": {
+      "aspect": "16:9",
+      "export_resolution_short_side": 720,
+      "export_fps": 30,
+      "_level": "chosen; export 1280x720 / 30 fps tested in the test build"
+    },
+    "vertical_9x16": {
+      "_level": "unverified",
+      "note": "Not tested. Card box and text positions would have to be re-derived."
+    }
+  },
+  "timeline": {
+    "sample_duration_sec": 9.467,
+    "scene_cuts": {
+      "count_inside_video": 0,
+      "detect_scenes_threshold": 0.1,
+      "note": "only hits at 0.033 s and 9.433 s (first/last frame)",
+      "_level": "measured"
+    },
+    "background_clips": 1,
+    "card_interval_sec": {
+      "value": 0.2,
+      "tolerance_sec": 0.034,
+      "_level": "measured frame by frame at 30 fps, first 3.3 s: 16 peaks, every gap exactly 0.2 s"
+    },
+    "card_times_sample_sec": {
+      "rule": "0.033 + 0.2*k",
+      "values": [
+        0.033,
+        0.233,
+        0.433,
+        0.633,
+        0.833,
+        1.033,
+        1.233,
+        1.433,
+        1.633,
+        1.833,
+        2.033,
+        2.233,
+        2.433,
+        2.633,
+        2.833,
+        3.033,
+        3.233
+      ],
+      "_level": "measured up to 3.3 s; later times assumed to continue the 0.2 s grid (inferred)",
+      "_note": "the v1.0 draft claimed a 0.3 s gap after the 2nd card; that was a 0.1 s sampling artefact"
+    },
+    "card_count_for_duration": "floor((duration - 0.1 - t0) / interval) + 1",
+    "card_count_sample": {
+      "value": 46,
+      "_level": "inferred (9.4 s / 0.2 s)"
+    }
+  },
+  "background": {
+    "source": "one continuous clip, fills the canvas, camera moving fast sideways (car window, golden hour)",
+    "motion_blur": "strong horizontal streaking on trees, ground bar sharper",
+    "grade": "none seen (natural warm light)",
+    "_level": "eyeballed",
+    "vn_build": {
+      "track": "main",
+      "scale_mode": "fill",
+      "blur": {
+        "type": "horizontal",
+        "strength": 40,
+        "_level": "tested; looks close to the sample, strength chosen by eye"
+      },
+      "own_sound": "muted",
+      "speed": 1,
+      "_note": "Footage with real sideways camera motion is assumed (inferred). Static footage was not tested."
+    }
+  },
+  "cards": {
+    "photo_rule": "every card a different photo, native aspect kept, shown whole (fit), both portrait and landscape",
+    "entrance": "hard cut, no fade / scale / slide seen at 0.1 s resolution",
+    "border": "none",
+    "shadow": "none seen",
+    "_level": "eyeballed",
+    "fit_box": {
+      "x": 0.315,
+      "y": 0.24,
+      "width": 0.37,
+      "height": 0.5,
+      "center": [
+        0.5,
+        0.49
+      ],
+      "_level": "eyeballed from 1280x720 frames at 4.6 s and 9.3 s (landscape card about 475x350 px = 0.37W x 0.49H); tested in the test build"
+    },
+    "rotation_deg": {
+      "min_abs": 4,
+      "max_abs": 22,
+      "sign": "mostly alternating",
+      "_level": "eyeballed; tested",
+      "_note": "exact angles per card are not recoverable"
+    },
+    "stack_order": "newest on top",
+    "lifetime": {
+      "mode": "until the end of the video",
+      "_level": "inferred",
+      "_note": "the upper cards hide the lower ones, so a card that stays and a card that leaves after ~8 slots look the same. 'Until the end' is used in the test build; 46 overlay layers worked in VN."
+    },
+    "vn_build": {
+      "tool": "add_overlay then update_overlay",
+      "per_card": {
+        "atSec": "from make_slot_table.js",
+        "durationSec": "until end",
+        "rotation": "from make_slot_table.js",
+        "frame": "fit_box",
+        "fit": "fit"
+      },
+      "max_cards_per_call_tested": 8,
+      "refused_once": "28 cards in one call -> invalid_edit 'overlay would run into the next clip on its track' (cause not confirmed; same cards in batches of 6-8 all worked)",
+      "layer_order": "add the oldest card first; get_project showed layer 0,1,2,3,4 rising with each add"
+    }
+  },
+  "text": {
+    "color": "#FFFFFF",
+    "above_cards": true,
+    "animation": "none (same position in every sampled frame)",
+    "static_for_whole_video": true,
+    "_level": "eyeballed",
+    "items": [
+      {
+        "content": "i take ★",
+        "x_center": 0.324,
+        "y_center": 0.133,
+        "sample_px_1280x720": "x 340-490, y 96",
+        "font": "Poppins-SemiBold",
+        "vn_font_size": 11
+      },
+      {
+        "content": "a lot",
+        "x_center": 0.7,
+        "y_center": 0.133,
+        "sample_px_1280x720": "x 855-940, y 96",
+        "font": "Poppins-SemiBold",
+        "vn_font_size": 11
+      },
+      {
+        "content": "of",
+        "x_center": 0.255,
+        "y_center": 0.84,
+        "sample_px_1280x720": "x 308-345, y 605",
+        "font": "Poppins-SemiBold",
+        "vn_font_size": 11
+      },
+      {
+        "content": "pictures ★",
+        "x_center": 0.738,
+        "y_center": 0.84,
+        "sample_px_1280x720": "x 845-1045, y 605",
+        "font": "Poppins-SemiBold",
+        "vn_font_size": 11
+      },
+      {
+        "content": "(",
+        "x_center": 0.23,
+        "y_center": 0.51,
+        "sample_px_1280x720": "x 270-318, y 285-450",
+        "font": "Poppins-Light",
+        "vn_font_size": 47
+      },
+      {
+        "content": ")",
+        "x_center": 0.771,
+        "y_center": 0.51,
+        "sample_px_1280x720": "x 965-1010, y 285-450",
+        "font": "Poppins-Light",
+        "vn_font_size": 47
+      }
+    ],
+    "font_note": "The sample font is a bold geometric sans; Poppins-SemiBold is our match (chosen). The sample brackets are thinner at the ends and slightly soft; Poppins-Light is close but not identical.",
+    "vn_font_size_scale": {
+      "value": "VN size 11 gives about 0.117 of the canvas width for 'i take ★'",
+      "_level": "tested at 16:9; other canvases unverified"
+    },
+    "star_glyph": {
+      "char": "★",
+      "renders_in": "Poppins-SemiBold",
+      "_level": "tested (preview_frames)"
+    },
+    "test_build_match": {
+      "i_take_star_x_span_sample": [
+        0.266,
+        0.383
+      ],
+      "i_take_star_x_span_test": [
+        0.266,
+        0.381
+      ],
+      "pictures_star_x_span_sample": [
+        0.66,
+        0.816
+      ],
+      "pictures_star_x_span_test": [
+        0.658,
+        0.815
+      ],
+      "_level": "measured by eye on 1080-wide preview vs 1280-wide sample"
+    }
+  },
+  "audio": {
+    "tracks": 1,
+    "music_covers_whole_video": true,
+    "loudness_sample": {
+      "integrated_lufs": -14.2,
+      "range_lu": 0.8,
+      "true_peak_dbtp": -1.2,
+      "silences": 0,
+      "_level": "measured (analyze_audio on the whole file)"
+    },
+    "fade_out": "none seen (last 0.1 s energy still 0.54 of max); v2 test build used no fade",
+    "music_identity": "unknown; user must supply a licensed track",
+    "volume_cap_via_mcp": 1,
+    "test_build_loudness": {
+      "integrated_lufs": -20.3,
+      "true_peak_dbtp": -4.6,
+      "_level": "measured on the exported test build (quiet mp3 at volume 1)",
+      "_note": "target -14.2 not reached; raising volume above 1 must be done by the user in VN's panel (unverified)"
+    },
+    "test_build_v2_loudness": {
+      "integrated_lufs": -20.9,
+      "range_lu": 2.4,
+      "true_peak_dbtp": -4.8,
+      "_level": "measured on the exported v2 build"
+    }
+  },
+  "beat_lock": {
+    "decision": "yes - cards fall on the beat grid",
+    "evidence": {
+      "card_interval_sec": 0.2,
+      "energy_autocorrelation_0.1s_steps": {
+        "lag_0.2s": 0.0213,
+        "lag_0.3s": 0.0084,
+        "lag_0.4s": 0.011,
+        "lag_0.5s": -0.0037
+      },
+      "reading": "strongest repeat at 0.2 s, second at 0.4 s -> about 150 BPM with a card every half beat",
+      "_level": "inferred; the energy curve has only 0.1 s steps, so the beat phase against the first card is unverified"
+    },
+    "rule": "interval = 60 / BPM / k, with k in {1,2,3,4} chosen so that 0.15 <= interval <= 0.30 s. First card on the first beat.",
+    "examples": [
+      {
+        "bpm": 150,
+        "k": 2,
+        "interval": 0.2
+      },
+      {
+        "bpm": 136.4,
+        "k": 2,
+        "interval": 0.22
+      },
+      {
+        "bpm": 90,
+        "k": 3,
+        "interval": 0.222
+      }
+    ],
+    "no_music_fallback": "fixed 0.2 s grid",
+    "vn_tools": {
+      "read_beats": "analyze_music (read-only, local; returns beatsSec, bpm, autoBeatsByIntensity only if beats were detected before)",
+      "detect_beats": "turns VN auto beats on; the FIRST detection of the user's own music file uploads it to VN's server (free, needs sign-in) - ask the user first; a track from VN's music library is identified by id and not uploaded",
+      "write_beats": "set_beats (local file next to the music; not an undo step; a beat at 0.0 s is refused - beats must be >= 0.05 s from the start)"
+    },
+    "end_to_end_beat_lock_tested": true,
+    "end_to_end_test_v2": {
+      "date": "2026-11-26",
+      "music": "one mp3, 136.4 BPM, trimStart 0.95 s (first regular beat)",
+      "vn_beats_timeline_sec": [
+        0,
+        0.44,
+        0.88,
+        1.35,
+        1.77,
+        2.21,
+        2.65,
+        3.09,
+        3.53,
+        3.97,
+        4.41,
+        4.85,
+        5.3,
+        5.74,
+        6.18,
+        6.62,
+        7.06,
+        7.5,
+        7.94,
+        8.38,
+        9.24
+      ],
+      "skipped_beat_filled_by_tool": 8.82,
+      "cards": 43,
+      "card_interval_sec_approx": 0.22,
+      "add_overlay_atSec_matches_table": "43/43",
+      "rendered_vs_table_first_15_cards_sec": {
+        "max_abs_offset": 0.063,
+        "mean_abs_offset": 0.029,
+        "peak_vs_background_ratio": "30-60x"
+      },
+      "loudest_drum_hits_sec": [
+        2.8,
+        3.5,
+        6.3,
+        9.1
+      ],
+      "drum_to_nearest_beat_sec": [
+        0.03,
+        0.15
+      ],
+      "drum_to_nearest_card_sec": [
+        0.03,
+        0.1
+      ],
+      "_level": "measured (energy has 0.1 s resolution); not listened to by a human",
+      "not_tested": [
+        "other BPM",
+        "VN library tracks",
+        "detect_beats first detection",
+        "human listening"
+      ]
+    },
+    "manual_beats_persist_with_music_file": true,
+    "vn_auto_beats_can_skip_a_beat": true,
+    "end_to_end_test_v3_12_images": {
+      "date": "2026-11-26",
+      "images": 12,
+      "composition": "6 photos + 6 video stills (not real photos)",
+      "cards": 43,
+      "same_times_and_rotations_as_v2": true,
+      "distinct_in_any_12_consecutive_cards": true,
+      "add_overlay_batches": "6 x <=8, all succeeded",
+      "rerun_card_timing_or_loudness": false,
+      "_level": "preview checked at 5 times; timing and loudness not re-measured"
+    },
+    "end_to_end_test_v4_real_photos": {
+      "date": "2026-11-26",
+      "images": 12,
+      "source": "user folder, 12 evenly spaced files picked by script (not by a person)",
+      "cards": 43,
+      "same_times_and_rotations_as_v2": true,
+      "rendered_vs_table_first_15_cards_sec": {
+        "max_abs_offset": 0.063,
+        "mean_abs_offset": 0.029
+      },
+      "peak_vs_nearby_median": "30-250x",
+      "loudness": {
+        "integrated_lufs": -20.9,
+        "true_peak_dbtp": -4.8,
+        "range_lu": 2.4
+      },
+      "export_location": "outside the pack (contains personal photos)",
+      "_level": "measured"
+    },
+    "end_to_end_test_v5_43_distinct": {
+      "date": "2026-11-26",
+      "images": 43,
+      "source": "user folder, 43 evenly spaced files picked by script (not by a person)",
+      "cards": 43,
+      "every_card_distinct_photo": true,
+      "same_times_and_rotations_as_v2": true,
+      "rendered_vs_table": {
+        "first_3_3s_15_cards": {
+          "max_abs_offset": 0.063,
+          "mean_abs_offset": 0.029,
+          "peak_vs_median": "41-182x"
+        },
+        "from_6_0_to_9_3s_15_cards": {
+          "max_abs_offset": 0.053,
+          "mean_abs_offset": 0.026,
+          "peak_vs_median": "88-224x"
+        },
+        "not_measured": "3.3-6.0 s"
+      },
+      "loudness": {
+        "integrated_lufs": -20.9,
+        "true_peak_dbtp": -4.8,
+        "range_lu": 2.4
+      },
+      "export_location": "outside the pack (contains personal photos)",
+      "_level": "measured; not listened to by a human"
+    }
+  },
+  "tools_used_in_test_build": [
+    "create_project",
+    "add_clips",
+    "set_clip_appearance",
+    "set_clip_audio",
+    "add_overlay",
+    "update_overlay",
+    "add_text",
+    "update_text",
+    "add_audio",
+    "set_beats",
+    "analyze_music",
+    "preview_frames",
+    "export_project",
+    "analyze_audio"
+  ]
+}

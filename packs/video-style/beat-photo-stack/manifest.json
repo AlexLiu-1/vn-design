@@ -1,0 +1,216 @@
+{
+  "pack": "beat-photo-stack",
+  "version": "1.0",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-11-26",
+  "summary": "About 9.5 s landscape short: one moving blurred background, a rotated photo card landing on every beat and stacking up, fixed 2x2 white corner text with brackets around the pile.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md",
+    "checklist": "checklist.json",
+    "feasibility": "feasibility.json",
+    "unrecovered": "unrecovered.json"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": "0.6.4.282",
+    "verified_on": "VN 0.6.4.282 (Windows), 2026-11-26 (beat lock tested on one song, 136.4 BPM; not listened to)",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": [
+      "detect_beats: the first detection of the user's own music uploads it to VN's server (ask first; library tracks are not uploaded)"
+    ]
+  },
+  "inputs": [
+    {
+      "id": "photos",
+      "role": "card photos",
+      "type": "image",
+      "count": "12 or more different photos (43 for a 9.4 s video at 0.22 s per card)",
+      "replace_with": "the user's own photos"
+    },
+    {
+      "id": "background",
+      "role": "moving background",
+      "type": "video",
+      "count": 1,
+      "replace_with": "the user's own clip with real sideways camera motion (car window, walking, pan)"
+    },
+    {
+      "id": "music",
+      "role": "music (optional)",
+      "type": "audio",
+      "count": 1,
+      "replace_with": "a track the user is licensed to use; without it the fixed 0.2 s grid is used",
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "Third-party reference work: analysis and comparison only, not in the finished video, not distributed in a public pack",
+    "reusable": "Our own file: may go into the finished video and may be distributed in a public pack"
+  },
+  "assets": [
+    {
+      "path": "README.md",
+      "module": "video-style",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "Overview and quick start",
+      "use": [
+        "read first"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis and tools, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "style-card.md",
+      "module": "video-style",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "Main document: rules, steps, self-check, risks",
+      "use": [
+        "read first",
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis and tools, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "style-params.json",
+      "module": "video-style",
+      "category": "params",
+      "source_time_sec": null,
+      "shows": "Machine-readable parameters with evidence levels",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis and tools, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "source/source.json",
+      "module": "video-style",
+      "category": "source",
+      "source_time_sec": null,
+      "shows": "Facts about the sample and its copyright note",
+      "use": [
+        "provenance"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis and tools, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tokens/tokens.json",
+      "module": "video-style",
+      "category": "tokens",
+      "source_time_sec": null,
+      "shows": "Design tokens",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis and tools, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "prompts.md",
+      "module": "video-style",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "Agent prompts and operating rules",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis and tools, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/make_slot_table.js",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Card time / rotation / frame table, optionally locked to a beat list",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis and tools, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/measure_card_flips.ps1",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Re-measure card landing times from extracted frames",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis and tools, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "checklist.json",
+      "module": "video-style",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "acceptance items",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis and tools, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "feasibility.json",
+      "module": "video-style",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "how each effect is made in VN",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis and tools, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "unrecovered.json",
+      "module": "video-style",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "what is not confirmed",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis and tools, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    }
+  ]
+}

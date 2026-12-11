@@ -1,0 +1,112 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "Background footage with horizontal blur, muted",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips + set_clip_appearance + set_clip_audio",
+        "args": "main track clip, blur horizontal strength 40, muted"
+      },
+      "alternative": "",
+      "ref": "background",
+      "deviation": "Strength 40 is provisional."
+    },
+    {
+      "id": "E2",
+      "name": "Photos landing one by one with rotation and fit-box",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay + update_overlay",
+        "args": "frame, fit, rotation and durationSec for each card; at most 8 cards per call"
+      },
+      "alternative": "",
+      "ref": "cards",
+      "deviation": "A call with 28 cards was refused once."
+    },
+    {
+      "id": "E3",
+      "name": "New cards covering old cards",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "overlay layers rise 0, 1, 2 ... in the order added; add the oldest card first"
+      },
+      "alternative": "",
+      "ref": "cards",
+      "deviation": ""
+    },
+    {
+      "id": "E4",
+      "name": "Four corner words and two brackets",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "Poppins-SemiBold size 11 and Poppins-Light size 47, white, static"
+      },
+      "alternative": "",
+      "ref": "text",
+      "deviation": ""
+    },
+    {
+      "id": "E5",
+      "name": "Star glyph in the text",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "type the character directly; Poppins-SemiBold shows it"
+      },
+      "alternative": "",
+      "ref": "text",
+      "deviation": ""
+    },
+    {
+      "id": "E6",
+      "name": "Music from a local file",
+      "status": "supported",
+      "vn": {
+        "tool": "add_audio",
+        "args": "trimStartSec puts the first regular beat at 0"
+      },
+      "alternative": "",
+      "ref": "audio",
+      "deviation": "A VN library track was not tried."
+    },
+    {
+      "id": "E7",
+      "name": "Beat points from the music",
+      "status": "supported",
+      "vn": {
+        "tool": "analyze_music + set_beats",
+        "args": "write the beat points, not one at 0.0 s"
+      },
+      "alternative": "detect_beats for music never analysed",
+      "ref": "audio",
+      "deviation": "detect_beats was not run; it uploads the user's music."
+    },
+    {
+      "id": "E8",
+      "name": "Export and loudness",
+      "status": "supported",
+      "vn": {
+        "tool": "export_project + analyze_audio",
+        "args": "720 short side, 30 fps"
+      },
+      "alternative": "",
+      "ref": "export",
+      "deviation": "Loudness stays below the sample's when the music file is quiet (the volume cap is 1.0)."
+    },
+    {
+      "id": "E9",
+      "name": "Per-card time and angle table made in bulk",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "tools/make_slot_table.js builds the table",
+      "ref": "cards",
+      "deviation": "VN cannot generate the table; the pack's Node script does."
+    }
+  ]
+}

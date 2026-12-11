@@ -1,0 +1,54 @@
+{
+  "items": [
+    {
+      "id": "C1",
+      "text": "The export is 16:9, 30 fps and 36.13 to 36.14 s long.",
+      "how": "inspect_media on the export"
+    },
+    {
+      "id": "C2",
+      "text": "The year knockout rolls, holds and zooms through the digits with no jump between 4.7 and 5.3 s; the main picture is fully shown at 5.2 s.",
+      "how": "tools/check_export.sh item 3, and frames at 5.1 and 5.2 s"
+    },
+    {
+      "id": "C3",
+      "text": "All four edges are black on every frame from 0.1 to 4.0 s.",
+      "how": "tools/check_export.sh item 2c"
+    },
+    {
+      "id": "C4",
+      "text": "The title card words appear one by one from 7.1 s, 2026 in pale yellow, and \"Good Night!\" shows from 11.6 to 12.4 s.",
+      "how": "preview_frames at 7.4, 9.5, 11 and 12 s"
+    },
+    {
+      "id": "C5",
+      "text": "Fast cuts are hard cuts with no transitions and no grading; neighbouring cuts clearly differ.",
+      "how": "preview_frames over 12.4 to 34.7 s"
+    },
+    {
+      "id": "C6",
+      "text": "The four corner labels are on screen from 12.4 s to the fade and sit at the measured positions.",
+      "how": "frames at 12.5 and 20 s"
+    },
+    {
+      "id": "C7",
+      "text": "Cut points sit on the music beat: the median lag from a cut to the nearest onset is 0 to 33 ms. If the music cannot be locked, say so in the delivery notes.",
+      "how": "tools/beat_cut_check.js with the real cut times"
+    },
+    {
+      "id": "C8",
+      "text": "The music comes back at 12.4 s and the loudness is close to -14 LUFS without clipping; the measured value is reported.",
+      "how": "tools/check_export.sh item 4"
+    },
+    {
+      "id": "C9",
+      "text": "The ending fades to full black by 36.05 s, including the four edge strips and the corner labels.",
+      "how": "tools/check_export.sh items 2 and 2b"
+    },
+    {
+      "id": "C10",
+      "text": "Every picture is the user's own footage or photo, or, when the user asked for it, a VN colour block; the delivery notes say which.",
+      "how": "get_project: the main track clips"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "id": "through-the-year-recap-minivlog",
+  "version": "2.0",
+  "note": "Consolidated from v1.0-v1.9. Coordinates are fractions of the canvas (0-1, origin top-left). Times are seconds on a 30 fps timeline. 'status' says how far a value is verified: measured (read from the sample with a tool), built (built and exported in VN, checked on the export), estimated (eyeballed), unverified.",
+  "source_sample": {
+    "size": "1276x720", "fps": 30, "durationSec": 36.13, "audio": "AAC 44.1kHz stereo",
+    "loudness": { "integratedLufs": -14.1, "lra": 4.0, "truePeakDbtp": -4.7 },
+    "shots": { "count": 63, "fastCuts": { "count": 59, "frames": [11, 12], "avgSec": 0.379, "from": 12.4, "to": 34.733 }, "finalShotSec": 1.4 }
+  },
+  "export": { "ratio": "16:9", "shortEdge": 1080, "fps": 30, "targetLufs": -14 },
+  "timeline": {
+    "plainFrame": [0.0, 0.1],
+    "yearRollIntro": [0.1, 2.5],
+    "yearHold": [2.5, 4.0],
+    "zoomThrough": { "start": 4.0, "fullyRevealedAt": 5.2, "status": "built; the 5.2 s target is the user's requirement (sample reveals fully at about 5.9 s)" },
+    "titleCard": [7.1, 11.6],
+    "goodNight": [11.6, 12.4],
+    "fastCuts": { "start": 12.4, "end": 34.733, "slices": 59, "frames12": 21, "frames11": 38, "totalSec": 22.333 },
+    "finalShot": [34.733, 36.135],
+    "fadeToBlack": { "start": 35.4, "fullBlackAt": 36.05, "blockEndsAt": "same as the end of the last main-track clip (36.135)", "status": "built; export checked: last frames are 0 0 0" },
+    "totalSec": 36.135
+  },
+  "colors": { "introBackground": "#000000", "accentYellow": "#F9F083", "white": "#FFFFFF", "status": "yellow measured from sample pixels, white eyeballed" },
+  "matte": {
+    "font": "Poppins ExtraBold (round geometric; digit height/width of the whole string 0.312 vs sample 0.31)",
+    "fillMode": "Winding (GDI+ default Alternate punches holes where contours overlap)",
+    "widthOfFrame": 0.83, "heightOfFrame": 0.461, "centerY": 0.52,
+    "thirdDigit": { "x": [0.522, 0.697], "baseBarY": [0.633, 0.741] },
+    "blendMode": "multiply",
+    "rule": "only one matte overlay may be visible at any moment (several black-background mattes multiply into their intersection)"
+  },
+  "zoom": {
+    "focus": "inside the lower-left end of the base bar of the third digit (the second '2')",
+    "fixedPoint": [0.58, 0.70],
+    "fixedPointOnScreenAfterBaseScale": [0.5864, 0.7160],
+    "baseScaleRule": "all three mattes are enlarged 1.08x (roll video: update_overlay frame -0.04,-0.04,1.08,1.08; stage A and B: scale keyframes = 1.08 * s); the focus p moves to p' = 0.5 + 1.08 * (p - 0.5); centre x = p'x - (p'x - 0.5) * s, y = p'y - (p'y - 0.5) * s",
+    "formula": "without the 1.08 base scale: centre c = p - (p - 0.5) * s; with it: scale = 1.08 * s and centre c = p' - (p' - 0.5) * s",
+    "curve": "total scale s(t) = 14^((t - 4.0) / 1.2), 4.0-5.2 s",
+    "fullCoverageAtSec": 5.07,
+    "maxScalePerOverlay": 4.7,
+    "whyTwoStages": "a single 1920 px matte glitches in export above about 8.4x (suspected 16384 px texture limit; 13.5x glitched, 8.4x fine; not proven)",
+    "stageA": {
+      "asset": "assets/year-matte-2026-poppins.png", "atSec": 2.5, "durationSec": 2.2, "blendMode": "multiply",
+      "keyframes": [[4.0, 1.08, 0.5, 0.5], [4.1, 1.3457, 0.4787, 0.4469], [4.2, 1.6767, 0.4523, 0.3807], [4.3, 2.089, 0.4193, 0.2982], [4.4, 2.6029, 0.3782, 0.1954], [4.5, 3.2432, 0.3269, 0.0674], [4.6, 4.041, 0.2631, -0.0922], [4.69, 5.035, 0.1836, -0.291]],
+      "keyframesBase1": [[4.0, 1, 0.5, 0.5], [4.1, 1.246, 0.4803, 0.4508], [4.2, 1.5525, 0.4558, 0.3895], [4.3, 1.9343, 0.4253, 0.3131], [4.4, 2.4101, 0.3872, 0.218], [4.5, 3.003, 0.3398, 0.0994], [4.6, 3.7417, 0.2807, -0.0483], [4.69, 4.662, 0.207, -0.2324]], "baseScale": 1.08, "baseScaleNote": "keyframes include the 1.08 enlargement of the whole matte; keyframesBase1 is the old list without it",
+      "keyframeColumns": ["atSec", "scale", "x", "y"], "opacity": 1, "easing": "linear"
+    },
+    "stageB": {
+      "asset": "assets/year-matte-zoomB-poppins.png", "atSec": 4.7, "durationSec": 0.5, "blendMode": "multiply",
+      "render": "tools/make_zoom_matte.ps1 -PX 0.58 -PY 0.70 -S 4.66203 (the matte pre-zoomed 4.662x about the fixed point, so it is identical to stage A at 4.7 s)",
+      "keyframes": [[4.7, 1.08, 0.5, 0.5], [4.8, 1.3457, 0.4787, 0.4469], [4.9, 1.6767, 0.4523, 0.3807], [5.0, 2.089, 0.4193, 0.2982], [5.1, 2.6029, 0.3782, 0.1954], [5.19, 3.2432, 0.3269, 0.0674]],
+      "keyframesBase1": [[4.7, 1, 0.5, 0.5], [4.8, 1.246, 0.4803, 0.4508], [4.9, 1.5525, 0.4558, 0.3895], [5.0, 1.9343, 0.4253, 0.3131], [5.1, 2.4101, 0.3872, 0.218], [5.19, 3.003, 0.3398, 0.0994]], "baseScale": 1.08,
+      "keyframeColumns": ["atSec", "scale", "x", "y"], "opacity": 1, "easing": "linear"
+    },
+    "yearRollOverlay": { "asset": "assets/year-roll-matte-2021-2026-poppins.mp4", "atSec": 0.1, "frame": [-0.04, -0.04, 1.08, 1.08], "durationSec": 2.4, "blendMode": "multiply", "stepStartSec": [0.3, 0.55, 0.85, 1.15, 1.65], "stepDurSec": [0.25, 0.25, 0.28, 0.4, 0.6], "status": "timing estimated from frames about 0.4 s apart", "sampleMotionMeasured": "per-frame mask change (30 fps) falls monotonically from about 33 at 0.13 s to about 1 at 2.5 s: the sample's roll is one continuous ease-out motion, not discrete steps; our five-step roll differs and was not compared visually", "beatSync": "no per-step beat sync needed (no discrete steps in the sample); only the two key points matter: roll end / hold start about 2.5 s (sample onset 2.54 s) and zoom start 4.0 s (sample onset 4.02 s); weak evidence, 0.37 s onset spacing makes coincidences likely" },
+    "numbersAreFor": "Poppins ExtraBold; re-measure with tools/scan_matte.ps1 and re-render stage B for any other font or year text"
+  },
+  "titleTexts": {
+    "note": "titles, the yellow 2026 of the title card and the four corner labels are VN text items (add_text), so the wording can be changed with update_text content; the knockout year of the intro (the 2026 inside the black matte) is NOT text, it is the matte video and images",
+    "calibration": "fontSize / x / y were calibrated so each word matches the width and position measured from the sample (the old PNG design); x and y are the centre of the text box; measured on the rendered preview: left or centre edge within 2 px, vertical centre within 2 px, widths within 2 percent (labels within 4 percent because VN font sizes are whole numbers)",
+    "status": "built; preview measured and a test export checked (black background, no sample footage); fonts download automatically on first use (needs network)",
+    "items": [
+      { "content": "And", "font": "PlayfairDisplay-Italic", "fontSize": 37, "x": 0.1617, "y": 0.39, "color": "#FFFFFF", "at": 7.1, "end": 11.6, "in": "fade 0.4" },
+      { "content": "with", "font": "PlayfairDisplay-Regular", "fontSize": 16, "x": 0.113, "y": 0.4969, "color": "#FFFFFF", "at": 7.3, "end": 11.6, "in": "fade 0.4" },
+      { "content": "That", "font": "PlayfairDisplay-Regular", "fontSize": 21, "x": 0.1758, "y": 0.5841, "color": "#FFFFFF", "at": 7.5, "end": 11.6, "in": "fade 0.4" },
+      { "content": "THE", "font": "PlayfairDisplay-Regular", "fontSize": 21, "x": 0.5, "y": 0.2468, "color": "#FFFFFF", "at": 7.8, "end": 11.6, "in": "fade 0.4" },
+      { "content": "2026", "font": "Lora-Regular", "fontSize": 72, "x": 0.4994, "y": 0.4857, "color": "#F9F083", "at": 8.1, "end": 11.6, "in": "slide-from-bottom 0.6", "fontNote": "needs lining figures: Playfair and Rufina default to old-style figures (2 and 0 shorter than 6); Lora-Regular has even figures. Times New Roman, which the old PNG used, is not in the VN font list (import_fonts would be needed)" },
+      { "content": "Season...", "font": "PlayfairDisplay-Regular", "fontSize": 17, "x": 0.4999, "y": 0.699, "color": "#FFFFFF", "at": 9.3, "end": 11.6, "in": "fade 0.4" },
+      { "content": "Comes", "font": "PlayfairDisplay-Italic", "fontSize": 26, "x": 0.8491, "y": 0.3909, "color": "#FFFFFF", "at": 10.0, "end": 11.6, "in": "fade 0.3" },
+      { "content": "to", "font": "PlayfairDisplay-Regular", "fontSize": 18, "x": 0.7843, "y": 0.4971, "color": "#FFFFFF", "at": 10.3, "end": 11.6, "in": "fade 0.3" },
+      { "content": "an End", "font": "PlayfairDisplay-Regular", "fontSize": 19, "x": 0.8579, "y": 0.5841, "color": "#FFFFFF", "at": 10.6, "end": 11.6, "in": "fade 0.3" },
+      { "content": "Good", "font": "PlayfairDisplay-Italic", "fontSize": 25, "x": 0.5, "y": 0.3661, "color": "#FFFFFF", "at": 11.6, "end": 12.4, "in": "fade 0.3" },
+      { "content": "Night!", "font": "PlayfairDisplay-Italic", "fontSize": 35, "x": 0.5, "y": 0.5891, "color": "#FFFFFF", "at": 11.6, "end": 12.4, "in": "fade 0.3" }
+    ],
+    "labels": {
+      "at": 12.4, "end": "end of main track (36.135 for the 36.135 s build)", "alignment": "center (x is the centre of each text box)",
+      "items": [
+        { "content": "+2026", "font": "Poppins-SemiBold", "fontSize": 9, "x": 0.1003, "y": 0.4842 },
+        { "content": "RECAP", "font": "Poppins-ExtraBold", "fontSize": 11, "x": 0.1126, "y": 0.5302 },
+        { "content": "MINI+", "font": "Poppins-SemiBold", "fontSize": 10, "x": 0.896, "y": 0.4841 },
+        { "content": "VLOG", "font": "Poppins-ExtraBold", "fontSize": 12, "x": 0.8882, "y": 0.5306 }
+      ],
+      "fade": "VN draws text above every overlay, so the black block cannot darken it: give each label opacity keyframes 35.4 s = 1 and 36.05 s = 0 (set_keyframes)"
+    },
+    "ifTheWordsChange": "keep the same x / y and change only content; a longer or shorter word changes the width, so re-measure (preview frame, bright-pixel bounding box) and adjust fontSize and x"
+  },
+  "fade": {
+    "block": { "type": "colour block black", "atSec": 35.4, "endsAt": 36.135, "layer": "above every other overlay", "keyframes": [{ "atSec": 35.4, "opacity": 0, "scale": 1.08, "x": 0.5, "y": 0.5 }, { "atSec": 36.05, "opacity": 1, "scale": 1.08, "x": 0.5, "y": 0.5 }] },
+    "rules": [
+      "add_overlay of the colour block MUST pass frame {x:0,y:0,width:1,height:1}; without it VN makes a small square in the middle (photo build, first export: only the centre went black, edge strips R=40-149); a block that already has keyframes cannot take a frame: clear the keyframes, set the frame, write the keyframes again",
+      "the block must be LARGER than the canvas (scale keyframes 1.08): at exactly canvas size the export leaves about 2 px of picture on the right edge (measured: 4 px right strip R=67, columns 1918-1919 brightness 135); with scale 1.08 all four 4 px edge strips are 0 (left 1)",
+      "an overlay that has keyframes cannot have its frame changed, so enlarge it with scale keyframes",
+      "the block must end at or after the end of the last main-track clip: trim durationSec = mainEnd - 35.4 (v1.x left it 0.005 s short and the picture came back for the last frame)",
+      "the layer must be higher than the labels or the labels will not fade with the picture",
+      "the exported file container can be about 0.035 s longer than the project (audio tail); the video stream itself ends at the project end"
+    ]
+  },
+  "audio": {
+    "voiceOver": {
+      "sampleText": ["And with that, the 2026 season comes to an end.", "Good night!"],
+      "sampleTimes": [[7.1, 11.2], [11.6, 12.3]],
+      "status": "text measured with transcribe_media (whisper_base heard 'Good luck' for 'Good night'); times estimated from the on-screen text",
+      "cloud": "generate_tts needs a signed-in VN account with credit (0.008 credit/char); ask first",
+      "local": { "engine": "Windows System.Speech, Microsoft Zira en-US, rate -1", "write2026As": "twenty twenty-six", "files": [{ "file": "vo_A_zira.wav", "atSec": 6.99, "speech": [7.1, 10.8] }, { "file": "vo_B_zira.wav", "atSec": 11.48, "speech": [11.6, 12.2] }], "kind": "sound-effect", "volume": 1.0 }
+    },
+    "music": { "musicId": "81/886", "title": "Skyline Sparks", "licenseField": "empty, the user must confirm", "trimStartSec": 6.18, "trimEndSec": 42.314, "volume": 0.75, "fadeOutSec": 0.6, "dropAtSec": 12.45, "eighthNoteSec": 0.3859, "quarterNoteSec": 0.7706, "whyTrimStart6_18": "the track's silent gap is at 18.2-18.5 s and the hit (strong onset) at 18.631 s (measured locally); 6.18 puts the hit at 12.45 s, just after the first cut", "oldTrimStart5_0": "v1.x-v2.0 builds assumed the drop at 17.4 s from a coarse energy curve; the real hit is at 18.631 s, so with trimStart 5.0 it lands at 13.6 s (child-growth project still uses 5.0)", "volumeKeyframesNote": "update_audio refuses trims while the item has volume keyframes: clear them (set_keyframes replace:true, []), trim, write the duck keyframes back" },
+    "musicAlt": { "musicId": "82/684", "title": "Discover", "artist": "Ikson", "licenseField": "https://ikson.com/track/21/discover (credit as the page requires; user confirms)", "eighthNoteSec": 0.388, "quarterNoteSec": 0.776, "hitAtMusicSec": 24.767, "grooveOnsetsAtMusicSec": "24.824 + k*0.388", "trimStartSec": 12.357, "trimEndSec": 48.492, "volume": 0.5, "duckVolume": 0.27, "duckKeyframes": [[0.1, 0.5], [6.8, 0.5], [7.3, 0.27], [11.95, 0.27], [12.35, 0.5]], "loudness": { "lufs": -13.7, "truePeakDbfs": -1.6, "at075": "-10.2 LUFS, peak +0.7 dBFS (too loud)" }, "slices": { "count": 58, "frames": "round(30*(12.4+(k+1)*0.388)) - round(30*(12.4+k*0.388))", "twelveFrame": 37, "elevenFrame": 21, "finalShotSec": [34.9, 36.135] }, "beatMarkers": "set_beats 92 markers, 12.467 + k*0.388, k = -31..60" },
+    "duck": [[6.8, 0.75], [7.3, 0.4], [11.95, 0.4], [12.35, 0.75]],
+    "duckColumns": ["atSec", "volume"],
+    "loudness": { "target": -14, "measuredOnExports": [-14.1, -14.3], "truePeakDbtp": -3.9 },
+    "beatSync": {
+      "sample": { "status": "measured (one sample, onset detector, tools/beat_cut_check.js)", "musicBpm": 162, "beatPeriodSec": 0.37, "cutPeriodSec": 0.379, "meanOnsetPeakOffsetMs": 80, "peakOverBaseline": "0.85 / 0.28", "lagMs": { "mean": 86, "std": 60, "thirds": [51, 91, 125] }, "cutsWithClearOnset": "40/60", "reading": "cuts are rhythm-locked, about one cut per beat, but not frame-exact (lag drifts 50 to 125 ms)" },
+      "ours": { "status": "measured on child export _2", "musicBeatPeriodSec": 0.77, "peakOverBaseline": "0.48 / 0.26", "lagMs": { "std": 92, "thirds": [96, 12, 104] }, "reading": "not locked: tempo is close to the cut cadence but the phase slides; the fixed 11/12-frame pattern was never aligned to the music's beats" },
+      "beatMarkers": { "written": "set_beats on the music item at the CUT times (see photoAligned); the first stock-footage build wrote 94 eighth-note beats on the beats themselves (0.129 s, step 0.3859 s), which looks misaligned against the cuts", "storedIn": "<project folder>/Music/Custom/<music file>.vnbeat and .vnbeat2 (not in the project JSON)", "rewriteWhen": "trimStart of the music changes (the markers move with the music file) or the clips change" },
+      "retimed": { "project": "stock-footage project (export _10)", "slices": 58, "framesPerSlice": "33 x 12 + 25 x 11, from f_k = round(30*(12.4+(k+1)*P)) - round(30*(12.4+k*P)), P = 0.3859", "finalShotSec": [34.767, 36.135], "lagMs": { "mean": 79, "median": 60, "std": 60, "thirds": [103, 87, 49], "within40to80ms": "45/59" }, "peakOverBaseline": "1.68 / 0.24", "checks": { "zoomWindow": "only 4.03 s", "lufs": -14.2, "lastFrameEdgesR": "right=1 left=0 top=0 bottom=1" }, "notDone": ["listening check", "other music", "child-growth project still on the old pattern"] },
+      "rule": "A5: pick music whose beat period is close to 0.38 s (or a half/double relation), put 12.4 s on the hit, re-time each slice (11/12 frames) to the beat period; cut ON the beat, at most 1 frame before it (the sample's apparent 50-125 ms lead is not reliable: detector bias 20-30 ms, 1-frame cut resolution, one sample); judge on the export: median lag (cut to nearest onset) 0-33 ms, never negative; if it is larger move the music earlier by (median lag - about 20 ms); write the beat markers at the CUT times so the VN timeline shows them aligned",
+      "photoAligned": { "project": "child-growth photo build (export _4)", "markersAt": "actual clip start times (93 markers: 31 before 12.4 s on the 0.388 grid, 59 clip starts, 3 after the last cut)", "musicTrimStartSec": 12.407, "musicTrimEndSec": 48.542, "shiftedEarlierMs": 50, "lagMs": { "beforeShiftMedian": 70, "beforeShiftRange": [40, 80], "afterShiftMedian": 20 }, "clearOnsetCuts": 34, "within0to40ms": 21, "onsetBefore10ms": 1, "noOnsetNearby": 12, "peakOverBaseline": "1.33 / 0.22", "note": "first version put the cuts 2 frames before the beats and the markers on the beats; the user saw the markers and cuts misaligned" }
+    }
+  },
+  "footage": {
+    "slices": { "count": 59, "pattern": "Bresenham: frame count 12 if floor((i+1)*21/59) > floor(i*21/59) else 11", "trim": [0.2, "0.2 + frames/30"], "excerptSec": 1.0, "prepare": "tools/make_slices.sh (landscape) or tools/make_child_slices.sh (portrait): re-encode to 1920x1080, 30 fps, no audio (libx264, or h264_mf when the ffmpeg has no libx264); then tools/gen.js builds the add_clips lists" },
+    "opening": { "sec": 12.4, "advice": "calm, long, not too bright or busy; darken if titles are hard to read (adjust exposure -35, brightness -15, saturation -15)" },
+    "final": { "sec": 1.4, "advice": "calm, cool, nothing important at the label positions" },
+    "portrait": "centre the sharp portrait at height 1080 over a blurred copy of itself (scale to 96x54 then back to 1920x1080) and import as 16:9; boxblur=40:3 is rejected by the bundled ffmpeg",
+    "ordering": "if the user asks for age order, sort by the date in the file name; say that camera clocks are unverified",
+    "photos": {
+      "workflow": ["tools/scan_photos.ps1", "tools/sort_photos.js", "tools/photo_sheets.ps1", "tools/make_photo_composites.ps1"],
+      "dateRule": "EXIF capture date; file-name dates of re-saved copies disagree; photos without EXIF have only a save date and are not used for age order",
+      "built": { "candidates": 137, "used": 60, "openingPhotoSec": 12.4, "fastCutPhotos": 58, "finalPhotoSec": 1.235, "perYear": { "2020": 6, "2021": 3, "2022": 6, "2023": 12, "2024": 12, "2025": 11, "2026": 8 } },
+      "composite": "sharp photo fitted to 1920x1080 over a darkened (70/255 black) 96x54-blurred copy; EXIF orientation applied; 4:3 landscape photos fitted, not cropped",
+      "addClips": "at most 30 per call, no scaleMode"
+    },
+    "noColourGrade": true
+  },
+  "checks": {
+    "script": "tools/check_export.sh <export.mp4>",
+    "zoomWindow": { "range": [3.0, 6.5], "sceneThreshold": 0.03, "expected": "only one hit near 4.03 s (zoom start)" },
+    "ending": "frames 0.15 s and 0.08 s before the end are 0 0 0",
+    "introEdges": "check_export.sh item 2c: 0 frames in 0.1-4.0 s with a non-black 3 px edge strip (measured on the photo build: 0 of 117 both before and after the 1.08 enlargement, so the user's report was not reproduced in the export)",
+    "loudness": [-14.5, -13.5],
+    "shotsAfter12_4": "detect_scenes at 0.12: about 59 shots, average 0.38-0.41 s (two similar neighbouring slices can merge)"
+  },
+  "unverified": [
+    "cuts re-timed to the beats for other music and for the family-video project (done on the stock-footage project with Skyline Sparks, and on the photo project with Discover)", "the stock-footage project still has the old cut lead (about 2 frames early) and markers on the beats; not redone",
+    "9:16 layout",
+    "a full build with the text-based titles and labels (only a black-background test project was measured and exported)",
+    "the 2026 of the title card in a Times New Roman-like face (Lora-Regular is used because Times New Roman is not in VN's font list)",
+    "the same build on other footage and other years (two full builds exist: 41 stock clips, 316 family clips)",
+    "listening check of the voice-over and mix",
+    "the 8.4x export limit is inferred, not proven"
+  ]
+}

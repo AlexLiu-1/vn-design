@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "question": "Only one sample: which parts are the core of the style and which are accidents of that one video.",
+      "how_to_confirm": "Measure a second year-in-review sample with the same method."
+    },
+    {
+      "question": "9:16 layout of the knockout and the corner labels.",
+      "how_to_confirm": "Build a vertical version and check the export."
+    },
+    {
+      "question": "The zoom limit of about 8.4x per overlay is an inference.",
+      "how_to_confirm": "Export a single matte at 6x, 8x and 10x and look for jumps."
+    },
+    {
+      "question": "The narration and the mix have not been listened to by a person.",
+      "how_to_confirm": "Have someone listen to an export."
+    },
+    {
+      "question": "Beat lock on music whose beat is not near 0.38 s: a 98 BPM track was cut every 0.3 s and did not lock (20 of 74 cuts within 50 ms of an onset).",
+      "how_to_confirm": "Try a track near 156 BPM, or pick the cut length from the measured beat, then run tools/beat_cut_check.js."
+    },
+    {
+      "question": "Whether changing the year or the font works: it needs the Windows scripts and a new zoom point.",
+      "how_to_confirm": "Run make_matte.ps1, scan_matte.ps1 and make_zoom_matte.ps1 on Windows and rebuild."
+    }
+  ]
+}

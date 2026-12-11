@@ -1,0 +1,457 @@
+{
+  "pack": "through-the-year-recap",
+  "version": "2.1",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-11-26",
+  "summary": "About 36 s landscape year-in-review mini-vlog: year knockout roll-in opening, zoom through the digits, title card with narration, 59 fast cuts on the beat, fade to black.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md",
+    "checklist": "checklist.json",
+    "feasibility": "feasibility.json",
+    "unrecovered": "unrecovered.json",
+    "cawcut": null
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": "0.6.4.282",
+    "verified_on": "VN 0.6.4.282 (Windows), 2026-11-26: four builds, narration and mix not listened to. VN 1.8.0 MCP on macOS, 2026-12-11: two more builds, one with VN colour blocks for every picture and one with 29 photos; both exported and checked with tools/check_export.sh; the fast cuts were not beat-locked on that run; no listening check",
+    "pro_required": [],
+    "credit_steps": [
+      "generate_tts (optional; the default narration is the local Windows voice; cloud voice costs 0.008 credit per character and needs sign-in)"
+    ],
+    "uploads_user_media": [
+      "detect_beats: the first detection of the user's own music uploads it to VN's server (ask first)",
+      "generate_tts (optional): the narration text goes to the cloud voice service"
+    ]
+  },
+  "inputs": [
+    {
+      "id": "opening_clip",
+      "role": "opening footage (about 12.4 s, calm)",
+      "type": "video",
+      "count": 1,
+      "replace_with": "the user's own clip or photo"
+    },
+    {
+      "id": "fast_cut_clips",
+      "role": "fast-cut footage (59 slices of about 0.38 s)",
+      "type": "video",
+      "count": 59,
+      "replace_with": "the user's own clips or photos (tools prepare them)"
+    },
+    {
+      "id": "final_clip",
+      "role": "final shot (about 1.4 s, calm)",
+      "type": "video",
+      "count": 1,
+      "replace_with": "the user's own clip or photo"
+    },
+    {
+      "id": "music",
+      "role": "music",
+      "type": "audio",
+      "count": 1,
+      "replace_with": "a licensed track, or a VN library track (the license field may be empty; the user confirms)"
+    },
+    {
+      "id": "narration",
+      "role": "narration lines",
+      "type": "text",
+      "count": 2,
+      "replace_with": "the user's own two lines"
+    },
+    {
+      "id": "year_text",
+      "role": "year and title card words",
+      "type": "text",
+      "count": 1,
+      "replace_with": "the user's own year and wording"
+    },
+    {
+      "id": "font_file",
+      "role": "bold geometric font for the year matte (only if the year or font changes)",
+      "type": "font",
+      "count": 1,
+      "replace_with": "the user's own font file, e.g. Poppins ExtraBold"
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "Third-party reference work: analysis and comparison only, not in the finished video, not distributed in a public pack",
+    "reusable": "Our own file: may go into the finished video and may be distributed in a public pack"
+  },
+  "assets": [
+    {
+      "path": "README.md",
+      "module": "video-style",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "Overview and quick start",
+      "use": [
+        "read first"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "style-card.md",
+      "module": "video-style",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "Main document: rules, steps, self-check, risks",
+      "use": [
+        "read first",
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "style-params.json",
+      "module": "video-style",
+      "category": "params",
+      "source_time_sec": null,
+      "shows": "Machine-readable parameters with evidence levels",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "source/source.json",
+      "module": "video-style",
+      "category": "source",
+      "source_time_sec": null,
+      "shows": "Facts about the sample and its copyright note",
+      "use": [
+        "provenance"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own notes about the reference, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tokens/tokens.json",
+      "module": "video-style",
+      "category": "tokens",
+      "source_time_sec": null,
+      "shows": "Design tokens",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "prompts.md",
+      "module": "video-style",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "Agent prompts and operating rules",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "assets/year-roll-matte-2021-2026-poppins.mp4",
+      "module": "video-style",
+      "category": "assets",
+      "source_time_sec": null,
+      "shows": "Rolling-year matte video (0.1-2.5 s)",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "assets/year-matte-2026-poppins.png",
+      "module": "video-style",
+      "category": "assets",
+      "source_time_sec": null,
+      "shows": "Static year matte, first zoom stage",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "assets/year-matte-zoomB-poppins.png",
+      "module": "video-style",
+      "category": "assets",
+      "source_time_sec": null,
+      "shows": "Second zoom stage matte",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/beat_cut_check.js",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Beat check",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/check_export.sh",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Post-export self-check",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/gen.js",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Builds the add_clips lists",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/lib.sh",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Shared shell helpers",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/make_child_slices.sh",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Portrait footage slices",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/make_matte.ps1",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Render the static year matte",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/make_photo_composites.ps1",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Photo composites",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/make_roll.ps1",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Render the rolling-year frames",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/make_sheets.ps1",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Numbered contact sheets",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/make_slices.sh",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Landscape footage slices",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/make_zoom_matte.ps1",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Render the second-stage zoom matte",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/photo_sheets.ps1",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Photo contact sheets",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/scan_matte.ps1",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Measure the zoom point on a matte",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/scan_photos.ps1",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Read EXIF and size of photos",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/sort_photos.js",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Sort photos by capture date",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "tools/thumbs.sh",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "Numbered thumbnails per clip",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own analysis, scripts and rendered mattes, 2026-11-26",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "cover.gif",
+      "module": "video-style",
+      "category": "preview",
+      "source_time_sec": null,
+      "shows": "First 20 s of a video built with this pack from VN colour blocks only (no footage, no photos), exported from VN",
+      "use": [
+        "readme cover"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "exported from a VN project built with this pack from VN's own colour blocks, 2026-12-11",
+      "license": "free to use and ship with this pack"
+    }
+  ]
+}

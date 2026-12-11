@@ -1,0 +1,112 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "Year knockout: black matte with the digits cut out, footage shows through",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay + set_clip_appearance",
+        "args": "a matte video and two matte images, blendMode multiply, frame 0,0,1,1 (the roll video 1.08x)"
+      },
+      "alternative": "VN has no text as a matte; the matte is rendered outside VN",
+      "ref": "00:00-00:05",
+      "deviation": "The year is a picture, not editable text."
+    },
+    {
+      "id": "E2",
+      "name": "Rolling year 2021 to 2026",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "a pre-rendered matte video"
+      },
+      "alternative": "",
+      "ref": "00:00-00:03",
+      "deviation": "The sample rolls in one eased motion; ours is a five-step roll."
+    },
+    {
+      "id": "E3",
+      "name": "Zoom through the digits",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "scale, x and y on two or three matte overlays, each at most 4.7x"
+      },
+      "alternative": "A single matte zoomed beyond about 8.4x broke the export on Windows; on macOS VN 1.8.0 a keyframe with y below 0 is refused, so a third matte pre-zoomed 3x takes over at 4.5 s",
+      "ref": "00:04-00:05",
+      "deviation": "Reveal at 5.2 s (the sample about 5.9 s)."
+    },
+    {
+      "id": "E4",
+      "name": "Title card word by word",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text + set_animation",
+        "args": "one text per word, fade in; the year slides from the bottom"
+      },
+      "alternative": "",
+      "ref": "00:07-00:12",
+      "deviation": "Fonts are Playfair Display and Lora; the sample's Times New Roman is not in the VN font library."
+    },
+    {
+      "id": "E5",
+      "name": "59 hard cuts of 11 or 12 frames",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "at most 16 clips per call; colour blocks, photos or videos"
+      },
+      "alternative": "",
+      "ref": "00:12-00:35",
+      "deviation": "Cut length follows the music beat when the track is locked."
+    },
+    {
+      "id": "E6",
+      "name": "Corner labels with a fade-out",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text + set_keyframes",
+        "args": "four texts from 12.4 s, opacity 1 to 0 at 35.4 to 36.05 s"
+      },
+      "alternative": "",
+      "ref": "00:12-00:36",
+      "deviation": ""
+    },
+    {
+      "id": "E7",
+      "name": "Fade to black",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay + set_keyframes",
+        "args": "black colour block, frame 0,0,1,1, scale 1.08, opacity 0 to 1, ends with the main track"
+      },
+      "alternative": "Main track clips have no fade-out",
+      "ref": "00:35-00:36",
+      "deviation": ""
+    },
+    {
+      "id": "E8",
+      "name": "Beat markers on the music",
+      "status": "supported",
+      "vn": {
+        "tool": "set_beats",
+        "args": "markers at every cut point"
+      },
+      "alternative": "",
+      "ref": "00:12-00:35",
+      "deviation": "detect_beats uploads the user's own music; analyze_music reads library tracks locally."
+    },
+    {
+      "id": "E9",
+      "name": "Narration",
+      "status": "approximate",
+      "vn": {
+        "tool": "generate_tts",
+        "args": "optional; costs credits and needs sign-in"
+      },
+      "alternative": "a local voice recording added with add_audio",
+      "ref": "00:07-00:12",
+      "deviation": "Not part of the colour-block build."
+    }
+  ]
+}

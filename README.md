@@ -147,7 +147,7 @@ What it measures stays in a work folder, never in a style pack: see [the FAQ](#f
 
 The sample packs live in [`packs/`](packs), one folder for each kind of pack. A pack saves a look, with the files, the
 recipe and the honest list of what VN can and cannot reproduce, so the next video is made the same way and others can use
-it. There are 17 sample packs; here are the newest, then one for each kind of video, and the full list is below.
+it. There are 19 sample packs; here are the newest, then one for each kind of video, and the full list is below.
 
 <table>
   <tr>
@@ -165,8 +165,25 @@ it. There are 17 sample packs; here are the newest, then one for each kind of vi
 <table>
   <tr>
     <td width="360" valign="top">
+      <img src="docs/assets/sample-bust-face-expressions.gif" alt="A flat bust-shot character in a red sweater on a dark navy background: her head tilts and her face changes between a smile, a wink, heart eyes and surprise while headwear pops up on her head, one piece after another" width="360"><br>
+      <sub><b><a href="packs/video-style/bust-face-expressions">bust-face-expressions</a></b>: a flat bust that tilts its head and changes face as each piece of headwear pops in</sub>
+    </td>
+    <td width="360" valign="top">
       <img src="docs/assets/sample-splitscreen-relay-montage.gif" alt="A 16:9 montage on a black background: slanted coloured strips, then bands, columns and a grid of cells fill the frame one after another and cut to black, ending on a full-screen colour field" width="360"><br>
       <sub><b><a href="packs/video-style/splitscreen-relay-montage">splitscreen-relay-montage</a></b>: a 16:9 split-screen montage on black, cut to the beat of your own music</sub>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="360" valign="top">
+      <img src="docs/assets/sample-beat-photo-stack.gif" alt="A dark 16:9 frame with white words in the four corners and a bracket on each side; a coloured card lands in the centre every 0.2 seconds, each at a different angle, so a pile of cards grows, while soft coloured streaks sweep sideways behind it" width="360"><br>
+      <sub><b><a href="packs/video-style/beat-photo-stack">beat-photo-stack</a></b>: a pile of cards that land every 0.2 s between four corner words, built from VN's own colour blocks</sub>
+    </td>
+    <td width="360" valign="top">
+      <img src="docs/assets/sample-through-the-year-recap.gif" alt="A 16:9 year-in-review mini-vlog built only from VN colour blocks: a year knockout rolls up to 2026 and zooms through the digits, a serif title card says And with that the 2026 season comes to an end, then a different colour block cuts in every 0.3 seconds under four white corner labels" width="360"><br>
+      <sub><b><a href="packs/video-style/through-the-year-recap">through-the-year-recap</a></b>: a year-in-review mini-vlog: a year knockout that zooms through the digits, a word-by-word title card and fast cuts, here made from VN's own colour blocks only</sub>
     </td>
   </tr>
 </table>
@@ -199,7 +216,7 @@ it. There are 17 sample packs; here are the newest, then one for each kind of vi
 <sub>Frames of videos made with the sample packs, exported from VN.</sub>
 
 <details>
-<summary><b>All 17 sample packs</b>, by what you want to make (click to expand)</summary>
+<summary><b>All 19 sample packs</b>, by what you want to make (click to expand)</summary>
 
 #### Talking-head videos
 
@@ -225,7 +242,9 @@ it. There are 17 sample packs; here are the newest, then one for each kind of vi
 | Sample pack | You give it | You get |
 |---|---|---|
 | [`showreel-hud-promo`](packs/video-style/showreel-hud-promo) | a brand name, four payoff words, four verbs, dashboard numbers, a 120 BPM music track | a 15 s 9:16 promo of nine flat ink, orange and cream scenes cut on the beat, with a fixed HUD frame (corner brackets, timecode, progress bar); no credits; Windows not verified |
+| [`beat-photo-stack`](packs/video-style/beat-photo-stack) | at least 12 different photos, a background clip with sideways camera motion, optionally a music track | a 16:9 short of about 9.5 s: one fast-sweeping background, a rotated photo landing in the centre every 0.2 s (or on every half beat of your music) and the pile growing, four corner words with a bracket on each side; needs Node.js for its slot-table script; checked in VN for Windows only |
 | [`splitscreen-relay-montage`](packs/video-style/splitscreen-relay-montage) | about 20 images, 0 to 6 short videos, one music track with a clear pulse | a 13 s 16:9 beat-synced montage on black: slanted strips, bands, columns, a six-cell grid, photo flash and a film-strip marquee; the slanted strips need VN Pro (columns instead without it); one beat upload to VN, no credits |
+| [`through-the-year-recap`](packs/video-style/through-the-year-recap) | one calm opening clip, 59 short clips or photos (VN colour blocks work too), a final calm clip, one licensed music track, a year and the title words | a 36 s 16:9 year-in-review mini-vlog: a black year knockout that rolls and zooms through the digits into the picture, a word-by-word serif title card, fast cuts under four corner labels, a fade to black; no credits; a rolled-year matte for 2026 is included, other years need Windows PowerShell scripts; checked in VN for Windows and, with colour blocks and photos, on macOS; beat lock depends on the track |
 
 #### Clips and explainers
 
