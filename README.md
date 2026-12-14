@@ -67,25 +67,61 @@ Most AI video tools hand you a finished file. VN-Design gives you the file **and
 
 Three steps, about half a minute once VN is installed. You end up with a VN project and, when you export, an mp4.
 
-1. **Get VN and turn on its MCP server.** Install [VN](https://vlognow.me/download/), open **Auto Edit**, then **Config**,
-   and turn on **MCP Server**. Keep VN open while the agent works. Details and a screenshot walk-through: [Get VN](#get-vn-and-turn-on-its-mcp-server).
-2. **Install VN-Design** for your agent with one command: `npx skills add cawcut/vn-design -g`. The sample style packs
-   come from a clone of the repository, see [Install VN-Design](#install-vn-design).
-3. **Ask for a video:**
+### 1. Get VN and turn on its MCP server
+
+Install [VN](https://vlognow.me/download/), open **Auto Edit**, then **Config**, and turn on **MCP Server**. Keep VN open
+while the agent works. Details and a screenshot walk-through: [Get VN](#get-vn-and-turn-on-its-mcp-server).
+
+### 2. Install VN-Design
+
+Pick one.
+
+**Let your agent do it.** Paste this into your agent:
+
+```text
+Read https://github.com/cawcut/vn-design (README.md), install VN-Design for this agent.
+```
+
+**Or run one command** yourself:
+
+```sh
+npx skills add cawcut/vn-design -g
+```
+
+The sample style packs come from a clone of the repository, see [Install VN-Design](#install-vn-design).
+
+### 3. Ask for a video
+
+Say what you want in plain words. Copy the line that fits and change the topic or the path.
+
+**From an idea**
 
 ```text
 Make a 30 second explainer about how tides form, 16:9, a clean white studio look, English voice.
-Make a video in the style of city-grid-beat from this photo: /path/to/photo.jpg
-Remake this video in VN one to one: /path/to/reference.mp4
-Cut vertical clips from this talk, with captions: /path/to/talk.mp4
-Turn this script and my recording into an explainer video.
 ```
 
-**Or let your agent do the setup.** Paste this into an MCP-capable agent:
+**In a style pack's look, from your photo**
 
 ```text
-Read https://github.com/cawcut/vn-design (README.md), install VN-Design for this agent and connect it to the VN MCP
-server, then help me make a video.
+Make a video in the style of city-grid-beat from this photo: /path/to/photo.jpg
+```
+
+**Remake a reference video one to one**
+
+```text
+Remake this video in VN one to one: /path/to/reference.mp4
+```
+
+**Vertical clips from a long video**
+
+```text
+Cut vertical clips from this talk, with captions: /path/to/talk.mp4
+```
+
+**An explainer from your script and recording**
+
+```text
+Turn this script and my recording into an explainer video: /path/to/script.md /path/to/recording.m4a
 ```
 
 <!-- TODO(DESIGN-07): three annotated screenshots of turning on the MCP server in VN (Auto Edit, Config, copy the configuration). Put them in a <details> so they do not take the first screen. -->
@@ -95,29 +131,14 @@ server, then help me make a video.
 ### From an idea
 
 Tell the agent what the video should say, how long it is and which shape it has (16:9, 9:16, 1:1), and, if you like, a
-voice and music. For example: *"Make a 60 second explainer about how tides form, 16:9, English voice, captions in English
-and Chinese."* The agent writes down the look (palette, type, caption style, what
+voice and music. For example: *"Make a 60 second explainer about how tides form, 16:9, English voice, English captions."* The agent writes down the look (palette, type, caption style, what
 moves), shows it to you, lists the elements of each scene and builds the project in VN: a card for each scene, its
 words as VN texts, its shapes and motion as VN items and keyframes, a drawn SVG only for a figure or a diagram VN cannot
 make, VN's captions and, if you chose VN's voice, the voice. It asks before it spends credits and it stops after the
 rough cut, after styling and before export. The skill is [`skills/vn-design`](skills/vn-design); the file the agent reads
 for this is [`references/create.md`](skills/vn-design/references/create.md).
 
-<!-- TODO(DESIGN-08, DESIGN-09, COPY-05): replace these frames with embedded videos (at least one 16:9 and one 9:16, 15-45 s, each with a cover image), add the time and credits each took (needs a real run from product) and a screenshot of each project's timeline in VN. -->
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/assets/demo-tides-explainer.webp" alt="An explainer frame: the Earth inside a stretched ring of ocean, the Moon to the right, a caption in English and Chinese"><br>
-      <sub><b>How tides form</b>: a 60 s explainer from one sentence, VN's English voice, captions in English and Chinese</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/assets/demo-vn-design-tutorial.webp" alt="A tutorial frame: a stickman in a red beanie points at a glass timeline with coloured clips, a caption in English and Chinese"><br>
-      <sub><b>VN-Design tutorial</b>: 45 s in a white studio look, the voice at 1.5x speed</sub>
-    </td>
-  </tr>
-</table>
-
-<sub>Frames of videos made from an idea, exported from VN: the figures and diagrams are animated SVGs over VN clips, the words are VN captions.</sub>
+<!-- TODO(DESIGN-08, DESIGN-09, COPY-05): add two sample videos here (one 16:9, one 9:16, each with a cover image), the time and credits each took, and a screenshot of each project's timeline in VN. -->
 
 ### From a reference video
 
@@ -147,73 +168,23 @@ What it measures stays in a work folder, never in a style pack: see [the FAQ](#f
 
 The sample packs live in [`packs/`](packs), one folder for each kind of pack. A pack saves a look, with the files, the
 recipe and the honest list of what VN can and cannot reproduce, so the next video is made the same way and others can use
-it. There are 19 sample packs; here are the newest, then one for each kind of video, and the full list is below.
-
-<table>
-  <tr>
-    <td width="240" valign="top">
-      <img src="docs/assets/sample-showreel-hud-promo.gif" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word" width="240"><br>
-      <sub><b><a href="packs/video-style/showreel-hud-promo">showreel-hud-promo</a></b>: a 15 s vertical promo of nine flat ink, orange and cream scenes cut on a 120 BPM beat</sub>
-    </td>
-    <td width="240" valign="top">
-      <img src="docs/assets/sample-pendulum-spotlight-steps.gif" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets" width="240"><br>
-      <sub><b><a href="packs/video-style/pendulum-spotlight-steps">pendulum-spotlight-steps</a></b>: a vertical explainer where a pendulum ball and a spotlight reveal the hooks, then a timeline walks through the steps</sub>
-    </td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td width="360" valign="top">
-      <img src="docs/assets/sample-bust-face-expressions.gif" alt="A flat bust-shot character in a red sweater on a dark navy background: her head tilts and her face changes between a smile, a wink, heart eyes and surprise while headwear pops up on her head, one piece after another" width="360"><br>
-      <sub><b><a href="packs/video-style/bust-face-expressions">bust-face-expressions</a></b>: a flat bust that tilts its head and changes face as each piece of headwear pops in</sub>
-    </td>
-    <td width="360" valign="top">
-      <img src="docs/assets/sample-splitscreen-relay-montage.gif" alt="A 16:9 montage on a black background: slanted coloured strips, then bands, columns and a grid of cells fill the frame one after another and cut to black, ending on a full-screen colour field" width="360"><br>
-      <sub><b><a href="packs/video-style/splitscreen-relay-montage">splitscreen-relay-montage</a></b>: a 16:9 split-screen montage on black, cut to the beat of your own music</sub>
-    </td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td width="360" valign="top">
-      <img src="docs/assets/sample-beat-photo-stack.gif" alt="A dark 16:9 frame with white words in the four corners and a bracket on each side; a coloured card lands in the centre every 0.2 seconds, each at a different angle, so a pile of cards grows, while soft coloured streaks sweep sideways behind it" width="360"><br>
-      <sub><b><a href="packs/video-style/beat-photo-stack">beat-photo-stack</a></b>: a pile of cards that land every 0.2 s between four corner words, built from VN's own colour blocks</sub>
-    </td>
-    <td width="360" valign="top">
-      <img src="docs/assets/sample-through-the-year-recap.gif" alt="A 16:9 year-in-review mini-vlog built only from VN colour blocks: a year knockout rolls up to 2026 and zooms through the digits, a serif title card says And with that the 2026 season comes to an end, then a different colour block cuts in every 0.3 seconds under four white corner labels" width="360"><br>
-      <sub><b><a href="packs/video-style/through-the-year-recap">through-the-year-recap</a></b>: a year-in-review mini-vlog: a year knockout that zooms through the digits, a word-by-word title card and fast cuts, here made from VN's own colour blocks only</sub>
-    </td>
-  </tr>
-</table>
-
-| Sample pack | Good for | You get |
-|---|---|---|
-| [`swiss-grid-stat-cards`](packs/video-style/swiss-grid-stat-cards) | talking-head videos | a light grid page, the speaker in a rounded frame that moves aside at each stat card, navy captions |
-| [`signal-card-promo`](packs/courseware/signal-card-promo) | cards and titles | a dark stage, a row of names with the lit one, an orange card with a very large title |
-| [`science-explainer`](packs/courseware/science-explainer) | explainers and courses | one page for each step, timed by the narration, with a title, captions and a dissolve between pages |
-| [`panel-talk-clips`](packs/clip-slicing/panel-talk-clips) | clips from a long video | 20 to 60 s vertical clips that start and end on a sentence, with captions and a title |
+it. There are 19 sample packs; nine of them are shown here with a preview, and the full list is below.
 
 <!-- TODO(DESIGN-10): one 16:9 preview per pack, same size and tone (swiss-grid-stat-cards, panel-talk-clips, science-explainer and stickman-director-styles are missing). -->
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <img src="docs/assets/sample-signal-card-promo.webp" alt="A dark card with a big number, a row of names and an orange card with a large title"><br>
-      <sub><b>signal-card-promo</b>: a big number, a row of names and an orange card</sub>
-    </td>
-    <td width="33%" valign="top">
-      <img src="docs/assets/sample-split-panel-quotes.webp" alt="A white panel above a blue one with a large quote across the seam"><br>
-      <sub><b>split-panel-quotes</b>: a white and a blue panel with a quote across the seam</sub>
-    </td>
-    <td width="33%" valign="top">
-      <img src="docs/assets/sample-film-chapter-cards.webp" alt="A wide film title card on a warm light-leak backdrop with a cream serif title"><br>
-      <sub><b>film-chapter-cards</b>: a 2.35:1 title card on a grainy light-leak backdrop</sub>
-    </td>
-  </tr>
-</table>
 
-<sub>Frames of videos made with the sample packs, exported from VN.</sub>
+| Preview | Sample pack | Good for | You get |
+|---|---|---|---|
+| <img src="docs/assets/sample-showreel-hud-promo.webp" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word" width="162" height="288"> | [`showreel-hud-promo`](packs/video-style/showreel-hud-promo) | a vertical promo | a 15 s vertical promo of nine flat ink, orange and cream scenes cut on a 120 BPM beat |
+| <img src="docs/assets/sample-pendulum-spotlight-steps.webp" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets" width="162" height="288"> | [`pendulum-spotlight-steps`](packs/video-style/pendulum-spotlight-steps) | a vertical explainer | a pendulum ball and a spotlight reveal the hooks, then a timeline walks through the steps |
+| <img src="docs/assets/sample-bust-face-expressions.webp" alt="A flat bust-shot character in a red sweater on a dark navy background: her head tilts and her face changes between a smile, a wink, heart eyes and surprise while headwear pops up on her head, one piece after another" width="288" height="162"> | [`bust-face-expressions`](packs/video-style/bust-face-expressions) | a character | a flat bust that tilts its head and changes face as each piece of headwear pops in |
+| <img src="docs/assets/sample-splitscreen-relay-montage.webp" alt="A 16:9 montage on a black background: slanted coloured strips, then bands, columns and a grid of cells fill the frame one after another and cut to black, ending on a full-screen colour field" width="288" height="162"> | [`splitscreen-relay-montage`](packs/video-style/splitscreen-relay-montage) | a beat montage | a 16:9 split-screen montage on black, cut to the beat of your own music |
+| <img src="docs/assets/sample-beat-photo-stack.webp" alt="A dark 16:9 frame with white words in the four corners and a bracket on each side; a coloured card lands in the centre every 0.2 seconds, each at a different angle, so a pile of cards grows, while soft coloured streaks sweep sideways behind it" width="288" height="162"> | [`beat-photo-stack`](packs/video-style/beat-photo-stack) | a beat edit | a pile of cards that land every 0.2 s between four corner words, built from VN's own colour blocks |
+| <img src="docs/assets/sample-through-the-year-recap.webp" alt="A 16:9 year-in-review mini-vlog built only from VN colour blocks: a year knockout rolls up to 2026 and zooms through the digits, a serif title card says And with that the 2026 season comes to an end, then a different colour block cuts in every 0.3 seconds under four white corner labels" width="288" height="162"> | [`through-the-year-recap`](packs/video-style/through-the-year-recap) | a year in review | a year knockout that zooms through the digits, a word-by-word title card and fast cuts, here made from VN's own colour blocks only |
+| <img src="docs/assets/sample-signal-card-promo.webp" alt="A dark card with a big number, a row of names and an orange card with a large title" width="288" height="162"> | [`signal-card-promo`](packs/courseware/signal-card-promo) | cards and titles | a dark stage, a row of names with the lit one, an orange card with a very large title |
+| <img src="docs/assets/sample-split-panel-quotes.webp" alt="A white panel above a blue one with a large quote across the seam" width="288" height="162"> | [`split-panel-quotes`](packs/courseware/split-panel-quotes) | quotes | a white and a blue panel with a quote across the seam |
+| <img src="docs/assets/sample-film-chapter-cards.webp" alt="A wide film title card on a warm light-leak backdrop with a cream serif title" width="288" height="162"> | [`film-chapter-cards`](packs/courseware/film-chapter-cards) | chapter titles | a 2.35:1 title card on a grainy light-leak backdrop |
+
+<sub>Looping previews cut from videos made with the sample packs, exported from VN.</sub>
 
 <details>
 <summary><b>All 19 sample packs</b>, by what you want to make (click to expand)</summary>
