@@ -1753,7 +1753,7 @@ function mergeRuns(runs) {
   }
   return out;
 }
-function detectBoundaries(frames, track = buildTrack(frames), maxSec = 2.5) {
+function detectChanges(frames, track = buildTrack(frames), maxSec = 2.5) {
   const out = [];
   const small = [];
   const pic = (i) => ({
@@ -1827,7 +1827,15 @@ function detectBoundaries(frames, track = buildTrack(frames), maxSec = 2.5) {
   const alone = small.filter(
     (b) => !small.some((o) => o !== b && Math.abs(o.startSec - b.startSec) <= BUILD_UP_GAP_SEC)
   );
-  return [...out, ...alone].sort((x, y) => x.startFrame - y.startFrame);
+  return {
+    boundaries: [...out, ...alone].sort((x, y) => x.startFrame - y.startFrame),
+    inner: small.filter((b) => !alone.includes(b)).map((b) => ({
+      startSec: b.startSec,
+      share: round3(
+        changedShare(track.gray[b.startFrame - 1], track.gray[b.endFrame])
+      )
+    }))
+  };
 }
 
 // src/video/compare.ts
@@ -2938,6 +2946,11 @@ function analysisMarkdown(a) {
     );
   });
   if (a.boundaries.length > MAX_ROWS) lines.push("", `${a.boundaries.length - MAX_ROWS} more in analysis.json.`);
+  if (a.innerChanges?.length)
+    lines.push(
+      "",
+      `${a.innerChanges.length} small changes inside the pictures are not listed as boundaries: pieces appearing one after another (see the events of the sections; times in \`innerChanges\` of analysis.json).`
+    );
   if (a.sections.length) {
     lines.push("", "| section | from | to | events | file |", "|---------|------|----|--------|------|");
     a.sections.slice(0, MAX_ROWS).forEach((sec) => {
@@ -4057,7 +4070,8 @@ var video = async (args, io) => {
   const inside = (f) => layout.border ? cropFrames(f, layout.border) : f;
   const picture = inside(small);
   const track = buildTrack(picture);
-  const boundaries = withAdvice(detectBoundaries(picture, track, maxSec));
+  const changes = detectChanges(picture, track, maxSec);
+  const boundaries = withAdvice(changes.boundaries);
   const timing = readTiming(track, picture.timeOf);
   const samples2 = samplesRead ? await samplesRead : null;
   const audio = samples2 ? readAudioFeatures(
@@ -4076,6 +4090,7 @@ var video = async (args, io) => {
     audio,
     timing,
     boundaries,
+    ...changes.inner.length ? { innerChanges: changes.inner } : {},
     sections: analyseSections(inside(big), boundaries, start, end ?? specs.duration_sec)
   };
   await clearFolder(path.join(out, "transitions"), ".svg");

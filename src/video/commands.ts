@@ -9,7 +9,7 @@ import { writeFileEnsured } from "../pack/files.js";
 import { round1, round3 } from "../util/round.js";
 import { frameAdvice } from "./advice.js";
 import { readAudio, readAudioFeatures } from "./audio.js";
-import { detectBoundaries } from "./boundaries.js";
+import { detectChanges } from "./boundaries.js";
 import { compareVideos, droppedFrames, resize } from "./compare.js";
 import { coverSvg } from "./cover-svg.js";
 import { readCue } from "./cue.js";
@@ -87,7 +87,8 @@ const video: Command = async (args, io) => {
   const inside = (f: typeof small) => (layout.border ? cropFrames(f, layout.border) : f);
   const picture = inside(small);
   const track = buildTrack(picture);
-  const boundaries = withAdvice(detectBoundaries(picture, track, maxSec));
+  const changes = detectChanges(picture, track, maxSec);
+  const boundaries = withAdvice(changes.boundaries);
   const timing = readTiming(track, picture.timeOf);
   // the sound, when there is some: tempo, sound candidates, and whether the cuts follow the beat
   const samples = samplesRead ? await samplesRead : null;
@@ -109,6 +110,7 @@ const video: Command = async (args, io) => {
     audio,
     timing,
     boundaries,
+    ...(changes.inner.length ? { innerChanges: changes.inner } : {}),
     sections: analyseSections(inside(big), boundaries, start, end ?? specs.duration_sec),
   };
   // files of an earlier analysis in the same folder are removed first, so that every file in it belongs to this analysis

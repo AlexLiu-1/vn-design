@@ -1,5 +1,5 @@
 import type { AudioReading } from "./audio.js";
-import type { Boundary } from "./boundaries.js";
+import type { Boundary, InnerChange } from "./boundaries.js";
 import type { PictureLayout } from "./layout.js";
 import type { Section } from "./sections.js";
 import type { Timing } from "./timing.js";
@@ -25,6 +25,8 @@ export interface VideoAnalysis {
   /** Holds (still stretches) and the source frame rate when the video was made slower than it plays. */
   timing?: Timing;
   boundaries: (Boundary & { vn: VnAdvice; confidence: Confidence; source: ReadingSource })[];
+  /** Small changes inside a picture, left out of `boundaries` because they follow one another: pieces appearing or moving. */
+  innerChanges?: InnerChange[];
   /** The stretches between boundaries, with the motion in each (the events are also in `sections/<n>.md`). */
   sections: Section[];
 }
@@ -169,6 +171,11 @@ export function analysisMarkdown(a: VideoAnalysis): string {
     );
   });
   if (a.boundaries.length > MAX_ROWS) lines.push("", `${a.boundaries.length - MAX_ROWS} more in analysis.json.`);
+  if (a.innerChanges?.length)
+    lines.push(
+      "",
+      `${a.innerChanges.length} small changes inside the pictures are not listed as boundaries: pieces appearing one after another (see the events of the sections; times in \`innerChanges\` of analysis.json).`,
+    );
   if (a.sections.length) {
     lines.push("", "| section | from | to | events | file |", "|---------|------|----|--------|------|");
     a.sections.slice(0, MAX_ROWS).forEach((sec) => {

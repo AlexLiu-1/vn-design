@@ -2,7 +2,7 @@ import { mkdtemp } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { detectBoundaries } from "../src/video/boundaries.js";
+import { detectBoundaries, detectChanges } from "../src/video/boundaries.js";
 import { readFrames } from "../src/video/frames.js";
 import { ffmpegPath, realIo } from "./helpers/ffmpeg.js";
 import {
@@ -131,5 +131,15 @@ describe.skipIf(!ffmpegPath)("detectBoundaries", () => {
     const b = detectBoundaries(await read(makeXfade(await tmp(), "blend.mp4", "fade")));
     expect(b[0]?.vnMatches?.[0]?.type).toBe("dissolve");
     expect(b[0]?.vnMatches?.length).toBeGreaterThan(1);
+  });
+
+  it("keeps the small changes it left out of the boundaries, with their times", async () => {
+    const { boundaries, inner } = detectChanges(
+      await read(makeBuildUp(await tmp(), "inner.mp4", { lead: false, columns: true })),
+    );
+    expect(boundaries).toEqual([]);
+    expect(inner.length).toBe(5);
+    expect(inner[0]?.startSec).toBeCloseTo(0.3, 1);
+    expect(inner.every((c) => c.share > 0.1 && c.share < 0.25)).toBe(true);
   });
 });

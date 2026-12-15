@@ -110,13 +110,14 @@ so a video longer than about two minutes at 30 fps needs `--start` and `--end` f
 - `analysis.md` is the file to read first, about 1 to 2 thousand tokens at most: one line per boundary (the first 60;
   the rest are in the JSON), what it is, and what VN can do about it; then up to six places to look at, each with the
   `analyze range` command that shows it frame by frame (the boundaries whose `confidence` is `low`).
-- `analysis.json` is for programs: `{ file, durationSec, fps, width, height, analysedWidth, layout, audio, timing, boundaries, sections }`. Each boundary has
+- `analysis.json` is for programs: `{ file, durationSec, fps, width, height, analysedWidth, layout, audio, timing, boundaries, innerChanges, sections }`. Each boundary has
   `kind`, `startFrame`, `endFrame`, `startSec`, `endSec`, `durationSec`, `strength` (0 to 1, how different the pictures on
   the two sides are) and `vn`. A transition also has `fit` (0 to 1, how well the reading explains the frames in between),
   and where they apply `direction`, `mode` and `via`. A wipe no preset covers also has `shape` (see below).
   Every boundary also has `confidence` (`low` when nothing read it, it is a `mask` candidate, `fit` is under 0.6 or something kept changing after it) and
   `source` (`measured` from the frames, or `inferred` from descriptions: to be checked by looking). A boundary also has `note` when something kept changing after a cut,
   and `vnMatches`: up to three of VN's own transitions whose measured look is nearest, `{ type, distance }`, the best first.
+  `innerChanges` lists `{ startSec, share }` for the small changes that came one after another (pieces appearing inside a picture) and so are not boundaries; a lone small change stays a boundary.
 
 `kind` is one of:
 

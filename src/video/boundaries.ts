@@ -156,6 +156,22 @@ function mergeRuns(runs: [number, number][]): [number, number][] {
  * (everything moves), not a boundary, and is left out.
  */
 export function detectBoundaries(frames: Frames, track: Track = buildTrack(frames), maxSec = 2.5): Boundary[] {
+  return detectChanges(frames, track, maxSec).boundaries;
+}
+
+/** A small change inside a picture that is not a boundary: a piece appearing or moving while the rest stays. */
+export interface InnerChange {
+  startSec: number;
+  /** How much of the picture changed, 0 to 1. */
+  share: number;
+}
+
+/** The boundaries of a video, and the small changes that were left out of them because pieces were appearing one after another. */
+export function detectChanges(
+  frames: Frames,
+  track: Track = buildTrack(frames),
+  maxSec = 2.5,
+): { boundaries: Boundary[]; inner: InnerChange[] } {
   const out: Boundary[] = [];
   /** Small changes, kept only when they stand alone. */
   const small: Boundary[] = [];
@@ -239,5 +255,15 @@ export function detectBoundaries(frames: Frames, track: Track = buildTrack(frame
   const alone = small.filter(
     (b) => !small.some((o) => o !== b && Math.abs(o.startSec - b.startSec) <= BUILD_UP_GAP_SEC),
   );
-  return [...out, ...alone].sort((x, y) => x.startFrame - y.startFrame);
+  return {
+    boundaries: [...out, ...alone].sort((x, y) => x.startFrame - y.startFrame),
+    inner: small
+      .filter((b) => !alone.includes(b))
+      .map((b) => ({
+        startSec: b.startSec,
+        share: round3(
+          changedShare(track.gray[b.startFrame - 1] as Float32Array, track.gray[b.endFrame] as Float32Array),
+        ),
+      })),
+  };
 }
