@@ -196,14 +196,23 @@ const MIN_SCORE = 0.62;
 /** At most this many candidates, the best first. */
 const MAX_CANDIDATES = 3;
 
-/** The VN transitions whose descriptions the features meet best, the best first; empty when none is close. */
-export function matchPresets(f: MaskFeatures): PresetMatch[] {
-  const all = Object.entries(PRESETS).map(([type, conditions]) => {
+/** How well the features meet the description of every VN transition that has one. */
+export function presetScores(f: MaskFeatures): PresetMatch[] {
+  return Object.entries(PRESETS).map(([type, conditions]) => {
     const total = conditions.reduce((s, c) => s + c.weight, 0);
     const got = conditions.reduce((s, c) => s + c.weight * c.score(f), 0);
     return { type, score: round2(got / total) };
   });
-  return all
+}
+
+/** The VN transitions whose descriptions the features meet best, the best first; empty when none is close. */
+export function matchPresets(f: MaskFeatures): PresetMatch[] {
+  return topPresets(presetScores(f));
+}
+
+/** The best of `scores`, the best first; empty when none is close. */
+export function topPresets(scores: PresetMatch[]): PresetMatch[] {
+  return scores
     .filter((m) => m.score >= MIN_SCORE)
     .sort((a, b) => b.score - a.score)
     .slice(0, MAX_CANDIDATES);

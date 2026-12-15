@@ -3,7 +3,7 @@ import type { Frames } from "./frames.js";
 import { maskFeatures } from "./mask-features.js";
 import { flashFit } from "./moves.js";
 import { meanAbsDiff, median } from "./num.js";
-import { matchPresets, type PresetMatch } from "./presets.js";
+import { type PresetMatch, presetScores, topPresets } from "./presets.js";
 import { buildTrack, changedShare, localMedian, type Track } from "./track.js";
 import { type Described, describeTransition, discFit, type Picture } from "./transitions.js";
 import { matchVnLooks, transitionLook, type VnMatch } from "./vn-transition-looks.js";
@@ -203,7 +203,10 @@ export function detectBoundaries(frames: Frames, track: Track = buildTrack(frame
       frames.width,
       frames.height,
     );
-    const vnMatches = fp ? matchVnLooks(fp) : [];
+    // the looks decide which of VN's transitions it resembles; the descriptions in VN's guide only break ties
+    const features = fp ? maskFeatures(pic(a), pic(e), mids) : null;
+    const descriptions = features ? presetScores(features) : [];
+    const vnMatches = fp ? matchVnLooks(fp, descriptions) : [];
     const matched = vnMatches.length ? { vnMatches } : {};
     const d = describeTransition(pic(a), pic(e), mids);
     // a wipe with no preset direction, or a change that was not read: measure its shape so that it can be drawn
@@ -217,8 +220,7 @@ export function detectBoundaries(frames: Frames, track: Track = buildTrack(frame
       continue;
     }
     // the same change against the descriptions VN's guide gives of its masks: candidates, offered next to whatever else was read
-    const features = open && strength >= MIN_MASK_STRENGTH ? maskFeatures(pic(a), pic(e), mids) : null;
-    const matches = features ? matchPresets(features) : [];
+    const matches = open && strength >= MIN_MASK_STRENGTH ? topPresets(descriptions) : [];
     const [best] = matches;
     const withPresets = { ...base, ...matched, ...(best ? { presets: matches } : {}) };
     if (usable) {

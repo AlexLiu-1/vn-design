@@ -37,7 +37,10 @@ const AI_CUSTOM = ["ai:custom"];
 
 /** The `set_transition` type (or the reason there is none) for one boundary of an analysed video. */
 export function vnAdvice(
-  b: Pick<Boundary, "kind" | "direction" | "mode" | "via" | "shape" | "from" | "turn" | "grows" | "presets">,
+  b: Pick<
+    Boundary,
+    "kind" | "direction" | "mode" | "via" | "shape" | "from" | "turn" | "grows" | "presets" | "vnMatches"
+  >,
   index = 0,
 ): VnAdvice {
   const side = b.direction ? TRAVEL_SIDE[b.direction as Direction] : undefined;
@@ -60,7 +63,7 @@ export function vnAdvice(
         ai: AI_CUSTOM,
         // a measured shape comes with a cover SVG (written by `analyze video`)
         ...(b.shape ? { file: coverPath(index) } : {}),
-        ...(b.presets?.length ? { candidates: b.presets.map((m) => m.type) } : {}),
+        ...(b.presets?.length ? { candidates: (b.vnMatches ?? b.presets).map((m) => m.type) } : {}),
       };
     // VN's own transitions (the `tool_value` of its transition catalog): a burst of white, a zoom with radial blur, a spin, a whip, a glitch, a blur
     case "flash":
@@ -90,7 +93,7 @@ export function vnAdvice(
       return {
         support: "candidates",
         tool: "set_transition",
-        types: (b.presets ?? []).map((m) => m.type),
+        types: (b.vnMatches ?? []).map((m) => m.type),
         reason:
           "matched against the descriptions of VN's masks, not read from the frames: preview each candidate against the reference",
         overlay: OVERLAY,

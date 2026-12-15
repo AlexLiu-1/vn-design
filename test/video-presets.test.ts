@@ -132,9 +132,9 @@ describe("candidates in VN's terms", () => {
   it("names the best candidate and its neighbours, with the AI way out", () => {
     const a = vnAdvice({
       kind: "mask",
-      presets: [
-        { type: "ink-1", score: 0.8 },
-        { type: "ink-2", score: 0.75 },
+      vnMatches: [
+        { type: "ink-1", distance: 0.8 },
+        { type: "ink-2", distance: 1.1 },
       ],
     });
     expect(a).toMatchObject({

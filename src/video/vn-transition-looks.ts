@@ -1,4 +1,5 @@
 import { round2 } from "../util/round.js";
+import type { PresetMatch } from "./presets.js";
 import { VN_LOOK_DATA, VN_LOOK_LENGTH, VN_LOOK_TYPES } from "./vn-transition-looks-data.js";
 
 /**
@@ -120,15 +121,26 @@ function looks(): Int16Array {
   return library;
 }
 
-/** VN's transitions nearest to a look, closest first, one entry per type. */
-export function matchVnLooks(fp: number[], count = 3): VnMatch[] {
+/** How much a description's score (0 to 1) pulls a transition nearer, against the distance of its look. */
+const DESCRIPTION_PULL = 0.5;
+/** The score given to a transition that has no description. */
+const NO_DESCRIPTION = 0.3;
+
+/**
+ * VN's transitions nearest to a change, closest first, one entry per type: by the distance of its look to the looks measured
+ * from VN, pulled a little nearer by how well it meets the description in VN's guide (`presetScores`), which tells apart some that
+ * look alike. On transitions the library was not built from this is a small gain over the looks alone (about one point), so
+ * the looks decide and the descriptions only break ties.
+ */
+export function matchVnLooks(fp: number[], descriptions: PresetMatch[], count = 3): VnMatch[] {
   if (fp.length !== VN_LOOK_LENGTH) return [];
   const lib = looks();
+  const described = new Map(descriptions.map((d) => [d.type, d.score]));
   const best = new Map<string, number>();
   VN_LOOK_TYPES.forEach((type, row) => {
     let s = 0;
     for (let i = 0; i < fp.length; i++) s += ((fp[i] as number) - (lib[row * fp.length + i] as number) / 1000) ** 2;
-    const d = Math.sqrt(s);
+    const d = Math.sqrt(s) - DESCRIPTION_PULL * (described.get(type) ?? NO_DESCRIPTION);
     if (d < (best.get(type) ?? Number.POSITIVE_INFINITY)) best.set(type, d);
   });
   return [...best]

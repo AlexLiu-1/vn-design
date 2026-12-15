@@ -12811,13 +12811,15 @@ var PRESETS = {
 var PRESET_TYPES = Object.keys(PRESETS);
 var MIN_SCORE = 0.62;
 var MAX_CANDIDATES = 3;
-function matchPresets(f) {
-  const all = Object.entries(PRESETS).map(([type, conditions]) => {
+function presetScores(f) {
+  return Object.entries(PRESETS).map(([type, conditions]) => {
     const total2 = conditions.reduce((s, c) => s + c.weight, 0);
     const got = conditions.reduce((s, c) => s + c.weight * c.score(f), 0);
     return { type, score: round2(got / total2) };
   });
-  return all.filter((m) => m.score >= MIN_SCORE).sort((a, b) => b.score - a.score).slice(0, MAX_CANDIDATES);
+}
+function topPresets(scores) {
+  return scores.filter((m) => m.score >= MIN_SCORE).sort((a, b) => b.score - a.score).slice(0, MAX_CANDIDATES);
 }
 
 // src/video/track.ts
@@ -13363,14 +13365,17 @@ function looks() {
   }
   return library;
 }
-function matchVnLooks(fp, count = 3) {
+var DESCRIPTION_PULL = 0.5;
+var NO_DESCRIPTION = 0.3;
+function matchVnLooks(fp, descriptions, count = 3) {
   if (fp.length !== VN_LOOK_LENGTH) return [];
   const lib = looks();
+  const described = new Map(descriptions.map((d) => [d.type, d.score]));
   const best = /* @__PURE__ */ new Map();
   VN_LOOK_TYPES.forEach((type, row) => {
     let s = 0;
     for (let i = 0; i < fp.length; i++) s += (fp[i] - lib[row * fp.length + i] / 1e3) ** 2;
-    const d = Math.sqrt(s);
+    const d = Math.sqrt(s) - DESCRIPTION_PULL * (described.get(type) ?? NO_DESCRIPTION);
     if (d < (best.get(type) ?? Number.POSITIVE_INFINITY)) best.set(type, d);
   });
   return [...best].sort((x, y) => x[1] - y[1]).slice(0, count).map(([type, distance2]) => ({ type, distance: round2(distance2) }));
@@ -13508,7 +13513,9 @@ function detectBoundaries(frames, track = buildTrack(frames), maxSec = 2.5) {
       frames.width,
       frames.height
     );
-    const vnMatches = fp ? matchVnLooks(fp) : [];
+    const features = fp ? maskFeatures(pic(a), pic(e), mids) : null;
+    const descriptions = features ? presetScores(features) : [];
+    const vnMatches = fp ? matchVnLooks(fp, descriptions) : [];
     const matched = vnMatches.length ? { vnMatches } : {};
     const d = describeTransition(pic(a), pic(e), mids);
     const open2 = d.kind === "wipe" && (!d.direction || d.direction === "diagonal") || d.kind === "uncertain";
@@ -13519,8 +13526,7 @@ function detectBoundaries(frames, track = buildTrack(frames), maxSec = 2.5) {
       out.push({ kind: "wipe", direction, fit: shape.fit, ...base, ...matched });
       continue;
     }
-    const features = open2 && strength >= MIN_MASK_STRENGTH ? maskFeatures(pic(a), pic(e), mids) : null;
-    const matches = features ? matchPresets(features) : [];
+    const matches = open2 && strength >= MIN_MASK_STRENGTH ? topPresets(descriptions) : [];
     const [best] = matches;
     const withPresets = { ...base, ...matched, ...best ? { presets: matches } : {} };
     if (usable) {
@@ -14483,7 +14489,7 @@ function vnAdvice(b, index = 0) {
         ai: AI_CUSTOM,
         // a measured shape comes with a cover SVG (written by `analyze video`)
         ...b.shape ? { file: coverPath(index) } : {},
-        ...b.presets?.length ? { candidates: b.presets.map((m) => m.type) } : {}
+        ...b.presets?.length ? { candidates: (b.vnMatches ?? b.presets).map((m) => m.type) } : {}
       };
     // VN's own transitions (the `tool_value` of its transition catalog): a burst of white, a zoom with radial blur, a spin, a whip, a glitch, a blur
     case "flash":
@@ -14510,7 +14516,7 @@ function vnAdvice(b, index = 0) {
       return {
         support: "candidates",
         tool: "set_transition",
-        types: (b.presets ?? []).map((m) => m.type),
+        types: (b.vnMatches ?? []).map((m) => m.type),
         reason: "matched against the descriptions of VN's masks, not read from the frames: preview each candidate against the reference",
         overlay: OVERLAY,
         ai: AI_CUSTOM
