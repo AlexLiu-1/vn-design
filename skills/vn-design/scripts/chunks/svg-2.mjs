@@ -1,15 +1,15 @@
 import {
   auditSvg
-} from "./chunk-OG5XFYMA.mjs";
+} from "./svg.mjs";
 import {
   exists,
   isDir,
   listFiles,
   readText
-} from "./chunk-DYUKX4XQ.mjs";
+} from "./pack-6.mjs";
 import {
   UsageError
-} from "./chunk-5XCWF63A.mjs";
+} from "./cli.mjs";
 
 // src/svg/files.ts
 import path from "node:path";

@@ -1,6 +1,6 @@
 import {
   UsageError
-} from "./chunk-5XCWF63A.mjs";
+} from "./cli.mjs";
 
 // src/cli/args.ts
 import { parseArgs } from "node:util";

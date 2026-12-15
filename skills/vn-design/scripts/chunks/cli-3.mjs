@@ -3,10 +3,10 @@ import {
   readText,
   stripBom,
   writeFileEnsured
-} from "./chunk-DYUKX4XQ.mjs";
+} from "./pack-6.mjs";
 import {
   UsageError
-} from "./chunk-5XCWF63A.mjs";
+} from "./cli.mjs";
 
 // src/cli/files.ts
 import path from "node:path";

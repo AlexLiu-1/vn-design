@@ -1,6 +1,6 @@
 import {
   isSvg
-} from "./chunk-JAFTG63H.mjs";
+} from "./svg-2.mjs";
 import {
   CALLOUT_KINDS,
   KEYFRAME_SAME_TIME,
@@ -12,35 +12,35 @@ import {
   checkSequence,
   gridCells,
   revealOrder
-} from "./chunk-HBDIOAIS.mjs";
+} from "./sequence.mjs";
 import {
   MAX_INLINE_SVG_BYTES
-} from "./chunk-OG5XFYMA.mjs";
+} from "./svg.mjs";
 import {
   spanOf,
   startsOf
-} from "./chunk-PH2VDFGY.mjs";
+} from "./util.mjs";
 import {
   svgRoot
-} from "./chunk-REMNKCFQ.mjs";
+} from "./svg-3.mjs";
 import {
   charSet,
   isCjk,
   isFullWidth
-} from "./chunk-KP6Z76ED.mjs";
+} from "./text.mjs";
 import {
   isHex
-} from "./chunk-5SB5JUZ4.mjs";
+} from "./util-3.mjs";
 import {
   round3,
   round5
-} from "./chunk-NEIM264E.mjs";
+} from "./util-2.mjs";
 import {
   isObject
-} from "./chunk-3KI3ZWQ5.mjs";
+} from "./pack-7.mjs";
 import {
   UsageError
-} from "./chunk-5XCWF63A.mjs";
+} from "./cli.mjs";
 
 // src/recipe/refs.ts
 import path from "node:path";

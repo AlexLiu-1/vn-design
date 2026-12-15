@@ -3,17 +3,17 @@ import {
   isDir,
   listFiles,
   readJson
-} from "../chunks/chunk-DYUKX4XQ.mjs";
+} from "../chunks/pack-6.mjs";
 import {
   platformInfo
-} from "../chunks/chunk-7AK6HYRQ.mjs";
+} from "../chunks/platform.mjs";
 import {
   parseCommandArgs
-} from "../chunks/chunk-TANB5NLP.mjs";
+} from "../chunks/cli-2.mjs";
 import {
   UsageError,
   registerCommand
-} from "../chunks/chunk-5XCWF63A.mjs";
+} from "../chunks/cli.mjs";
 
 // src/setup/agents.ts
 import path from "node:path";

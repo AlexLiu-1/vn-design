@@ -3,40 +3,40 @@ import {
   OTHER_SCRIPT,
   USER_PATH,
   checkPack
-} from "../chunks/chunk-DUZ5AFSM.mjs";
-import "../chunks/chunk-NKB24OJV.mjs";
-import "../chunks/chunk-NHN63DPV.mjs";
-import "../chunks/chunk-XU273MVU.mjs";
+} from "../chunks/pack.mjs";
+import "../chunks/recipe-2.mjs";
+import "../chunks/verify.mjs";
+import "../chunks/pack-2.mjs";
 import {
   snapshotProblems
-} from "../chunks/chunk-A2X77NZY.mjs";
-import "../chunks/chunk-HNPYNMLX.mjs";
-import "../chunks/chunk-JAFTG63H.mjs";
+} from "../chunks/flows.mjs";
+import "../chunks/recipe.mjs";
+import "../chunks/svg-2.mjs";
 import {
   SUPPORTED_TOOLS
-} from "../chunks/chunk-HBDIOAIS.mjs";
-import "../chunks/chunk-OG5XFYMA.mjs";
-import "../chunks/chunk-PH2VDFGY.mjs";
+} from "../chunks/sequence.mjs";
+import "../chunks/svg.mjs";
+import "../chunks/util.mjs";
 import {
   loadPack
-} from "../chunks/chunk-5J6Q6VRB.mjs";
-import "../chunks/chunk-REMNKCFQ.mjs";
-import "../chunks/chunk-KP6Z76ED.mjs";
-import "../chunks/chunk-5SB5JUZ4.mjs";
-import "../chunks/chunk-NEIM264E.mjs";
+} from "../chunks/pack-3.mjs";
+import "../chunks/svg-3.mjs";
+import "../chunks/text.mjs";
+import "../chunks/util-3.mjs";
+import "../chunks/util-2.mjs";
 import {
   KNOWN_KINDS,
   isObject
-} from "../chunks/chunk-3KI3ZWQ5.mjs";
+} from "../chunks/pack-7.mjs";
 import {
   MAX_SCAN_BYTES,
   readJson,
   stripBom
-} from "../chunks/chunk-DYUKX4XQ.mjs";
+} from "../chunks/pack-6.mjs";
 import {
   UsageError,
   registerCommand
-} from "../chunks/chunk-5XCWF63A.mjs";
+} from "../chunks/cli.mjs";
 
 // src/guard/index.ts
 import { execFile } from "node:child_process";

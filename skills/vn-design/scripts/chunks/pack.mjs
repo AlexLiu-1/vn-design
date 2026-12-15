@@ -1,19 +1,19 @@
 import {
   checkRecipe
-} from "./chunk-NKB24OJV.mjs";
+} from "./recipe-2.mjs";
 import {
   checkDataFiles
-} from "./chunk-XU273MVU.mjs";
+} from "./pack-2.mjs";
 import {
   auditSvgPath
-} from "./chunk-JAFTG63H.mjs";
+} from "./svg-2.mjs";
 import {
   loadPack,
   normalizeAssetPath,
   readManifest,
   specVersion,
   usesCawcut
-} from "./chunk-5J6Q6VRB.mjs";
+} from "./pack-3.mjs";
 import {
   INPUT_TYPES,
   KIND_DIRS,
@@ -26,7 +26,7 @@ import {
   includes,
   isObject,
   nonEmpty
-} from "./chunk-3KI3ZWQ5.mjs";
+} from "./pack-7.mjs";
 import {
   MAX_SCAN_BYTES,
   emptyTopFolders,
@@ -35,7 +35,7 @@ import {
   isPackJsonPath,
   listFiles,
   readJson
-} from "./chunk-DYUKX4XQ.mjs";
+} from "./pack-6.mjs";
 
 // src/pack/check/index.ts
 import path6 from "node:path";

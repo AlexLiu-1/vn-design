@@ -1,35 +1,35 @@
 import {
   svgRoot
-} from "../chunks/chunk-REMNKCFQ.mjs";
+} from "../chunks/svg-3.mjs";
 import {
   ToolMissingError,
   parseHexColor,
   toHex
-} from "../chunks/chunk-KKB5HCUM.mjs";
+} from "../chunks/media.mjs";
 import {
   findTool,
   probe,
   probeColorSpace
-} from "../chunks/chunk-TYOALUQW.mjs";
+} from "../chunks/media-2.mjs";
 import {
   round1,
   round2,
   round3
-} from "../chunks/chunk-NEIM264E.mjs";
+} from "../chunks/util-2.mjs";
 import {
   writeFileEnsured
-} from "../chunks/chunk-DYUKX4XQ.mjs";
+} from "../chunks/pack-6.mjs";
 import {
   platformInfo
-} from "../chunks/chunk-7AK6HYRQ.mjs";
+} from "../chunks/platform.mjs";
 import {
   numberFlag,
   parseCommandArgs
-} from "../chunks/chunk-TANB5NLP.mjs";
+} from "../chunks/cli-2.mjs";
 import {
   UsageError,
   registerCommand
-} from "../chunks/chunk-5XCWF63A.mjs";
+} from "../chunks/cli.mjs";
 
 // src/video/commands.ts
 import { readdir, rm } from "node:fs/promises";

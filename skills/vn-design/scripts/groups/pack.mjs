@@ -1,68 +1,68 @@
 import {
   checkPack
-} from "../chunks/chunk-DUZ5AFSM.mjs";
-import "../chunks/chunk-NKB24OJV.mjs";
-import "../chunks/chunk-NHN63DPV.mjs";
+} from "../chunks/pack.mjs";
+import "../chunks/recipe-2.mjs";
+import "../chunks/verify.mjs";
 import {
   parseDump,
   stillGroups,
   svgOfGroup
-} from "../chunks/chunk-TH3FD4LW.mjs";
-import "../chunks/chunk-XU273MVU.mjs";
+} from "../chunks/pack-5.mjs";
+import "../chunks/pack-2.mjs";
 import {
   given,
   range
-} from "../chunks/chunk-HNPYNMLX.mjs";
-import "../chunks/chunk-JAFTG63H.mjs";
-import "../chunks/chunk-HBDIOAIS.mjs";
-import "../chunks/chunk-OG5XFYMA.mjs";
-import "../chunks/chunk-PH2VDFGY.mjs";
+} from "../chunks/recipe.mjs";
+import "../chunks/svg-2.mjs";
+import "../chunks/sequence.mjs";
+import "../chunks/svg.mjs";
+import "../chunks/util.mjs";
 import {
   loadPack,
   readManifest,
   usesCawcut
-} from "../chunks/chunk-5J6Q6VRB.mjs";
-import "../chunks/chunk-REMNKCFQ.mjs";
+} from "../chunks/pack-3.mjs";
+import "../chunks/svg-3.mjs";
 import {
   folderArg,
   readJsonInput,
   writeOut
-} from "../chunks/chunk-3WAYHCLL.mjs";
-import "../chunks/chunk-KP6Z76ED.mjs";
+} from "../chunks/cli-3.mjs";
+import "../chunks/text.mjs";
 import {
   probe
-} from "../chunks/chunk-TYOALUQW.mjs";
+} from "../chunks/media-2.mjs";
 import {
   isHex
-} from "../chunks/chunk-5SB5JUZ4.mjs";
+} from "../chunks/util-3.mjs";
 import {
   round3
-} from "../chunks/chunk-NEIM264E.mjs";
+} from "../chunks/util-2.mjs";
 import {
   DEFAULT_MIN_VERSION,
   minVersionText
-} from "../chunks/chunk-RCITEZEV.mjs";
+} from "../chunks/pack-4.mjs";
 import {
   KNOWN_KINDS,
   SPEC_VERSION,
   isObject
-} from "../chunks/chunk-3KI3ZWQ5.mjs";
+} from "../chunks/pack-7.mjs";
 import {
   exists,
   readJson,
   writeFileEnsured
-} from "../chunks/chunk-DYUKX4XQ.mjs";
+} from "../chunks/pack-6.mjs";
 import {
   platformInfo
-} from "../chunks/chunk-7AK6HYRQ.mjs";
+} from "../chunks/platform.mjs";
 import {
   parseCommandArgs
-} from "../chunks/chunk-TANB5NLP.mjs";
+} from "../chunks/cli-2.mjs";
 import {
   UsageError,
   findingLines,
   registerCommand
-} from "../chunks/chunk-5XCWF63A.mjs";
+} from "../chunks/cli.mjs";
 
 // src/pack/commands.ts
 import path4 from "node:path";
