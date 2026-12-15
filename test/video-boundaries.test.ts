@@ -5,7 +5,15 @@ import { describe, expect, it } from "vitest";
 import { detectBoundaries } from "../src/video/boundaries.js";
 import { readFrames } from "../src/video/frames.js";
 import { ffmpegPath, realIo } from "./helpers/ffmpeg.js";
-import { makeBuildUp, makeCut, makeLoneBlock, makeXfade } from "./helpers/video.js";
+import {
+  makeBuildUp,
+  makeCut,
+  makeFlash,
+  makeLoneBlock,
+  makePushIn,
+  makeTitleSwap,
+  makeXfade,
+} from "./helpers/video.js";
 
 const tmp = () => mkdtemp(path.join(os.tmpdir(), "vnd-vb-"));
 const read = async (file: string) => readFrames(file, realIo, { width: 96 });
@@ -81,5 +89,25 @@ describe.skipIf(!ffmpegPath)("detectBoundaries", () => {
     expect(b).toHaveLength(1);
     expect(b[0]?.kind).toBe("cut");
     expect(b[0]?.startSec).toBeCloseTo(1.0, 1);
+  });
+
+  it("keeps a new title on the same template as a cut", async () => {
+    const b = detectBoundaries(await read(makeTitleSwap(await tmp(), "title.mp4")));
+    expect(b).toHaveLength(1);
+    expect(b[0]?.kind).toBe("cut");
+    expect(b[0]?.startSec).toBeCloseTo(1.0, 1);
+  });
+
+  it("reads two white frames between two pictures as one change through white", async () => {
+    const b = detectBoundaries(await read(makeFlash(await tmp(), "flash.mp4")));
+    expect(b).toHaveLength(1);
+    // a flash and a fade through white both become VN's fade-white
+    expect(b[0]).toSatisfy((x: (typeof b)[number]) => x.kind === "flash" || (x.kind === "fade" && x.via === "white"));
+    expect(b[0]?.startSec).toBeCloseTo(1.0, 1);
+  });
+
+  it("finds no boundary in a slow push in", async () => {
+    const b = detectBoundaries(await read(makePushIn(await tmp(), "push.mp4")));
+    expect(b).toEqual([]);
   });
 });

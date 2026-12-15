@@ -68,3 +68,37 @@ export function makeBuildUp(dir: string, name: string, opts: { lead: boolean; co
 export function makeLoneBlock(dir: string, name: string): string {
   return makeFile(dir, name, [...A_INPUT, "-vf", block(0, 0, 80, 36, 1), "-pix_fmt", "yuv420p"]);
 }
+
+/** Texture A with a green title block that turns into a white one at 1.0 s, in the same place: a new card on one template. */
+export function makeTitleSwap(dir: string, name: string): string {
+  const white = block(0, 0, 80, 36, 1).replace("0x00D822", "0xFFFFFF");
+  return makeFile(dir, name, [...A_INPUT, "-vf", `${block(0, 0, 80, 36, 0)},${white}`, "-pix_fmt", "yuv420p"]);
+}
+
+/** Texture A, two white frames at 1.0 s, then texture B: a flash cut. */
+export function makeFlash(dir: string, name: string): string {
+  return makeFile(dir, name, [
+    ...INPUTS,
+    "-f",
+    "lavfi",
+    "-i",
+    "color=c=white:s=160x90:r=30:d=0.0667",
+    "-filter_complex",
+    "[0]trim=duration=1,setpts=PTS-STARTPTS[a];[1]trim=duration=1,setpts=PTS-STARTPTS[b];[2]setpts=PTS-STARTPTS[w];[a][w][b]concat=n=3:v=1",
+    "-pix_fmt",
+    "yuv420p",
+  ]);
+}
+
+/** Texture A pushed in slowly (a camera move inside one shot) for 2 s. */
+export function makePushIn(dir: string, name: string): string {
+  return makeFile(dir, name, [
+    ...A_INPUT,
+    "-vf",
+    "scale=640:360,zoompan=z='1+0.2*on/60':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=160x90:fps=30",
+    "-frames:v",
+    "60",
+    "-pix_fmt",
+    "yuv420p",
+  ]);
+}
