@@ -109,6 +109,30 @@ describe("analysisMarkdown", () => {
     });
     expect(md).toContain("wipe left (fit 0.46)");
   });
+
+  it("lists the readings the frames did not settle, each with the command that shows it frame by frame", () => {
+    const at = (startSec: number, extra: object) => ({
+      kind: "cut" as const,
+      startFrame: 0,
+      endFrame: 0,
+      startSec,
+      endSec: startSec,
+      durationSec: 0,
+      strength: 0.3,
+      ...extra,
+    });
+    const boundaries = withAdvice([
+      at(1, {}),
+      at(2.5, { note: "the picture keeps changing after the cut" }),
+      at(4, { kind: "uncertain" }),
+    ]);
+    expect(boundaries.map((b) => b.confidence)).toEqual(["high", "low", "low"]);
+    const md = analysisMarkdown({ ...base, boundaries });
+    expect(md).toContain("Look at these before you build");
+    expect(md).toContain("`vn-design analyze range v.mp4 --start 2.30 --end 2.70 --every-frame --out <work>`");
+    expect(md).not.toContain("--start 0.80");
+    expect(withAdvice([at(1, { kind: "mask" })])[0]).toMatchObject({ confidence: "low", source: "inferred" });
+  });
 });
 
 describe.skipIf(!ffmpegPath)("analyze video on a part", () => {

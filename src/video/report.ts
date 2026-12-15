@@ -5,6 +5,11 @@ import type { Section } from "./sections.js";
 import type { Timing } from "./timing.js";
 import { NATIVE_CHANGE, type VnAdvice, vnAdvice } from "./vn-map.js";
 
+/** How sure a reading is: `low` when the frames did not settle it (nothing read it, a mask candidate, a poor fit, or something kept changing after it). */
+export type Confidence = "high" | "low";
+/** `measured` from the frames, or `inferred`: matched against descriptions, to be checked by looking. */
+export type ReadingSource = "measured" | "inferred";
+
 export interface VideoAnalysis {
   file: string;
   durationSec: number;
@@ -19,7 +24,7 @@ export interface VideoAnalysis {
   audio?: AudioReading | null;
   /** Holds (still stretches) and the source frame rate when the video was made slower than it plays. */
   timing?: Timing;
-  boundaries: (Boundary & { vn: VnAdvice })[];
+  boundaries: (Boundary & { vn: VnAdvice; confidence: Confidence; source: ReadingSource })[];
   /** The stretches between boundaries, with the motion in each (the events are also in `sections/<n>.md`). */
   sections: Section[];
 }
@@ -53,9 +58,35 @@ const alikeCell = (b: VideoAnalysis["boundaries"][number]): string => {
   return alike.length ? `; looks like VN's ${alike.join(", ")}` : "";
 };
 
-/** Attach to each boundary what VN can do about it. */
+/** Attach to each boundary what VN can do about it, how sure the reading is and where it comes from. */
 export function withAdvice(boundaries: Boundary[]): VideoAnalysis["boundaries"] {
-  return boundaries.map((b, i) => ({ ...b, vn: vnAdvice(b, i) }));
+  return boundaries.map((b, i) => ({
+    ...b,
+    vn: vnAdvice(b, i),
+    confidence: b.kind === "uncertain" || b.kind === "mask" || b.note || (b.fit ?? 1) < 0.6 ? "low" : "high",
+    source: b.kind === "mask" ? "inferred" : "measured",
+  }));
+}
+
+/** At most this many places are listed to look at: the entry file stays small. */
+const MAX_LOOKS = 6;
+
+/** The boundaries the frames did not settle, each with the command that shows it frame by frame. */
+function lookLines(a: VideoAnalysis): string[] {
+  const rows = a.boundaries
+    .map((b, i) => ({ b, row: i + 1 }))
+    .filter((r) => r.b.confidence === "low")
+    .slice(0, MAX_LOOKS);
+  if (!rows.length) return [];
+  return [
+    "",
+    "Look at these before you build (the frames did not settle them):",
+    ...rows.map(({ b, row }) => {
+      const from = Math.max(0, b.startSec - 0.2);
+      const to = Math.min(a.durationSec, b.endSec + 0.2);
+      return `- row ${row}, ${b.startSec} s, ${label(b)}: \`vn-design analyze range ${a.file} --start ${from.toFixed(2)} --end ${to.toFixed(2)} --every-frame --out <work>\``;
+    }),
+  ];
 }
 
 const share = (n: number): string => `${Math.round(n * 1000) / 10}%`;
@@ -148,6 +179,7 @@ export function analysisMarkdown(a: VideoAnalysis): string {
     if (a.sections.length > MAX_ROWS) lines.push("", `${a.sections.length - MAX_ROWS} more sections in analysis.json.`);
   }
   lines.push(
+    ...lookLines(a),
     "",
     "`uncertain` means the frames were not read with confidence: look at them (`analyze range`) before deciding.",
     `\`no preset\` means VN has no matching \`set_transition\`: take the nearest preset, or build the change from VN items (${NATIVE_CHANGE}); a cover SVG only when the shape of the edge matters; VN's AI transition spends credits (quote first).`,

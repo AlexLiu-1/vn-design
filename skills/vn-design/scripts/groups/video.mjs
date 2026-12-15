@@ -2848,7 +2848,26 @@ var alikeCell = (b) => {
   return alike.length ? `; looks like VN's ${alike.join(", ")}` : "";
 };
 function withAdvice(boundaries) {
-  return boundaries.map((b, i) => ({ ...b, vn: vnAdvice(b, i) }));
+  return boundaries.map((b, i) => ({
+    ...b,
+    vn: vnAdvice(b, i),
+    confidence: b.kind === "uncertain" || b.kind === "mask" || b.note || (b.fit ?? 1) < 0.6 ? "low" : "high",
+    source: b.kind === "mask" ? "inferred" : "measured"
+  }));
+}
+var MAX_LOOKS = 6;
+function lookLines(a) {
+  const rows = a.boundaries.map((b, i) => ({ b, row: i + 1 })).filter((r) => r.b.confidence === "low").slice(0, MAX_LOOKS);
+  if (!rows.length) return [];
+  return [
+    "",
+    "Look at these before you build (the frames did not settle them):",
+    ...rows.map(({ b, row }) => {
+      const from = Math.max(0, b.startSec - 0.2);
+      const to = Math.min(a.durationSec, b.endSec + 0.2);
+      return `- row ${row}, ${b.startSec} s, ${label(b)}: \`vn-design analyze range ${a.file} --start ${from.toFixed(2)} --end ${to.toFixed(2)} --every-frame --out <work>\``;
+    })
+  ];
 }
 var share = (n) => `${Math.round(n * 1e3) / 10}%`;
 function layoutLines(l) {
@@ -2929,6 +2948,7 @@ function analysisMarkdown(a) {
     if (a.sections.length > MAX_ROWS) lines.push("", `${a.sections.length - MAX_ROWS} more sections in analysis.json.`);
   }
   lines.push(
+    ...lookLines(a),
     "",
     "`uncertain` means the frames were not read with confidence: look at them (`analyze range`) before deciding.",
     `\`no preset\` means VN has no matching \`set_transition\`: take the nearest preset, or build the change from VN items (${NATIVE_CHANGE}); a cover SVG only when the shape of the edge matters; VN's AI transition spends credits (quote first).`
