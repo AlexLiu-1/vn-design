@@ -16,6 +16,7 @@ const outdir = path.resolve(process.argv[2] ?? path.join(root, "skills", "vn-des
 const groups = [...readFileSync(path.join(root, "src", "command-groups.ts"), "utf8").matchAll(/import\("\.\/([\w-]+)\/(\w+)\.js"\)/g)]
   .map((m) => m[1])
   .filter((name, i, all) => all.indexOf(name) === i);
+if (groups.length < 10) throw new Error("no command modules found in src/command-groups.ts");
 const entryPoints = { "vn-design": path.join(root, "src", "cli.ts") };
 for (const group of groups) {
   const file = ["commands.ts", "index.ts"].find((f) => existsSync(path.join(root, "src", group, f)));
@@ -65,6 +66,8 @@ const written = Object.keys(result.metafile.outputs).map((f) => path.resolve(roo
 for (const file of written) {
   let text = await readFile(file, "utf8");
   for (const [from, to] of names) text = text.replaceAll(from, to);
+  // a chunk name left in a file would import a file that is renamed away
+  if (/chunk-[A-Z0-9]{8}\.mjs/.test(text)) throw new Error(`${path.relative(root, file)} still names a chunk by its hash`);
   await writeFile(file, text);
 }
 for (const [from, to] of names) await rename(path.join(outdir, "chunks", from), path.join(outdir, "chunks", to));

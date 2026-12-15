@@ -299,6 +299,11 @@ async function runSetup(opts, io) {
       "the skill has no scripts/vn-design.mjs yet: run `npm run bundle` in the vn-design folder first"
     );
   }
+  if (!await exists(path3.join(skillFrom, "scripts", "groups"))) {
+    throw new UsageError(
+      "the skill's scripts/ folder lacks its groups/ folder: copy the whole scripts/ folder, or run `npm run bundle` again"
+    );
+  }
   const packsRoot = opts.packsRoot ? path3.resolve(io.cwd, opts.packsRoot) : platformInfo(io).packsRoot;
   const flags = { force: opts.force === true, dryRun: opts.dryRun === true };
   const available = await isDir(path3.join(root, "packs")) ? await samplePacks(path3.join(root, "packs")) : [];

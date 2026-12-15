@@ -1,14 +1,20 @@
 /**
- * The modules that register the commands of each first word (`analyze`, `pack check`, ...). They are loaded when that word is
- * run, so the bundled command line reads only the chunks the command needs instead of everything. A module that registers
- * commands under a new first word needs its entry here (test/command-groups.test.ts checks the table against the registry).
+ * The modules that register each command, by its first two words (`analyze video`) or, when no entry has both, its first word
+ * (`pack`). They are loaded when the command is run, so the bundled command line reads only the chunks the command needs
+ * instead of everything. A command needs an entry here (test/command-groups.test.ts checks the table against the registry,
+ * and the modules listed here against src/commands.ts).
  */
 export const COMMAND_MODULES: Record<string, (() => Promise<unknown>)[]> = {
-  analyze: [() => import("./analyze/commands.js"), () => import("./video/commands.js")],
+  analyze: [() => import("./analyze/commands.js")],
+  "analyze video": [() => import("./video/commands.js")],
+  "analyze range": [() => import("./video/commands.js")],
   build: [() => import("./flows/commands.js")],
   captions: [() => import("./captions/commands.js")],
-  compare: [() => import("./compare/commands.js"), () => import("./video/commands.js")],
-  dev: [() => import("./evals/commands.js"), () => import("./flows/commands.js"), () => import("./vn/commands.js")],
+  compare: [() => import("./compare/commands.js")],
+  "compare video": [() => import("./video/commands.js")],
+  "dev eval-report": [() => import("./evals/commands.js")],
+  "dev sequences": [() => import("./flows/commands.js")],
+  "dev snapshot-tools": [() => import("./vn/commands.js")],
   doctor: [() => import("./verify/commands.js")],
   explain: [() => import("./explain/commands.js")],
   guard: [() => import("./guard/index.js")],

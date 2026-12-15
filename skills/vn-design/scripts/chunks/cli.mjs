@@ -29,11 +29,16 @@ import { readFileSync } from "node:fs";
 
 // src/command-groups.ts
 var COMMAND_MODULES = {
-  analyze: [() => import("../groups/analyze.mjs"), () => import("../groups/video.mjs")],
+  analyze: [() => import("../groups/analyze.mjs")],
+  "analyze video": [() => import("../groups/video.mjs")],
+  "analyze range": [() => import("../groups/video.mjs")],
   build: [() => import("../groups/flows.mjs")],
   captions: [() => import("../groups/captions.mjs")],
-  compare: [() => import("../groups/compare.mjs"), () => import("../groups/video.mjs")],
-  dev: [() => import("../groups/evals.mjs"), () => import("../groups/flows.mjs"), () => import("../groups/vn.mjs")],
+  compare: [() => import("../groups/compare.mjs")],
+  "compare video": [() => import("../groups/video.mjs")],
+  "dev eval-report": [() => import("../groups/evals.mjs")],
+  "dev sequences": [() => import("../groups/flows.mjs")],
+  "dev snapshot-tools": [() => import("../groups/vn.mjs")],
   doctor: [() => import("../groups/verify.mjs")],
   explain: [() => import("../groups/explain.mjs")],
   guard: [() => import("../groups/guard.mjs")],
@@ -54,9 +59,15 @@ var commands = /* @__PURE__ */ new Map();
 function registerCommand(path, cmd, opts = {}) {
   commands.set(path, { cmd, defaultFormat: opts.defaultFormat ?? "json" });
 }
-async function loadCommands(word) {
-  const loaders = word !== void 0 && Object.hasOwn(COMMAND_MODULES, word) ? COMMAND_MODULES[word] : void 0;
-  await Promise.all((loaders ?? []).map((load) => load()));
+function commandModules(words) {
+  for (const n of [2, 1]) {
+    const key = words.slice(0, n).join(" ");
+    if (words.length >= n && Object.hasOwn(COMMAND_MODULES, key)) return COMMAND_MODULES[key] ?? [];
+  }
+  return [];
+}
+async function loadCommands(words) {
+  await Promise.all(commandModules(words).map((load) => load()));
 }
 function packageVersion() {
   if (true) return "0.1.4";
@@ -96,7 +107,7 @@ async function main(argv, io) {
       return 0;
     }
     const { format, rest } = takeFormat(argv);
-    await loadCommands(rest[0]);
+    await loadCommands(rest);
     const found = resolve(rest);
     if (!found) throw new UsageError(`unknown command: ${rest.join(" ")}`);
     const r = await found.cmd(found.args, io);

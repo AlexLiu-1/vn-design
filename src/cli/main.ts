@@ -24,10 +24,18 @@ export function registeredCommands(): string[] {
   return [...commands.keys()];
 }
 
-/** Load the modules that register the commands of this first word (a no-op once they are loaded, or for a word nobody has). */
-async function loadCommands(word: string | undefined): Promise<void> {
-  const loaders = word !== undefined && Object.hasOwn(COMMAND_MODULES, word) ? COMMAND_MODULES[word] : undefined;
-  await Promise.all((loaders ?? []).map((load) => load()));
+/** The table entry of a command: its first two words when it has an entry of that name, else its first word. */
+export function commandModules(words: string[]): (() => Promise<unknown>)[] {
+  for (const n of [2, 1]) {
+    const key = words.slice(0, n).join(" ");
+    if (words.length >= n && Object.hasOwn(COMMAND_MODULES, key)) return COMMAND_MODULES[key] ?? [];
+  }
+  return [];
+}
+
+/** Load the modules that register this command (a no-op once they are loaded, or for a command nobody has). */
+async function loadCommands(words: string[]): Promise<void> {
+  await Promise.all(commandModules(words).map((load) => load()));
 }
 
 /** Set by the single-file bundle (scripts/bundle.mjs), which has no package.json next to it. */
@@ -77,7 +85,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
       return 0;
     }
     const { format, rest } = takeFormat(argv);
-    await loadCommands(rest[0]);
+    await loadCommands(rest);
     const found = resolve(rest);
     if (!found) throw new UsageError(`unknown command: ${rest.join(" ")}`);
     const r = await found.cmd(found.args, io);
