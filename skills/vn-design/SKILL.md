@@ -35,7 +35,20 @@ Exit code 0 is success, 1 a failed check, 2 a usage or input error.
 2. Call VN's `get_workspace`. If the VN MCP server does not answer, tell the user
    to open VN Desktop and turn on its MCP server; do not guess or retry in a loop. Keep the first line of
    its answer ("VN 0.7.1.304 on windows, ..."): `vn-design plan` takes it as `--vn-version`.
-3. Read `references/vn-constraints.md` once.
+3. Read `references/vn-constraints.md` and `references/work.md` once.
+
+## How to work
+
+`references/work.md` holds the rules every mode follows; in short:
+
+- One work folder for each task, outside any pack; tell the user where it is. Write `BRIEF.md` (the user's request, what they
+  agreed to spend and upload, what they reserved) first, and keep `PROGRESS.md`: another session must be able to carry on from
+  the files.
+- Mark what you wrote down as measured, seen or inferred. An element is not done until you have compared it with the
+  reference or the brief in a picture.
+- Say what you find at each stop, in a sentence or two.
+- A video is done when you have looked at the exported file against the brief, checked the sound with the audio tools, and
+  told the user what you did not check.
 
 ## Finding packs
 

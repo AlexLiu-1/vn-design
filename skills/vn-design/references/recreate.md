@@ -120,5 +120,6 @@ from the numbers); a zigzag is a flicker. Do the same on the VN export and compa
 
 ## Token habits
 
-Read `analysis.md`, then one stretch at a time. Prefer a number from `--follow` to another picture. Ask for pictures at the smallest size that
+Read `analysis.md`, then the places it lists under "Look at these", then one stretch at a time. Look at the pictures of one round together
+and answer them together; hand them to subagents only when there are four or more. Prefer a number from `--follow` to another picture. Ask for pictures at the smallest size that
 shows the answer. Do not print SVG or long JSON into the chat: write it to a file and pass the path.

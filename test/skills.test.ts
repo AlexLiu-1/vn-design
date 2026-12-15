@@ -134,6 +134,7 @@ describe("checkSkill", () => {
       "vn-constraints.md",
       "vn-native.md",
       "vn-svg.md",
+      "work.md",
     ]);
     const refs = await Promise.all(
       names.map(async (name) => ({ name, text: await readFile(path.join(dir, "references", name), "utf8") })),
