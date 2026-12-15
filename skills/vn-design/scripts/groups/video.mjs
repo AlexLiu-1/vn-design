@@ -3678,6 +3678,7 @@ function motionEvents(frames) {
 }
 
 // src/video/vn-effects.ts
+var BIG_AREA = 0.2;
 function eventAdvice(e) {
   const slot = e.kind === "disappear" ? "out" : "in";
   if (e.kind === "change") {
@@ -3700,7 +3701,12 @@ function eventAdvice(e) {
       tool: "set_animation",
       slot,
       id: `slide-from-${ENTRY_SIDE[e.slide]}`,
-      note: `moves ${e.slide} while fading`
+      // a big part of the picture that "travels" is often a shape growing in from an edge or a front sweeping over it, which a
+      // slide preset moves as a whole and so cannot draw: look at the frames, and build it from a block with scale keyframes
+      note: `moves ${e.slide} while fading`,
+      ...(e.area ?? 0) >= BIG_AREA ? {
+        check: "a large part of the picture: a shape growing from an edge or a front sweeping over it is a block with scale keyframes or a mask, not a slide"
+      } : {}
     };
   if (e.scale) return { tool: "set_animation", slot, id: "scale-up", note: "grows while fading" };
   if (e.easing === "instant")
@@ -3713,7 +3719,7 @@ function eventAdvice(e) {
 function adviceCell(a) {
   if (a.tool === "none") return "-";
   if (a.tool === "set_keyframes") return "set_keyframes";
-  return `set_animation ${a.slot} ${a.id}`;
+  return `set_animation ${a.slot} ${a.id}${a.check ? ` (check: ${a.check})` : ""}`;
 }
 
 // src/video/sections.ts

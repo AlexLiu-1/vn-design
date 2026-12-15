@@ -9,13 +9,20 @@ export interface EventAdvice {
   /** For `set_animation`: the preset id (`search_resources` kind `clip_animation`). */
   id?: string;
   note: string;
+  /** What to look at before trusting the preset, shown in the table next to it. */
+  check?: string;
 }
+
+/** A share of the picture (0 to 1) from which a "travelling" event is probably not a small thing that moves. */
+const BIG_AREA = 0.2;
 
 /**
  * The VN tool and preset that come closest to one event. Presets apply to overlay clips and text, not to main-track clips
  * (`set_animation` refuses those: use `set_keyframes`). Nothing here spends credits.
  */
-export function eventAdvice(e: Pick<MotionEvent, "kind" | "easing" | "sweep" | "slide" | "scale">): EventAdvice {
+export function eventAdvice(
+  e: Pick<MotionEvent, "kind" | "easing" | "sweep" | "slide" | "scale"> & { area?: number },
+): EventAdvice {
   const slot = e.kind === "disappear" ? "out" : "in";
   if (e.kind === "change") {
     return e.slide
@@ -39,7 +46,15 @@ export function eventAdvice(e: Pick<MotionEvent, "kind" | "easing" | "sweep" | "
       tool: "set_animation",
       slot,
       id: `slide-from-${ENTRY_SIDE[e.slide]}`,
+      // a big part of the picture that "travels" is often a shape growing in from an edge or a front sweeping over it, which a
+      // slide preset moves as a whole and so cannot draw: look at the frames, and build it from a block with scale keyframes
       note: `moves ${e.slide} while fading`,
+      ...((e.area ?? 0) >= BIG_AREA
+        ? {
+            check:
+              "a large part of the picture: a shape growing from an edge or a front sweeping over it is a block with scale keyframes or a mask, not a slide",
+          }
+        : {}),
     };
   if (e.scale) return { tool: "set_animation", slot, id: "scale-up", note: "grows while fading" };
   if (e.easing === "instant")
@@ -57,5 +72,5 @@ export function eventAdvice(e: Pick<MotionEvent, "kind" | "easing" | "sweep" | "
 export function adviceCell(a: EventAdvice): string {
   if (a.tool === "none") return "-";
   if (a.tool === "set_keyframes") return "set_keyframes";
-  return `set_animation ${a.slot} ${a.id}`;
+  return `set_animation ${a.slot} ${a.id}${a.check ? ` (check: ${a.check})` : ""}`;
 }

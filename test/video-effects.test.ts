@@ -35,4 +35,12 @@ describe("eventAdvice", () => {
     );
     expect(adviceCell(eventAdvice({ kind: "appear", easing: "instant" }))).toBe("-");
   });
+
+  it("asks to check a slide that covers a large part of the picture", () => {
+    const small = eventAdvice({ kind: "disappear", easing: "ease_in", slide: "left", area: 0.05 });
+    const big = eventAdvice({ kind: "disappear", easing: "ease_in", slide: "left", area: 0.4 });
+    expect(small.check).toBeUndefined();
+    expect(adviceCell(big)).toContain("(check: a large part of the picture");
+    expect(adviceCell(small)).toBe("set_animation out slide-from-right");
+  });
 });
