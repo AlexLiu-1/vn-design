@@ -1,20 +1,20 @@
 import {
   isHex
-} from "./util-3.mjs";
+} from "./util-colour.mjs";
 import {
   MEDIA_INPUT_TYPES,
   includes,
   isObject
-} from "./pack-7.mjs";
+} from "./pack-types.mjs";
 import {
   isPackJsonPath,
   readJson,
   readText,
   stripBom
-} from "./pack-6.mjs";
+} from "./pack-files.mjs";
 import {
   UsageError
-} from "./cli.mjs";
+} from "./cli-main.mjs";
 
 // src/pack/manifest.ts
 import path from "node:path";

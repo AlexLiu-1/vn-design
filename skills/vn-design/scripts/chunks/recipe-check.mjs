@@ -1,7 +1,7 @@
 import {
   expectOf,
   expectProblems
-} from "./verify.mjs";
+} from "./verify-expect.mjs";
 import {
   LIST_INDEX_ERROR,
   MAX_DEPTH,
@@ -19,24 +19,24 @@ import {
   placeholderFacts,
   sequenceProblems,
   simulateFacts
-} from "./recipe.mjs";
+} from "./recipe-output.mjs";
 import {
   MODES,
   STAGES,
   cloneState,
   forgetItems,
   newSequenceState
-} from "./sequence.mjs";
+} from "./sequence-invariants.mjs";
 import {
   isListInput,
   isMediaInput
-} from "./pack-3.mjs";
+} from "./pack-load.mjs";
 import {
   isObject
-} from "./pack-7.mjs";
+} from "./pack-types.mjs";
 import {
   UsageError
-} from "./cli.mjs";
+} from "./cli-main.mjs";
 
 // src/recipe/check.ts
 var problem = (message) => ({ rule: "build.invalid", message });

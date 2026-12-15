@@ -1,37 +1,37 @@
 import {
   spanOf,
   startsOf
-} from "../chunks/util.mjs";
+} from "../chunks/util-spans.mjs";
 import {
   SENTENCE_END,
   formatSrt,
   parseSrt
-} from "../chunks/analyze.mjs";
+} from "../chunks/analyze-srt.mjs";
 import {
   readJsonInput,
   writeOut
-} from "../chunks/cli-3.mjs";
+} from "../chunks/cli-files.mjs";
 import {
   CLOSERS,
   charSet
-} from "../chunks/text.mjs";
+} from "../chunks/text-chars.mjs";
 import {
   round3
-} from "../chunks/util-2.mjs";
+} from "../chunks/util-round.mjs";
 import {
   isObject
-} from "../chunks/pack-7.mjs";
+} from "../chunks/pack-types.mjs";
 import {
   readText
-} from "../chunks/pack-6.mjs";
+} from "../chunks/pack-files.mjs";
 import {
   numberFlag,
   parseCommandArgs
-} from "../chunks/cli-2.mjs";
+} from "../chunks/cli-args.mjs";
 import {
   UsageError,
   registerCommand
-} from "../chunks/cli.mjs";
+} from "../chunks/cli-main.mjs";
 
 // src/slice/commands.ts
 import path from "node:path";

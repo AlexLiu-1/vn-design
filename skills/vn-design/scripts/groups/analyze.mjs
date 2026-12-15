@@ -1,44 +1,44 @@
 import {
   TOKEN_GROUPS
-} from "../chunks/pack-2.mjs";
-import "../chunks/pack-3.mjs";
+} from "../chunks/pack-data.mjs";
+import "../chunks/pack-load.mjs";
 import {
   parseSrt,
   transcriptStats
-} from "../chunks/analyze.mjs";
+} from "../chunks/analyze-srt.mjs";
 import {
   COMMA,
   charSet
-} from "../chunks/text.mjs";
+} from "../chunks/text-chars.mjs";
 import {
   contactSheet,
   regionAverage,
   samplePixel,
   toHex
-} from "../chunks/media.mjs";
-import "../chunks/media-2.mjs";
-import "../chunks/util-3.mjs";
+} from "../chunks/media-ffmpeg.mjs";
+import "../chunks/media-ffprobe.mjs";
+import "../chunks/util-colour.mjs";
 import {
   round3
-} from "../chunks/util-2.mjs";
+} from "../chunks/util-round.mjs";
 import {
   isObject
-} from "../chunks/pack-7.mjs";
+} from "../chunks/pack-types.mjs";
 import {
   isDir,
   readJson,
   readText,
   writeFileEnsured
-} from "../chunks/pack-6.mjs";
+} from "../chunks/pack-files.mjs";
 import "../chunks/platform.mjs";
 import {
   numberFlag,
   parseCommandArgs
-} from "../chunks/cli-2.mjs";
+} from "../chunks/cli-args.mjs";
 import {
   UsageError,
   registerCommand
-} from "../chunks/cli.mjs";
+} from "../chunks/cli-main.mjs";
 
 // src/analyze/commands.ts
 import { readdir } from "node:fs/promises";

@@ -3,10 +3,10 @@ import {
   readText,
   stripBom,
   writeFileEnsured
-} from "./pack-6.mjs";
+} from "./pack-files.mjs";
 import {
   UsageError
-} from "./cli.mjs";
+} from "./cli-main.mjs";
 
 // src/cli/files.ts
 import path from "node:path";

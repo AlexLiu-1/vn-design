@@ -1,68 +1,68 @@
 import {
   checkPack
-} from "../chunks/pack.mjs";
-import "../chunks/recipe-2.mjs";
-import "../chunks/verify.mjs";
+} from "../chunks/pack-public.mjs";
+import "../chunks/recipe-check.mjs";
+import "../chunks/verify-expect.mjs";
 import {
   parseDump,
   stillGroups,
   svgOfGroup
-} from "../chunks/pack-5.mjs";
-import "../chunks/pack-2.mjs";
+} from "../chunks/pack-still-groups.mjs";
+import "../chunks/pack-data.mjs";
 import {
   given,
   range
-} from "../chunks/recipe.mjs";
-import "../chunks/svg-2.mjs";
-import "../chunks/sequence.mjs";
-import "../chunks/svg.mjs";
-import "../chunks/util.mjs";
+} from "../chunks/recipe-output.mjs";
+import "../chunks/svg-files.mjs";
+import "../chunks/sequence-invariants.mjs";
+import "../chunks/svg-audit.mjs";
+import "../chunks/util-spans.mjs";
 import {
   loadPack,
   readManifest,
   usesCawcut
-} from "../chunks/pack-3.mjs";
-import "../chunks/svg-3.mjs";
+} from "../chunks/pack-load.mjs";
+import "../chunks/svg-root.mjs";
 import {
   folderArg,
   readJsonInput,
   writeOut
-} from "../chunks/cli-3.mjs";
-import "../chunks/text.mjs";
+} from "../chunks/cli-files.mjs";
+import "../chunks/text-chars.mjs";
 import {
   probe
-} from "../chunks/media-2.mjs";
+} from "../chunks/media-ffprobe.mjs";
 import {
   isHex
-} from "../chunks/util-3.mjs";
+} from "../chunks/util-colour.mjs";
 import {
   round3
-} from "../chunks/util-2.mjs";
+} from "../chunks/util-round.mjs";
 import {
   DEFAULT_MIN_VERSION,
   minVersionText
-} from "../chunks/pack-4.mjs";
+} from "../chunks/pack-version.mjs";
 import {
   KNOWN_KINDS,
   SPEC_VERSION,
   isObject
-} from "../chunks/pack-7.mjs";
+} from "../chunks/pack-types.mjs";
 import {
   exists,
   readJson,
   writeFileEnsured
-} from "../chunks/pack-6.mjs";
+} from "../chunks/pack-files.mjs";
 import {
   platformInfo
 } from "../chunks/platform.mjs";
 import {
   parseCommandArgs
-} from "../chunks/cli-2.mjs";
+} from "../chunks/cli-args.mjs";
 import {
   UsageError,
   findingLines,
   registerCommand
-} from "../chunks/cli.mjs";
+} from "../chunks/cli-main.mjs";
 
 // src/pack/commands.ts
 import path4 from "node:path";

@@ -1,6 +1,6 @@
 import {
   isSvg
-} from "./svg-2.mjs";
+} from "./svg-files.mjs";
 import {
   CALLOUT_KINDS,
   KEYFRAME_SAME_TIME,
@@ -12,35 +12,35 @@ import {
   checkSequence,
   gridCells,
   revealOrder
-} from "./sequence.mjs";
+} from "./sequence-invariants.mjs";
 import {
   MAX_INLINE_SVG_BYTES
-} from "./svg.mjs";
+} from "./svg-audit.mjs";
 import {
   spanOf,
   startsOf
-} from "./util.mjs";
+} from "./util-spans.mjs";
 import {
   svgRoot
-} from "./svg-3.mjs";
+} from "./svg-root.mjs";
 import {
   charSet,
   isCjk,
   isFullWidth
-} from "./text.mjs";
+} from "./text-chars.mjs";
 import {
   isHex
-} from "./util-3.mjs";
+} from "./util-colour.mjs";
 import {
   round3,
   round5
-} from "./util-2.mjs";
+} from "./util-round.mjs";
 import {
   isObject
-} from "./pack-7.mjs";
+} from "./pack-types.mjs";
 import {
   UsageError
-} from "./cli.mjs";
+} from "./cli-main.mjs";
 
 // src/recipe/refs.ts
 import path from "node:path";

@@ -1,12 +1,12 @@
 import {
   findTool
-} from "./media-2.mjs";
+} from "./media-ffprobe.mjs";
 import {
   platformInfo
 } from "./platform.mjs";
 import {
   UsageError
-} from "./cli.mjs";
+} from "./cli-main.mjs";
 
 // src/media/ffmpeg.ts
 import { execFile } from "node:child_process";

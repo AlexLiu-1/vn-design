@@ -1,22 +1,22 @@
 import {
   isObject
-} from "../chunks/pack-7.mjs";
+} from "../chunks/pack-types.mjs";
 import {
   exists,
   readText,
   stripBom
-} from "../chunks/pack-6.mjs";
+} from "../chunks/pack-files.mjs";
 import {
   platformInfo
 } from "../chunks/platform.mjs";
 import {
   numberFlag,
   parseCommandArgs
-} from "../chunks/cli-2.mjs";
+} from "../chunks/cli-args.mjs";
 import {
   UsageError,
   registerCommand
-} from "../chunks/cli.mjs";
+} from "../chunks/cli-main.mjs";
 
 // src/evals/commands.ts
 import { readdir, writeFile } from "node:fs/promises";

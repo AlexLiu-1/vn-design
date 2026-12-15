@@ -1,19 +1,19 @@
 import {
   checkRecipe
-} from "./recipe-2.mjs";
+} from "./recipe-check.mjs";
 import {
   checkDataFiles
-} from "./pack-2.mjs";
+} from "./pack-data.mjs";
 import {
   auditSvgPath
-} from "./svg-2.mjs";
+} from "./svg-files.mjs";
 import {
   loadPack,
   normalizeAssetPath,
   readManifest,
   specVersion,
   usesCawcut
-} from "./pack-3.mjs";
+} from "./pack-load.mjs";
 import {
   INPUT_TYPES,
   KIND_DIRS,
@@ -26,7 +26,7 @@ import {
   includes,
   isObject,
   nonEmpty
-} from "./pack-7.mjs";
+} from "./pack-types.mjs";
 import {
   MAX_SCAN_BYTES,
   emptyTopFolders,
@@ -35,7 +35,7 @@ import {
   isPackJsonPath,
   listFiles,
   readJson
-} from "./pack-6.mjs";
+} from "./pack-files.mjs";
 
 // src/pack/check/index.ts
 import path6 from "node:path";

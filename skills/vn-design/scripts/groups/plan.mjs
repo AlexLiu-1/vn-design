@@ -1,16 +1,16 @@
 import {
   placeholderCount,
   placeholderInputs
-} from "../chunks/recipe-2.mjs";
-import "../chunks/verify.mjs";
+} from "../chunks/recipe-check.mjs";
+import "../chunks/verify-expect.mjs";
 import {
   packAt,
   readFacts,
   readInputsFile
-} from "../chunks/flows-2.mjs";
+} from "../chunks/flows.mjs";
 import {
   buildSequence
-} from "../chunks/flows.mjs";
+} from "../chunks/sequence-facts.mjs";
 import {
   PLACEHOLDER_PAGES,
   blockCallsOf,
@@ -19,46 +19,46 @@ import {
   isVideoStylePack,
   placeholderFacts,
   simulateFacts
-} from "../chunks/recipe.mjs";
-import "../chunks/svg-2.mjs";
+} from "../chunks/recipe-output.mjs";
+import "../chunks/svg-files.mjs";
 import {
   parseMode
-} from "../chunks/sequence.mjs";
-import "../chunks/svg.mjs";
-import "../chunks/util.mjs";
+} from "../chunks/sequence-invariants.mjs";
+import "../chunks/svg-audit.mjs";
+import "../chunks/util-spans.mjs";
 import {
   isFileInput,
   isListInput,
   isMediaInput
-} from "../chunks/pack-3.mjs";
-import "../chunks/svg-3.mjs";
-import "../chunks/cli-3.mjs";
-import "../chunks/text.mjs";
+} from "../chunks/pack-load.mjs";
+import "../chunks/svg-root.mjs";
+import "../chunks/cli-files.mjs";
+import "../chunks/text-chars.mjs";
 import {
   isHex
-} from "../chunks/util-3.mjs";
-import "../chunks/util-2.mjs";
+} from "../chunks/util-colour.mjs";
+import "../chunks/util-round.mjs";
 import {
   parseVnRuntime,
   vnVersionWarning
-} from "../chunks/pack-4.mjs";
+} from "../chunks/pack-version.mjs";
 import {
   isObject
-} from "../chunks/pack-7.mjs";
+} from "../chunks/pack-types.mjs";
 import {
   exists
-} from "../chunks/pack-6.mjs";
+} from "../chunks/pack-files.mjs";
 import {
   platformInfo
 } from "../chunks/platform.mjs";
 import {
   numberFlag,
   parseCommandArgs
-} from "../chunks/cli-2.mjs";
+} from "../chunks/cli-args.mjs";
 import {
   UsageError,
   registerCommand
-} from "../chunks/cli.mjs";
+} from "../chunks/cli-main.mjs";
 
 // src/plan/commands.ts
 import path2 from "node:path";

@@ -40,27 +40,30 @@ const result = await build({
   logLevel: "warning",
 });
 
-// esbuild names a shared chunk chunk-<hash>, which says nothing: name each one after the folder of src/ that most of its code
-// comes from (chunks/video.mjs, chunks/recipe.mjs), the biggest chunk of a name first and the rest numbered
+// esbuild names a shared chunk chunk-<hash>, which says nothing: name each one after the source file that makes up most of it,
+// with its folder in front (chunks/recipe-output.mjs, chunks/video-presets.mjs); the biggest chunk of a name keeps it and the rest
+// are numbered
+/** The name of a source file for a chunk: `src/recipe/blocks/output.ts` is `recipe-output`, a package of node_modules its name. */
+function nameOf(input) {
+  const parts = input.replace(/\.[cm]?[jt]sx?$/, "").split("/");
+  if (parts[0] === "node_modules") return parts[1];
+  const rest = parts[0] === "src" ? parts.slice(1) : parts;
+  const file = rest.at(-1) === "index" || rest.at(-1) === "commands" ? rest.at(-2) : rest.at(-1);
+  return rest.length > 1 && file !== rest[0] ? `${rest[0]}-${file}` : (file ?? "core");
+}
 const chunks = Object.entries(result.metafile.outputs)
   .filter(([file]) => /[\\/]chunks[\\/]chunk-/.test(file))
   .map(([file, out]) => {
-    const weight = new Map();
-    for (const [input, info] of Object.entries(out.inputs)) {
-      const parts = input.split("/");
-      const dir = parts[0] === "node_modules" ? parts[1] : parts[0] === "src" && parts.length > 2 ? parts[1] : "core";
-      weight.set(dir, (weight.get(dir) ?? 0) + info.bytesInOutput);
-    }
-    const [dir] = [...weight].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]))[0] ?? ["core"];
-    return { from: path.basename(file), dir, bytes: out.bytes };
+    const [biggest] = Object.entries(out.inputs).sort((x, y) => y[1].bytesInOutput - x[1].bytesInOutput || x[0].localeCompare(y[0]));
+    return { from: path.basename(file), name: biggest ? nameOf(biggest[0]) : "core", bytes: out.bytes };
   })
   .sort((x, y) => y.bytes - x.bytes || x.from.localeCompare(y.from));
 const used = new Map();
 const names = new Map();
 for (const c of chunks) {
-  const n = (used.get(c.dir) ?? 0) + 1;
-  used.set(c.dir, n);
-  names.set(c.from, n === 1 ? `${c.dir}.mjs` : `${c.dir}-${n}.mjs`);
+  const n = (used.get(c.name) ?? 0) + 1;
+  used.set(c.name, n);
+  names.set(c.from, n === 1 ? `${c.name}.mjs` : `${c.name}-${n}.mjs`);
 }
 const written = Object.keys(result.metafile.outputs).map((f) => path.resolve(root, f));
 for (const file of written) {

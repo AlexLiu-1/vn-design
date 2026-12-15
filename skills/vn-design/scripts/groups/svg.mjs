@@ -1,15 +1,15 @@
 import {
   auditSvgPath
-} from "../chunks/svg-2.mjs";
-import "../chunks/svg.mjs";
-import "../chunks/pack-6.mjs";
+} from "../chunks/svg-files.mjs";
+import "../chunks/svg-audit.mjs";
+import "../chunks/pack-files.mjs";
 import {
   parseCommandArgs
-} from "../chunks/cli-2.mjs";
+} from "../chunks/cli-args.mjs";
 import {
   findingLines,
   registerCommand
-} from "../chunks/cli.mjs";
+} from "../chunks/cli-main.mjs";
 
 // src/svg/commands.ts
 import path from "node:path";

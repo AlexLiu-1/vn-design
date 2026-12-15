@@ -5,22 +5,22 @@ import {
   imageSize,
   parseHexColor,
   regionAverage
-} from "../chunks/media.mjs";
-import "../chunks/media-2.mjs";
+} from "../chunks/media-ffmpeg.mjs";
+import "../chunks/media-ffprobe.mjs";
 import {
   isHex
-} from "../chunks/util-3.mjs";
+} from "../chunks/util-colour.mjs";
 import {
   round3
-} from "../chunks/util-2.mjs";
+} from "../chunks/util-round.mjs";
 import "../chunks/platform.mjs";
 import {
   numberFlag
-} from "../chunks/cli-2.mjs";
+} from "../chunks/cli-args.mjs";
 import {
   UsageError,
   registerCommand
-} from "../chunks/cli.mjs";
+} from "../chunks/cli-main.mjs";
 
 // src/compare/commands.ts
 import path from "node:path";

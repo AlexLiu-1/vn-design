@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import {
   main
-} from "./chunks/cli.mjs";
+} from "./chunks/cli-main.mjs";
 
 // src/cli/io.ts
 import os from "node:os";

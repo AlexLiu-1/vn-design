@@ -3,40 +3,40 @@ import {
   OTHER_SCRIPT,
   USER_PATH,
   checkPack
-} from "../chunks/pack.mjs";
-import "../chunks/recipe-2.mjs";
-import "../chunks/verify.mjs";
-import "../chunks/pack-2.mjs";
+} from "../chunks/pack-public.mjs";
+import "../chunks/recipe-check.mjs";
+import "../chunks/verify-expect.mjs";
+import "../chunks/pack-data.mjs";
 import {
   snapshotProblems
-} from "../chunks/flows.mjs";
-import "../chunks/recipe.mjs";
-import "../chunks/svg-2.mjs";
+} from "../chunks/sequence-facts.mjs";
+import "../chunks/recipe-output.mjs";
+import "../chunks/svg-files.mjs";
 import {
   SUPPORTED_TOOLS
-} from "../chunks/sequence.mjs";
-import "../chunks/svg.mjs";
-import "../chunks/util.mjs";
+} from "../chunks/sequence-invariants.mjs";
+import "../chunks/svg-audit.mjs";
+import "../chunks/util-spans.mjs";
 import {
   loadPack
-} from "../chunks/pack-3.mjs";
-import "../chunks/svg-3.mjs";
-import "../chunks/text.mjs";
-import "../chunks/util-3.mjs";
-import "../chunks/util-2.mjs";
+} from "../chunks/pack-load.mjs";
+import "../chunks/svg-root.mjs";
+import "../chunks/text-chars.mjs";
+import "../chunks/util-colour.mjs";
+import "../chunks/util-round.mjs";
 import {
   KNOWN_KINDS,
   isObject
-} from "../chunks/pack-7.mjs";
+} from "../chunks/pack-types.mjs";
 import {
   MAX_SCAN_BYTES,
   readJson,
   stripBom
-} from "../chunks/pack-6.mjs";
+} from "../chunks/pack-files.mjs";
 import {
   UsageError,
   registerCommand
-} from "../chunks/cli.mjs";
+} from "../chunks/cli-main.mjs";
 
 // src/guard/index.ts
 import { execFile } from "node:child_process";

@@ -1,6 +1,6 @@
 import {
   UsageError
-} from "./cli.mjs";
+} from "./cli-main.mjs";
 
 // src/cli/args.ts
 import { parseArgs } from "node:util";

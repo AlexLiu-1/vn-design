@@ -1,9 +1,9 @@
 import {
   resolveValue
-} from "./recipe.mjs";
+} from "./recipe-output.mjs";
 import {
   UsageError
-} from "./cli.mjs";
+} from "./cli-main.mjs";
 
 // src/verify/expect.ts
 var EXPECT_KEYS = ["duration_sec", "aspect", "resolution"];

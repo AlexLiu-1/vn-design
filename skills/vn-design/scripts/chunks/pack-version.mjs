@@ -3,10 +3,10 @@ import {
   includes,
   isObject,
   nonEmpty
-} from "./pack-7.mjs";
+} from "./pack-types.mjs";
 import {
   UsageError
-} from "./cli.mjs";
+} from "./cli-main.mjs";
 
 // src/pack/version.ts
 var PLATFORM_LABEL = { windows: "Windows", macos: "macOS" };

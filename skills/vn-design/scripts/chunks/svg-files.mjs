@@ -1,15 +1,15 @@
 import {
   auditSvg
-} from "./svg.mjs";
+} from "./svg-audit.mjs";
 import {
   exists,
   isDir,
   listFiles,
   readText
-} from "./pack-6.mjs";
+} from "./pack-files.mjs";
 import {
   UsageError
-} from "./cli.mjs";
+} from "./cli-main.mjs";
 
 // src/svg/files.ts
 import path from "node:path";

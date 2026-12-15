@@ -2,19 +2,19 @@ import {
   THEME_ID,
   applyTheme,
   hasRecipe
-} from "./pack-3.mjs";
+} from "./pack-load.mjs";
 import {
   VN_PLATFORMS,
   includes,
   isObject,
   nonEmpty
-} from "./pack-7.mjs";
+} from "./pack-types.mjs";
 import {
   exists,
   listFiles,
   readJson,
   readText
-} from "./pack-6.mjs";
+} from "./pack-files.mjs";
 
 // src/pack/check/data.ts
 import path from "node:path";

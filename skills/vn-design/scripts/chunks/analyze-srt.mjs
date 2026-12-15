@@ -1,13 +1,13 @@
 import {
   charSet,
   isCjk
-} from "./text.mjs";
+} from "./text-chars.mjs";
 import {
   round2
-} from "./util-2.mjs";
+} from "./util-round.mjs";
 import {
   stripBom
-} from "./pack-6.mjs";
+} from "./pack-files.mjs";
 
 // src/analyze/srt.ts
 var TIME = /(\d+):(\d{2}):(\d{2})[,.](\d{1,3})/;

@@ -1,46 +1,46 @@
 import {
   parseDump,
   stillGroups
-} from "../chunks/pack-5.mjs";
+} from "../chunks/pack-still-groups.mjs";
 import {
   StepList
-} from "../chunks/sequence.mjs";
+} from "../chunks/sequence-invariants.mjs";
 import {
   auditSvg
-} from "../chunks/svg.mjs";
+} from "../chunks/svg-audit.mjs";
 import {
   spansOverlap
-} from "../chunks/util.mjs";
+} from "../chunks/util-spans.mjs";
 import {
   readManifest,
   themedTokens
-} from "../chunks/pack-3.mjs";
-import "../chunks/svg-3.mjs";
+} from "../chunks/pack-load.mjs";
+import "../chunks/svg-root.mjs";
 import {
   folderArg,
   readJsonInput,
   writeOut
-} from "../chunks/cli-3.mjs";
+} from "../chunks/cli-files.mjs";
 import {
   isHex
-} from "../chunks/util-3.mjs";
+} from "../chunks/util-colour.mjs";
 import {
   round3
-} from "../chunks/util-2.mjs";
+} from "../chunks/util-round.mjs";
 import {
   isObject
-} from "../chunks/pack-7.mjs";
+} from "../chunks/pack-types.mjs";
 import {
   readJson,
   readText
-} from "../chunks/pack-6.mjs";
+} from "../chunks/pack-files.mjs";
 import {
   parseCommandArgs
-} from "../chunks/cli-2.mjs";
+} from "../chunks/cli-args.mjs";
 import {
   UsageError,
   registerCommand
-} from "../chunks/cli.mjs";
+} from "../chunks/cli-main.mjs";
 
 // src/project/commands.ts
 import path from "node:path";

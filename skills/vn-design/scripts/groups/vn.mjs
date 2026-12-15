@@ -2,22 +2,22 @@ import {
   checkPlatformFlag,
   compareVersions,
   readWorkspaceLine
-} from "../chunks/pack-4.mjs";
-import "../chunks/pack-7.mjs";
+} from "../chunks/pack-version.mjs";
+import "../chunks/pack-types.mjs";
 import {
   readJson,
   writeFileEnsured
-} from "../chunks/pack-6.mjs";
+} from "../chunks/pack-files.mjs";
 import {
   platformInfo
 } from "../chunks/platform.mjs";
 import {
   parseCommandArgs
-} from "../chunks/cli-2.mjs";
+} from "../chunks/cli-args.mjs";
 import {
   UsageError,
   registerCommand
-} from "../chunks/cli.mjs";
+} from "../chunks/cli-main.mjs";
 
 // src/vn/commands.ts
 import path from "node:path";

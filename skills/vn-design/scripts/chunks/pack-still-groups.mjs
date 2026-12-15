@@ -1,18 +1,18 @@
 import {
   aspectValue
-} from "./sequence.mjs";
+} from "./sequence-invariants.mjs";
 import {
   svgRoot
-} from "./svg-3.mjs";
+} from "./svg-root.mjs";
 import {
   round3
-} from "./util-2.mjs";
+} from "./util-round.mjs";
 import {
   isObject
-} from "./pack-7.mjs";
+} from "./pack-types.mjs";
 import {
   UsageError
-} from "./cli.mjs";
+} from "./cli-main.mjs";
 
 // src/project/dump.ts
 var DUMP_FORMAT = "vn-design.project-dump/1";
