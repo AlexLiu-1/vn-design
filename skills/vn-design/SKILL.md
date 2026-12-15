@@ -23,7 +23,7 @@ while you work. The project is the result; a saved style is optional.
 Use the first that works:
 
 1. `vn-design <command>` (installed globally), or
-2. `node <this skill folder>/scripts/vn-design.mjs <command>` (single-file copy).
+2. `node <this skill folder>/scripts/vn-design.mjs <command>` (copy of the whole `scripts/` folder).
 
 Every command prints JSON, except `doctor`, which prints text; add `--format text` or
 `--format json` to choose.

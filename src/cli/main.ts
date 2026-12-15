@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { COMMAND_MODULES } from "../command-groups.js";
 import { UsageError } from "./errors.js";
 import type { Io } from "./io.js";
 import { type CommandResult, emit, emitError, type Format } from "./output.js";
@@ -16,6 +17,17 @@ const commands = new Map<string, Registered>();
 /** Register a command under a one- or two-word path, e.g. "guard" or "pack check". */
 export function registerCommand(path: string, cmd: Command, opts: { defaultFormat?: Format } = {}): void {
   commands.set(path, { cmd, defaultFormat: opts.defaultFormat ?? "json" });
+}
+
+/** The registered command paths, for the test that keeps the table of command modules complete. */
+export function registeredCommands(): string[] {
+  return [...commands.keys()];
+}
+
+/** Load the modules that register the commands of this first word (a no-op once they are loaded, or for a word nobody has). */
+async function loadCommands(word: string | undefined): Promise<void> {
+  const loaders = word !== undefined && Object.hasOwn(COMMAND_MODULES, word) ? COMMAND_MODULES[word] : undefined;
+  await Promise.all((loaders ?? []).map((load) => load()));
 }
 
 /** Set by the single-file bundle (scripts/bundle.mjs), which has no package.json next to it. */
@@ -65,6 +77,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
       return 0;
     }
     const { format, rest } = takeFormat(argv);
+    await loadCommands(rest[0]);
     const found = resolve(rest);
     if (!found) throw new UsageError(`unknown command: ${rest.join(" ")}`);
     const r = await found.cmd(found.args, io);

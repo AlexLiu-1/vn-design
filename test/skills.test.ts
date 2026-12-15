@@ -238,10 +238,11 @@ describe("the explainer reference", () => {
   });
 });
 
-describe("single-file bundle", () => {
+describe("bundled command line", () => {
   it("runs with plain node and reports the package version", async () => {
-    const out = path.join(await mkdtemp(path.join(os.tmpdir(), "vnd-bundle-")), "vn-design.mjs");
-    execFileSync(process.execPath, [path.join(root, "scripts", "bundle.mjs"), out], { cwd: root });
+    const dir = await mkdtemp(path.join(os.tmpdir(), "vnd-bundle-"));
+    execFileSync(process.execPath, [path.join(root, "scripts", "bundle.mjs"), dir], { cwd: root });
+    const out = path.join(dir, "vn-design.mjs");
     const pkg = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
     const version = JSON.parse(execFileSync(process.execPath, [out, "--version"], { encoding: "utf8" }));
     expect(version).toEqual({ version: pkg.version });

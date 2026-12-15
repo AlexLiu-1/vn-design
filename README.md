@@ -346,7 +346,7 @@ npx skills add cawcut/vn-design -g
 `-g` installs for you in every project; leave it out to install into the current project only. Without `-a` the CLI
 installs for the agents it detects (or asks, on a terminal); name one or more with `-a claude-code`,
 `-a claude-code codex`, or `-a '*'` for all (`npx skills add --help` shows the options). It copies the skill, including
-its single-file command line, into each agent's skills folder. The sample style packs are not part of the skill: clone
+its command line (a small entry file with a `groups/` and a `chunks/` folder next to it), into each agent's skills folder. The sample style packs are not part of the skill: clone
 the repository and run `setup` (below) to get them.
 
 To install from a clone, or to work on VN-Design:
@@ -355,11 +355,11 @@ To install from a clone, or to work on VN-Design:
 git clone https://github.com/cawcut/vn-design.git
 cd vn-design
 npm ci
-npm run bundle                                       # writes skills/vn-design/scripts/vn-design.mjs
+npm run bundle                                       # writes skills/vn-design/scripts/ (vn-design.mjs, groups/, chunks/)
 node skills/vn-design/scripts/vn-design.mjs setup --agent claude-code    # or cursor, codex, ... or all; also the sample packs
 ```
 
-In this README, `vn-design` means `node <this skill folder>/scripts/vn-design.mjs` (the single-file copy).
+In this README, `vn-design` means `node <this skill folder>/scripts/vn-design.mjs` (copy the whole `scripts/` folder, not only that file).
 
 `setup` copies the skill into the skills folder of your agent and each sample pack into your style packs folder
 (`doctor` shows where it is). Name the agent with `--agent`, one or several (`--agent claude-code,cursor`) or `all`;
