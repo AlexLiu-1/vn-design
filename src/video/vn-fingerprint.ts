@@ -1,5 +1,5 @@
 import { round2 } from "../util/round.js";
-import { VN_FINGERPRINTS } from "./vn-fingerprint-data.js";
+import { VN_FINGERPRINT_DATA, VN_FINGERPRINT_LENGTH, VN_FINGERPRINT_TYPES } from "./vn-fingerprint-data.js";
 
 /**
  * A transition's fingerprint: how it looks at eight points of its progress, in numbers that depend little on the two pictures.
@@ -106,16 +106,28 @@ export interface VnMatch {
   distance: number;
 }
 
+let library: Int16Array | null = null;
+
+/** The library, decoded once: thousandths in 16-bit integers. */
+function fingerprints(): Int16Array {
+  if (!library) {
+    const bytes = Buffer.from(VN_FINGERPRINT_DATA, "base64");
+    library = new Int16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 2);
+  }
+  return library;
+}
+
 /** VN's transitions nearest to a fingerprint, closest first, one entry per type. */
 export function matchVnTransitions(fp: number[], count = 3): VnMatch[] {
+  if (fp.length !== VN_FINGERPRINT_LENGTH) return [];
+  const lib = fingerprints();
   const best = new Map<string, number>();
-  for (const [type, ref] of VN_FINGERPRINTS) {
-    if (ref.length !== fp.length) continue;
+  VN_FINGERPRINT_TYPES.forEach((type, row) => {
     let s = 0;
-    for (let i = 0; i < fp.length; i++) s += ((fp[i] as number) - (ref[i] as number)) ** 2;
+    for (let i = 0; i < fp.length; i++) s += ((fp[i] as number) - (lib[row * fp.length + i] as number) / 1000) ** 2;
     const d = Math.sqrt(s);
     if (d < (best.get(type) ?? Number.POSITIVE_INFINITY)) best.set(type, d);
-  }
+  });
   return [...best]
     .sort((x, y) => x[1] - y[1])
     .slice(0, count)
