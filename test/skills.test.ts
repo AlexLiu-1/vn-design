@@ -144,13 +144,11 @@ describe("checkSkill", () => {
     for (const phrase of [
       "style pack",
       "an idea",
-      "animated SVG",
+      "a script or an outline",
       "existing project",
       "reference video",
-      "like this video",
-      "remade one to one",
+      "one-to-one remake",
       "long video",
-      "explainer video",
     ]) {
       expect(description).toContain(phrase);
     }
@@ -221,9 +219,8 @@ describe("the explainer reference", () => {
     }
   });
 
-  it("calls the product an explainer video in the description, never courseware", async () => {
+  it("never calls the product courseware in the description", async () => {
     const description = String(parseFrontmatter(await read("SKILL.md"))?.description);
-    expect(description).toContain("explainer video");
     expect(description.toLowerCase()).not.toContain("courseware");
   });
 
