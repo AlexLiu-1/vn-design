@@ -95,7 +95,11 @@ const video: Command = async (args, io) => {
   const audio = samples
     ? readAudioFeatures(
         samples,
-        boundaries.filter((b) => b.kind !== "uncertain").map((b) => b.startSec),
+        // a video made of shapes that appear on the beat has few boundaries: the small changes inside the pictures count too
+        [
+          ...boundaries.filter((b) => b.kind !== "uncertain").map((b) => b.startSec),
+          ...changes.inner.map((c) => c.startSec),
+        ],
         start,
       )
     : null;

@@ -139,7 +139,7 @@ function audioLines(au: AudioReading | null | undefined): string[] {
   const c = au.cutsOnBeat;
   if (c)
     out.push(
-      `${c.share * 100 >= 100 ? "All" : `${Math.round(c.share * c.n)} of ${c.n}`} cuts fall within 60 ms of a beat (chance would give ${Math.round(c.chance * 100)}%, median offset ${c.medianOffsetMs} ms): ${c.synced ? "the edit follows the beat, so place cuts from the beat grid (detect_beats, set_beats) and not from the measured seconds" : "the cuts do not follow the beat"}.`,
+      `${c.share * 100 >= 100 ? "All" : `${Math.round(c.share * c.n)} of ${c.n}`} cuts and changes fall within 60 ms of a beat (chance would give ${Math.round(c.chance * 100)}%, median offset ${c.medianOffsetMs} ms): ${c.synced ? "the edit follows the beat, so place cuts from the beat grid (detect_beats, set_beats) and not from the measured seconds" : "the cuts and changes do not follow the beat"}.`,
     );
   if (au.transients.length)
     out.push(
