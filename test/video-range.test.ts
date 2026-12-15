@@ -421,3 +421,64 @@ describe.skipIf(!ffmpegPath)("analyze range --cue", () => {
     expect(bad.code).toBe(2);
   });
 });
+
+describe.skipIf(!ffmpegPath)("analyze range with several stretches and a transcript", () => {
+  it("--ranges looks at each stretch in a folder of its own", async () => {
+    const dir = await tmp();
+    const file = makeCut(dir, "cut.mp4");
+    const r = await run(["analyze", "range", file, "--ranges", "0-0.5,0.8-1.3", "--out", path.join(dir, "o")]);
+    expect(r.code).toBe(0);
+    const json = JSON.parse(r.out);
+    expect(json.ranges.map((x: { start: number; end: number }) => [x.start, x.end])).toEqual([
+      [0, 0.5],
+      [0.8, 1.3],
+    ]);
+    const second = json.ranges[1].result.files[0].file as string;
+    expect(second).toContain(path.join("o", "r2"));
+    expect((await readFile(second)).length).toBeGreaterThan(100);
+  });
+
+  it("--ranges refuses a stretch that ends before it starts", async () => {
+    const dir = await tmp();
+    const r = await run([
+      "analyze",
+      "range",
+      makeCut(dir, "cut.mp4"),
+      "--ranges",
+      "1-0.5",
+      "--out",
+      path.join(dir, "o"),
+    ]);
+    expect(r.code).toBe(2);
+  });
+
+  it("--transcript says what is heard at the time of each picture", async () => {
+    const dir = await tmp();
+    const file = makeCut(dir, "cut.mp4");
+    const srt = path.join(dir, "t.srt");
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(
+      srt,
+      "1\n00:00:00,000 --> 00:00:00,900\nfirst words\n\n2\n00:00:00,950 --> 00:00:02,000\nsecond words\n",
+    );
+    const r = await run([
+      "analyze",
+      "range",
+      file,
+      "--start",
+      "0",
+      "--end",
+      "1.5",
+      "--every",
+      "0.5",
+      "--transcript",
+      srt,
+      "--out",
+      path.join(dir, "o"),
+    ]);
+    expect(r.code).toBe(0);
+    const words = JSON.parse(r.out).words as { t: number; text: string }[];
+    expect(words.map((w) => w.text)).toEqual(["first words", "first words", "second words"]);
+    expect(words.map((w) => w.t)).toEqual([0, 0.5, 1]);
+  });
+});

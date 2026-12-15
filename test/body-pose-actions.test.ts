@@ -14,7 +14,8 @@ import { samplePackDir } from "./helpers/pack.js";
  * check, it loads without a recipe, and every action only names poses the pack has.
  */
 const dir = samplePackDir("video-style", "body-pose-actions");
-const json = (rel: string) => readJson(path.join(dir, rel));
+/** A JSON file of the pack, read as the shape the caller says it has (the tests below check the values). */
+const json = async <T>(rel: string): Promise<T> => (await readJson(path.join(dir, rel))) as T;
 let pack: LoadedPack;
 
 type Poses = { side?: Record<string, unknown>; front?: Record<string, unknown> };
@@ -36,8 +37,8 @@ const libs: Array<{ path: string; count: number; actions: Record<string, Action>
 beforeAll(async () => {
   pack = await loadPack(dir);
   for (const lib of LIBRARIES) {
-    const { actions } = await json(`${lib.path}/actions.json`);
-    libs.push({ path: lib.path, count: lib.actions, actions, poses: await json(`${lib.path}/poses.json`) });
+    const { actions } = await json<{ actions: Record<string, Action> }>(`${lib.path}/actions.json`);
+    libs.push({ path: lib.path, count: lib.actions, actions, poses: await json<Poses>(`${lib.path}/poses.json`) });
   }
 });
 
@@ -89,13 +90,18 @@ describe("the sample pack body-pose-actions", () => {
   });
 
   it("keeps the palette of the bust-face-expressions pack in the tokens", async () => {
-    const tokens = await json("tokens/tokens.json");
+    const tokens = await json<{ colors: { background: { value: string }; skin: { value: string } } }>(
+      "tokens/tokens.json",
+    );
     expect(tokens.colors.background.value).toBe("#1B2644");
     expect(tokens.colors.skin.value).toBe("#F2C4A3");
   });
 
   it("has three render styles, each with its palette in the engine tokens and a style board", async () => {
-    const tokens = await json("engine/tokens.json");
+    const tokens = await json<{
+      outline: { colors: Record<string, string> };
+      skeleton: { colors: Record<string, string> };
+    }>("engine/tokens.json");
     expect(tokens.outline.colors.background).toBe("#FFFFFF");
     expect(tokens.skeleton.colors.background).toBe("#000000");
     expect(Object.keys(tokens.outline)).toEqual(expect.arrayContaining(["colors", "ink", "shape"]));

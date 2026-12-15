@@ -108,11 +108,20 @@ at a small size (`--width`, default 96 pixels) and writes two files. It needs ff
 so a video longer than about two minutes at 30 fps needs `--start` and `--end` for a part (times in the output are always times in the whole file).
 
 - `analysis.md` is the file to read first, about 1 to 2 thousand tokens at most: one line per boundary (the first 60;
-  the rest are in the JSON), what it is, and what VN can do about it.
-- `analysis.json` is for programs: `{ file, durationSec, fps, width, height, analysedWidth, layout, audio, timing, boundaries, sections }`. Each boundary has
+  the rest are in the JSON), what it is, and what VN can do about it; a table of the section files with the size of each in tokens (open only the stretch you build); then up to six places to look at, each with the
+  `analyze range` command that shows it frame by frame (the boundaries whose `confidence` is `low`).
+- `corrections.json` in the same folder is what the user said about a boundary, kept between looks: `[{ "at": 1.33, "kind": "cut" }, { "at": 4.4, "kind": "wipe", "direction": "left", "note": "the user's words" }, { "at": 2.1, "kind": "none" }]`.
+  `at` is a time in seconds (the boundary within 0.2 s of it is meant), `kind` is any `kind` below or `none` (it was something moving inside a picture: the boundary is removed); where
+  the frames found nothing a cut is added. The file is only written when the user corrects a reading, in their words; `analyze video` reads it every time it writes to the folder, marks the boundary
+  `corrected` with `source` `user` and `confidence` `high`, and leaves the file as it is.
+- `analysis.json` is for programs: `{ file, durationSec, fps, width, height, analysedWidth, layout, audio, timing, boundaries, innerChanges, sections }`. Each boundary has
   `kind`, `startFrame`, `endFrame`, `startSec`, `endSec`, `durationSec`, `strength` (0 to 1, how different the pictures on
   the two sides are) and `vn`. A transition also has `fit` (0 to 1, how well the reading explains the frames in between),
   and where they apply `direction`, `mode` and `via`. A wipe no preset covers also has `shape` (see below).
+  Every boundary also has `confidence` (`high` for a boundary the user corrected; `low` when nothing read it, it is a `mask` candidate, `fit` is under 0.6 or something kept changing after it) and
+  `source` (`measured` from the frames, `inferred` from descriptions: to be checked by looking, or `user`). A boundary also has `note` when something kept changing after a cut,
+  and `vnMatches`: up to three of VN's own transitions whose measured look is nearest, `{ type, distance }`, the best first.
+  `innerChanges` lists `{ startSec, share }` for the small changes that came one after another (pieces appearing inside a picture) and so are not boundaries; a lone small change stays a boundary.
 
 `kind` is one of:
 
@@ -163,6 +172,12 @@ ghost fading in or out, a glow that grows, a flicker. A tone is `{ t0, t1, box, 
 rise or fall; the brightness 0 to 255 of the part at up to eight frames is in `curve`) or `flicker` (up and down at least three times). It is read from the
 brightness of each 8-pixel cell frame by frame, so a faint fade is a number and not a guess from a picture. Map a fade to opacity keyframes taken from `curve`
 (opacity is about the change in brightness divided by the difference between the element and the background); `sections/<n>.md` lists them under the events.
+
+Each section also has `shapes` and `thinLines`, read from one picture of 540 px at the middle of the stretch (at the small size a line of two pixels is gone). `shapes` are the solid blocks of colour
+that cover over 1.5% of the picture, apart from the colour that fills most of it: `{ shape, box, colour, area, cut }` with `shape` one of `rectangle`, `ellipse`, `triangle`, `diamond` or `irregular` (a template of the
+shape covers at least 86% of the block's box, including half shapes for a block that runs off the picture, which `cut` lists by side: a half ellipse on the top edge is an ellipse centred outside the picture). `thinLines` are
+`{ direction, at, widthPx }`: dark lines of at most four pixels that run along most of the picture, `at` their places as shares across (vertical) or down (horizontal). Draw a `rectangle` as a colour block, an
+`ellipse` as a circle sticker stretched to its box, a `triangle` or `diamond` as a triangle sticker or a rotated block; the lines as thin blocks.
 
 A run of frames longer than `--max-sec` (default 2.5 s) is a busy stretch where everything moves, not a boundary, and is
 left out. A very quick circle that is over in two or three frames can still be read as a cut.

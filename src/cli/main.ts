@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { COMMAND_MODULES } from "../command-groups.js";
 import { UsageError } from "./errors.js";
 import type { Io } from "./io.js";
 import { type CommandResult, emit, emitError, type Format } from "./output.js";
@@ -16,6 +17,25 @@ const commands = new Map<string, Registered>();
 /** Register a command under a one- or two-word path, e.g. "guard" or "pack check". */
 export function registerCommand(path: string, cmd: Command, opts: { defaultFormat?: Format } = {}): void {
   commands.set(path, { cmd, defaultFormat: opts.defaultFormat ?? "json" });
+}
+
+/** The registered command paths, for the test that keeps the table of command modules complete. */
+export function registeredCommands(): string[] {
+  return [...commands.keys()];
+}
+
+/** The table entry of a command: its first two words when it has an entry of that name, else its first word. */
+export function commandModules(words: string[]): (() => Promise<unknown>)[] {
+  for (const n of [2, 1]) {
+    const key = words.slice(0, n).join(" ");
+    if (words.length >= n && Object.hasOwn(COMMAND_MODULES, key)) return COMMAND_MODULES[key] ?? [];
+  }
+  return [];
+}
+
+/** Load the modules that register this command (a no-op once they are loaded, or for a command nobody has). */
+async function loadCommands(words: string[]): Promise<void> {
+  await Promise.all(commandModules(words).map((load) => load()));
 }
 
 /** Set by the single-file bundle (scripts/bundle.mjs), which has no package.json next to it. */
@@ -65,6 +85,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
       return 0;
     }
     const { format, rest } = takeFormat(argv);
+    await loadCommands(rest);
     const found = resolve(rest);
     if (!found) throw new UsageError(`unknown command: ${rest.join(" ")}`);
     const r = await found.cmd(found.args, io);

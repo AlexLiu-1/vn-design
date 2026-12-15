@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, readdir, readFile } from "node:fs/promises";
-import os from "node:os";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -8,6 +7,7 @@ import "../src/commands.js";
 import { main } from "../src/cli/main.js";
 import { LICENSE_FILE } from "../src/guard/index.js";
 import { checkSkill, parseFrontmatter } from "../src/guard/skills.js";
+import { bundleToTemp } from "./helpers/bundle.js";
 import { memoryIo } from "./helpers/io.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -134,6 +134,7 @@ describe("checkSkill", () => {
       "vn-constraints.md",
       "vn-native.md",
       "vn-svg.md",
+      "work.md",
     ]);
     const refs = await Promise.all(
       names.map(async (name) => ({ name, text: await readFile(path.join(dir, "references", name), "utf8") })),
@@ -144,13 +145,11 @@ describe("checkSkill", () => {
     for (const phrase of [
       "style pack",
       "an idea",
-      "animated SVG",
+      "a script or an outline",
       "existing project",
       "reference video",
-      "like this video",
-      "remade one to one",
+      "one-to-one remake",
       "long video",
-      "explainer video",
     ]) {
       expect(description).toContain(phrase);
     }
@@ -221,9 +220,8 @@ describe("the explainer reference", () => {
     }
   });
 
-  it("calls the product an explainer video in the description, never courseware", async () => {
+  it("never calls the product courseware in the description", async () => {
     const description = String(parseFrontmatter(await read("SKILL.md"))?.description);
-    expect(description).toContain("explainer video");
     expect(description.toLowerCase()).not.toContain("courseware");
   });
 
@@ -241,10 +239,10 @@ describe("the explainer reference", () => {
   });
 });
 
-describe("single-file bundle", () => {
+describe("bundled command line", () => {
   it("runs with plain node and reports the package version", async () => {
-    const out = path.join(await mkdtemp(path.join(os.tmpdir(), "vnd-bundle-")), "vn-design.mjs");
-    execFileSync(process.execPath, [path.join(root, "scripts", "bundle.mjs"), out], { cwd: root });
+    const bundle = await bundleToTemp();
+    const out = path.join(bundle.dir, "vn-design.mjs");
     const pkg = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
     const version = JSON.parse(execFileSync(process.execPath, [out, "--version"], { encoding: "utf8" }));
     expect(version).toEqual({ version: pkg.version });

@@ -2,6 +2,7 @@ import { round3 } from "../util/round.js";
 import type { Boundary } from "./boundaries.js";
 import { type MotionAnalysis, motionEvents } from "./events.js";
 import type { Frames } from "./frames.js";
+import type { ShapeBlock, ThinLines } from "./shapes.js";
 import { adviceCell, eventAdvice } from "./vn-effects.js";
 
 /** A stretch of the video between two boundaries, with what happens in it. */
@@ -9,6 +10,10 @@ export interface Section extends MotionAnalysis {
   index: number;
   startSec: number;
   endSec: number;
+  /** The solid blocks of colour in the picture at the middle of the stretch, with their shapes (read from a bigger picture). */
+  shapes?: ShapeBlock[];
+  /** Thin dark lines in that picture: the lines between columns, rules, grid lines. */
+  thinLines?: ThinLines[];
 }
 
 /** The shortest stretch worth looking into: shorter ones are the inside of a transition. */
@@ -112,6 +117,25 @@ export function sectionMarkdown(s: Section): string {
       "",
     );
     for (const b of s.statics) lines.push(`- ${b.box.map(pct).join(",")} ${b.colour}`);
+  }
+  if (s.shapes?.length) {
+    lines.push(
+      "",
+      "Shapes in the picture at the middle of the stretch (box x,y,w,h in % of the picture, colour; `cut` is the sides it runs off: a half shape on an edge is a shape centred outside the picture):",
+      "",
+    );
+    for (const b of s.shapes)
+      lines.push(
+        `- ${b.shape} ${b.box.map(pct).join(",")} ${b.colour}${b.cut.length ? ` (runs off ${b.cut.join(", ")})` : ""}`,
+      );
+  }
+  if (s.thinLines?.length) {
+    lines.push(
+      "",
+      "Thin dark lines (positions in % across or down the picture; a rule between columns or a grid):",
+      "",
+    );
+    for (const l of s.thinLines) lines.push(`- ${l.direction}, ${l.widthPx} px wide, at ${l.at.map(pct).join(", ")}`);
   }
   if (s.tones.length) {
     lines.push(

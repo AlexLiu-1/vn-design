@@ -1,5 +1,5 @@
 import type { Frames } from "./frames.js";
-import { luma601, mean, std } from "./num.js";
+import { luma601, mean, meanAbsDiff, std } from "./num.js";
 
 /** Per-frame change numbers of a video, from small pictures: how much each frame differs from the one before. */
 export interface Track {
@@ -20,6 +20,19 @@ export interface Track {
 }
 
 const BINS = 4;
+
+/** How far apart two gray values must be to count as a change: a flat card needs only a small step, a busy picture a clear one. */
+export function changeThreshold(a: Float32Array, b: Float32Array): number {
+  return Math.max(6, 0.35 * Math.min(std(a), std(b)));
+}
+
+/** The share of the picture (0 to 1) that differs clearly between two gray frames. */
+export function changedShare(a: Float32Array, b: Float32Array): number {
+  const thr = changeThreshold(a, b);
+  let c = 0;
+  for (let k = 0; k < a.length; k++) if (Math.abs((a[k] as number) - (b[k] as number)) > thr) c++;
+  return c / a.length;
+}
 
 function toGray(rgb: Uint8Array): Float32Array {
   const g = new Float32Array(rgb.length / 3);
@@ -61,17 +74,8 @@ export function buildTrack(frames: Frames): Track {
     luma[i] = mean(g);
     if (i === 0) continue;
     const p = gray[i - 1] as Float32Array;
-    // a change counts when it is clear against how busy the picture is; a flat card needs only a small step
-    const thr = Math.max(6, 0.35 * Math.min(std(g), std(p)));
-    let sum = 0;
-    let c = 0;
-    for (let k = 0; k < g.length; k++) {
-      const d = Math.abs((g[k] as number) - (p[k] as number));
-      sum += d;
-      if (d > thr) c++;
-    }
-    pix[i] = sum / g.length / 255;
-    changed[i] = c / g.length;
+    pix[i] = meanAbsDiff(g, p) / 255;
+    changed[i] = changedShare(g, p);
     hist[i] = bhattacharyya(hists[i - 1] as Float32Array, hists[i] as Float32Array);
     score[i] = 0.6 * (hist[i] as number) + 0.4 * Math.min(1, (pix[i] as number) * 4);
   }

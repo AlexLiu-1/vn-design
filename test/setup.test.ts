@@ -16,9 +16,10 @@ let home: string;
 /** A folder shaped like the vn-design package: a skill with its bundle and two packs of different kinds. */
 async function fakeRoot(): Promise<string> {
   const dir = await mkdtemp(path.join(os.tmpdir(), "vnd-setup-root-"));
-  await mkdir(path.join(dir, "skills", "vn-design", "scripts"), { recursive: true });
+  await mkdir(path.join(dir, "skills", "vn-design", "scripts", "groups"), { recursive: true });
   await writeFile(path.join(dir, "skills", "vn-design", "SKILL.md"), "skill v1");
   await writeFile(path.join(dir, "skills", "vn-design", "scripts", "vn-design.mjs"), "// bundle");
+  await writeFile(path.join(dir, "skills", "vn-design", "scripts", "groups", "pack.mjs"), "// group");
   for (const [kind, name] of [
     ["video-style", "alpha"],
     ["courseware", "beta"],
@@ -228,14 +229,14 @@ describe("the agents", () => {
     const zip = r.skills[0]?.to as string;
     expect(zip).toBe(path.join(home, "vn-design.zip"));
     const bytes = await readFile(zip);
-    // the end of central directory: 3 files
+    // the end of central directory: 4 files
     const end = bytes.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
     expect(end).toBeGreaterThan(0);
-    expect(bytes.readUInt16LE(end + 10)).toBe(3);
+    expect(bytes.readUInt16LE(end + 10)).toBe(4);
     // read it back the way an unzip program does: the central directory, then each entry, inflated and checked
     const entries = new Map<string, Buffer>();
     let at = bytes.readUInt32LE(end + 16);
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       expect(bytes.readUInt32LE(at)).toBe(0x02014b50);
       const method = bytes.readUInt16LE(at + 10);
       const crc = bytes.readUInt32LE(at + 16);

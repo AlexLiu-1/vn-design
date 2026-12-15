@@ -12,12 +12,12 @@ describe("vnAdvice", () => {
     expect(vnAdvice({ kind: "dissolve" })).toMatchObject({ type: "dissolve" });
   });
 
-  it("names a wipe or a slide after the edge it comes in from, as VN does", () => {
-    // the analysis says where the edge travels to: left means the new picture enters from the right
-    expect(vnAdvice({ kind: "wipe", direction: "left" })).toMatchObject({ type: "wipe-right" });
-    expect(vnAdvice({ kind: "wipe", direction: "up" })).toMatchObject({ type: "wipe-bottom" });
-    expect(vnAdvice({ kind: "slide", direction: "right", mode: "push" })).toMatchObject({ type: "push-left" });
-    expect(vnAdvice({ kind: "slide", direction: "down", mode: "cover" })).toMatchObject({ type: "slide-top" });
+  it("names a wipe or a slide after the way its edge travels, as VN does", () => {
+    // measured on VN's exports: in wipe-left the new picture comes in from the right and the edge travels left
+    expect(vnAdvice({ kind: "wipe", direction: "left" })).toMatchObject({ type: "wipe-left" });
+    expect(vnAdvice({ kind: "wipe", direction: "up" })).toMatchObject({ type: "wipe-top" });
+    expect(vnAdvice({ kind: "slide", direction: "right", mode: "push" })).toMatchObject({ type: "push-right" });
+    expect(vnAdvice({ kind: "slide", direction: "down", mode: "cover" })).toMatchObject({ type: "slide-bottom" });
   });
 
   it("maps circular wipes to the circle presets", () => {
@@ -27,7 +27,7 @@ describe("vnAdvice", () => {
 
   it("says what is missing and offers the free overlay and the paid AI transition", () => {
     const a = vnAdvice({ kind: "slide", direction: "left", mode: "reveal" });
-    expect(a).toMatchObject({ support: "unsupported", nearest: "push-right", ai: ["ai:custom"] });
+    expect(a).toMatchObject({ support: "unsupported", nearest: "push-left", ai: ["ai:custom"] });
     expect(vnAdvice({ kind: "wipe", direction: "diagonal" })).toMatchObject({ support: "unsupported" });
     expect(vnAdvice({ kind: "uncertain" })).toMatchObject({ support: "unsupported" });
   });

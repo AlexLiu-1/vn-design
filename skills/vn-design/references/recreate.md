@@ -25,6 +25,7 @@ cards in 4. Guessing from still frames gets the direction, the pivot and the spe
 Open pictures only for the stretch you are building, and only as many as you need (each sheet is at most about 1.6k tokens):
 
 - the whole stretch, the frames that change: `vn-design analyze range <reference> --start <s> --end <s> --out <work>`;
+- several stretches in one call: `--ranges 0.5-1.2,3-4.5` (each gets a folder `r1`, `r2`, ... of its own); the words said at the time of each picture: `--transcript <file.srt>` (the cue that is on at that time, in the result and below the file list);
 - an entrance or a hand-off, every frame: add `--every-frame`; to read small type or a detail, `--crop x,y,w,h`;
 - numbers instead of pictures: `--follow <#colour>` gives where a colour is in every frame (area, centre, box, angle) and how fast its
   centre moves. Use it for a pivot (which end stays still), a speed (pixels a second), a step or an ease.
@@ -120,5 +121,6 @@ from the numbers); a zigzag is a flicker. Do the same on the VN export and compa
 
 ## Token habits
 
-Read `analysis.md`, then one stretch at a time. Prefer a number from `--follow` to another picture. Ask for pictures at the smallest size that
+Read `analysis.md`, then the places it lists under "Look at these", then one stretch at a time. Look at the pictures of one round together
+and answer them together; hand them to subagents only when there are four or more. Prefer a number from `--follow` to another picture. Ask for pictures at the smallest size that
 shows the answer. Do not print SVG or long JSON into the chat: write it to a file and pass the path.

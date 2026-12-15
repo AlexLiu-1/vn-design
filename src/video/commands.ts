@@ -1,5 +1,6 @@
-import { readdir, rm } from "node:fs/promises";
+import { readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
+import { type Cue, parseSrt } from "../analyze/srt.js";
 import { numberFlag, parseCommandArgs } from "../cli/args.js";
 import { UsageError } from "../cli/errors.js";
 import { type Command, registerCommand } from "../cli/main.js";
@@ -9,8 +10,9 @@ import { writeFileEnsured } from "../pack/files.js";
 import { round1, round3 } from "../util/round.js";
 import { frameAdvice } from "./advice.js";
 import { readAudio, readAudioFeatures } from "./audio.js";
-import { detectBoundaries } from "./boundaries.js";
+import { detectChanges } from "./boundaries.js";
 import { compareVideos, droppedFrames, resize } from "./compare.js";
+import { applyCorrections, readCorrections } from "./corrections.js";
 import { coverSvg } from "./cover-svg.js";
 import { readCue } from "./cue.js";
 import { colourMask, followColour, outlinePath, simplifyClosed, speedOf, traceOutlines } from "./follow.js";
@@ -22,6 +24,7 @@ import { changedFrames, evenFrames } from "./range.js";
 import { analysisMarkdown, estimateTokens, type VideoAnalysis, withAdvice } from "./report.js";
 import { retime } from "./retime.js";
 import { analyseSections, sectionMarkdown } from "./sections.js";
+import { blockShapes, grayOf, thinLines } from "./shapes.js";
 import { makePairSheet, makeSheet, sheetCapacity } from "./sheet.js";
 import { readTiming } from "./timing.js";
 import { buildTrack } from "./track.js";
@@ -38,6 +41,9 @@ async function clearFolder(dir: string, ending: string): Promise<void> {
     if (name.endsWith(ending)) await rm(path.join(dir, name), { force: true });
   }
 }
+
+/** Width of the picture the shapes and thin lines of a stretch are read from. */
+const SHAPE_WIDTH = 540;
 
 const video: Command = async (args, io) => {
   const { values, positionals } = parseCommandArgs(
@@ -87,14 +93,21 @@ const video: Command = async (args, io) => {
   const inside = (f: typeof small) => (layout.border ? cropFrames(f, layout.border) : f);
   const picture = inside(small);
   const track = buildTrack(picture);
-  const boundaries = withAdvice(detectBoundaries(picture, track, maxSec));
+  const changes = detectChanges(picture, track, maxSec);
+  // what the user said about a boundary in an earlier look wins over the frames
+  const corrections = await readCorrections(path.join(out, "corrections.json"));
+  const boundaries = withAdvice(applyCorrections(changes.boundaries, corrections));
   const timing = readTiming(track, picture.timeOf);
   // the sound, when there is some: tempo, sound candidates, and whether the cuts follow the beat
   const samples = samplesRead ? await samplesRead : null;
   const audio = samples
     ? readAudioFeatures(
         samples,
-        boundaries.filter((b) => b.kind !== "uncertain").map((b) => b.startSec),
+        // a video made of shapes that appear on the beat has few boundaries: the small changes inside the pictures count too
+        [
+          ...boundaries.filter((b) => b.kind !== "uncertain").map((b) => b.startSec),
+          ...changes.inner.map((c) => c.startSec),
+        ],
         start,
       )
     : null;
@@ -109,8 +122,20 @@ const video: Command = async (args, io) => {
     audio,
     timing,
     boundaries,
+    ...(changes.inner.length ? { innerChanges: changes.inner } : {}),
     sections: analyseSections(inside(big), boundaries, start, end ?? specs.duration_sec),
   };
+  // the shapes and thin lines of each stretch are read from one bigger picture at its middle: at the small size a line of two pixels is gone
+  for (const sec of analysis.sections) {
+    const mid = (sec.startSec + sec.endSec) / 2;
+    const one = inside(await readFrames(file, io, { width: SHAPE_WIDTH, start: mid, duration: 1.5 / specs.fps }));
+    const rgb = one.data[0];
+    if (!rgb) continue;
+    const shapes = blockShapes(rgb, one.width, one.height);
+    const lines = thinLines(grayOf(rgb), one.width, one.height);
+    if (shapes.length) sec.shapes = shapes;
+    if (lines.length) sec.thinLines = lines;
+  }
   // files of an earlier analysis in the same folder are removed first, so that every file in it belongs to this analysis
   await clearFolder(path.join(out, "transitions"), ".svg");
   await clearFolder(path.join(out, "sections"), ".md");
@@ -200,12 +225,42 @@ const range: Command = async (args, io) => {
       grade: { type: "boolean" },
       cue: { type: "boolean" },
       tolerance: { type: "string" },
+      ranges: { type: "string" },
+      transcript: { type: "string" },
     },
     1,
   );
   const file = path.resolve(io.cwd, positionals[0] as string);
   if (typeof values.out !== "string") throw new UsageError("give --out <folder> for the pictures");
   const out = path.resolve(io.cwd, values.out);
+  if (values.ranges !== undefined) {
+    // several stretches in one call: each is looked at as if it had been asked for alone, in a folder of its own
+    const stretches = String(values.ranges)
+      .split(",")
+      .map((r) => r.split("-").map((v) => Number(v.trim())));
+    if (
+      stretches.some(
+        (r) => r.length !== 2 || r.some((v) => !Number.isFinite(v) || v < 0) || (r[1] as number) <= (r[0] as number),
+      )
+    )
+      throw new UsageError(
+        `--ranges must look like 0.5-1.2,3-4.5 (start-end in seconds, end after start): ${String(values.ranges)}`,
+      );
+    const rest = withoutFlags(args, ["ranges", "start", "end", "out"]);
+    const parts: { start: number; end: number; result: unknown; text: string }[] = [];
+    for (const [i, [a, b]] of stretches.entries()) {
+      const r = await range(
+        [...rest, "--start", String(a), "--end", String(b), "--out", path.join(out, `r${i + 1}`)],
+        io,
+      );
+      parts.push({ start: a as number, end: b as number, result: r.result, text: r.text ?? "" });
+    }
+    return {
+      exit: 0,
+      result: { ranges: parts.map(({ text: _t, ...p }) => p) },
+      text: parts.map((p) => `[${p.start}-${p.end} s]\n${p.text}`).join("\n\n"),
+    };
+  }
   const start = numberFlag(values, "start", { required: true }) as number;
   const end = numberFlag(values, "end", { required: true }) as number;
   if (end <= start) throw new UsageError("--end must be after --start");
@@ -356,14 +411,52 @@ const range: Command = async (args, io) => {
       tokens: Math.ceil((sheet.width * sheet.height) / 750),
     });
   }
-  const text = files
-    .map(
+  // the words said at the time of each picture: the picture shows the time, this says what is heard then
+  const words =
+    typeof values.transcript === "string"
+      ? wordsAt(
+          parseSrt(await readFile(path.resolve(io.cwd, values.transcript), "utf8")).cues,
+          picked.map((i) => round3(frames.timeOf(i))),
+        )
+      : [];
+  const text = [
+    ...files.map(
       (f) =>
         `${f.file}: ${f.times.length} frames ${f.times[0]}-${f.times[f.times.length - 1]} s, about ${f.tokens} tokens`,
-    )
-    .join("\n");
-  return { exit: 0, result: { frames: picked.length, of: frames.count, files }, text };
+    ),
+    ...words.map((w) => `${w.t} s: ${w.text}`),
+  ].join("\n");
+  return {
+    exit: 0,
+    result: { frames: picked.length, of: frames.count, files, ...(words.length ? { words } : {}) },
+    text,
+  };
 };
+
+/** The arguments without these flags and their values (`--flag value` and `--flag=value`). */
+function withoutFlags(args: string[], names: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i] as string;
+    const name = a.startsWith("--") ? a.slice(2).split("=")[0] : undefined;
+    if (name !== undefined && names.includes(name)) {
+      if (!a.includes("=")) i++;
+      continue;
+    }
+    out.push(a);
+  }
+  return out;
+}
+
+/** What the cues say at each time: the cue that is on at that time, or nothing. */
+function wordsAt(cues: Cue[], times: number[]): { t: number; text: string }[] {
+  const out: { t: number; text: string }[] = [];
+  for (const t of times) {
+    const cue = cues.find((c) => c.startSec <= t && t < c.endSec);
+    if (cue) out.push({ t, text: cue.text.replace(/\s+/g, " ").trim() });
+  }
+  return out;
+}
 
 registerCommand("analyze range", range);
 

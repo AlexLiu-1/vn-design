@@ -1,9 +1,14 @@
 import type { AudioReading } from "./audio.js";
-import type { Boundary } from "./boundaries.js";
+import type { Boundary, InnerChange } from "./boundaries.js";
 import type { PictureLayout } from "./layout.js";
-import type { Section } from "./sections.js";
+import { type Section, sectionMarkdown } from "./sections.js";
 import type { Timing } from "./timing.js";
 import { NATIVE_CHANGE, type VnAdvice, vnAdvice } from "./vn-map.js";
+
+/** How sure a reading is: `low` when the frames did not settle it (nothing read it, a mask candidate, a poor fit, or something kept changing after it). */
+export type Confidence = "high" | "low";
+/** `measured` from the frames, `inferred` (matched against descriptions, to be checked by looking) or `user` (the user said so). */
+export type ReadingSource = "measured" | "inferred" | "user";
 
 export interface VideoAnalysis {
   file: string;
@@ -19,7 +24,9 @@ export interface VideoAnalysis {
   audio?: AudioReading | null;
   /** Holds (still stretches) and the source frame rate when the video was made slower than it plays. */
   timing?: Timing;
-  boundaries: (Boundary & { vn: VnAdvice })[];
+  boundaries: (Boundary & { vn: VnAdvice; confidence: Confidence; source: ReadingSource })[];
+  /** Small changes inside a picture, left out of `boundaries` because they follow one another: pieces appearing or moving. */
+  innerChanges?: InnerChange[];
   /** The stretches between boundaries, with the motion in each (the events are also in `sections/<n>.md`). */
   sections: Section[];
 }
@@ -32,7 +39,8 @@ export const MAX_ROWS = 60;
 
 const label = (b: Boundary): string => {
   const how = [b.kind, b.mode, b.via, b.direction].filter(Boolean).join(" ");
-  return b.fit !== undefined && b.fit < 0.6 ? `${how} (fit ${b.fit})` : how;
+  const read = b.fit !== undefined && b.fit < 0.6 ? `${how} (fit ${b.fit})` : how;
+  return b.note ? `${read} (${b.note})` : read;
 };
 
 const vnCell = (a: VnAdvice): string => {
@@ -45,9 +53,43 @@ const vnCell = (a: VnAdvice): string => {
   return `no preset${a.nearest ? `; nearest ${a.nearest}` : ""}; ${NATIVE_CHANGE}, or ${a.ai.join("/")} (credits)`;
 };
 
-/** Attach to each boundary what VN can do about it. */
+/** VN's transitions whose looks are nearest, other than the one the advice already names: more presets to preview. */
+const alikeCell = (b: VideoAnalysis["boundaries"][number]): string => {
+  const named = b.vn.support === "supported" ? b.vn.type : null;
+  const alike = (b.vnMatches ?? []).map((m) => m.type).filter((t) => t !== named);
+  return alike.length ? `; looks like VN's ${alike.join(", ")}` : "";
+};
+
+/** Attach to each boundary what VN can do about it, how sure the reading is and where it comes from. */
 export function withAdvice(boundaries: Boundary[]): VideoAnalysis["boundaries"] {
-  return boundaries.map((b, i) => ({ ...b, vn: vnAdvice(b, i) }));
+  return boundaries.map((b, i) => ({
+    ...b,
+    vn: vnAdvice(b, i),
+    confidence:
+      !b.corrected && (b.kind === "uncertain" || b.kind === "mask" || b.note || (b.fit ?? 1) < 0.6) ? "low" : "high",
+    source: b.corrected ? "user" : b.kind === "mask" ? "inferred" : "measured",
+  }));
+}
+
+/** At most this many places are listed to look at: the entry file stays small. */
+const MAX_LOOKS = 6;
+
+/** The boundaries the frames did not settle, each with the command that shows it frame by frame. */
+function lookLines(a: VideoAnalysis): string[] {
+  const rows = a.boundaries
+    .map((b, i) => ({ b, row: i + 1 }))
+    .filter((r) => r.b.confidence === "low")
+    .slice(0, MAX_LOOKS);
+  if (!rows.length) return [];
+  return [
+    "",
+    "Look at these before you build (the frames did not settle them):",
+    ...rows.map(({ b, row }) => {
+      const from = Math.max(0, b.startSec - 0.2);
+      const to = Math.min(a.durationSec, b.endSec + 0.2);
+      return `- row ${row}, ${b.startSec} s, ${label(b)}: \`vn-design analyze range ${a.file} --start ${from.toFixed(2)} --end ${to.toFixed(2)} --every-frame --out <work>\``;
+    }),
+  ];
 }
 
 const share = (n: number): string => `${Math.round(n * 1000) / 10}%`;
@@ -98,7 +140,7 @@ function audioLines(au: AudioReading | null | undefined): string[] {
   const c = au.cutsOnBeat;
   if (c)
     out.push(
-      `${c.share * 100 >= 100 ? "All" : `${Math.round(c.share * c.n)} of ${c.n}`} cuts fall within 60 ms of a beat (chance would give ${Math.round(c.chance * 100)}%, median offset ${c.medianOffsetMs} ms): ${c.synced ? "the edit follows the beat, so place cuts from the beat grid (detect_beats, set_beats) and not from the measured seconds" : "the cuts do not follow the beat"}.`,
+      `${c.share * 100 >= 100 ? "All" : `${Math.round(c.share * c.n)} of ${c.n}`} cuts and changes fall within 60 ms of a beat (chance would give ${Math.round(c.chance * 100)}%, median offset ${c.medianOffsetMs} ms): ${c.synced ? "the edit follows the beat, so place cuts from the beat grid (detect_beats, set_beats) and not from the measured seconds" : "the cuts and changes do not follow the beat"}.`,
     );
   if (au.transients.length)
     out.push(
@@ -125,19 +167,31 @@ export function analysisMarkdown(a: VideoAnalysis): string {
     "|---|----|--------|------|----------|----|",
   ];
   a.boundaries.slice(0, MAX_ROWS).forEach((b, i) => {
-    lines.push(`| ${i + 1} | ${b.startSec} | ${b.durationSec} | ${label(b)} | ${b.strength} | ${vnCell(b.vn)} |`);
+    lines.push(
+      `| ${i + 1} | ${b.startSec} | ${b.durationSec} | ${label(b)} | ${b.strength} | ${vnCell(b.vn)}${alikeCell(b)} |`,
+    );
   });
   if (a.boundaries.length > MAX_ROWS) lines.push("", `${a.boundaries.length - MAX_ROWS} more in analysis.json.`);
+  if (a.innerChanges?.length)
+    lines.push(
+      "",
+      `${a.innerChanges.length} small changes inside the pictures are not listed as boundaries: pieces appearing one after another (see the events of the sections; times in \`innerChanges\` of analysis.json).`,
+    );
   if (a.sections.length) {
-    lines.push("", "| section | from | to | events | file |", "|---------|------|----|--------|------|");
+    lines.push(
+      "",
+      "| section | from | to | events | file | ~tokens |",
+      "|---------|------|----|--------|------|---------|",
+    );
     a.sections.slice(0, MAX_ROWS).forEach((sec) => {
       lines.push(
-        `| ${sec.index} | ${sec.startSec} | ${sec.endSec} | ${sec.events.length}${sec.layer ? " + a moving layer" : ""} | sections/${sec.index}.md |`,
+        `| ${sec.index} | ${sec.startSec} | ${sec.endSec} | ${sec.events.length}${sec.layer ? " + a moving layer" : ""} | sections/${sec.index}.md | ${estimateTokens(sectionMarkdown(sec))} |`,
       );
     });
     if (a.sections.length > MAX_ROWS) lines.push("", `${a.sections.length - MAX_ROWS} more sections in analysis.json.`);
   }
   lines.push(
+    ...lookLines(a),
     "",
     "`uncertain` means the frames were not read with confidence: look at them (`analyze range`) before deciding.",
     `\`no preset\` means VN has no matching \`set_transition\`: take the nearest preset, or build the change from VN items (${NATIVE_CHANGE}); a cover SVG only when the shape of the edge matters; VN's AI transition spends credits (quote first).`,

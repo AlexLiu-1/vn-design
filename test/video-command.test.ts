@@ -31,9 +31,9 @@ describe.skipIf(!ffmpegPath)("analyze video", () => {
     expect(r.out.split("\n").length).toBeLessThan(6);
     const md = await readFile(path.join(out, "analysis.md"), "utf8");
     expect(md).toContain("wipe left");
-    expect(md).toContain("set_transition wipe-right");
+    expect(md).toContain("set_transition wipe-left");
     const json = JSON.parse(await readFile(path.join(out, "analysis.json"), "utf8"));
-    expect(json.boundaries[0]).toMatchObject({ kind: "wipe", direction: "left", vn: { type: "wipe-right" } });
+    expect(json.boundaries[0]).toMatchObject({ kind: "wipe", direction: "left", vn: { type: "wipe-left" } });
   });
   it("draws a wipe that no preset covers as a cover SVG and points the table at it", async () => {
     const dir = await tmp();
@@ -90,6 +90,28 @@ describe("analysisMarkdown", () => {
     expect(estimateTokens(md)).toBeLessThan(2000);
   });
 
+  it("says how big each section file is, so that the reader knows what is worth opening", () => {
+    const md = analysisMarkdown({
+      ...base,
+      sections: [
+        {
+          index: 1,
+          startSec: 0,
+          endSec: 3,
+          events: [],
+          tones: [],
+          sequences: [],
+          statics: [],
+          keyFrames: [],
+          layer: null,
+          camera: null,
+        },
+      ] as unknown as VideoAnalysis["sections"],
+    });
+    expect(md).toContain("| section | from | to | events | file | ~tokens |");
+    expect(md).toMatch(/\| 1 \| 0 \| 3 \| 0 \| sections\/1\.md \| \d+ \|/);
+  });
+
   it("marks a weak reading with its fit", () => {
     const md = analysisMarkdown({
       ...base,
@@ -108,6 +130,30 @@ describe("analysisMarkdown", () => {
       ]),
     });
     expect(md).toContain("wipe left (fit 0.46)");
+  });
+
+  it("lists the readings the frames did not settle, each with the command that shows it frame by frame", () => {
+    const at = (startSec: number, extra: object) => ({
+      kind: "cut" as const,
+      startFrame: 0,
+      endFrame: 0,
+      startSec,
+      endSec: startSec,
+      durationSec: 0,
+      strength: 0.3,
+      ...extra,
+    });
+    const boundaries = withAdvice([
+      at(1, {}),
+      at(2.5, { note: "the picture keeps changing after the cut" }),
+      at(4, { kind: "uncertain" }),
+    ]);
+    expect(boundaries.map((b) => b.confidence)).toEqual(["high", "low", "low"]);
+    const md = analysisMarkdown({ ...base, boundaries });
+    expect(md).toContain("Look at these before you build");
+    expect(md).toContain("`vn-design analyze range v.mp4 --start 2.30 --end 2.70 --every-frame --out <work>`");
+    expect(md).not.toContain("--start 0.80");
+    expect(withAdvice([at(1, { kind: "mask" })])[0]).toMatchObject({ confidence: "low", source: "inferred" });
   });
 });
 
