@@ -1,14 +1,17 @@
 import { round2 } from "../util/round.js";
-import { VN_FINGERPRINT_DATA, VN_FINGERPRINT_LENGTH, VN_FINGERPRINT_TYPES } from "./vn-fingerprint-data.js";
+import { VN_LOOK_DATA, VN_LOOK_LENGTH, VN_LOOK_TYPES } from "./vn-transition-looks-data.js";
 
 /**
- * A transition's fingerprint: how it looks at eight points of its progress, in numbers that depend little on the two pictures.
- * At each point: the brightness against a straight blend of the two sides (a fade through black or a flash), the sharpness
- * against the same blend (a blur, a zoom with blur, a whip), how far the blend has gone and how badly a blend explains the
- * frame (a dissolve has no error, a moving picture has a lot), and in a 4 x 4 grid where the new picture already shows (wipes and
- * masks). VN's own transitions, measured from VN's exports (`scripts/vn-fingerprints.mjs`), are the library it is held against.
+ * How a transition looks while it runs, in numbers that depend little on the two pictures: at eight points of its progress,
+ * its brightness and sharpness against a plain blend of the two sides (a fade through black or a flash, a blur or a whip), how
+ * far a blend has gone and how badly a blend explains the frame (a dissolve has no error, a moving picture has a lot), and in a
+ * 4 x 4 grid where the new picture already shows (wipes and masks).
+ *
+ * Only VN's transitions are covered, not its masks, effects or filters. The library is measured from exports of VN projects
+ * that join two still pictures with each transition (`scripts/vn-transition-looks.mjs`), not taken from VN's guides, which
+ * describe the transitions in words only.
  */
-export const FINGERPRINT_POINTS = 8;
+export const LOOK_POINTS = 8;
 const GRID = 4;
 
 /** How much each number counts in the distance, by its place in a point. */
@@ -40,10 +43,10 @@ const meanOf = (g: Float32Array): number => {
 };
 
 /**
- * The fingerprint of the frames `mids` between the old picture `a` and the new picture `b` (gray, `width` x `height`).
- * Null when there are fewer than two frames in between: a cut has no fingerprint.
+ * The look of the frames `mids` between the old picture `a` and the new picture `b` (gray, `width` x `height`).
+ * Null when there are fewer than two frames in between: a cut has no look.
  */
-export function fingerprint(
+export function transitionLook(
   a: Float32Array,
   b: Float32Array,
   mids: Float32Array[],
@@ -64,8 +67,8 @@ export function fingerprint(
   }
   dab = dab / a.length + 1;
   const out: number[] = [];
-  for (let q = 0; q < FINGERPRINT_POINTS; q++) {
-    const p = (q + 0.5) / FINGERPRINT_POINTS;
+  for (let q = 0; q < LOOK_POINTS; q++) {
+    const p = (q + 0.5) / LOOK_POINTS;
     const m = mids[Math.min(mids.length - 1, Math.floor(p * mids.length))] as Float32Array;
     let dot = 0;
     for (let i = 0; i < a.length; i++)
@@ -102,27 +105,27 @@ export function fingerprint(
 export interface VnMatch {
   /** A `set_transition` type. */
   type: string;
-  /** Distance to its nearest fingerprint in the library: small is close. */
+  /** Distance to its nearest look in the library: small is close. */
   distance: number;
 }
 
 let library: Int16Array | null = null;
 
 /** The library, decoded once: thousandths in 16-bit integers. */
-function fingerprints(): Int16Array {
+function looks(): Int16Array {
   if (!library) {
-    const bytes = Buffer.from(VN_FINGERPRINT_DATA, "base64");
+    const bytes = Buffer.from(VN_LOOK_DATA, "base64");
     library = new Int16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 2);
   }
   return library;
 }
 
-/** VN's transitions nearest to a fingerprint, closest first, one entry per type. */
-export function matchVnTransitions(fp: number[], count = 3): VnMatch[] {
-  if (fp.length !== VN_FINGERPRINT_LENGTH) return [];
-  const lib = fingerprints();
+/** VN's transitions nearest to a look, closest first, one entry per type. */
+export function matchVnLooks(fp: number[], count = 3): VnMatch[] {
+  if (fp.length !== VN_LOOK_LENGTH) return [];
+  const lib = looks();
   const best = new Map<string, number>();
-  VN_FINGERPRINT_TYPES.forEach((type, row) => {
+  VN_LOOK_TYPES.forEach((type, row) => {
     let s = 0;
     for (let i = 0; i < fp.length; i++) s += ((fp[i] as number) - (lib[row * fp.length + i] as number) / 1000) ** 2;
     const d = Math.sqrt(s);

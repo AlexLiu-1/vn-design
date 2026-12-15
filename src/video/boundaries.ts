@@ -6,7 +6,7 @@ import { meanAbsDiff, median } from "./num.js";
 import { matchPresets, type PresetMatch } from "./presets.js";
 import { buildTrack, changedShare, localMedian, type Track } from "./track.js";
 import { type Described, describeTransition, discFit, type Picture } from "./transitions.js";
-import { fingerprint, matchVnTransitions, type VnMatch } from "./vn-fingerprint.js";
+import { matchVnLooks, transitionLook, type VnMatch } from "./vn-transition-looks.js";
 import { dominantColour, presetDirection, usableShape, type WipeShape, wipeShape } from "./wipe-shape.js";
 
 /** A change of the picture that carries the viewer from one thing to another: a hard cut or a transition. */
@@ -29,7 +29,7 @@ export interface Boundary extends Partial<Omit<Described, "kind" | "fit">> {
   presets?: PresetMatch[];
   /** Why the reading is less sure than the kind says, when something in the picture kept changing after it. */
   note?: string;
-  /** VN's own transitions whose fingerprints are nearest to this change, closest first. */
+  /** VN's own transitions whose looks are nearest to this change, closest first. */
   vnMatches?: VnMatch[];
 }
 
@@ -196,14 +196,14 @@ export function detectBoundaries(frames: Frames, track: Track = buildTrack(frame
     }
     const mids: Picture[] = [];
     for (let i = s; i < e; i++) mids.push(pic(i));
-    const fp = fingerprint(
+    const fp = transitionLook(
       track.gray[a] as Float32Array,
       track.gray[e] as Float32Array,
       mids.map((m) => m.gray),
       frames.width,
       frames.height,
     );
-    const vnMatches = fp ? matchVnTransitions(fp) : [];
+    const vnMatches = fp ? matchVnLooks(fp) : [];
     const matched = vnMatches.length ? { vnMatches } : {};
     const d = describeTransition(pic(a), pic(e), mids);
     // a wipe with no preset direction, or a change that was not read: measure its shape so that it can be drawn

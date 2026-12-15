@@ -49,7 +49,7 @@ for (const file of positionals) {
       found: one,
       named: one && named,
       offered: one && (named || candidate),
-      // the advice, its candidates or the presets whose fingerprints are nearest: what the reader would preview
+      // the advice, its candidates or the presets whose looks are nearest: what the reader would preview
       previewed: one && (named || candidate || matches.some((m) => m.type === t.type)),
     });
   }
@@ -60,8 +60,8 @@ const lengths = [...new Set(rows.map((r) => r.sec))].sort((x, y) => x - y);
 const lines = [
   `width ${width}, ${rows.length} VN transitions`,
   `found (one boundary on the transition): ${pct("found")}; advice names the VN type: ${pct("named")}; named or among the candidates: ${pct("offered")}`,
-  `nearest fingerprint is the VN type: ${pct("fp1")}; among the three nearest: ${pct("fp3")}`,
-  `the VN type is named, a candidate or among the nearest fingerprints: ${pct("previewed")}`,
+  `nearest look is the VN type: ${pct("fp1")}; among the three nearest: ${pct("fp3")}`,
+  `the VN type is named, a candidate or among the nearest looks: ${pct("previewed")}`,
   "",
   "| length | found | named | named or candidate |",
   "|---|---|---|---|",

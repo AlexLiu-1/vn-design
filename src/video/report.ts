@@ -46,7 +46,7 @@ const vnCell = (a: VnAdvice): string => {
   return `no preset${a.nearest ? `; nearest ${a.nearest}` : ""}; ${NATIVE_CHANGE}, or ${a.ai.join("/")} (credits)`;
 };
 
-/** VN's transitions whose fingerprints are nearest, other than the one the advice already names: more presets to preview. */
+/** VN's transitions whose looks are nearest, other than the one the advice already names: more presets to preview. */
 const alikeCell = (b: VideoAnalysis["boundaries"][number]): string => {
   const named = b.vn.support === "supported" ? b.vn.type : null;
   const alike = (b.vnMatches ?? []).map((m) => m.type).filter((t) => t !== named);
