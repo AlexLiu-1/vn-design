@@ -22,6 +22,7 @@ import { changedFrames, evenFrames } from "./range.js";
 import { analysisMarkdown, estimateTokens, type VideoAnalysis, withAdvice } from "./report.js";
 import { retime } from "./retime.js";
 import { analyseSections, sectionMarkdown } from "./sections.js";
+import { blockShapes, grayOf, thinLines } from "./shapes.js";
 import { makePairSheet, makeSheet, sheetCapacity } from "./sheet.js";
 import { readTiming } from "./timing.js";
 import { buildTrack } from "./track.js";
@@ -38,6 +39,9 @@ async function clearFolder(dir: string, ending: string): Promise<void> {
     if (name.endsWith(ending)) await rm(path.join(dir, name), { force: true });
   }
 }
+
+/** Width of the picture the shapes and thin lines of a stretch are read from. */
+const SHAPE_WIDTH = 540;
 
 const video: Command = async (args, io) => {
   const { values, positionals } = parseCommandArgs(
@@ -117,6 +121,17 @@ const video: Command = async (args, io) => {
     ...(changes.inner.length ? { innerChanges: changes.inner } : {}),
     sections: analyseSections(inside(big), boundaries, start, end ?? specs.duration_sec),
   };
+  // the shapes and thin lines of each stretch are read from one bigger picture at its middle: at the small size a line of two pixels is gone
+  for (const sec of analysis.sections) {
+    const mid = (sec.startSec + sec.endSec) / 2;
+    const one = inside(await readFrames(file, io, { width: SHAPE_WIDTH, start: mid, duration: 1.5 / specs.fps }));
+    const rgb = one.data[0];
+    if (!rgb) continue;
+    const shapes = blockShapes(rgb, one.width, one.height);
+    const lines = thinLines(grayOf(rgb), one.width, one.height);
+    if (shapes.length) sec.shapes = shapes;
+    if (lines.length) sec.thinLines = lines;
+  }
   // files of an earlier analysis in the same folder are removed first, so that every file in it belongs to this analysis
   await clearFolder(path.join(out, "transitions"), ".svg");
   await clearFolder(path.join(out, "sections"), ".md");

@@ -169,6 +169,12 @@ rise or fall; the brightness 0 to 255 of the part at up to eight frames is in `c
 brightness of each 8-pixel cell frame by frame, so a faint fade is a number and not a guess from a picture. Map a fade to opacity keyframes taken from `curve`
 (opacity is about the change in brightness divided by the difference between the element and the background); `sections/<n>.md` lists them under the events.
 
+Each section also has `shapes` and `thinLines`, read from one picture of 540 px at the middle of the stretch (at the small size a line of two pixels is gone). `shapes` are the solid blocks of colour
+that cover over 1.5% of the picture, apart from the colour that fills most of it: `{ shape, box, colour, area, cut }` with `shape` one of `rectangle`, `ellipse`, `triangle`, `diamond` or `irregular` (a template of the
+shape covers at least 86% of the block's box, including half shapes for a block that runs off the picture, which `cut` lists by side: a half ellipse on the top edge is an ellipse centred outside the picture). `thinLines` are
+`{ direction, at, widthPx }`: dark lines of at most four pixels that run along most of the picture, `at` their places as shares across (vertical) or down (horizontal). Draw a `rectangle` as a colour block, an
+`ellipse` as a circle sticker stretched to its box, a `triangle` or `diamond` as a triangle sticker or a rotated block; the lines as thin blocks.
+
 A run of frames longer than `--max-sec` (default 2.5 s) is a busy stretch where everything moves, not a boundary, and is
 left out. A very quick circle that is over in two or three frames can still be read as a cut.
 

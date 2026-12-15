@@ -571,14 +571,14 @@ function lineFit(x, t) {
   return correlation(x, t) ** 2;
 }
 function groupSpread(cells, key, resid) {
-  const groups = /* @__PURE__ */ new Map();
+  const groups2 = /* @__PURE__ */ new Map();
   cells.forEach((c, i) => {
     const k = key(c);
-    const g = groups.get(k);
+    const g = groups2.get(k);
     if (g) g.push(resid[i]);
-    else groups.set(k, [resid[i]]);
+    else groups2.set(k, [resid[i]]);
   });
-  const means = [...groups.values()].filter((g) => g.length >= 3).map((g) => mean(g));
+  const means = [...groups2.values()].filter((g) => g.length >= 3).map((g) => mean(g));
   if (means.length < 4) return 0;
   return std(means);
 }
@@ -3820,6 +3820,25 @@ function sectionMarkdown(s) {
     );
     for (const b of s.statics) lines.push(`- ${b.box.map(pct2).join(",")} ${b.colour}`);
   }
+  if (s.shapes?.length) {
+    lines.push(
+      "",
+      "Shapes in the picture at the middle of the stretch (box x,y,w,h in % of the picture, colour; `cut` is the sides it runs off: a half shape on an edge is a shape centred outside the picture):",
+      ""
+    );
+    for (const b of s.shapes)
+      lines.push(
+        `- ${b.shape} ${b.box.map(pct2).join(",")} ${b.colour}${b.cut.length ? ` (runs off ${b.cut.join(", ")})` : ""}`
+      );
+  }
+  if (s.thinLines?.length) {
+    lines.push(
+      "",
+      "Thin dark lines (positions in % across or down the picture; a rule between columns or a grid):",
+      ""
+    );
+    for (const l of s.thinLines) lines.push(`- ${l.direction}, ${l.widthPx} px wide, at ${l.at.map(pct2).join(", ")}`);
+  }
   if (s.tones.length) {
     lines.push(
       "",
@@ -3835,6 +3854,172 @@ function sectionMarkdown(s) {
   }
   return `${lines.join("\n")}
 `;
+}
+
+// src/video/shapes.ts
+var MIN_AREA2 = 0.015;
+var BACKGROUND = 0.6;
+var MATCH = 0.86;
+var LEVELS = 24;
+function groups(mask, w, h) {
+  const seen = new Uint8Array(mask.length);
+  const out = [];
+  for (let start = 0; start < mask.length; start++) {
+    if (!mask[start] || seen[start]) continue;
+    const comp = { cells: [], x0: w, y0: h, x1: 0, y1: 0 };
+    const stack = [start];
+    seen[start] = 1;
+    while (stack.length) {
+      const i = stack.pop();
+      const x = i % w;
+      const y = (i - x) / w;
+      comp.cells.push(i);
+      comp.x0 = Math.min(comp.x0, x);
+      comp.x1 = Math.max(comp.x1, x);
+      comp.y0 = Math.min(comp.y0, y);
+      comp.y1 = Math.max(comp.y1, y);
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1]
+      ]) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const j = ny * w + nx;
+        if (mask[j] && !seen[j]) {
+          seen[j] = 1;
+          stack.push(j);
+        }
+      }
+    }
+    out.push(comp);
+  }
+  return out;
+}
+var TEMPLATES = [
+  { shape: "rectangle", inside: () => true },
+  { shape: "ellipse", inside: (u, v) => (2 * u - 1) ** 2 + (2 * v - 1) ** 2 <= 1 },
+  // a half ellipse that sits on an edge of the picture: the other half is outside (a cap)
+  { shape: "ellipse", inside: (u, v) => u * u + (2 * v - 1) ** 2 <= 1 },
+  { shape: "ellipse", inside: (u, v) => (1 - u) ** 2 + (2 * v - 1) ** 2 <= 1 },
+  { shape: "ellipse", inside: (u, v) => (2 * u - 1) ** 2 + v * v <= 1 },
+  { shape: "ellipse", inside: (u, v) => (2 * u - 1) ** 2 + (1 - v) ** 2 <= 1 },
+  { shape: "diamond", inside: (u, v) => Math.abs(2 * u - 1) + Math.abs(2 * v - 1) <= 1 },
+  // a diamond that sits on an edge: half of it is a triangle
+  { shape: "triangle", inside: (u, v) => Math.abs(2 * u - 1) <= v },
+  { shape: "triangle", inside: (u, v) => Math.abs(2 * u - 1) <= 1 - v },
+  { shape: "triangle", inside: (u, v) => Math.abs(2 * v - 1) <= u },
+  { shape: "triangle", inside: (u, v) => Math.abs(2 * v - 1) <= 1 - u }
+];
+function classify(c, w) {
+  const bw = c.x1 - c.x0 + 1;
+  const bh = c.y1 - c.y0 + 1;
+  const set = new Set(c.cells);
+  let best = { shape: "irregular", score: 0 };
+  for (const t of TEMPLATES) {
+    let both = 0;
+    let either = 0;
+    for (let y = 0; y < bh; y++) {
+      for (let x = 0; x < bw; x++) {
+        const inTemplate = t.inside((x + 0.5) / bw, (y + 0.5) / bh);
+        const inBlock = set.has((c.y0 + y) * w + c.x0 + x);
+        if (inTemplate && inBlock) both++;
+        if (inTemplate || inBlock) either++;
+      }
+    }
+    const score = either ? both / either : 0;
+    if (score > best.score) best = { shape: t.shape, score };
+  }
+  return best.score >= MATCH ? best : { shape: "irregular", score: best.score };
+}
+function blockShapes(rgb, w, h) {
+  const total = w * h;
+  const step = 256 / LEVELS;
+  const classOf = new Int32Array(total);
+  const count = /* @__PURE__ */ new Map();
+  for (let i = 0; i < total; i++) {
+    const k = (Math.floor(rgb[i * 3] / step) * LEVELS + Math.floor(rgb[i * 3 + 1] / step)) * LEVELS + Math.floor(rgb[i * 3 + 2] / step);
+    classOf[i] = k;
+    count.set(k, (count.get(k) ?? 0) + 1);
+  }
+  const out = [];
+  for (const [k, n] of count) {
+    if (n < MIN_AREA2 * total || n > BACKGROUND * total) continue;
+    const mask = new Uint8Array(total);
+    for (let i = 0; i < total; i++) if (classOf[i] === k) mask[i] = 1;
+    for (const c of groups(mask, w, h)) {
+      if (c.cells.length < MIN_AREA2 * total) continue;
+      const { shape } = classify(c, w);
+      const mid = c.cells[Math.floor(c.cells.length / 2)];
+      const cut = [];
+      if (c.y0 === 0) cut.push("top");
+      if (c.y1 === h - 1) cut.push("bottom");
+      if (c.x0 === 0) cut.push("left");
+      if (c.x1 === w - 1) cut.push("right");
+      out.push({
+        shape,
+        box: [round3(c.x0 / w), round3(c.y0 / h), round3((c.x1 - c.x0 + 1) / w), round3((c.y1 - c.y0 + 1) / h)],
+        colour: toHex([rgb[mid * 3], rgb[mid * 3 + 1], rgb[mid * 3 + 2]]),
+        area: round3(c.cells.length / total),
+        cut
+      });
+    }
+  }
+  return out.sort((a, b) => b.area - a.area);
+}
+var LINE_DEPTH = 25;
+var LINE_RUN = 0.6;
+var MAX_LINE_PX = 4;
+function thinLines(gray, w, h) {
+  const out = [];
+  const scan = (direction) => {
+    const along2 = direction === "vertical" ? h : w;
+    const across = direction === "vertical" ? w : h;
+    const at2 = (a, c) => direction === "vertical" ? gray[a * w + c] : gray[c * w + a];
+    const lines = [];
+    for (const d of [MAX_LINE_PX + 1]) {
+      let run = null;
+      for (let c = d; c < across - d; c++) {
+        let dark = 0;
+        let counted = 0;
+        for (let a = 0; a < along2; a++) {
+          const here = at2(a, c);
+          const sides = Math.min(at2(a, c - d), at2(a, c + d));
+          if (Math.abs(at2(a, c - d) - at2(a, c + d)) > 80 && Math.max(at2(a, c - d), at2(a, c + d)) - here < LINE_DEPTH)
+            continue;
+          counted++;
+          if (sides - here >= LINE_DEPTH) dark++;
+        }
+        const isLine = counted >= 0.5 * along2 && dark >= LINE_RUN * counted;
+        if (isLine) {
+          if (run) run.to = c;
+          else run = { from: c, to: c };
+        } else if (run) {
+          lines.push(run);
+          run = null;
+        }
+      }
+      if (run) lines.push(run);
+    }
+    const thin = lines.filter((l) => l.to - l.from + 1 <= MAX_LINE_PX);
+    if (thin.length)
+      out.push({
+        direction,
+        at: thin.map((l) => round3((l.from + l.to + 1) / 2 / across)),
+        widthPx: Math.round(thin.reduce((s, l) => s + (l.to - l.from + 1), 0) / thin.length)
+      });
+  };
+  scan("vertical");
+  scan("horizontal");
+  return out;
+}
+function grayOf(rgb) {
+  const g = new Float32Array(rgb.length / 3);
+  for (let i = 0; i < g.length; i++)
+    g[i] = luma601(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]);
+  return g;
 }
 
 // src/video/font.ts
@@ -4028,6 +4213,7 @@ async function clearFolder(dir, ending) {
     if (name.endsWith(ending)) await rm(path.join(dir, name), { force: true });
   }
 }
+var SHAPE_WIDTH = 540;
 var video = async (args, io) => {
   const { values, positionals } = parseCommandArgs(
     args,
@@ -4097,6 +4283,16 @@ var video = async (args, io) => {
     ...changes.inner.length ? { innerChanges: changes.inner } : {},
     sections: analyseSections(inside(big), boundaries, start, end ?? specs.duration_sec)
   };
+  for (const sec of analysis.sections) {
+    const mid = (sec.startSec + sec.endSec) / 2;
+    const one = inside(await readFrames(file, io, { width: SHAPE_WIDTH, start: mid, duration: 1.5 / specs.fps }));
+    const rgb = one.data[0];
+    if (!rgb) continue;
+    const shapes = blockShapes(rgb, one.width, one.height);
+    const lines = thinLines(grayOf(rgb), one.width, one.height);
+    if (shapes.length) sec.shapes = shapes;
+    if (lines.length) sec.thinLines = lines;
+  }
   await clearFolder(path.join(out, "transitions"), ".svg");
   await clearFolder(path.join(out, "sections"), ".md");
   for (const b of boundaries) {
