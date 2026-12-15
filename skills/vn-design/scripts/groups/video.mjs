@@ -2,6 +2,10 @@ import {
   svgRoot
 } from "../chunks/svg-root.mjs";
 import {
+  parseSrt
+} from "../chunks/analyze-srt.mjs";
+import "../chunks/text-chars.mjs";
+import {
   ToolMissingError,
   parseHexColor,
   toHex
@@ -32,7 +36,7 @@ import {
 } from "../chunks/cli-main.mjs";
 
 // src/video/commands.ts
-import { readdir, rm } from "node:fs/promises";
+import { readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 
 // src/video/num.ts
@@ -4371,13 +4375,39 @@ var range = async (args, io) => {
       curve: { type: "boolean" },
       grade: { type: "boolean" },
       cue: { type: "boolean" },
-      tolerance: { type: "string" }
+      tolerance: { type: "string" },
+      ranges: { type: "string" },
+      transcript: { type: "string" }
     },
     1
   );
   const file = path.resolve(io.cwd, positionals[0]);
   if (typeof values.out !== "string") throw new UsageError("give --out <folder> for the pictures");
   const out = path.resolve(io.cwd, values.out);
+  if (values.ranges !== void 0) {
+    const stretches = String(values.ranges).split(",").map((r) => r.split("-").map((v) => Number(v.trim())));
+    if (stretches.some(
+      (r) => r.length !== 2 || r.some((v) => !Number.isFinite(v) || v < 0) || r[1] <= r[0]
+    ))
+      throw new UsageError(
+        `--ranges must look like 0.5-1.2,3-4.5 (start-end in seconds, end after start): ${String(values.ranges)}`
+      );
+    const rest = withoutFlags(args, ["ranges", "start", "end", "out"]);
+    const parts = [];
+    for (const [i, [a, b]] of stretches.entries()) {
+      const r = await range(
+        [...rest, "--start", String(a), "--end", String(b), "--out", path.join(out, `r${i + 1}`)],
+        io
+      );
+      parts.push({ start: a, end: b, result: r.result, text: r.text ?? "" });
+    }
+    return {
+      exit: 0,
+      result: { ranges: parts.map(({ text: _t, ...p }) => p) },
+      text: parts.map((p) => `[${p.start}-${p.end} s]
+${p.text}`).join("\n\n")
+    };
+  }
   const start = numberFlag(values, "start", { required: true });
   const end = numberFlag(values, "end", { required: true });
   if (end <= start) throw new UsageError("--end must be after --start");
@@ -4514,11 +4544,43 @@ var range = async (args, io) => {
       tokens: Math.ceil(sheet.width * sheet.height / 750)
     });
   }
-  const text = files.map(
-    (f) => `${f.file}: ${f.times.length} frames ${f.times[0]}-${f.times[f.times.length - 1]} s, about ${f.tokens} tokens`
-  ).join("\n");
-  return { exit: 0, result: { frames: picked.length, of: frames.count, files }, text };
+  const words = typeof values.transcript === "string" ? wordsAt(
+    parseSrt(await readFile(path.resolve(io.cwd, values.transcript), "utf8")).cues,
+    picked.map((i) => round3(frames.timeOf(i)))
+  ) : [];
+  const text = [
+    ...files.map(
+      (f) => `${f.file}: ${f.times.length} frames ${f.times[0]}-${f.times[f.times.length - 1]} s, about ${f.tokens} tokens`
+    ),
+    ...words.map((w) => `${w.t} s: ${w.text}`)
+  ].join("\n");
+  return {
+    exit: 0,
+    result: { frames: picked.length, of: frames.count, files, ...words.length ? { words } : {} },
+    text
+  };
 };
+function withoutFlags(args, names) {
+  const out = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    const name = a.startsWith("--") ? a.slice(2).split("=")[0] : void 0;
+    if (name !== void 0 && names.includes(name)) {
+      if (!a.includes("=")) i++;
+      continue;
+    }
+    out.push(a);
+  }
+  return out;
+}
+function wordsAt(cues, times) {
+  const out = [];
+  for (const t of times) {
+    const cue = cues.find((c) => c.startSec <= t && t < c.endSec);
+    if (cue) out.push({ t, text: cue.text.replace(/\s+/g, " ").trim() });
+  }
+  return out;
+}
 registerCommand("analyze range", range);
 var compareVideo = async (args, io) => {
   const { values } = parseCommandArgs(
