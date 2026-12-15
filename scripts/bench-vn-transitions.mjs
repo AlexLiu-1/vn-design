@@ -43,6 +43,9 @@ for (const file of positionals) {
       fpDistance: matches[0]?.distance ?? null,
       fpBest: matches[0]?.type ?? null,
       sec: t.storedSec,
+      // how far the reading's start and length are from the truth, in seconds
+      startError: inside[0] ? Math.abs(inside[0].startSec - t.startSec) : null,
+      lengthError: inside[0] ? Math.abs(inside[0].durationSec - (t.endSec - t.startSec)) : null,
       count: found.length,
       read: inside[0] ? [inside[0].kind, inside[0].direction ?? inside[0].via ?? ""].join(" ").trim() : null,
       advice: vn?.support === "supported" ? vn.type : (vn?.support ?? null),
@@ -55,11 +58,16 @@ for (const file of positionals) {
   }
 }
 
+const mean = (k) => {
+  const v = rows.map((r) => r[k]).filter((x) => x !== null);
+  return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(3) : "-";
+};
 const pct = (k, list = rows) => `${Math.round((100 * list.filter((r) => r[k]).length) / Math.max(1, list.length))}%`;
 const lengths = [...new Set(rows.map((r) => r.sec))].sort((x, y) => x - y);
 const lines = [
   `width ${width}, ${rows.length} VN transitions`,
   `found (one boundary on the transition): ${pct("found")}; advice names the VN type: ${pct("named")}; named or among the candidates: ${pct("offered")}`,
+  `mean error of the start: ${mean("startError")} s; of the length: ${mean("lengthError")} s`,
   `nearest look is the VN type: ${pct("fp1")}; among the three nearest: ${pct("fp3")}`,
   `the VN type is named, a candidate or among the nearest looks: ${pct("previewed")}`,
   "",
