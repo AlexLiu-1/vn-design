@@ -13203,7 +13203,7 @@ function activeRuns(track) {
   }
   const flat = (k) => track.luma[k] < 20 || track.luma[k] > 235;
   const merged = [];
-  for (const run4 of runs) {
+  for (const run4 of mergeRuns([...runs, ...gradualRuns(track)])) {
     const last = merged[merged.length - 1];
     let bridged = last !== void 0 && run4[0] - last[1] > 1;
     for (let k = (last?.[1] ?? 0) + 1; bridged && k < run4[0]; k++) if (!flat(k)) bridged = false;
@@ -13211,6 +13211,44 @@ function activeRuns(track) {
     else merged.push([run4[0], run4[1]]);
   }
   return merged;
+}
+var MIN_GRADUAL_SEC = 0.25;
+var QUIET_SIDE_SEC = 0.2;
+function gradualRuns(track) {
+  const n = track.count;
+  const sorted = Array.from(track.score).sort((x, y) => x - y);
+  const floor = sorted[Math.floor(n / 4)] ?? 0;
+  const quietLevel = Math.max(8e-3, 2 * floor);
+  const quiet = (k2) => track.score[k2] <= quietLevel;
+  const side = Math.max(2, Math.round(track.fps * QUIET_SIDE_SEC));
+  const minLen = Math.max(3, Math.round(track.fps * MIN_GRADUAL_SEC));
+  const runs = [];
+  let k = 1;
+  while (k < n) {
+    if (quiet(k)) {
+      k++;
+      continue;
+    }
+    let j = k;
+    while (j + 1 < n && !quiet(j + 1)) j++;
+    const level = median(Array.from(track.score.subarray(k, j + 1)));
+    const still = (f) => track.score[f] <= Math.max(quietLevel, 0.1 * level);
+    const quietSide = (from, step) => Array.from({ length: side }, (_, d) => from + step * d).filter((f) => f >= 1 && f < n && still(f)).length >= side - 1;
+    const before = k - side >= 1 && quietSide(k - 1, -1);
+    const after = j + side < n && quietSide(j + 1, 1);
+    if (before && after && j - k + 1 >= minLen) runs.push([k, j]);
+    k = j + 1;
+  }
+  return runs;
+}
+function mergeRuns(runs) {
+  const out = [];
+  for (const [s, e] of [...runs].sort((x, y) => x[0] - y[0])) {
+    const last = out[out.length - 1];
+    if (last && s <= last[1] + 2) last[1] = Math.max(last[1], e);
+    else out.push([s, e]);
+  }
+  return out;
 }
 function detectBoundaries(frames, track = buildTrack(frames), maxSec = 2.5) {
   const out = [];

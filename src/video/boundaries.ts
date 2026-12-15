@@ -2,7 +2,7 @@ import { round3 } from "../util/round.js";
 import type { Frames } from "./frames.js";
 import { maskFeatures } from "./mask-features.js";
 import { flashFit } from "./moves.js";
-import { meanAbsDiff } from "./num.js";
+import { meanAbsDiff, median } from "./num.js";
 import { matchPresets, type PresetMatch } from "./presets.js";
 import { buildTrack, changedShare, localMedian, type Track } from "./track.js";
 import { type Described, describeTransition, discFit, type Picture } from "./transitions.js";
@@ -84,7 +84,7 @@ function activeRuns(track: Track): [number, number][] {
   // a fade through black or white has flat frames in the middle that do not change: they join the two halves
   const flat = (k: number) => (track.luma[k] as number) < 20 || (track.luma[k] as number) > 235;
   const merged: [number, number][] = [];
-  for (const run of runs) {
+  for (const run of mergeRuns([...runs, ...gradualRuns(track)])) {
     const last = merged[merged.length - 1];
     let bridged = last !== undefined && run[0] - last[1] > 1;
     for (let k = (last?.[1] ?? 0) + 1; bridged && k < run[0]; k++) if (!flat(k)) bridged = false;
@@ -92,6 +92,60 @@ function activeRuns(track: Track): [number, number][] {
     else merged.push([run[0], run[1]]);
   }
   return merged;
+}
+
+/** A slow change must last at least this long (seconds) to be read as one: shorter ones are found by the local test. */
+const MIN_GRADUAL_SEC = 0.25;
+
+/** A quiet stretch on each side of a slow change, in seconds: it separates a transition from a shot where everything moves. */
+const QUIET_SIDE_SEC = 0.2;
+
+/**
+ * Slow changes the local test misses: a transition of 0.8 s changes every frame a little, so the frames around each one
+ * change as much and none stands out. A stretch that keeps changing between two quiet stretches is one run.
+ */
+function gradualRuns(track: Track): [number, number][] {
+  const n = track.count;
+  // the quiet level of this video: the noise of its stillest frames
+  const sorted = Array.from(track.score).sort((x, y) => x - y);
+  const floor = sorted[Math.floor(n / 4)] ?? 0;
+  const quietLevel = Math.max(0.008, 2 * floor);
+  const quiet = (k: number) => (track.score[k] as number) <= quietLevel;
+  const side = Math.max(2, Math.round(track.fps * QUIET_SIDE_SEC));
+  const minLen = Math.max(3, Math.round(track.fps * MIN_GRADUAL_SEC));
+  const runs: [number, number][] = [];
+  let k = 1;
+  while (k < n) {
+    if (quiet(k)) {
+      k++;
+      continue;
+    }
+    let j = k;
+    while (j + 1 < n && !quiet(j + 1)) j++;
+    // a side is quiet next to the change: under a tenth of its level (the encoder leaves a little noise after a big move), and one
+    // frame that is not still does not make the side busy
+    const level = median(Array.from(track.score.subarray(k, j + 1)));
+    const still = (f: number) => (track.score[f] as number) <= Math.max(quietLevel, 0.1 * level);
+    const quietSide = (from: number, step: number) =>
+      Array.from({ length: side }, (_, d) => from + step * d).filter((f) => f >= 1 && f < n && still(f)).length >=
+      side - 1;
+    const before = k - side >= 1 && quietSide(k - 1, -1);
+    const after = j + side < n && quietSide(j + 1, 1);
+    if (before && after && j - k + 1 >= minLen) runs.push([k, j]);
+    k = j + 1;
+  }
+  return runs;
+}
+
+/** Runs that overlap or touch become one. */
+function mergeRuns(runs: [number, number][]): [number, number][] {
+  const out: [number, number][] = [];
+  for (const [s, e] of [...runs].sort((x, y) => x[0] - y[0])) {
+    const last = out[out.length - 1];
+    if (last && s <= last[1] + 2) last[1] = Math.max(last[1], e);
+    else out.push([s, e]);
+  }
+  return out;
 }
 
 /**

@@ -110,4 +110,20 @@ describe.skipIf(!ffmpegPath)("detectBoundaries", () => {
     const b = detectBoundaries(await read(makePushIn(await tmp(), "push.mp4")));
     expect(b).toEqual([]);
   });
+
+  // a slow transition changes every frame a little, so no single frame stands out from the frames around it
+  const slow: [string, Record<string, unknown>][] = [
+    ["fade", { kind: "dissolve" }],
+    ["wipeleft", { kind: "wipe", direction: "left" }],
+    ["slideleft", { kind: "slide", direction: "left" }],
+  ];
+  for (const [name, want] of slow) {
+    it(`reads a 0.8 s xfade ${name}`, async () => {
+      const b = detectBoundaries(await read(makeXfade(await tmp(), `${name}-slow.mp4`, name, 0.8)));
+      expect(b).toHaveLength(1);
+      expect(b[0]).toMatchObject(want);
+      expect(b[0]?.startSec).toBeGreaterThan(0.95);
+      expect(b[0]?.durationSec).toBeGreaterThan(0.6);
+    });
+  }
 });
