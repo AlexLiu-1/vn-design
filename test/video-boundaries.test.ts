@@ -126,4 +126,10 @@ describe.skipIf(!ffmpegPath)("detectBoundaries", () => {
       expect(b[0]?.durationSec).toBeGreaterThan(0.6);
     });
   }
+
+  it("lists the VN transitions a change looks like: a plain blend looks like dissolve", async () => {
+    const b = detectBoundaries(await read(makeXfade(await tmp(), "blend.mp4", "fade")));
+    expect(b[0]?.vnMatches?.[0]?.type).toBe("dissolve");
+    expect(b[0]?.vnMatches?.length).toBeGreaterThan(1);
+  });
 });

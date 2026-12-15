@@ -46,6 +46,13 @@ const vnCell = (a: VnAdvice): string => {
   return `no preset${a.nearest ? `; nearest ${a.nearest}` : ""}; ${NATIVE_CHANGE}, or ${a.ai.join("/")} (credits)`;
 };
 
+/** VN's transitions whose fingerprints are nearest, other than the one the advice already names: more presets to preview. */
+const alikeCell = (b: VideoAnalysis["boundaries"][number]): string => {
+  const named = b.vn.support === "supported" ? b.vn.type : null;
+  const alike = (b.vnMatches ?? []).map((m) => m.type).filter((t) => t !== named);
+  return alike.length ? `; looks like VN's ${alike.join(", ")}` : "";
+};
+
 /** Attach to each boundary what VN can do about it. */
 export function withAdvice(boundaries: Boundary[]): VideoAnalysis["boundaries"] {
   return boundaries.map((b, i) => ({ ...b, vn: vnAdvice(b, i) }));
@@ -126,7 +133,9 @@ export function analysisMarkdown(a: VideoAnalysis): string {
     "|---|----|--------|------|----------|----|",
   ];
   a.boundaries.slice(0, MAX_ROWS).forEach((b, i) => {
-    lines.push(`| ${i + 1} | ${b.startSec} | ${b.durationSec} | ${label(b)} | ${b.strength} | ${vnCell(b.vn)} |`);
+    lines.push(
+      `| ${i + 1} | ${b.startSec} | ${b.durationSec} | ${label(b)} | ${b.strength} | ${vnCell(b.vn)}${alikeCell(b)} |`,
+    );
   });
   if (a.boundaries.length > MAX_ROWS) lines.push("", `${a.boundaries.length - MAX_ROWS} more in analysis.json.`);
   if (a.sections.length) {

@@ -6,6 +6,7 @@ import { meanAbsDiff, median } from "./num.js";
 import { matchPresets, type PresetMatch } from "./presets.js";
 import { buildTrack, changedShare, localMedian, type Track } from "./track.js";
 import { type Described, describeTransition, discFit, type Picture } from "./transitions.js";
+import { fingerprint, matchVnTransitions, type VnMatch } from "./vn-fingerprint.js";
 import { dominantColour, presetDirection, usableShape, type WipeShape, wipeShape } from "./wipe-shape.js";
 
 /** A change of the picture that carries the viewer from one thing to another: a hard cut or a transition. */
@@ -28,6 +29,8 @@ export interface Boundary extends Partial<Omit<Described, "kind" | "fit">> {
   presets?: PresetMatch[];
   /** Why the reading is less sure than the kind says, when something in the picture kept changing after it. */
   note?: string;
+  /** VN's own transitions whose fingerprints are nearest to this change, closest first. */
+  vnMatches?: VnMatch[];
 }
 
 /** A change between the pictures on the two sides must be at least this strong (0 to 1) to be a boundary at all. */
@@ -122,10 +125,10 @@ function gradualRuns(track: Track): [number, number][] {
     }
     let j = k;
     while (j + 1 < n && !quiet(j + 1)) j++;
-    // a side is quiet next to the change: under a tenth of its level (the encoder leaves a little noise after a big move), and one
+    // a side is quiet next to the change: under 15% of its level (the encoder leaves a little noise after a big move), and one
     // frame that is not still does not make the side busy
     const level = median(Array.from(track.score.subarray(k, j + 1)));
-    const still = (f: number) => (track.score[f] as number) <= Math.max(quietLevel, 0.1 * level);
+    const still = (f: number) => (track.score[f] as number) <= Math.max(quietLevel, 0.15 * level);
     const quietSide = (from: number, step: number) =>
       Array.from({ length: side }, (_, d) => from + step * d).filter((f) => f >= 1 && f < n && still(f)).length >=
       side - 1;
@@ -193,6 +196,15 @@ export function detectBoundaries(frames: Frames, track: Track = buildTrack(frame
     }
     const mids: Picture[] = [];
     for (let i = s; i < e; i++) mids.push(pic(i));
+    const fp = fingerprint(
+      track.gray[a] as Float32Array,
+      track.gray[e] as Float32Array,
+      mids.map((m) => m.gray),
+      frames.width,
+      frames.height,
+    );
+    const vnMatches = fp ? matchVnTransitions(fp) : [];
+    const matched = vnMatches.length ? { vnMatches } : {};
     const d = describeTransition(pic(a), pic(e), mids);
     // a wipe with no preset direction, or a change that was not read: measure its shape so that it can be drawn
     const open = (d.kind === "wipe" && (!d.direction || d.direction === "diagonal")) || d.kind === "uncertain";
@@ -201,14 +213,14 @@ export function detectBoundaries(frames: Frames, track: Track = buildTrack(frame
     const direction = usable ? presetDirection(shape) : null;
     if (usable && direction) {
       // a straight sweep along an axis is a VN preset, not a cover to draw
-      out.push({ kind: "wipe", direction, fit: shape.fit, ...base });
+      out.push({ kind: "wipe", direction, fit: shape.fit, ...base, ...matched });
       continue;
     }
     // the same change against the descriptions VN's guide gives of its masks: candidates, offered next to whatever else was read
     const features = open && strength >= MIN_MASK_STRENGTH ? maskFeatures(pic(a), pic(e), mids) : null;
     const matches = features ? matchPresets(features) : [];
     const [best] = matches;
-    const withPresets = { ...base, ...(best ? { presets: matches } : {}) };
+    const withPresets = { ...base, ...matched, ...(best ? { presets: matches } : {}) };
     if (usable) {
       out.push({ kind: "wipe", fit: shape.fit, shape, ...withPresets });
       continue;

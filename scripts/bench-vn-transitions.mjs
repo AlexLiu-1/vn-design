@@ -35,8 +35,13 @@ for (const file of positionals) {
     const vn = inside[0]?.vn;
     const named = vn?.support === "supported" && vn.type === t.type;
     const candidate = vn?.support === "candidates" ? vn.types.includes(t.type) : (vn?.candidates ?? []).includes(t.type);
+    const matches = one ? (inside[0].vnMatches ?? []) : [];
     rows.push({
       type: t.type,
+      fp1: matches[0]?.type === t.type,
+      fp3: matches.some((m) => m.type === t.type),
+      fpDistance: matches[0]?.distance ?? null,
+      fpBest: matches[0]?.type ?? null,
       sec: t.storedSec,
       count: found.length,
       read: inside[0] ? [inside[0].kind, inside[0].direction ?? inside[0].via ?? ""].join(" ").trim() : null,
@@ -44,6 +49,8 @@ for (const file of positionals) {
       found: one,
       named: one && named,
       offered: one && (named || candidate),
+      // the advice, its candidates or the presets whose fingerprints are nearest: what the reader would preview
+      previewed: one && (named || candidate || matches.some((m) => m.type === t.type)),
     });
   }
 }
@@ -53,6 +60,8 @@ const lengths = [...new Set(rows.map((r) => r.sec))].sort((x, y) => x - y);
 const lines = [
   `width ${width}, ${rows.length} VN transitions`,
   `found (one boundary on the transition): ${pct("found")}; advice names the VN type: ${pct("named")}; named or among the candidates: ${pct("offered")}`,
+  `nearest fingerprint is the VN type: ${pct("fp1")}; among the three nearest: ${pct("fp3")}`,
+  `the VN type is named, a candidate or among the nearest fingerprints: ${pct("previewed")}`,
   "",
   "| length | found | named | named or candidate |",
   "|---|---|---|---|",
