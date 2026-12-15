@@ -31,9 +31,9 @@ describe.skipIf(!ffmpegPath)("analyze video", () => {
     expect(r.out.split("\n").length).toBeLessThan(6);
     const md = await readFile(path.join(out, "analysis.md"), "utf8");
     expect(md).toContain("wipe left");
-    expect(md).toContain("set_transition wipe-right");
+    expect(md).toContain("set_transition wipe-left");
     const json = JSON.parse(await readFile(path.join(out, "analysis.json"), "utf8"));
-    expect(json.boundaries[0]).toMatchObject({ kind: "wipe", direction: "left", vn: { type: "wipe-right" } });
+    expect(json.boundaries[0]).toMatchObject({ kind: "wipe", direction: "left", vn: { type: "wipe-left" } });
   });
   it("draws a wipe that no preset covers as a cover SVG and points the table at it", async () => {
     const dir = await tmp();

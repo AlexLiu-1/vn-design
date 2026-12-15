@@ -20,8 +20,14 @@ export type VnAdvice =
       candidates?: string[];
     };
 
-/** VN names a direction after the edge a picture comes in from; the analysis names it after where the edge travels to. */
+/** The side an item comes in from when it travels this way: VN's clip animations (`slide-from-*`) are named after it. */
 export const ENTRY_SIDE: Record<string, string> = { left: "right", right: "left", up: "bottom", down: "top" };
+
+/**
+ * VN's wipes, slides and pushes are named after the way the edge travels, as the analysis is (measured on VN's own exports:
+ * in wipe-left the new picture comes in from the right and the edge travels left).
+ */
+const TRAVEL_SIDE: Record<string, string> = { left: "left", right: "right", up: "top", down: "bottom" };
 
 /** VN items first (vn-native.md): what to build over a cut that no preset covers, in the table and in the JSON. */
 export const NATIVE_CHANGE = "a colour block or shape with keyframes";
@@ -34,7 +40,7 @@ export function vnAdvice(
   b: Pick<Boundary, "kind" | "direction" | "mode" | "via" | "shape" | "from" | "turn" | "grows" | "presets">,
   index = 0,
 ): VnAdvice {
-  const entry = b.direction ? ENTRY_SIDE[b.direction as Direction] : undefined;
+  const side = b.direction ? TRAVEL_SIDE[b.direction as Direction] : undefined;
   switch (b.kind) {
     case "cut":
       return { support: "none" };
@@ -46,7 +52,7 @@ export function vnAdvice(
       if (b.direction === "center_out") return { support: "supported", tool: "set_transition", type: "circle-crop" };
       if (b.direction === "edges_in")
         return { support: "supported", tool: "set_transition", type: "circle-crop-reverse" };
-      if (entry) return { support: "supported", tool: "set_transition", type: `wipe-${entry}` };
+      if (side) return { support: "supported", tool: "set_transition", type: `wipe-${side}` };
       return {
         support: "unsupported",
         reason: "a wipe whose shape or direction is not one of VN's presets",
@@ -91,12 +97,12 @@ export function vnAdvice(
         ai: AI_CUSTOM,
       };
     case "slide":
-      if (entry && b.mode === "push") return { support: "supported", tool: "set_transition", type: `push-${entry}` };
-      if (entry && b.mode === "cover") return { support: "supported", tool: "set_transition", type: `slide-${entry}` };
+      if (side && b.mode === "push") return { support: "supported", tool: "set_transition", type: `push-${side}` };
+      if (side && b.mode === "cover") return { support: "supported", tool: "set_transition", type: `slide-${side}` };
       return {
         support: "unsupported",
         reason: "the old picture slides away from the new one, which VN has no preset for",
-        ...(entry ? { nearest: `push-${entry}` } : {}),
+        ...(side ? { nearest: `push-${side}` } : {}),
         overlay: OVERLAY,
         ai: AI_CUSTOM,
       };

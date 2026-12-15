@@ -14235,11 +14235,12 @@ function evenFrames(frames, every) {
 
 // src/video/vn-map.ts
 var ENTRY_SIDE = { left: "right", right: "left", up: "bottom", down: "top" };
+var TRAVEL_SIDE = { left: "left", right: "right", up: "top", down: "bottom" };
 var NATIVE_CHANGE = "a colour block or shape with keyframes";
 var OVERLAY = `build the change from VN items over the cut: ${NATIVE_CHANGE} (add_overlay color or add_sticker, then set_keyframes); an SVG cover only when the shape of the edge matters`;
 var AI_CUSTOM = ["ai:custom"];
 function vnAdvice(b, index = 0) {
-  const entry = b.direction ? ENTRY_SIDE[b.direction] : void 0;
+  const side = b.direction ? TRAVEL_SIDE[b.direction] : void 0;
   switch (b.kind) {
     case "cut":
       return { support: "none" };
@@ -14251,7 +14252,7 @@ function vnAdvice(b, index = 0) {
       if (b.direction === "center_out") return { support: "supported", tool: "set_transition", type: "circle-crop" };
       if (b.direction === "edges_in")
         return { support: "supported", tool: "set_transition", type: "circle-crop-reverse" };
-      if (entry) return { support: "supported", tool: "set_transition", type: `wipe-${entry}` };
+      if (side) return { support: "supported", tool: "set_transition", type: `wipe-${side}` };
       return {
         support: "unsupported",
         reason: "a wipe whose shape or direction is not one of VN's presets",
@@ -14292,12 +14293,12 @@ function vnAdvice(b, index = 0) {
         ai: AI_CUSTOM
       };
     case "slide":
-      if (entry && b.mode === "push") return { support: "supported", tool: "set_transition", type: `push-${entry}` };
-      if (entry && b.mode === "cover") return { support: "supported", tool: "set_transition", type: `slide-${entry}` };
+      if (side && b.mode === "push") return { support: "supported", tool: "set_transition", type: `push-${side}` };
+      if (side && b.mode === "cover") return { support: "supported", tool: "set_transition", type: `slide-${side}` };
       return {
         support: "unsupported",
         reason: "the old picture slides away from the new one, which VN has no preset for",
-        ...entry ? { nearest: `push-${entry}` } : {},
+        ...side ? { nearest: `push-${side}` } : {},
         overlay: OVERLAY,
         ai: AI_CUSTOM
       };
