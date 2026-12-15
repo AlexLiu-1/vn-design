@@ -36,7 +36,7 @@ import {
 } from "../chunks/cli-main.mjs";
 
 // src/video/commands.ts
-import { readdir, readFile, rm } from "node:fs/promises";
+import { readdir, readFile as readFile2, rm } from "node:fs/promises";
 import path from "node:path";
 
 // src/video/num.ts
@@ -1994,6 +1994,60 @@ function droppedFrames(reference, output, lagFrames = 0) {
   return out;
 }
 
+// src/video/corrections.ts
+import { readFile } from "node:fs/promises";
+var NEAR_SEC = 0.2;
+async function readCorrections(file) {
+  let text;
+  try {
+    text = await readFile(file, "utf8");
+  } catch {
+    return [];
+  }
+  const list = JSON.parse(text);
+  if (!Array.isArray(list)) throw new Error(`${file} must hold a list of corrections: [{ "at": 1.3, "kind": "cut" }]`);
+  for (const c of list)
+    if (typeof c?.at !== "number" || typeof c.kind !== "string")
+      throw new Error(`${file}: every correction needs "at" (seconds) and "kind"`);
+  return list;
+}
+function applyCorrections(boundaries, corrections) {
+  const out = [...boundaries];
+  for (const c of corrections) {
+    const at2 = out.findIndex((b) => Math.abs(b.startSec - c.at) <= NEAR_SEC);
+    const old = out[at2];
+    if (c.kind === "none") {
+      if (old) out.splice(at2, 1);
+      continue;
+    }
+    const where = old ?? {
+      startFrame: 0,
+      endFrame: 0,
+      startSec: round3(c.at),
+      endSec: round3(c.at),
+      durationSec: 0,
+      strength: 0
+    };
+    const fixed = {
+      kind: c.kind,
+      startFrame: where.startFrame,
+      endFrame: where.endFrame,
+      startSec: where.startSec,
+      endSec: where.endSec,
+      durationSec: c.kind === "cut" ? 0 : where.durationSec,
+      strength: where.strength,
+      ...c.direction ? { direction: c.direction } : {},
+      ...c.via ? { via: c.via } : {},
+      ...c.mode ? { mode: c.mode } : {},
+      corrected: true,
+      note: c.note ?? "set by the user"
+    };
+    if (old) out[at2] = fixed;
+    else out.push(fixed);
+  }
+  return out.sort((a, b) => a.startSec - b.startSec);
+}
+
 // src/video/cover-svg.ts
 var coverPath = (index) => `transitions/${index + 1}.svg`;
 var n2 = (v) => String(Math.round(v * 100) / 100);
@@ -3690,8 +3744,8 @@ function withAdvice(boundaries) {
   return boundaries.map((b, i) => ({
     ...b,
     vn: vnAdvice(b, i),
-    confidence: b.kind === "uncertain" || b.kind === "mask" || b.note || (b.fit ?? 1) < 0.6 ? "low" : "high",
-    source: b.kind === "mask" ? "inferred" : "measured"
+    confidence: !b.corrected && (b.kind === "uncertain" || b.kind === "mask" || b.note || (b.fit ?? 1) < 0.6) ? "low" : "high",
+    source: b.corrected ? "user" : b.kind === "mask" ? "inferred" : "measured"
   }));
 }
 var MAX_LOOKS = 6;
@@ -4265,7 +4319,8 @@ var video = async (args, io) => {
   const picture = inside(small);
   const track = buildTrack(picture);
   const changes = detectChanges(picture, track, maxSec);
-  const boundaries = withAdvice(changes.boundaries);
+  const corrections = await readCorrections(path.join(out, "corrections.json"));
+  const boundaries = withAdvice(applyCorrections(changes.boundaries, corrections));
   const timing = readTiming(track, picture.timeOf);
   const samples2 = samplesRead ? await samplesRead : null;
   const audio = samples2 ? readAudioFeatures(
@@ -4545,7 +4600,7 @@ ${p.text}`).join("\n\n")
     });
   }
   const words = typeof values.transcript === "string" ? wordsAt(
-    parseSrt(await readFile(path.resolve(io.cwd, values.transcript), "utf8")).cues,
+    parseSrt(await readFile2(path.resolve(io.cwd, values.transcript), "utf8")).cues,
     picked.map((i) => round3(frames.timeOf(i)))
   ) : [];
   const text = [

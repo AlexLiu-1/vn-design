@@ -29,6 +29,8 @@ export interface Boundary extends Partial<Omit<Described, "kind" | "fit">> {
   presets?: PresetMatch[];
   /** Why the reading is less sure than the kind says, when something in the picture kept changing after it. */
   note?: string;
+  /** Set when the reading is what the user said (`corrections.json`), not what the frames gave. */
+  corrected?: boolean;
   /** VN's own transitions whose looks are nearest to this change, closest first. */
   vnMatches?: VnMatch[];
 }

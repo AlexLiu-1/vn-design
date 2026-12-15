@@ -7,8 +7,8 @@ import { NATIVE_CHANGE, type VnAdvice, vnAdvice } from "./vn-map.js";
 
 /** How sure a reading is: `low` when the frames did not settle it (nothing read it, a mask candidate, a poor fit, or something kept changing after it). */
 export type Confidence = "high" | "low";
-/** `measured` from the frames, or `inferred`: matched against descriptions, to be checked by looking. */
-export type ReadingSource = "measured" | "inferred";
+/** `measured` from the frames, `inferred` (matched against descriptions, to be checked by looking) or `user` (the user said so). */
+export type ReadingSource = "measured" | "inferred" | "user";
 
 export interface VideoAnalysis {
   file: string;
@@ -65,8 +65,9 @@ export function withAdvice(boundaries: Boundary[]): VideoAnalysis["boundaries"] 
   return boundaries.map((b, i) => ({
     ...b,
     vn: vnAdvice(b, i),
-    confidence: b.kind === "uncertain" || b.kind === "mask" || b.note || (b.fit ?? 1) < 0.6 ? "low" : "high",
-    source: b.kind === "mask" ? "inferred" : "measured",
+    confidence:
+      !b.corrected && (b.kind === "uncertain" || b.kind === "mask" || b.note || (b.fit ?? 1) < 0.6) ? "low" : "high",
+    source: b.corrected ? "user" : b.kind === "mask" ? "inferred" : "measured",
   }));
 }
 

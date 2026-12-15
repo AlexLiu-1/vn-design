@@ -110,12 +110,16 @@ so a video longer than about two minutes at 30 fps needs `--start` and `--end` f
 - `analysis.md` is the file to read first, about 1 to 2 thousand tokens at most: one line per boundary (the first 60;
   the rest are in the JSON), what it is, and what VN can do about it; a table of the section files with the size of each in tokens (open only the stretch you build); then up to six places to look at, each with the
   `analyze range` command that shows it frame by frame (the boundaries whose `confidence` is `low`).
+- `corrections.json` in the same folder is what the user said about a boundary, kept between looks: `[{ "at": 1.33, "kind": "cut" }, { "at": 4.4, "kind": "wipe", "direction": "left", "note": "the user's words" }, { "at": 2.1, "kind": "none" }]`.
+  `at` is a time in seconds (the boundary within 0.2 s of it is meant), `kind` is any `kind` below or `none` (it was something moving inside a picture: the boundary is removed); where
+  the frames found nothing a cut is added. The file is only written when the user corrects a reading, in their words; `analyze video` reads it every time it writes to the folder, marks the boundary
+  `corrected` with `source` `user` and `confidence` `high`, and leaves the file as it is.
 - `analysis.json` is for programs: `{ file, durationSec, fps, width, height, analysedWidth, layout, audio, timing, boundaries, innerChanges, sections }`. Each boundary has
   `kind`, `startFrame`, `endFrame`, `startSec`, `endSec`, `durationSec`, `strength` (0 to 1, how different the pictures on
   the two sides are) and `vn`. A transition also has `fit` (0 to 1, how well the reading explains the frames in between),
   and where they apply `direction`, `mode` and `via`. A wipe no preset covers also has `shape` (see below).
-  Every boundary also has `confidence` (`low` when nothing read it, it is a `mask` candidate, `fit` is under 0.6 or something kept changing after it) and
-  `source` (`measured` from the frames, or `inferred` from descriptions: to be checked by looking). A boundary also has `note` when something kept changing after a cut,
+  Every boundary also has `confidence` (`high` for a boundary the user corrected; `low` when nothing read it, it is a `mask` candidate, `fit` is under 0.6 or something kept changing after it) and
+  `source` (`measured` from the frames, `inferred` from descriptions: to be checked by looking, or `user`). A boundary also has `note` when something kept changing after a cut,
   and `vnMatches`: up to three of VN's own transitions whose measured look is nearest, `{ type, distance }`, the best first.
   `innerChanges` lists `{ startSec, share }` for the small changes that came one after another (pieces appearing inside a picture) and so are not boundaries; a lone small change stays a boundary.
 

@@ -12,6 +12,7 @@ import { frameAdvice } from "./advice.js";
 import { readAudio, readAudioFeatures } from "./audio.js";
 import { detectChanges } from "./boundaries.js";
 import { compareVideos, droppedFrames, resize } from "./compare.js";
+import { applyCorrections, readCorrections } from "./corrections.js";
 import { coverSvg } from "./cover-svg.js";
 import { readCue } from "./cue.js";
 import { colourMask, followColour, outlinePath, simplifyClosed, speedOf, traceOutlines } from "./follow.js";
@@ -93,7 +94,9 @@ const video: Command = async (args, io) => {
   const picture = inside(small);
   const track = buildTrack(picture);
   const changes = detectChanges(picture, track, maxSec);
-  const boundaries = withAdvice(changes.boundaries);
+  // what the user said about a boundary in an earlier look wins over the frames
+  const corrections = await readCorrections(path.join(out, "corrections.json"));
+  const boundaries = withAdvice(applyCorrections(changes.boundaries, corrections));
   const timing = readTiming(track, picture.timeOf);
   // the sound, when there is some: tempo, sound candidates, and whether the cuts follow the beat
   const samples = samplesRead ? await samplesRead : null;
