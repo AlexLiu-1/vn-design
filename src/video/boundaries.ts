@@ -1,9 +1,10 @@
 import { round3 } from "../util/round.js";
 import type { Frames } from "./frames.js";
 import { maskFeatures } from "./mask-features.js";
+import { flashFit } from "./moves.js";
 import { meanAbsDiff } from "./num.js";
 import { matchPresets, type PresetMatch } from "./presets.js";
-import { buildTrack, localMedian, type Track } from "./track.js";
+import { buildTrack, changedShare, localMedian, type Track } from "./track.js";
 import { type Described, describeTransition, discFit, type Picture } from "./transitions.js";
 import { dominantColour, presetDirection, usableShape, type WipeShape, wipeShape } from "./wipe-shape.js";
 
@@ -25,6 +26,8 @@ export interface Boundary extends Partial<Omit<Described, "kind" | "fit">> {
   shape?: WipeShape;
   /** VN transitions whose guide descriptions the change meets, best first: candidates to look at, not a reading. */
   presets?: PresetMatch[];
+  /** Why the reading is less sure than the kind says, when something in the picture kept changing after it. */
+  note?: string;
 }
 
 /** A change between the pictures on the two sides must be at least this strong (0 to 1) to be a boundary at all. */
@@ -32,6 +35,25 @@ const MIN_STRENGTH = 0.04;
 
 /** A change must be this strong (0 to 1) to be held against the descriptions of VN's masks: a smaller one is something moving inside a shot. */
 const MIN_MASK_STRENGTH = 0.08;
+
+/** A change must reach this share of the picture (0 to 1) to carry the viewer to another thing: a smaller one is a piece appearing or moving inside the picture. */
+const MIN_SCENE_SHARE = 0.25;
+
+/** After the first changed frame, no later frame of the run may move away from it by more than this share of the first step: then the new picture began there and the rest is things happening inside it. */
+const AFTER_STEP_SHARE = 0.5;
+
+/** Small changes this close together (seconds) are pieces appearing one after another; a lone one can still be a cut that keeps most of the picture. */
+const BUILD_UP_GAP_SEC = 0.6;
+
+/** Whether the new picture began in the first changed frame `s` of a run and the later frames only move inside it. */
+function settlesAtOnce(track: Track, s: number, e: number): boolean {
+  if (e <= s || (track.changed[s] as number) < MIN_SCENE_SHARE) return false;
+  const step = (track.pix[s] as number) * 255;
+  const first = track.gray[s] as Float32Array;
+  for (let k = s + 1; k <= e; k++)
+    if (meanAbsDiff(first, track.gray[k] as Float32Array) > AFTER_STEP_SHARE * step) return false;
+  return true;
+}
 
 /** Runs of frames that change more than their surroundings, as [first changed frame, last changed frame]. */
 function activeRuns(track: Track): [number, number][] {
@@ -78,6 +100,8 @@ function activeRuns(track: Track): [number, number][] {
  */
 export function detectBoundaries(frames: Frames, track: Track = buildTrack(frames), maxSec = 2.5): Boundary[] {
   const out: Boundary[] = [];
+  /** Small changes, kept only when they stand alone. */
+  const small: Boundary[] = [];
   const pic = (i: number): Picture => ({
     width: frames.width,
     height: frames.height,
@@ -96,11 +120,21 @@ export function detectBoundaries(frames: Frames, track: Track = buildTrack(frame
       durationSec: round3(frames.timeOf(e) - frames.timeOf(s)),
       strength: round3(strength),
     };
+    const cut = { kind: "cut" as const, ...base, durationSec: 0, endFrame: s, endSec: base.startSec };
+    // the new picture began in the first changed frame and what follows moves inside it
+    if (settlesAtOnce(track, s, e) && flashFit(pic(a), pic(e), [pic(s)]) < 0.5) {
+      out.push({ ...cut, note: "the picture keeps changing after the cut" });
+      continue;
+    }
+    // a small change is a piece appearing or moving inside the picture: it is not read further
+    if (changedShare(track.gray[a] as Float32Array, track.gray[e] as Float32Array) < MIN_SCENE_SHARE) {
+      small.push(cut);
+      continue;
+    }
     if (e - s + 1 <= 2) {
       // one in-between frame may still show a disc that is opening: a very quick circle wipe
       const disc = e - s + 1 === 2 ? discFit(pic(a), pic(e), [pic(s)]) : null;
-      if (disc) out.push({ kind: "wipe", direction: disc.direction, fit: disc.fit, ...base });
-      else out.push({ kind: "cut", ...base, durationSec: 0, endFrame: s, endSec: base.startSec });
+      out.push(disc ? { kind: "wipe", direction: disc.direction, fit: disc.fit, ...base } : cut);
       continue;
     }
     const mids: Picture[] = [];
@@ -133,5 +167,9 @@ export function detectBoundaries(frames: Frames, track: Track = buildTrack(frame
     const { kind, fit, ...rest } = d;
     out.push({ kind, ...rest, fit, ...withPresets });
   }
-  return out;
+  // small changes that come one after another are pieces appearing inside a picture (the sections list them as events); a lone one stays
+  const alone = small.filter(
+    (b) => !small.some((o) => o !== b && Math.abs(o.startSec - b.startSec) <= BUILD_UP_GAP_SEC),
+  );
+  return [...out, ...alone].sort((x, y) => x.startFrame - y.startFrame);
 }

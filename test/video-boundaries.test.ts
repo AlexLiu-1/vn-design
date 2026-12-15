@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { detectBoundaries } from "../src/video/boundaries.js";
 import { readFrames } from "../src/video/frames.js";
 import { ffmpegPath, realIo } from "./helpers/ffmpeg.js";
-import { makeCut, makeXfade } from "./helpers/video.js";
+import { makeBuildUp, makeCut, makeLoneBlock, makeXfade } from "./helpers/video.js";
 
 const tmp = () => mkdtemp(path.join(os.tmpdir(), "vnd-vb-"));
 const read = async (file: string) => readFrames(file, realIo, { width: 96 });
@@ -60,4 +60,26 @@ describe.skipIf(!ffmpegPath)("detectBoundaries", () => {
       expect(b[0]?.durationSec).toBeLessThan(0.5);
     });
   }
+
+  it.each([
+    ["columns", { lead: false, columns: true }],
+    ["cells", { lead: false }],
+  ])("does not turn pieces that appear one after another (%s) into boundaries", async (name, opts) => {
+    const b = detectBoundaries(await read(makeBuildUp(await tmp(), `${name}.mp4`, opts)));
+    expect(b).toEqual([]);
+  });
+
+  it("reads a cut to a black picture whose pieces then appear as one cut, not as a fade or more cuts", async () => {
+    const b = detectBoundaries(await read(makeBuildUp(await tmp(), "cells.mp4", { lead: true })));
+    expect(b).toHaveLength(1);
+    expect(b[0]?.kind).toBe("cut");
+    expect(b[0]?.startSec).toBeCloseTo(1.0, 1);
+  });
+
+  it("keeps a lone small change as a cut: only pieces that follow one another are left to the events", async () => {
+    const b = detectBoundaries(await read(makeLoneBlock(await tmp(), "lone.mp4")));
+    expect(b).toHaveLength(1);
+    expect(b[0]?.kind).toBe("cut");
+    expect(b[0]?.startSec).toBeCloseTo(1.0, 1);
+  });
 });

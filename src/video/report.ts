@@ -32,7 +32,8 @@ export const MAX_ROWS = 60;
 
 const label = (b: Boundary): string => {
   const how = [b.kind, b.mode, b.via, b.direction].filter(Boolean).join(" ");
-  return b.fit !== undefined && b.fit < 0.6 ? `${how} (fit ${b.fit})` : how;
+  const read = b.fit !== undefined && b.fit < 0.6 ? `${how} (fit ${b.fit})` : how;
+  return b.note ? `${read} (${b.note})` : read;
 };
 
 const vnCell = (a: VnAdvice): string => {

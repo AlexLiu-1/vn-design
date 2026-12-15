@@ -50,7 +50,8 @@ export interface Picture {
 
 /** A flat frame that is almost black or almost white: the middle of a fade through a colour. */
 function fadeThrough(mids: Float32Array[]): "black" | "white" | null {
-  for (const m of mids) {
+  // a flat first frame is a hard cut onto a flat picture, not the middle of a fade
+  for (const m of mids.slice(1)) {
     if (std(m) > 8) continue;
     const l = mean(m);
     if (l < 25) return "black";

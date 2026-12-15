@@ -12401,237 +12401,6 @@ function maskFeatures(a, b, mids) {
   };
 }
 
-// src/video/presets.ts
-var ramp = (v, lo, hi) => Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
-var low = (v, hi, lo) => 1 - ramp(v, lo, hi);
-var heading = (deg, tol = 45) => (f) => {
-  if (f.angle === null) return 0;
-  const d = Math.abs((f.angle - deg + 540) % 360 - 180);
-  return Math.max(0, 1 - d / tol);
-};
-var startsAt = (x, y, tol = 0.35) => (f) => Math.max(0, 1 - Math.hypot(f.origin[0] - x, f.origin[1] - y) / tol);
-var radial = (f) => ramp(f.radial, 0.25, 0.6) * (f.radial >= f.linear - 0.05 ? 1 : 0.4);
-var sweeps = (f) => ramp(f.linear, 0.3, 0.7);
-var ragged = (f) => ramp(f.ragged, 0.04, 0.12);
-var neat = (f) => low(f.ragged, 0.12, 0.04);
-var soft = (f) => ramp(f.soft, 0.15, 0.45);
-var hard = (f) => low(f.soft, 0.4, 0.1);
-var straight = (f) => ramp(f.linear - f.radial, -0.02, 0.12);
-var flag = (on) => on ? 1 : 0;
-var unordered = (f) => Math.min(low(f.linear, 0.3, 0.1), low(f.radial, 0.3, 0.1));
-var CLOSES_TO_A_LINE = [
-  { score: (f) => low(f.dark, 0.6, 0.3), weight: 3 },
-  { score: startsAt(0.5, 0.5, 0.4), weight: 1 }
-];
-var PRESETS = {
-  // a round opening with scalloped edges growing from the top centre
-  "circle-1": [
-    { score: radial, weight: 2 },
-    { score: startsAt(0.5, 0.1), weight: 2 },
-    { score: ragged, weight: 1 },
-    { score: hard, weight: 1 }
-  ],
-  // soft cloud-like shapes with grey shadows expanding from the centre
-  "circle-2": [
-    { score: radial, weight: 2 },
-    { score: startsAt(0.5, 0.5), weight: 2 },
-    { score: soft, weight: 2 }
-  ],
-  // a band of thin diagonal lines sweeping from left to right
-  "line-1": [
-    { score: straight, weight: 1 },
-    { score: heading(0), weight: 2 },
-    { score: sweeps, weight: 2 },
-    { score: neat, weight: 1 },
-    { score: hard, weight: 1 }
-  ],
-  // vertical bars of different widths that widen
-  "line-2": [
-    { score: (f) => ramp(f.barsX, 0.02, 0.1), weight: 3 },
-    { score: hard, weight: 1 }
-  ],
-  // two sections, one expanding right at the top and one left at the bottom
-  "line-3": [{ score: (f) => flag(f.opposed), weight: 4 }],
-  // a honeycomb of hexagons growing from the top
-  hexagon: [
-    { score: heading(90, 60), weight: 1.5 },
-    { score: startsAt(0.5, 0.1, 0.45), weight: 1.5 },
-    { score: (f) => Math.min(ramp(f.barsX, 0.04, 0.12), ramp(f.barsY, 0.04, 0.12)), weight: 2 }
-  ],
-  // small square openings sweeping diagonally from the upper left
-  "square-1": [
-    { score: straight, weight: 1 },
-    { score: heading(45), weight: 2.5 },
-    { score: sweeps, weight: 1 },
-    { score: hard, weight: 1 }
-  ],
-  // diamonds expanding at the centre, outlines first
-  "square-2": [
-    { score: radial, weight: 2 },
-    { score: startsAt(0.5, 0.5), weight: 2 },
-    { score: hard, weight: 1 }
-  ],
-  // rows of tilted tiles with soft grey edges sweeping diagonally from the left
-  "square-3": [
-    { score: straight, weight: 1 },
-    { score: heading(20, 40), weight: 2 },
-    { score: sweeps, weight: 1 },
-    { score: soft, weight: 1 }
-  ],
-  // irregular ink blots spreading from the lower middle
-  "ink-1": [
-    { score: radial, weight: 2 },
-    { score: startsAt(0.5, 0.8), weight: 2 },
-    { score: ragged, weight: 1.5 }
-  ],
-  // irregular ink-like shapes spreading upward from the bottom
-  "ink-2": [
-    { score: straight, weight: 1 },
-    { score: heading(270), weight: 2.5 },
-    { score: ragged, weight: 1.5 }
-  ],
-  // brush strokes sweeping diagonally from the bottom right to the top left
-  "paint-1": [
-    { score: straight, weight: 1 },
-    { score: heading(225), weight: 2.5 },
-    { score: ragged, weight: 1.5 }
-  ],
-  // broad vertical brush strokes with ragged edges sweeping left to right
-  "paint-2": [
-    { score: straight, weight: 1 },
-    { score: heading(0), weight: 2 },
-    { score: sweeps, weight: 1 },
-    { score: ragged, weight: 2 }
-  ],
-  // a wave-shaped edge moving down from the top
-  sea: [
-    { score: straight, weight: 1.5 },
-    { score: heading(90), weight: 2.5 },
-    { score: sweeps, weight: 1.5 },
-    { score: (f) => ramp(f.ragged, 0.02, 0.08) * low(f.ragged, 0.2, 0.1), weight: 1 }
-  ],
-  // a spiral opening from the centre
-  swirl: [
-    { score: radial, weight: 2 },
-    { score: startsAt(0.5, 0.5), weight: 2 },
-    { score: ragged, weight: 1 }
-  ],
-  // a band of closely packed cells sweeping left to right
-  zebra: [
-    { score: straight, weight: 1 },
-    { score: heading(0), weight: 2 },
-    { score: sweeps, weight: 1 },
-    { score: (f) => ramp(f.barsY, 0.03, 0.1), weight: 1 }
-  ],
-  // a smoky band with sparkles spreading from the centre, soft all through
-  memory: [
-    { score: radial, weight: 1.5 },
-    { score: startsAt(0.5, 0.5), weight: 1.5 },
-    { score: (f) => ramp(f.soft, 0.3, 0.6), weight: 3 }
-  ],
-  // soft light and blurred bokeh covering the shot
-  lens: [
-    { score: soft, weight: 2 },
-    { score: (f) => ramp(f.glow, 10, 40), weight: 2 },
-    { score: unordered, weight: 1 }
-  ],
-  // bright areas spreading into a glow that fills the frame
-  floodlight: [
-    { score: (f) => ramp(f.glow, 15, 50), weight: 4 },
-    { score: soft, weight: 1 }
-  ],
-  // matching colours change first, the rest blends: no spatial order
-  "color-difference-dissolve": [
-    { score: unordered, weight: 2 },
-    { score: (f) => ramp(f.soft, 0.1, 0.4), weight: 2 },
-    { score: (f) => flag(f.dark > 0.6), weight: 1 }
-  ],
-  // coarse pixel blocks
-  pixelate: [{ score: (f) => flag(f.blocky), weight: 4 }],
-  // the frame closes from the top and bottom into black, then opens
-  blink: [
-    { score: (f) => low(f.dark, 0.5, 0.2), weight: 3 },
-    { score: (f) => f.angle === null ? 1 : 0.3, weight: 1 }
-  ],
-  // the shot closes to a centre line (horizontal for the vertical reveal, vertical for the horizontal one), black on both sides.
-  // The two cannot be told apart by the features, so they come out together.
-  "reveal-vertical": CLOSES_TO_A_LINE,
-  "reveal-horizontal": CLOSES_TO_A_LINE
-};
-var PRESET_TYPES = Object.keys(PRESETS);
-var MIN_SCORE = 0.62;
-var MAX_CANDIDATES = 3;
-function matchPresets(f) {
-  const all = Object.entries(PRESETS).map(([type, conditions]) => {
-    const total2 = conditions.reduce((s, c) => s + c.weight, 0);
-    const got = conditions.reduce((s, c) => s + c.weight * c.score(f), 0);
-    return { type, score: round2(got / total2) };
-  });
-  return all.filter((m) => m.score >= MIN_SCORE).sort((a, b) => b.score - a.score).slice(0, MAX_CANDIDATES);
-}
-
-// src/video/track.ts
-var BINS2 = 4;
-function toGray(rgb) {
-  const g = new Float32Array(rgb.length / 3);
-  for (let i = 0; i < g.length; i++)
-    g[i] = luma601(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]);
-  return g;
-}
-function histogram(rgb) {
-  const h = new Float32Array(BINS2 * BINS2 * BINS2);
-  const n = rgb.length / 3;
-  for (let i = 0; i < n; i++) {
-    const r = Math.min(BINS2 - 1, Math.floor(rgb[i * 3] * BINS2 / 256));
-    const g = Math.min(BINS2 - 1, Math.floor(rgb[i * 3 + 1] * BINS2 / 256));
-    const b = Math.min(BINS2 - 1, Math.floor(rgb[i * 3 + 2] * BINS2 / 256));
-    h[(r * BINS2 + g) * BINS2 + b] = h[(r * BINS2 + g) * BINS2 + b] + 1 / n;
-  }
-  return h;
-}
-function bhattacharyya(a, b) {
-  let s = 0;
-  for (let i = 0; i < a.length; i++) s += Math.sqrt(a[i] * b[i]);
-  return Math.sqrt(Math.max(0, 1 - s));
-}
-function buildTrack(frames) {
-  const n = frames.count;
-  const gray = frames.data.map(toGray);
-  const hists = frames.data.map(histogram);
-  const pix = new Float32Array(n);
-  const hist = new Float32Array(n);
-  const changed = new Float32Array(n);
-  const luma2 = new Float32Array(n);
-  const score = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const g = gray[i];
-    luma2[i] = mean(g);
-    if (i === 0) continue;
-    const p2 = gray[i - 1];
-    const thr = Math.max(6, 0.35 * Math.min(std(g), std(p2)));
-    let sum = 0;
-    let c = 0;
-    for (let k = 0; k < g.length; k++) {
-      const d = Math.abs(g[k] - p2[k]);
-      sum += d;
-      if (d > thr) c++;
-    }
-    pix[i] = sum / g.length / 255;
-    changed[i] = c / g.length;
-    hist[i] = bhattacharyya(hists[i - 1], hists[i]);
-    score[i] = 0.6 * hist[i] + 0.4 * Math.min(1, pix[i] * 4);
-  }
-  return { count: n, fps: frames.fps, gray, pix, hist, changed, luma: luma2, score };
-}
-function localMedian(x, i, radius) {
-  const w = [];
-  for (let k = Math.max(0, i - radius); k <= Math.min(x.length - 1, i + radius); k++)
-    if (k !== i) w.push(x[k]);
-  if (!w.length) return 0;
-  w.sort((a, b) => a - b);
-  return w[Math.floor(w.length / 2)];
-}
-
 // src/video/moves.ts
 function flashFit(a, b, mids) {
   const level = Math.max(mean(a.gray), mean(b.gray));
@@ -12882,9 +12651,241 @@ function spinFit(a, b, mids) {
   return old ?? fresh;
 }
 
+// src/video/presets.ts
+var ramp = (v, lo, hi) => Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
+var low = (v, hi, lo) => 1 - ramp(v, lo, hi);
+var heading = (deg, tol = 45) => (f) => {
+  if (f.angle === null) return 0;
+  const d = Math.abs((f.angle - deg + 540) % 360 - 180);
+  return Math.max(0, 1 - d / tol);
+};
+var startsAt = (x, y, tol = 0.35) => (f) => Math.max(0, 1 - Math.hypot(f.origin[0] - x, f.origin[1] - y) / tol);
+var radial = (f) => ramp(f.radial, 0.25, 0.6) * (f.radial >= f.linear - 0.05 ? 1 : 0.4);
+var sweeps = (f) => ramp(f.linear, 0.3, 0.7);
+var ragged = (f) => ramp(f.ragged, 0.04, 0.12);
+var neat = (f) => low(f.ragged, 0.12, 0.04);
+var soft = (f) => ramp(f.soft, 0.15, 0.45);
+var hard = (f) => low(f.soft, 0.4, 0.1);
+var straight = (f) => ramp(f.linear - f.radial, -0.02, 0.12);
+var flag = (on) => on ? 1 : 0;
+var unordered = (f) => Math.min(low(f.linear, 0.3, 0.1), low(f.radial, 0.3, 0.1));
+var CLOSES_TO_A_LINE = [
+  { score: (f) => low(f.dark, 0.6, 0.3), weight: 3 },
+  { score: startsAt(0.5, 0.5, 0.4), weight: 1 }
+];
+var PRESETS = {
+  // a round opening with scalloped edges growing from the top centre
+  "circle-1": [
+    { score: radial, weight: 2 },
+    { score: startsAt(0.5, 0.1), weight: 2 },
+    { score: ragged, weight: 1 },
+    { score: hard, weight: 1 }
+  ],
+  // soft cloud-like shapes with grey shadows expanding from the centre
+  "circle-2": [
+    { score: radial, weight: 2 },
+    { score: startsAt(0.5, 0.5), weight: 2 },
+    { score: soft, weight: 2 }
+  ],
+  // a band of thin diagonal lines sweeping from left to right
+  "line-1": [
+    { score: straight, weight: 1 },
+    { score: heading(0), weight: 2 },
+    { score: sweeps, weight: 2 },
+    { score: neat, weight: 1 },
+    { score: hard, weight: 1 }
+  ],
+  // vertical bars of different widths that widen
+  "line-2": [
+    { score: (f) => ramp(f.barsX, 0.02, 0.1), weight: 3 },
+    { score: hard, weight: 1 }
+  ],
+  // two sections, one expanding right at the top and one left at the bottom
+  "line-3": [{ score: (f) => flag(f.opposed), weight: 4 }],
+  // a honeycomb of hexagons growing from the top
+  hexagon: [
+    { score: heading(90, 60), weight: 1.5 },
+    { score: startsAt(0.5, 0.1, 0.45), weight: 1.5 },
+    { score: (f) => Math.min(ramp(f.barsX, 0.04, 0.12), ramp(f.barsY, 0.04, 0.12)), weight: 2 }
+  ],
+  // small square openings sweeping diagonally from the upper left
+  "square-1": [
+    { score: straight, weight: 1 },
+    { score: heading(45), weight: 2.5 },
+    { score: sweeps, weight: 1 },
+    { score: hard, weight: 1 }
+  ],
+  // diamonds expanding at the centre, outlines first
+  "square-2": [
+    { score: radial, weight: 2 },
+    { score: startsAt(0.5, 0.5), weight: 2 },
+    { score: hard, weight: 1 }
+  ],
+  // rows of tilted tiles with soft grey edges sweeping diagonally from the left
+  "square-3": [
+    { score: straight, weight: 1 },
+    { score: heading(20, 40), weight: 2 },
+    { score: sweeps, weight: 1 },
+    { score: soft, weight: 1 }
+  ],
+  // irregular ink blots spreading from the lower middle
+  "ink-1": [
+    { score: radial, weight: 2 },
+    { score: startsAt(0.5, 0.8), weight: 2 },
+    { score: ragged, weight: 1.5 }
+  ],
+  // irregular ink-like shapes spreading upward from the bottom
+  "ink-2": [
+    { score: straight, weight: 1 },
+    { score: heading(270), weight: 2.5 },
+    { score: ragged, weight: 1.5 }
+  ],
+  // brush strokes sweeping diagonally from the bottom right to the top left
+  "paint-1": [
+    { score: straight, weight: 1 },
+    { score: heading(225), weight: 2.5 },
+    { score: ragged, weight: 1.5 }
+  ],
+  // broad vertical brush strokes with ragged edges sweeping left to right
+  "paint-2": [
+    { score: straight, weight: 1 },
+    { score: heading(0), weight: 2 },
+    { score: sweeps, weight: 1 },
+    { score: ragged, weight: 2 }
+  ],
+  // a wave-shaped edge moving down from the top
+  sea: [
+    { score: straight, weight: 1.5 },
+    { score: heading(90), weight: 2.5 },
+    { score: sweeps, weight: 1.5 },
+    { score: (f) => ramp(f.ragged, 0.02, 0.08) * low(f.ragged, 0.2, 0.1), weight: 1 }
+  ],
+  // a spiral opening from the centre
+  swirl: [
+    { score: radial, weight: 2 },
+    { score: startsAt(0.5, 0.5), weight: 2 },
+    { score: ragged, weight: 1 }
+  ],
+  // a band of closely packed cells sweeping left to right
+  zebra: [
+    { score: straight, weight: 1 },
+    { score: heading(0), weight: 2 },
+    { score: sweeps, weight: 1 },
+    { score: (f) => ramp(f.barsY, 0.03, 0.1), weight: 1 }
+  ],
+  // a smoky band with sparkles spreading from the centre, soft all through
+  memory: [
+    { score: radial, weight: 1.5 },
+    { score: startsAt(0.5, 0.5), weight: 1.5 },
+    { score: (f) => ramp(f.soft, 0.3, 0.6), weight: 3 }
+  ],
+  // soft light and blurred bokeh covering the shot
+  lens: [
+    { score: soft, weight: 2 },
+    { score: (f) => ramp(f.glow, 10, 40), weight: 2 },
+    { score: unordered, weight: 1 }
+  ],
+  // bright areas spreading into a glow that fills the frame
+  floodlight: [
+    { score: (f) => ramp(f.glow, 15, 50), weight: 4 },
+    { score: soft, weight: 1 }
+  ],
+  // matching colours change first, the rest blends: no spatial order
+  "color-difference-dissolve": [
+    { score: unordered, weight: 2 },
+    { score: (f) => ramp(f.soft, 0.1, 0.4), weight: 2 },
+    { score: (f) => flag(f.dark > 0.6), weight: 1 }
+  ],
+  // coarse pixel blocks
+  pixelate: [{ score: (f) => flag(f.blocky), weight: 4 }],
+  // the frame closes from the top and bottom into black, then opens
+  blink: [
+    { score: (f) => low(f.dark, 0.5, 0.2), weight: 3 },
+    { score: (f) => f.angle === null ? 1 : 0.3, weight: 1 }
+  ],
+  // the shot closes to a centre line (horizontal for the vertical reveal, vertical for the horizontal one), black on both sides.
+  // The two cannot be told apart by the features, so they come out together.
+  "reveal-vertical": CLOSES_TO_A_LINE,
+  "reveal-horizontal": CLOSES_TO_A_LINE
+};
+var PRESET_TYPES = Object.keys(PRESETS);
+var MIN_SCORE = 0.62;
+var MAX_CANDIDATES = 3;
+function matchPresets(f) {
+  const all = Object.entries(PRESETS).map(([type, conditions]) => {
+    const total2 = conditions.reduce((s, c) => s + c.weight, 0);
+    const got = conditions.reduce((s, c) => s + c.weight * c.score(f), 0);
+    return { type, score: round2(got / total2) };
+  });
+  return all.filter((m) => m.score >= MIN_SCORE).sort((a, b) => b.score - a.score).slice(0, MAX_CANDIDATES);
+}
+
+// src/video/track.ts
+var BINS2 = 4;
+function changeThreshold(a, b) {
+  return Math.max(6, 0.35 * Math.min(std(a), std(b)));
+}
+function changedShare(a, b) {
+  const thr = changeThreshold(a, b);
+  let c = 0;
+  for (let k = 0; k < a.length; k++) if (Math.abs(a[k] - b[k]) > thr) c++;
+  return c / a.length;
+}
+function toGray(rgb) {
+  const g = new Float32Array(rgb.length / 3);
+  for (let i = 0; i < g.length; i++)
+    g[i] = luma601(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]);
+  return g;
+}
+function histogram(rgb) {
+  const h = new Float32Array(BINS2 * BINS2 * BINS2);
+  const n = rgb.length / 3;
+  for (let i = 0; i < n; i++) {
+    const r = Math.min(BINS2 - 1, Math.floor(rgb[i * 3] * BINS2 / 256));
+    const g = Math.min(BINS2 - 1, Math.floor(rgb[i * 3 + 1] * BINS2 / 256));
+    const b = Math.min(BINS2 - 1, Math.floor(rgb[i * 3 + 2] * BINS2 / 256));
+    h[(r * BINS2 + g) * BINS2 + b] = h[(r * BINS2 + g) * BINS2 + b] + 1 / n;
+  }
+  return h;
+}
+function bhattacharyya(a, b) {
+  let s = 0;
+  for (let i = 0; i < a.length; i++) s += Math.sqrt(a[i] * b[i]);
+  return Math.sqrt(Math.max(0, 1 - s));
+}
+function buildTrack(frames) {
+  const n = frames.count;
+  const gray = frames.data.map(toGray);
+  const hists = frames.data.map(histogram);
+  const pix = new Float32Array(n);
+  const hist = new Float32Array(n);
+  const changed = new Float32Array(n);
+  const luma2 = new Float32Array(n);
+  const score = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const g = gray[i];
+    luma2[i] = mean(g);
+    if (i === 0) continue;
+    const p2 = gray[i - 1];
+    pix[i] = meanAbsDiff(g, p2) / 255;
+    changed[i] = changedShare(g, p2);
+    hist[i] = bhattacharyya(hists[i - 1], hists[i]);
+    score[i] = 0.6 * hist[i] + 0.4 * Math.min(1, pix[i] * 4);
+  }
+  return { count: n, fps: frames.fps, gray, pix, hist, changed, luma: luma2, score };
+}
+function localMedian(x, i, radius) {
+  const w = [];
+  for (let k = Math.max(0, i - radius); k <= Math.min(x.length - 1, i + radius); k++)
+    if (k !== i) w.push(x[k]);
+  if (!w.length) return 0;
+  w.sort((a, b) => a - b);
+  return w[Math.floor(w.length / 2)];
+}
+
 // src/video/transitions.ts
 function fadeThrough(mids) {
-  for (const m of mids) {
+  for (const m of mids.slice(1)) {
     if (std(m) > 8) continue;
     const l = mean(m);
     if (l < 25) return "black";
@@ -13164,6 +13165,17 @@ function describeTransition(a, b, mids) {
 // src/video/boundaries.ts
 var MIN_STRENGTH = 0.04;
 var MIN_MASK_STRENGTH = 0.08;
+var MIN_SCENE_SHARE = 0.25;
+var AFTER_STEP_SHARE = 0.5;
+var BUILD_UP_GAP_SEC = 0.6;
+function settlesAtOnce(track, s, e) {
+  if (e <= s || track.changed[s] < MIN_SCENE_SHARE) return false;
+  const step = track.pix[s] * 255;
+  const first = track.gray[s];
+  for (let k = s + 1; k <= e; k++)
+    if (meanAbsDiff(first, track.gray[k]) > AFTER_STEP_SHARE * step) return false;
+  return true;
+}
 function activeRuns(track) {
   const n = track.count;
   const radius = Math.max(4, Math.round(track.fps * 0.5));
@@ -13202,6 +13214,7 @@ function activeRuns(track) {
 }
 function detectBoundaries(frames, track = buildTrack(frames), maxSec = 2.5) {
   const out = [];
+  const small = [];
   const pic = (i) => ({
     width: frames.width,
     height: frames.height,
@@ -13220,10 +13233,18 @@ function detectBoundaries(frames, track = buildTrack(frames), maxSec = 2.5) {
       durationSec: round3(frames.timeOf(e) - frames.timeOf(s)),
       strength: round3(strength)
     };
+    const cut2 = { kind: "cut", ...base, durationSec: 0, endFrame: s, endSec: base.startSec };
+    if (settlesAtOnce(track, s, e) && flashFit(pic(a), pic(e), [pic(s)]) < 0.5) {
+      out.push({ ...cut2, note: "the picture keeps changing after the cut" });
+      continue;
+    }
+    if (changedShare(track.gray[a], track.gray[e]) < MIN_SCENE_SHARE) {
+      small.push(cut2);
+      continue;
+    }
     if (e - s + 1 <= 2) {
       const disc = e - s + 1 === 2 ? discFit(pic(a), pic(e), [pic(s)]) : null;
-      if (disc) out.push({ kind: "wipe", direction: disc.direction, fit: disc.fit, ...base });
-      else out.push({ kind: "cut", ...base, durationSec: 0, endFrame: s, endSec: base.startSec });
+      out.push(disc ? { kind: "wipe", direction: disc.direction, fit: disc.fit, ...base } : cut2);
       continue;
     }
     const mids = [];
@@ -13252,7 +13273,10 @@ function detectBoundaries(frames, track = buildTrack(frames), maxSec = 2.5) {
     const { kind, fit, ...rest } = d;
     out.push({ kind, ...rest, fit, ...withPresets });
   }
-  return out;
+  const alone = small.filter(
+    (b) => !small.some((o) => o !== b && Math.abs(o.startSec - b.startSec) <= BUILD_UP_GAP_SEC)
+  );
+  return [...out, ...alone].sort((x, y) => x.startFrame - y.startFrame);
 }
 
 // src/video/compare.ts
@@ -14254,7 +14278,8 @@ var estimateTokens = (text) => Math.ceil(text.length / 4);
 var MAX_ROWS = 60;
 var label2 = (b) => {
   const how = [b.kind, b.mode, b.via, b.direction].filter(Boolean).join(" ");
-  return b.fit !== void 0 && b.fit < 0.6 ? `${how} (fit ${b.fit})` : how;
+  const read = b.fit !== void 0 && b.fit < 0.6 ? `${how} (fit ${b.fit})` : how;
+  return b.note ? `${read} (${b.note})` : read;
 };
 var vnCell = (a) => {
   if (a.support === "none") return "-";
