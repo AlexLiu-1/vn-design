@@ -2754,281 +2754,6 @@ function evenFrames(frames, every) {
   return out;
 }
 
-// src/video/vn-map.ts
-var ENTRY_SIDE = { left: "right", right: "left", up: "bottom", down: "top" };
-var TRAVEL_SIDE = { left: "left", right: "right", up: "top", down: "bottom" };
-var NATIVE_CHANGE = "a colour block or shape with keyframes";
-var OVERLAY = `build the change from VN items over the cut: ${NATIVE_CHANGE} (add_overlay color or add_sticker, then set_keyframes); an SVG cover only when the shape of the edge matters`;
-var AI_CUSTOM = ["ai:custom"];
-function vnAdvice(b, index = 0) {
-  const side = b.direction ? TRAVEL_SIDE[b.direction] : void 0;
-  switch (b.kind) {
-    case "cut":
-      return { support: "none" };
-    case "fade":
-      return { support: "supported", tool: "set_transition", type: b.via === "white" ? "fade-white" : "fade-black" };
-    case "dissolve":
-      return { support: "supported", tool: "set_transition", type: "dissolve" };
-    case "wipe":
-      if (b.direction === "center_out") return { support: "supported", tool: "set_transition", type: "circle-crop" };
-      if (b.direction === "edges_in")
-        return { support: "supported", tool: "set_transition", type: "circle-crop-reverse" };
-      if (side) return { support: "supported", tool: "set_transition", type: `wipe-${side}` };
-      return {
-        support: "unsupported",
-        reason: "a wipe whose shape or direction is not one of VN's presets",
-        overlay: OVERLAY,
-        ai: AI_CUSTOM,
-        // a measured shape comes with a cover SVG (written by `analyze video`)
-        ...b.shape ? { file: coverPath(index) } : {},
-        ...b.presets?.length ? { candidates: (b.vnMatches ?? b.presets).map((m) => m.type) } : {}
-      };
-    // VN's own transitions (the `tool_value` of its transition catalog): a burst of white, a zoom with radial blur, a spin, a whip, a glitch, a blur
-    case "flash":
-      return { support: "supported", tool: "set_transition", type: "fade-white" };
-    case "zoom":
-      return {
-        support: "supported",
-        tool: "set_transition",
-        type: b.direction === "zoom_out" ? "zoom-blur-reverse" : "zoom-blur"
-      };
-    case "spin": {
-      const left = (b.turn ?? 0) < 0;
-      if (Math.abs(b.turn ?? 0) >= 90)
-        return { support: "supported", tool: "set_transition", type: left ? "rotate-blur-reverse" : "rotate-blur" };
-      return { support: "supported", tool: "set_transition", type: b.grows ? "rotate-zoom-reverse" : "rotate-zoom" };
-    }
-    case "whip":
-      return b.from ? { support: "supported", tool: "set_transition", type: `shake-${b.from}` } : { support: "unsupported", reason: "a whip whose direction was not read", overlay: OVERLAY, ai: AI_CUSTOM };
-    case "glitch":
-      return { support: "supported", tool: "set_transition", type: "glitch" };
-    case "blur":
-      return { support: "supported", tool: "set_transition", type: "blur" };
-    case "mask":
-      return {
-        support: "candidates",
-        tool: "set_transition",
-        types: (b.vnMatches ?? []).map((m) => m.type),
-        reason: "matched against the descriptions of VN's masks, not read from the frames: preview each candidate against the reference",
-        overlay: OVERLAY,
-        ai: AI_CUSTOM
-      };
-    case "slide":
-      if (side && b.mode === "push") return { support: "supported", tool: "set_transition", type: `push-${side}` };
-      if (side && b.mode === "cover") return { support: "supported", tool: "set_transition", type: `slide-${side}` };
-      return {
-        support: "unsupported",
-        reason: "the old picture slides away from the new one, which VN has no preset for",
-        ...side ? { nearest: `push-${side}` } : {},
-        overlay: OVERLAY,
-        ai: AI_CUSTOM
-      };
-    default:
-      return {
-        support: "unsupported",
-        reason: "the change was not read with confidence: look at the frames first",
-        overlay: OVERLAY,
-        ai: AI_CUSTOM
-      };
-  }
-}
-
-// src/video/report.ts
-var estimateTokens = (text) => Math.ceil(text.length / 4);
-var MAX_ROWS = 60;
-var label = (b) => {
-  const how = [b.kind, b.mode, b.via, b.direction].filter(Boolean).join(" ");
-  const read = b.fit !== void 0 && b.fit < 0.6 ? `${how} (fit ${b.fit})` : how;
-  return b.note ? `${read} (${b.note})` : read;
-};
-var vnCell = (a) => {
-  if (a.support === "none") return "-";
-  if (a.support === "supported") return `set_transition ${a.type}`;
-  if (a.support === "candidates")
-    return `set_transition ${a.types[0]}${a.types.length > 1 ? ` (or ${a.types.slice(1).join(", ")})` : ""}: a candidate from the guide descriptions, preview it; or ${a.ai.join("/")} (credits)`;
-  if (a.file)
-    return `no preset${a.candidates?.length ? `; try ${a.candidates.join(", ")}` : ""}; or ${NATIVE_CHANGE}; add_svg ${a.file} at the start time when the edge shape matters; or ${a.ai.join("/")} (credits)`;
-  return `no preset${a.nearest ? `; nearest ${a.nearest}` : ""}; ${NATIVE_CHANGE}, or ${a.ai.join("/")} (credits)`;
-};
-var alikeCell = (b) => {
-  const named = b.vn.support === "supported" ? b.vn.type : null;
-  const alike = (b.vnMatches ?? []).map((m) => m.type).filter((t) => t !== named);
-  return alike.length ? `; looks like VN's ${alike.join(", ")}` : "";
-};
-function withAdvice(boundaries) {
-  return boundaries.map((b, i) => ({
-    ...b,
-    vn: vnAdvice(b, i),
-    confidence: b.kind === "uncertain" || b.kind === "mask" || b.note || (b.fit ?? 1) < 0.6 ? "low" : "high",
-    source: b.kind === "mask" ? "inferred" : "measured"
-  }));
-}
-var MAX_LOOKS = 6;
-function lookLines(a) {
-  const rows = a.boundaries.map((b, i) => ({ b, row: i + 1 })).filter((r) => r.b.confidence === "low").slice(0, MAX_LOOKS);
-  if (!rows.length) return [];
-  return [
-    "",
-    "Look at these before you build (the frames did not settle them):",
-    ...rows.map(({ b, row }) => {
-      const from = Math.max(0, b.startSec - 0.2);
-      const to = Math.min(a.durationSec, b.endSec + 0.2);
-      return `- row ${row}, ${b.startSec} s, ${label(b)}: \`vn-design analyze range ${a.file} --start ${from.toFixed(2)} --end ${to.toFixed(2)} --every-frame --out <work>\``;
-    })
-  ];
-}
-var share = (n) => `${Math.round(n * 1e3) / 10}%`;
-function layoutLines(l) {
-  if (!l) return [];
-  const out = [];
-  const border = l.border;
-  if (border) {
-    const sides = ["top", "bottom", "left", "right"].filter((k) => border[k]);
-    out.push(
-      `Bars that never change (letterbox): ${sides.map((k) => `${k} ${share(border[k])}`).join(", ")} of the frame. Everything below is measured inside them: boxes of events, blocks and sequences are shares of the picture inside (a share x of the picture inside is left + x * (1 - left - right) of the frame across, and the same down), and analyze range --crop takes pixels of the whole frame. Set the clip's crop or aspect ratio in VN to match.`,
-      ""
-    );
-  }
-  if (l.frozen.length)
-    out.push(
-      `Blocks frozen over changing footage (candidates: a logo, a watermark, a lower third, a caption lane; box x,y,w,h in % of the frame): ${l.frozen.map((f) => f.box.map((v) => Math.round(v * 100)).join(",")).join("; ")}. Add one as an overlay or sticker that lasts the whole video.`,
-      ""
-    );
-  return out;
-}
-function timingLines(t) {
-  if (!t) return [];
-  const out = [];
-  if (t.sourceFps !== null)
-    out.push(
-      `The pictures really change ${t.sourceFps} times a second (a regular repeated frame): make the project at ${t.sourceFps} fps, or the motion will run at the wrong speed.`
-    );
-  if (t.holds.length)
-    out.push(
-      `Still stretches (nothing changes; a freeze frame when the picture moved before and after): ${t.holds.slice(0, 10).map((h) => `${h.t0}-${h.t1} s`).join(", ")}. Use freeze_frame for a freeze.`
-    );
-  return out.length ? [...out, ""] : [];
-}
-function audioLines(au) {
-  if (!au) return [];
-  const out = [];
-  if (au.bpm !== null) out.push(`Sound: about ${au.bpm} beats a minute (confidence ${au.bpmConfidence}).`);
-  const c = au.cutsOnBeat;
-  if (c)
-    out.push(
-      `${c.share * 100 >= 100 ? "All" : `${Math.round(c.share * c.n)} of ${c.n}`} cuts and changes fall within 60 ms of a beat (chance would give ${Math.round(c.chance * 100)}%, median offset ${c.medianOffsetMs} ms): ${c.synced ? "the edit follows the beat, so place cuts from the beat grid (detect_beats, set_beats) and not from the measured seconds" : "the cuts and changes do not follow the beat"}.`
-    );
-  if (au.transients.length)
-    out.push(
-      `Sound candidates (sudden rises, not proof of a sound effect; t kind rise in dB): ${au.transients.map((t) => `${t.t} ${t.kind} ${t.rise}`).join("; ")}.`
-    );
-  return out.length ? [...out, ""] : [];
-}
-function analysisMarkdown(a) {
-  const cuts = a.boundaries.filter((b) => b.kind === "cut").length;
-  const uncertain = a.boundaries.filter((b) => b.kind === "uncertain").length;
-  const rest = a.boundaries.length - cuts - uncertain;
-  const lines = [
-    `# ${a.file}`,
-    "",
-    `${a.durationSec} s, ${a.width}x${a.height}, ${a.fps} fps. ${a.boundaries.length} boundaries: ${cuts} cuts, ${rest} transitions, ${uncertain} uncertain.`,
-    "Times are seconds in the video. A transition starts at its first changed frame; a cut is the first frame of the new picture.",
-    "",
-    ...layoutLines(a.layout),
-    ...audioLines(a.audio),
-    ...timingLines(a.timing),
-    "| # | at | length | what | strength | VN |",
-    "|---|----|--------|------|----------|----|"
-  ];
-  a.boundaries.slice(0, MAX_ROWS).forEach((b, i) => {
-    lines.push(
-      `| ${i + 1} | ${b.startSec} | ${b.durationSec} | ${label(b)} | ${b.strength} | ${vnCell(b.vn)}${alikeCell(b)} |`
-    );
-  });
-  if (a.boundaries.length > MAX_ROWS) lines.push("", `${a.boundaries.length - MAX_ROWS} more in analysis.json.`);
-  if (a.innerChanges?.length)
-    lines.push(
-      "",
-      `${a.innerChanges.length} small changes inside the pictures are not listed as boundaries: pieces appearing one after another (see the events of the sections; times in \`innerChanges\` of analysis.json).`
-    );
-  if (a.sections.length) {
-    lines.push("", "| section | from | to | events | file |", "|---------|------|----|--------|------|");
-    a.sections.slice(0, MAX_ROWS).forEach((sec) => {
-      lines.push(
-        `| ${sec.index} | ${sec.startSec} | ${sec.endSec} | ${sec.events.length}${sec.layer ? " + a moving layer" : ""} | sections/${sec.index}.md |`
-      );
-    });
-    if (a.sections.length > MAX_ROWS) lines.push("", `${a.sections.length - MAX_ROWS} more sections in analysis.json.`);
-  }
-  lines.push(
-    ...lookLines(a),
-    "",
-    "`uncertain` means the frames were not read with confidence: look at them (`analyze range`) before deciding.",
-    `\`no preset\` means VN has no matching \`set_transition\`: take the nearest preset, or build the change from VN items (${NATIVE_CHANGE}); a cover SVG only when the shape of the edge matters; VN's AI transition spends credits (quote first).`
-  );
-  return `${lines.join("\n")}
-`;
-}
-
-// src/video/retime.ts
-function motionCurve(frames) {
-  const raw = [0];
-  for (let i = 1; i < frames.count; i++)
-    raw.push(meanAbsDiff(frames.data[i - 1], frames.data[i]));
-  const sm = raw.map(
-    (_, i) => raw[Math.max(0, i - 1)] / 4 + raw[i] / 2 + raw[Math.min(raw.length - 1, i + 1)] / 4
-  );
-  const top = Math.max(...sm, 1e-9);
-  return sm.map((v) => v / top);
-}
-var POINT_EVERY = 0.5;
-function retime(reference, clip) {
-  const a = motionCurve(reference);
-  const b = motionCurve(clip);
-  const n = a.length;
-  const m = b.length;
-  const INF = Number.POSITIVE_INFINITY;
-  const cost = Array.from({ length: n }, () => new Float32Array(m).fill(INF));
-  const from = Array.from({ length: n }, () => new Int8Array(m));
-  cost[0][0] = Math.abs(a[0] - b[0]);
-  for (let i = 1; i < n; i++) {
-    for (let j2 = 0; j2 < m; j2++) {
-      for (let step = 0; step <= 3; step++) {
-        const pj = j2 - step;
-        if (pj < 0) continue;
-        const prev = cost[i - 1][pj];
-        if (prev === INF) continue;
-        const c = prev + Math.abs(a[i] - b[j2]) + (step === 1 ? 0 : 0.04 * Math.abs(step - 1));
-        if (c < cost[i][j2]) {
-          cost[i][j2] = c;
-          from[i][j2] = step;
-        }
-      }
-    }
-  }
-  let end = 0;
-  const last = cost[n - 1];
-  for (let k = 1; k < m; k++) if (last[k] < last[end]) end = k;
-  const path2 = new Array(n);
-  let j = end;
-  for (let i = n - 1; i >= 0; i--) {
-    path2[i] = j;
-    j -= from[i][j];
-  }
-  const points = [];
-  const stepFrames = Math.max(1, Math.round(POINT_EVERY * reference.fps));
-  for (let i = 0; i < n; i += stepFrames) {
-    const k = Math.min(n - 1, i + stepFrames);
-    const dt = (k - i) / reference.fps;
-    points.push({
-      t: round3(reference.timeOf(i)),
-      source: round3(clip.timeOf(path2[i])),
-      speed: dt > 0 ? round3((path2[k] - path2[i]) / clip.fps / dt) : 1
-    });
-  }
-  return { points, cost: round3(last[end] / n) };
-}
-
 // src/video/camera.ts
 var WIDTH = 60;
 var BORDER = 0.1;
@@ -3690,6 +3415,85 @@ function motionEvents(frames) {
   };
 }
 
+// src/video/vn-map.ts
+var ENTRY_SIDE = { left: "right", right: "left", up: "bottom", down: "top" };
+var TRAVEL_SIDE = { left: "left", right: "right", up: "top", down: "bottom" };
+var NATIVE_CHANGE = "a colour block or shape with keyframes";
+var OVERLAY = `build the change from VN items over the cut: ${NATIVE_CHANGE} (add_overlay color or add_sticker, then set_keyframes); an SVG cover only when the shape of the edge matters`;
+var AI_CUSTOM = ["ai:custom"];
+function vnAdvice(b, index = 0) {
+  const side = b.direction ? TRAVEL_SIDE[b.direction] : void 0;
+  switch (b.kind) {
+    case "cut":
+      return { support: "none" };
+    case "fade":
+      return { support: "supported", tool: "set_transition", type: b.via === "white" ? "fade-white" : "fade-black" };
+    case "dissolve":
+      return { support: "supported", tool: "set_transition", type: "dissolve" };
+    case "wipe":
+      if (b.direction === "center_out") return { support: "supported", tool: "set_transition", type: "circle-crop" };
+      if (b.direction === "edges_in")
+        return { support: "supported", tool: "set_transition", type: "circle-crop-reverse" };
+      if (side) return { support: "supported", tool: "set_transition", type: `wipe-${side}` };
+      return {
+        support: "unsupported",
+        reason: "a wipe whose shape or direction is not one of VN's presets",
+        overlay: OVERLAY,
+        ai: AI_CUSTOM,
+        // a measured shape comes with a cover SVG (written by `analyze video`)
+        ...b.shape ? { file: coverPath(index) } : {},
+        ...b.presets?.length ? { candidates: (b.vnMatches ?? b.presets).map((m) => m.type) } : {}
+      };
+    // VN's own transitions (the `tool_value` of its transition catalog): a burst of white, a zoom with radial blur, a spin, a whip, a glitch, a blur
+    case "flash":
+      return { support: "supported", tool: "set_transition", type: "fade-white" };
+    case "zoom":
+      return {
+        support: "supported",
+        tool: "set_transition",
+        type: b.direction === "zoom_out" ? "zoom-blur-reverse" : "zoom-blur"
+      };
+    case "spin": {
+      const left = (b.turn ?? 0) < 0;
+      if (Math.abs(b.turn ?? 0) >= 90)
+        return { support: "supported", tool: "set_transition", type: left ? "rotate-blur-reverse" : "rotate-blur" };
+      return { support: "supported", tool: "set_transition", type: b.grows ? "rotate-zoom-reverse" : "rotate-zoom" };
+    }
+    case "whip":
+      return b.from ? { support: "supported", tool: "set_transition", type: `shake-${b.from}` } : { support: "unsupported", reason: "a whip whose direction was not read", overlay: OVERLAY, ai: AI_CUSTOM };
+    case "glitch":
+      return { support: "supported", tool: "set_transition", type: "glitch" };
+    case "blur":
+      return { support: "supported", tool: "set_transition", type: "blur" };
+    case "mask":
+      return {
+        support: "candidates",
+        tool: "set_transition",
+        types: (b.vnMatches ?? []).map((m) => m.type),
+        reason: "matched against the descriptions of VN's masks, not read from the frames: preview each candidate against the reference",
+        overlay: OVERLAY,
+        ai: AI_CUSTOM
+      };
+    case "slide":
+      if (side && b.mode === "push") return { support: "supported", tool: "set_transition", type: `push-${side}` };
+      if (side && b.mode === "cover") return { support: "supported", tool: "set_transition", type: `slide-${side}` };
+      return {
+        support: "unsupported",
+        reason: "the old picture slides away from the new one, which VN has no preset for",
+        ...side ? { nearest: `push-${side}` } : {},
+        overlay: OVERLAY,
+        ai: AI_CUSTOM
+      };
+    default:
+      return {
+        support: "unsupported",
+        reason: "the change was not read with confidence: look at the frames first",
+        overlay: OVERLAY,
+        ai: AI_CUSTOM
+      };
+  }
+}
+
 // src/video/vn-effects.ts
 var BIG_AREA = 0.2;
 function eventAdvice(e) {
@@ -3854,6 +3658,206 @@ function sectionMarkdown(s) {
   }
   return `${lines.join("\n")}
 `;
+}
+
+// src/video/report.ts
+var estimateTokens = (text) => Math.ceil(text.length / 4);
+var MAX_ROWS = 60;
+var label = (b) => {
+  const how = [b.kind, b.mode, b.via, b.direction].filter(Boolean).join(" ");
+  const read = b.fit !== void 0 && b.fit < 0.6 ? `${how} (fit ${b.fit})` : how;
+  return b.note ? `${read} (${b.note})` : read;
+};
+var vnCell = (a) => {
+  if (a.support === "none") return "-";
+  if (a.support === "supported") return `set_transition ${a.type}`;
+  if (a.support === "candidates")
+    return `set_transition ${a.types[0]}${a.types.length > 1 ? ` (or ${a.types.slice(1).join(", ")})` : ""}: a candidate from the guide descriptions, preview it; or ${a.ai.join("/")} (credits)`;
+  if (a.file)
+    return `no preset${a.candidates?.length ? `; try ${a.candidates.join(", ")}` : ""}; or ${NATIVE_CHANGE}; add_svg ${a.file} at the start time when the edge shape matters; or ${a.ai.join("/")} (credits)`;
+  return `no preset${a.nearest ? `; nearest ${a.nearest}` : ""}; ${NATIVE_CHANGE}, or ${a.ai.join("/")} (credits)`;
+};
+var alikeCell = (b) => {
+  const named = b.vn.support === "supported" ? b.vn.type : null;
+  const alike = (b.vnMatches ?? []).map((m) => m.type).filter((t) => t !== named);
+  return alike.length ? `; looks like VN's ${alike.join(", ")}` : "";
+};
+function withAdvice(boundaries) {
+  return boundaries.map((b, i) => ({
+    ...b,
+    vn: vnAdvice(b, i),
+    confidence: b.kind === "uncertain" || b.kind === "mask" || b.note || (b.fit ?? 1) < 0.6 ? "low" : "high",
+    source: b.kind === "mask" ? "inferred" : "measured"
+  }));
+}
+var MAX_LOOKS = 6;
+function lookLines(a) {
+  const rows = a.boundaries.map((b, i) => ({ b, row: i + 1 })).filter((r) => r.b.confidence === "low").slice(0, MAX_LOOKS);
+  if (!rows.length) return [];
+  return [
+    "",
+    "Look at these before you build (the frames did not settle them):",
+    ...rows.map(({ b, row }) => {
+      const from = Math.max(0, b.startSec - 0.2);
+      const to = Math.min(a.durationSec, b.endSec + 0.2);
+      return `- row ${row}, ${b.startSec} s, ${label(b)}: \`vn-design analyze range ${a.file} --start ${from.toFixed(2)} --end ${to.toFixed(2)} --every-frame --out <work>\``;
+    })
+  ];
+}
+var share = (n) => `${Math.round(n * 1e3) / 10}%`;
+function layoutLines(l) {
+  if (!l) return [];
+  const out = [];
+  const border = l.border;
+  if (border) {
+    const sides = ["top", "bottom", "left", "right"].filter((k) => border[k]);
+    out.push(
+      `Bars that never change (letterbox): ${sides.map((k) => `${k} ${share(border[k])}`).join(", ")} of the frame. Everything below is measured inside them: boxes of events, blocks and sequences are shares of the picture inside (a share x of the picture inside is left + x * (1 - left - right) of the frame across, and the same down), and analyze range --crop takes pixels of the whole frame. Set the clip's crop or aspect ratio in VN to match.`,
+      ""
+    );
+  }
+  if (l.frozen.length)
+    out.push(
+      `Blocks frozen over changing footage (candidates: a logo, a watermark, a lower third, a caption lane; box x,y,w,h in % of the frame): ${l.frozen.map((f) => f.box.map((v) => Math.round(v * 100)).join(",")).join("; ")}. Add one as an overlay or sticker that lasts the whole video.`,
+      ""
+    );
+  return out;
+}
+function timingLines(t) {
+  if (!t) return [];
+  const out = [];
+  if (t.sourceFps !== null)
+    out.push(
+      `The pictures really change ${t.sourceFps} times a second (a regular repeated frame): make the project at ${t.sourceFps} fps, or the motion will run at the wrong speed.`
+    );
+  if (t.holds.length)
+    out.push(
+      `Still stretches (nothing changes; a freeze frame when the picture moved before and after): ${t.holds.slice(0, 10).map((h) => `${h.t0}-${h.t1} s`).join(", ")}. Use freeze_frame for a freeze.`
+    );
+  return out.length ? [...out, ""] : [];
+}
+function audioLines(au) {
+  if (!au) return [];
+  const out = [];
+  if (au.bpm !== null) out.push(`Sound: about ${au.bpm} beats a minute (confidence ${au.bpmConfidence}).`);
+  const c = au.cutsOnBeat;
+  if (c)
+    out.push(
+      `${c.share * 100 >= 100 ? "All" : `${Math.round(c.share * c.n)} of ${c.n}`} cuts and changes fall within 60 ms of a beat (chance would give ${Math.round(c.chance * 100)}%, median offset ${c.medianOffsetMs} ms): ${c.synced ? "the edit follows the beat, so place cuts from the beat grid (detect_beats, set_beats) and not from the measured seconds" : "the cuts and changes do not follow the beat"}.`
+    );
+  if (au.transients.length)
+    out.push(
+      `Sound candidates (sudden rises, not proof of a sound effect; t kind rise in dB): ${au.transients.map((t) => `${t.t} ${t.kind} ${t.rise}`).join("; ")}.`
+    );
+  return out.length ? [...out, ""] : [];
+}
+function analysisMarkdown(a) {
+  const cuts = a.boundaries.filter((b) => b.kind === "cut").length;
+  const uncertain = a.boundaries.filter((b) => b.kind === "uncertain").length;
+  const rest = a.boundaries.length - cuts - uncertain;
+  const lines = [
+    `# ${a.file}`,
+    "",
+    `${a.durationSec} s, ${a.width}x${a.height}, ${a.fps} fps. ${a.boundaries.length} boundaries: ${cuts} cuts, ${rest} transitions, ${uncertain} uncertain.`,
+    "Times are seconds in the video. A transition starts at its first changed frame; a cut is the first frame of the new picture.",
+    "",
+    ...layoutLines(a.layout),
+    ...audioLines(a.audio),
+    ...timingLines(a.timing),
+    "| # | at | length | what | strength | VN |",
+    "|---|----|--------|------|----------|----|"
+  ];
+  a.boundaries.slice(0, MAX_ROWS).forEach((b, i) => {
+    lines.push(
+      `| ${i + 1} | ${b.startSec} | ${b.durationSec} | ${label(b)} | ${b.strength} | ${vnCell(b.vn)}${alikeCell(b)} |`
+    );
+  });
+  if (a.boundaries.length > MAX_ROWS) lines.push("", `${a.boundaries.length - MAX_ROWS} more in analysis.json.`);
+  if (a.innerChanges?.length)
+    lines.push(
+      "",
+      `${a.innerChanges.length} small changes inside the pictures are not listed as boundaries: pieces appearing one after another (see the events of the sections; times in \`innerChanges\` of analysis.json).`
+    );
+  if (a.sections.length) {
+    lines.push(
+      "",
+      "| section | from | to | events | file | ~tokens |",
+      "|---------|------|----|--------|------|---------|"
+    );
+    a.sections.slice(0, MAX_ROWS).forEach((sec) => {
+      lines.push(
+        `| ${sec.index} | ${sec.startSec} | ${sec.endSec} | ${sec.events.length}${sec.layer ? " + a moving layer" : ""} | sections/${sec.index}.md | ${estimateTokens(sectionMarkdown(sec))} |`
+      );
+    });
+    if (a.sections.length > MAX_ROWS) lines.push("", `${a.sections.length - MAX_ROWS} more sections in analysis.json.`);
+  }
+  lines.push(
+    ...lookLines(a),
+    "",
+    "`uncertain` means the frames were not read with confidence: look at them (`analyze range`) before deciding.",
+    `\`no preset\` means VN has no matching \`set_transition\`: take the nearest preset, or build the change from VN items (${NATIVE_CHANGE}); a cover SVG only when the shape of the edge matters; VN's AI transition spends credits (quote first).`
+  );
+  return `${lines.join("\n")}
+`;
+}
+
+// src/video/retime.ts
+function motionCurve(frames) {
+  const raw = [0];
+  for (let i = 1; i < frames.count; i++)
+    raw.push(meanAbsDiff(frames.data[i - 1], frames.data[i]));
+  const sm = raw.map(
+    (_, i) => raw[Math.max(0, i - 1)] / 4 + raw[i] / 2 + raw[Math.min(raw.length - 1, i + 1)] / 4
+  );
+  const top = Math.max(...sm, 1e-9);
+  return sm.map((v) => v / top);
+}
+var POINT_EVERY = 0.5;
+function retime(reference, clip) {
+  const a = motionCurve(reference);
+  const b = motionCurve(clip);
+  const n = a.length;
+  const m = b.length;
+  const INF = Number.POSITIVE_INFINITY;
+  const cost = Array.from({ length: n }, () => new Float32Array(m).fill(INF));
+  const from = Array.from({ length: n }, () => new Int8Array(m));
+  cost[0][0] = Math.abs(a[0] - b[0]);
+  for (let i = 1; i < n; i++) {
+    for (let j2 = 0; j2 < m; j2++) {
+      for (let step = 0; step <= 3; step++) {
+        const pj = j2 - step;
+        if (pj < 0) continue;
+        const prev = cost[i - 1][pj];
+        if (prev === INF) continue;
+        const c = prev + Math.abs(a[i] - b[j2]) + (step === 1 ? 0 : 0.04 * Math.abs(step - 1));
+        if (c < cost[i][j2]) {
+          cost[i][j2] = c;
+          from[i][j2] = step;
+        }
+      }
+    }
+  }
+  let end = 0;
+  const last = cost[n - 1];
+  for (let k = 1; k < m; k++) if (last[k] < last[end]) end = k;
+  const path2 = new Array(n);
+  let j = end;
+  for (let i = n - 1; i >= 0; i--) {
+    path2[i] = j;
+    j -= from[i][j];
+  }
+  const points = [];
+  const stepFrames = Math.max(1, Math.round(POINT_EVERY * reference.fps));
+  for (let i = 0; i < n; i += stepFrames) {
+    const k = Math.min(n - 1, i + stepFrames);
+    const dt = (k - i) / reference.fps;
+    points.push({
+      t: round3(reference.timeOf(i)),
+      source: round3(clip.timeOf(path2[i])),
+      speed: dt > 0 ? round3((path2[k] - path2[i]) / clip.fps / dt) : 1
+    });
+  }
+  return { points, cost: round3(last[end] / n) };
 }
 
 // src/video/shapes.ts

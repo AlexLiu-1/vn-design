@@ -1,7 +1,7 @@
 import type { AudioReading } from "./audio.js";
 import type { Boundary, InnerChange } from "./boundaries.js";
 import type { PictureLayout } from "./layout.js";
-import type { Section } from "./sections.js";
+import { type Section, sectionMarkdown } from "./sections.js";
 import type { Timing } from "./timing.js";
 import { NATIVE_CHANGE, type VnAdvice, vnAdvice } from "./vn-map.js";
 
@@ -177,10 +177,14 @@ export function analysisMarkdown(a: VideoAnalysis): string {
       `${a.innerChanges.length} small changes inside the pictures are not listed as boundaries: pieces appearing one after another (see the events of the sections; times in \`innerChanges\` of analysis.json).`,
     );
   if (a.sections.length) {
-    lines.push("", "| section | from | to | events | file |", "|---------|------|----|--------|------|");
+    lines.push(
+      "",
+      "| section | from | to | events | file | ~tokens |",
+      "|---------|------|----|--------|------|---------|",
+    );
     a.sections.slice(0, MAX_ROWS).forEach((sec) => {
       lines.push(
-        `| ${sec.index} | ${sec.startSec} | ${sec.endSec} | ${sec.events.length}${sec.layer ? " + a moving layer" : ""} | sections/${sec.index}.md |`,
+        `| ${sec.index} | ${sec.startSec} | ${sec.endSec} | ${sec.events.length}${sec.layer ? " + a moving layer" : ""} | sections/${sec.index}.md | ${estimateTokens(sectionMarkdown(sec))} |`,
       );
     });
     if (a.sections.length > MAX_ROWS) lines.push("", `${a.sections.length - MAX_ROWS} more sections in analysis.json.`);

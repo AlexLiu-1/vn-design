@@ -108,7 +108,7 @@ at a small size (`--width`, default 96 pixels) and writes two files. It needs ff
 so a video longer than about two minutes at 30 fps needs `--start` and `--end` for a part (times in the output are always times in the whole file).
 
 - `analysis.md` is the file to read first, about 1 to 2 thousand tokens at most: one line per boundary (the first 60;
-  the rest are in the JSON), what it is, and what VN can do about it; then up to six places to look at, each with the
+  the rest are in the JSON), what it is, and what VN can do about it; a table of the section files with the size of each in tokens (open only the stretch you build); then up to six places to look at, each with the
   `analyze range` command that shows it frame by frame (the boundaries whose `confidence` is `low`).
 - `analysis.json` is for programs: `{ file, durationSec, fps, width, height, analysedWidth, layout, audio, timing, boundaries, innerChanges, sections }`. Each boundary has
   `kind`, `startFrame`, `endFrame`, `startSec`, `endSec`, `durationSec`, `strength` (0 to 1, how different the pictures on

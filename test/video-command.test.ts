@@ -90,6 +90,28 @@ describe("analysisMarkdown", () => {
     expect(estimateTokens(md)).toBeLessThan(2000);
   });
 
+  it("says how big each section file is, so that the reader knows what is worth opening", () => {
+    const md = analysisMarkdown({
+      ...base,
+      sections: [
+        {
+          index: 1,
+          startSec: 0,
+          endSec: 3,
+          events: [],
+          tones: [],
+          sequences: [],
+          statics: [],
+          keyFrames: [],
+          layer: null,
+          camera: null,
+        },
+      ] as unknown as VideoAnalysis["sections"],
+    });
+    expect(md).toContain("| section | from | to | events | file | ~tokens |");
+    expect(md).toMatch(/\| 1 \| 0 \| 3 \| 0 \| sections\/1\.md \| \d+ \|/);
+  });
+
   it("marks a weak reading with its fit", () => {
     const md = analysisMarkdown({
       ...base,
