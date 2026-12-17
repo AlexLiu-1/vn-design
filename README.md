@@ -168,7 +168,7 @@ What it measures stays in a work folder, never in a style pack: see [the FAQ](#f
 
 The sample packs live in [`packs/`](packs), one folder for each kind of pack. A pack saves a look, with the files, the
 recipe and the honest list of what VN can and cannot reproduce, so the next video is made the same way and others can use
-it. There are 19 sample packs; ten of them are shown here with a preview, and the full list is below.
+it. There are 21 sample packs; ten of them are shown here with a preview, and the full list is below.
 
 <!-- TODO(DESIGN-10): one 16:9 preview per pack, same size and tone (swiss-grid-stat-cards, panel-talk-clips, science-explainer and stickman-director-styles are missing). -->
 
@@ -188,7 +188,7 @@ it. There are 19 sample packs; ten of them are shown here with a preview, and th
 <sub>Looping previews cut from videos made with the sample packs, exported from VN.</sub>
 
 <details>
-<summary><b>All 19 sample packs</b>, by what you want to make (click to expand)</summary>
+<summary><b>All 21 sample packs</b>, by what you want to make (click to expand)</summary>
 
 #### Talking-head videos
 
@@ -219,6 +219,12 @@ it. There are 19 sample packs; ten of them are shown here with a preview, and th
 | [`splitscreen-relay-montage`](packs/video-style/splitscreen-relay-montage) | about 20 images, 0 to 6 short videos, one music track with a clear pulse | a 13 s 16:9 beat-synced montage on black: slanted strips, bands, columns, a six-cell grid, photo flash and a film-strip marquee; the slanted strips need VN Pro (columns instead without it); one beat upload to VN, no credits |
 | [`through-the-year-recap`](packs/video-style/through-the-year-recap) | one calm opening clip, 59 short clips or photos (VN colour blocks work too), a final calm clip, one licensed music track, a year and the title words | a 36 s 16:9 year-in-review mini-vlog: a black year knockout that rolls and zooms through the digits into the picture, a word-by-word serif title card, fast cuts under four corner labels, a fade to black; no credits; a rolled-year matte for 2026 is included, other years need Windows PowerShell scripts; checked in VN for Windows and, with colour blocks and photos, on macOS; beat lock depends on the track |
 
+#### Charts and data
+
+| Sample pack | You give it | You get |
+|---|---|---|
+| [`DataChart-Motion-Kit`](packs/video-style/DataChart-Motion-Kit) | the aspect (16:9 or 9:16), a theme (colours), a topic wording and the data | dark-background, neon-accent data-chart motion graphics (number roll, progress bars, comparison bars, timelines, donut, rose donut, highlight card, flow fan-out) as an editable VN project; no credits; it places SVG items (Windows 0.7.0.298, macOS 1.9.0) |
+
 #### Clips and explainers
 
 | Sample pack | You give it | You get |
@@ -227,6 +233,7 @@ it. There are 19 sample packs; ten of them are shown here with a preview, and th
 | [`talk-highlight-clipper`](packs/clip-slicing/talk-highlight-clipper) | a long local interview, podcast or live-stream video you have the right to use | vertical clips cut chapter by chapter and scored, with one-line captions (optionally bilingual), an optional title for each clip and a QA list; transcription is local by default, cloud transcription is optional and spends credits; needs Python 3; no recipe, so `plan` and `build` do not apply |
 | [`science-explainer`](packs/courseware/science-explainer) | a script of `# Title` pages and your recording (or VN's voice) | one page for each step on the main track, timed by the narration, with a title, captions and a dissolve between pages |
 | [`stickman-director-styles`](packs/courseware/stickman-director-styles) | your own animated SVG scenes (one for each page), optionally a caption file and music | eight styles in one pack (`--variant`): minimal, colorful, classic-light, classic-dark, whiteboard (the pen draws the strokes), pixel (a crisp 8-bit grid), modern-studio (a white studio with glowing glass) and retro-tv (a grain and a vignette); each scene SVG is the stick-figure animation layer (per-frame character motion, `data-vn-reason` `group`), an exception kept for that complex motion, over a VN card of the style |
+| [`Linework-Explainer-Kit`](packs/video-style/Linework-Explainer-Kit) | a narration script (one idea per sentence, English) and a VN voice | an explainer in a hand-drawn stick-figure look as an editable VN project: figures with 37 faces, 51 arm poses, 88 acting presets and 35 actions, hand-drawn charts and marks, every beat anchored to a spoken word; the voice spends credits (quoted first); it places SVG items (Windows 0.7.0.298, macOS 1.9.0) |
 | [`pendulum-spotlight-steps`](packs/video-style/pendulum-spotlight-steps) | five hook lines, a two-line claim, four steps, your logo and a call to action | a 27 s 9:16 explainer with no footage: an orange pendulum ball uncovers the hooks, a spotlight reveals the claim, a rounded timeline walks through the steps; no credits; Windows not verified |
 | [`stickman-svg-layers`](packs/video-style/stickman-svg-layers) | a storyboard (a JSON file) | layered SVG scenes drawn by the pack's Python engine, captions, sound effects and VN's voice (spends credits); its documents are in Chinese; no recipe, so `plan` and `build` do not apply |
 

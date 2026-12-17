@@ -1,0 +1,136 @@
+{
+ "effects": [
+  {
+   "id": "E1",
+   "name": "paper colour + faint grid",
+   "status": "approximate",
+   "vn": {
+    "tool": "add_overlay",
+    "args": "colour clip + 1 SVG overlay (reason steps)"
+   },
+   "alternative": "none: VN has no pattern fill",
+   "deviation": "none: VN has no pattern fill"
+  },
+  {
+   "id": "E2",
+   "name": "hand-lettered heading",
+   "status": "approximate",
+   "vn": {
+    "tool": "add_text",
+    "args": "add_text ShortStack + text animation expanding-lines"
+   },
+   "alternative": "use another VN hand-lettered font",
+   "deviation": "use another VN hand-lettered font"
+  },
+  {
+   "id": "E3",
+   "name": "sticky note with outline",
+   "status": "supported",
+   "vn": {
+    "tool": "add_overlay",
+    "args": "two colour blocks + set_mask rounded rectangle + keyframes pop"
+   },
+   "alternative": "colour blocks take no border, so the outline is a second block",
+   "deviation": ""
+  },
+  {
+   "id": "E4",
+   "name": "pop-in overshoot",
+   "status": "supported",
+   "vn": {
+    "tool": "set_keyframes",
+    "args": "set_keyframes scale 0.58 -> 1.07 -> 1 with rotation"
+   },
+   "alternative": "",
+   "deviation": ""
+  },
+  {
+   "id": "E5",
+   "name": "underline / line drawn on progressively",
+   "status": "approximate",
+   "vn": {
+    "tool": "add_overlay",
+    "args": "red colour block + reveal-from-left"
+   },
+   "alternative": "a true pen stroke needs an SVG with stroke-dashoffset",
+   "deviation": "a true pen stroke needs an SVG with stroke-dashoffset"
+  },
+  {
+   "id": "E6",
+   "name": "curved hand-drawn arrow",
+   "status": "supported",
+   "vn": {
+    "tool": "add_svg",
+    "args": "SVG overlay from engine/linework_fig.py marks (reason steps)"
+   },
+   "alternative": "a thin hand-drawn arrow comes from the figure kit (reusable/figure-library/marks/)",
+   "deviation": "VN's library arrow is chunky; the kit's thin arrow is an SVG overlay"
+  },
+  {
+   "id": "E7",
+   "name": "expressive stick figure",
+   "status": "supported",
+   "vn": {
+    "tool": "add_svg",
+    "args": "SVG overlay from engine/linework_fig.py (reason group)"
+   },
+   "alternative": "none needed: figures are code-drawn SVG",
+   "deviation": ""
+  },
+  {
+   "id": "E8",
+   "name": "word-timed reveals",
+   "status": "approximate",
+   "vn": {
+    "tool": "engine/linework_plan.py",
+    "args": "anchor to measured sentence times and estimated word times"
+   },
+   "alternative": "VN TTS gives no word times; cloud recognition would (credits); the free fallback is an estimate",
+   "deviation": "VN TTS gives no word times; cloud captions would (credits)"
+  },
+  {
+   "id": "E9",
+   "name": "single-line caption",
+   "status": "supported",
+   "vn": {
+    "tool": "import_srt",
+    "args": "import_srt + update_text"
+   },
+   "alternative": "",
+   "deviation": ""
+  },
+  {
+   "id": "E10",
+   "name": "quiet bed music + small SFX",
+   "status": "supported",
+   "vn": {
+    "tool": "add_audio",
+    "args": "add_audio from VN library"
+   },
+   "alternative": "check the licence VN shows for the music track before commercial use",
+   "deviation": ""
+  },
+  {
+   "id": "E11",
+   "name": "native 9:16 version",
+   "status": "untested",
+   "vn": {
+    "tool": "create_project",
+    "args": "separate project, recompose"
+   },
+   "alternative": "build a separate 9:16 project and recompose the shots",
+   "deviation": ""
+  },
+  {
+   "id": "E12",
+   "name": "whole-body figure action loop (jump, throw, climb, trip and others)",
+   "status": "supported",
+   "vn": {
+    "tool": "add_svg",
+    "args": "one SVG overlay with SMIL animation (animate d, animateTransform, opacity); frame at 1:1 scale from the bounding box in library.json"
+   },
+   "alternative": "a preset still plus keyframes (move, scale, rotate) for a simple move",
+   "deviation": "VN reports the loop as the common multiple of the animation periods; the overlay is cut to the shot length, so this does not matter"
+  }
+ ]
+}

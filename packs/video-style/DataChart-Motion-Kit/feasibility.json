@@ -1,0 +1,196 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "Bars, tracks, badges, cards, dividers, threshold line",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "colour blocks with frame = canvas ratio and opacity"
+      },
+      "alternative": "",
+      "ref": "dv01-dv08",
+      "deviation": ""
+    },
+    {
+      "id": "E2",
+      "name": "Bar growth",
+      "status": "supported",
+      "vn": {
+        "tool": "set_mask + set_keyframes",
+        "args": "rectangle mask, keyframed width (rightwards x 0 to 0.5, leftwards x 1 to 0.5, downwards y and height); the overlay atSec is the growth start"
+      },
+      "alternative": "",
+      "ref": "all bar charts",
+      "deviation": ""
+    },
+    {
+      "id": "E3",
+      "name": "Dots",
+      "status": "supported",
+      "vn": {
+        "tool": "set_mask",
+        "args": "colour block with a circle mask, size 0.7"
+      },
+      "alternative": "",
+      "ref": "legends",
+      "deviation": ""
+    },
+    {
+      "id": "E4",
+      "name": "Text, labels and values",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text + set_animation",
+        "args": "single-colour text; fade in with applyToAll"
+      },
+      "alternative": "",
+      "ref": "all",
+      "deviation": ""
+    },
+    {
+      "id": "E5",
+      "name": "Two-colour title",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "two text items, the first white and the second in the accent, joined with the width table"
+      },
+      "alternative": "",
+      "ref": "titles",
+      "deviation": "Two items instead of one."
+    },
+    {
+      "id": "E6",
+      "name": "Number roll",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "consecutive text items of at least 0.1 s, the last held to the end"
+      },
+      "alternative": "",
+      "ref": "dv01, dv05, dv06, dv07",
+      "deviation": "VN has no native counter."
+    },
+    {
+      "id": "E7",
+      "name": "Number move and scale",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "text keyframes x, y and scale"
+      },
+      "alternative": "",
+      "ref": "dv01",
+      "deviation": ""
+    },
+    {
+      "id": "E8",
+      "name": "Row dimming",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "opacity keyframes 1 to 0.5"
+      },
+      "alternative": "",
+      "ref": "dv02, dv06",
+      "deviation": ""
+    },
+    {
+      "id": "E9",
+      "name": "Donut arcs, lines with area, stacked columns",
+      "status": "supported",
+      "vn": {
+        "tool": "add_svg",
+        "args": "SVG animation (stroke-dasharray, stroke-dashoffset with a clipPath, scale); pathLength is ignored, so use the real lengths"
+      },
+      "alternative": "",
+      "ref": "dv04, dv05, dv06, dv07",
+      "deviation": "Only as SVG: 32 stacked segments natively would need 32 layers and 32 mask groups."
+    },
+    {
+      "id": "E10",
+      "name": "Background grid and glow",
+      "status": "supported",
+      "vn": {
+        "tool": "replace_media",
+        "args": "an SVG file as the main-track clip; never add_clips at position 0, it shifts the attached overlays"
+      },
+      "alternative": "",
+      "ref": "every chart",
+      "deviation": "The background SVGs are in backgrounds/."
+    },
+    {
+      "id": "E11",
+      "name": "Gradient bars, light sweeps, glow pulses",
+      "status": "approximate",
+      "vn": {
+        "tool": "",
+        "args": "flat colour"
+      },
+      "alternative": "flat colour instead",
+      "ref": "all",
+      "deviation": "No native equivalent."
+    },
+    {
+      "id": "E12",
+      "name": "Dashed lines",
+      "status": "approximate",
+      "vn": {
+        "tool": "",
+        "args": "thin low-opacity solid lines"
+      },
+      "alternative": "solid lines instead",
+      "ref": "dv05",
+      "deviation": "VN has no dashed line."
+    },
+    {
+      "id": "E13",
+      "name": "Several colours inside one text item",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "one text item for each colour",
+      "ref": "titles",
+      "deviation": "Text items are single-colour."
+    },
+    {
+      "id": "E14",
+      "name": "Slider meters",
+      "status": "untested",
+      "vn": {
+        "tool": "add_overlay + set_mask + set_keyframes",
+        "args": "track and progress as colour blocks with mask-width keyframes; knob as a block with a circle mask"
+      },
+      "alternative": "",
+      "ref": "not built",
+      "deviation": "Inferred, not built."
+    },
+    {
+      "id": "E15",
+      "name": "Video HUD",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text + add_overlay",
+        "args": "the user's video on the main track, stepped number rolls and thin line blocks"
+      },
+      "alternative": "",
+      "ref": "not built",
+      "deviation": "Needs the user's video; not built."
+    },
+    {
+      "id": "E16",
+      "name": "Radar",
+      "status": "untested",
+      "vn": {
+        "tool": "add_svg",
+        "args": "a pentagon grid and the data polygon as an SVG with animated vertices; labels and callout native"
+      },
+      "alternative": "",
+      "ref": "not built",
+      "deviation": "Not built."
+    }
+  ]
+}
