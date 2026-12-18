@@ -80,11 +80,11 @@ and change the topic or the path.
 
 |  | Best for | Say this |
 |---|---|---|
-| **From an idea**<br><sub>[`create.md`](skills/vn-design/references/create.md)</sub> | A topic, an outline or a script, and no footage. The agent writes down the look, shows you the plan and builds each scene from VN's own items. | `Make a 30 second explainer about how tides form, 16:9, a clean white studio look, English voice.` |
-| **In a style pack's look**<br><sub>[`produce.md`](skills/vn-design/references/produce.md)</sub> | Your own photos, clips or words in a look that is already worked out. [22 sample packs](#make-with-style-packs). | `Make a video in the style of city-grid-beat from this photo: /path/to/photo.jpg` |
-| **Remake a reference video**<br><sub>[`recreate.md`](skills/vn-design/references/recreate.md)</sub> | A video you have the right to remake, rebuilt one to one as an editable VN project and scored against the original. | `Remake this video in VN one to one: /path/to/reference.mp4` |
-| **Clips from a long video**<br><sub>[`slice.md`](skills/vn-design/references/slice.md)</sub> | A talk, a podcast or an interview cut into vertical clips that start and end on a sentence, with captions. | `Cut vertical clips from this talk, with captions: /path/to/talk.mp4` |
-| **Explainer from a script**<br><sub>[`explain.md`](skills/vn-design/references/explain.md)</sub> | A script and your recording (or VN's voice): one page for each step, timed by the narration. | `Turn this script and my recording into an explainer video: /path/to/script.md /path/to/recording.m4a` |
+| **From an idea** | A topic, an outline or a script, and no footage. The agent writes down the look, shows you the plan and builds each scene from VN's own items. | `Make a 30 second explainer about how tides form, 16:9, a clean white studio look, English voice.` |
+| **In a style pack's look** | Your own photos, clips or words in a look that is already worked out. [22 sample packs](#make-with-style-packs). | `Make a video in the style of city-grid-beat from this photo: /path/to/photo.jpg` |
+| **Remake a reference video** | A video you have the right to remake, rebuilt one to one as an editable VN project and scored against the original. | `Remake this video in VN one to one: /path/to/reference.mp4` |
+| **Clips from a long video** | A talk, a podcast or an interview cut into vertical clips that start and end on a sentence, with captions. | `Cut vertical clips from this talk, with captions: /path/to/talk.mp4` |
+| **Explainer from a script** | A script and your recording (or VN's voice): one page for each step, timed by the narration. | `Turn this script and my recording into an explainer video: /path/to/script.md /path/to/recording.m4a` |
 
 The agent shows the plan before anything starts, asks before it spends credits, and stops after the rough cut, after
 styling and before export. Every build is a normal VN project: open it in VN and change anything.
