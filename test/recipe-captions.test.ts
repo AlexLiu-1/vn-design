@@ -85,6 +85,13 @@ describe("caption_style", () => {
     });
   });
 
+  it("takes the caption styles past the picker's first tiles (VN 0.7 lists 34)", () => {
+    for (const style of ["word_bg_pink_gradient", "word_fade_glow", "typewriter_bg", "hollow_outline"]) {
+      expect(run([{ block: "caption_style", style }]).steps[0]?.args).toMatchObject({ styleId: style });
+      expect(srt({ caption_style: style }).steps[0]?.args).toMatchObject({ captionStyle: style });
+    }
+  });
+
   it("refuses a style VN does not have", () => {
     expect(() => run([{ block: "caption_style", style: "neon" }])).toThrow("caption_style.style: must be one of");
   });

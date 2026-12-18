@@ -23,11 +23,13 @@ import {
   usesCawcut
 } from "../chunks/pack-load.mjs";
 import "../chunks/svg-root.mjs";
+import "../chunks/text-faces.mjs";
 import {
   folderArg,
   readJsonInput,
   writeOut
 } from "../chunks/cli-files.mjs";
+import "../chunks/flows-geometry.mjs";
 import "../chunks/text-chars.mjs";
 import {
   probe
@@ -675,7 +677,8 @@ var KIND_FOLDERS = {
   ],
   courseware: ["pages"],
   "clip-slicing": ["selection"],
-  effects: ["builds"]
+  effects: ["builds"],
+  cover: ["layouts"]
 };
 var CAWCUT_FOLDER = "cawcut";
 var SOURCE_RIGHTS = "Third-party creator's work. Reference only: do not publish its picture, voice, text, handle or series name.";

@@ -1,6 +1,6 @@
 # Sample packs
 
-All 23 sample packs of VN-Design, by what you want to make. Back to the [README](../README.md#made-with-vn-design).
+All 24 sample packs of VN-Design, by what you want to make. Back to the [README](../README.md#made-with-vn-design).
 
 ## Talking-head videos
 
@@ -73,6 +73,12 @@ All 23 sample packs of VN-Design, by what you want to make. Back to the [README]
 | Sample pack | You give it | You get |
 |---|---|---|
 | [`ai`](../packs/effects/ai) | the prompt, optionally a greeting, a model name, an accent colour and your own logo picture; the plan, tool names and answer of the agent scene are params of its build file | seven AI interface scenes, one variant each, named after the components of an open-source library's AI category (claude-chat, chat-gpt, v0, claude-code, opencode, agent-run) plus an arcade terminal: chat inputs where a prompt is typed and a voice button turns into a send button, terminal screens where a command is typed and a block blinks at its end, and an agent run whose tool rows finish under a running clock before an answer scrolls up; VN text and shapes plus two marks copied from the library (the Claude Code mascot and the opencode wordmark), not affiliated with those products, no credits and no uploads; the terminal scenes use an open mono font shipped in the pack that is imported into VN only with your consent |
+
+## Covers and thumbnails
+
+| Sample pack | You give it | You get |
+|---|---|---|
+| [`cover-Higgsfield`](../packs/cover/cover-Higgsfield) | a photo (or none), a headline of 1 to 3 words, an accent colour, optionally a label | a 16:9 YouTube cover in one of six layouts: a large person or a cinematic still on one side, a huge headline on the other, one accent colour (acid lime by default); a base photo from CawCut spends credits (quoted first) and uploads your portrait only for an edit; no recipe yet, so `plan` and `build` do not apply |
 
 ## Clips and explainers
 

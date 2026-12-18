@@ -1,4 +1,5 @@
 import {
+  exampleFacts,
   placeholderCount,
   placeholderInputs
 } from "../chunks/recipe-check.mjs";
@@ -32,7 +33,9 @@ import {
   isMediaInput
 } from "../chunks/pack-load.mjs";
 import "../chunks/svg-root.mjs";
+import "../chunks/text-faces.mjs";
 import "../chunks/cli-files.mjs";
+import "../chunks/flows-geometry.mjs";
 import "../chunks/text-chars.mjs";
 import {
   isHex
@@ -201,6 +204,7 @@ async function planProduction(opts) {
     };
     for (const stage of PRODUCTION_STAGES) {
       try {
+        facts = { ...exampleFacts(pack, stage), ...facts };
         const seq = buildSequence({
           pack,
           inputs: { ...placeholderInputs(pack, { optional: false }), ...usable },

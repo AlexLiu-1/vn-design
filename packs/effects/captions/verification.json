@@ -1,0 +1,74 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-18",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "example/captions.srt (5 one-line captions, 12.5 s), 16:9, the words placed with vn-design captions words (size 19, y 0.85)",
+      "checked": [
+        "underline was built in VN from the steps vn-design build generates (create_project, add_clips, import_srt, add_overlay, set_mask, two set_keyframes of 50 and 9 frames) and VN refused no call",
+        "preview frames at 0.3 to 10.9 s: the bar sits under the word being spoken, as wide as it, and is hidden before the first caption and between captions",
+        "a mask on a thin colour block is placed in other units than the canvas, so the bar is a canvas-sized colour block with a rectangle mask, whose x, y, width and height are the canvas fractions of the word",
+        "exported at 1080p 30 fps, 12.5 s"
+      ],
+      "not_checked": [
+        "macOS"
+      ],
+      "result": "pass"
+    },
+    {
+      "date": "2026-12-18",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "example/captions.srt (5 one-line captions, 12.5 s), 16:9, the words placed with vn-design captions words (size 19, y 0.85, the longest word of each caption as its keyword)",
+      "checked": [
+        "marker, redact, dim-progress and karaoke were each built in VN from the steps vn-design build generates (create_project, add_clips, import_srt, add_overlay, add_text, set_mask, set_keyframes) and VN refused no call",
+        "preview frames at 0.3 to 11.3 s of each: marker swipes in behind Every, built, editable, captions and timing and is gone between captions; redact shows each caption word by word with the dark bar ending flush at the last shown letter; dim-progress brightens word by word and the bright part ends at the end of a word; karaoke fills each word left to right and filled words stay yellow",
+        "a plain text is drawn over a caption, in the same place and size: the copies of dim-progress and karaoke line up with the captions; a mask on a text is in fractions of its text box, which is as wide as the line",
+        "marker was first built at 55% opacity and 62% of the line high, which read faint; it is now 80% and 78%, checked again in VN and exported",
+        "exported each at 1080p 30 fps, 12.5 s"
+      ],
+      "not_checked": [
+        "macOS",
+        "captions on a picture or a video instead of the plain page"
+      ],
+      "result": "pass"
+    },
+    {
+      "date": "2026-12-18",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "example/captions.srt, 16:9, the longest word of each caption as its keyword",
+      "checked": [
+        "stamp was built in VN from the steps vn-design build generates (import_srt, add_text, add_overlay of the SVG frame, set_mask with invert on the captions, set_keyframes) and VN refused no call",
+        "the white keyword is hidden by the inverted mask and the red tilted copy sits in its place; the rounded red frame surrounds it; nothing between captions",
+        "exported at 1080p 30 fps, 12.5 s",
+        "the SVG frame stretches to its box (preserveAspectRatio none); its place was first tuned while a misread of the frames blamed the scale keyframes, which a clean repro then cleared",
+        "rebuilt with the slam (scale 1.6 to 0.95 to 1 in 0.26 s) and the frame 0.6% lower: at 0.55 s the frame is mid-slam, from 1.0 s it has settled around the word; the y of Every still touches the frame's right edge"
+      ],
+      "not_checked": [
+        "macOS",
+        "very short keywords (one or two letters)"
+      ],
+      "result": "partial"
+    },
+    {
+      "date": "2026-12-18",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "example/captions.srt for drop and emoji (emoji given with --emoji time=⏱️,items=🧩,editable=✏️,captions=💬,timing=🎯), example/speaker/captions.srt for speaker (Ana and Ben, --speakers); 16:9",
+      "checked": [
+        "drop, emoji and speaker were each built in VN from the steps vn-design build generates and VN refused no call once two things were fixed: the clear caption kept VN's default black outline (now strokeColor none), and a 0.3 s entrance was refused on a 0.4 s emoji text (VN takes at most half the text's length; now 0.15 s)",
+        "drop: words fall into place one by one and fall out at the caption's end, nothing of the clear caption shows",
+        "emoji: each emoji pops up centred over its word and stays to the caption's end; it was made bigger (size 26) after a first look",
+        "speaker: Ana in yellow, Ben in blue, the names are not shown, unspoken words dim and each word turns full colour as it starts",
+        "exported each at 1080p 30 fps"
+      ],
+      "not_checked": [
+        "macOS (emoji look different there)",
+        "more than four speakers"
+      ],
+      "result": "pass"
+    }
+  ]
+}

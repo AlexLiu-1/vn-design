@@ -35,10 +35,15 @@ import {
   isObject
 } from "./pack-types.mjs";
 import {
+  stripBom
+} from "./pack-files.mjs";
+import {
   UsageError
 } from "./cli-main.mjs";
 
 // src/recipe/check.ts
+import { readFileSync } from "node:fs";
+import path from "node:path";
 var problem = (message) => ({ rule: "build.invalid", message });
 var isFactPath = (v) => typeof v === "string" || isObject(v) && typeof v.path === "string" && MODES.includes(v.when_mode);
 var isFactPaths = (v) => Array.isArray(v) && v.every(isFactPath);
@@ -302,6 +307,21 @@ function placeholderPacks(pack) {
   const only = (key) => ({ ...pack, presets: { ...presets, [key]: fillNull(presets[key]) } });
   return [{ ...pack, presets: fillNull(presets) }, ...empty.map(only)];
 }
+function exampleFacts(pack, stage) {
+  if (typeof pack.dir !== "string") return {};
+  const dirs = [pack.variant, void 0].map((v) => path.join(pack.dir, "example", ...v === void 0 ? [] : [v]));
+  for (const dir of dirs) {
+    let text;
+    try {
+      text = readFileSync(path.join(dir, `facts.${stage}.json`), "utf8");
+    } catch {
+      continue;
+    }
+    const { projectId: _p, revision: _r, items: _i, ...rest } = JSON.parse(stripBom(text));
+    return rest;
+  }
+  return {};
+}
 function dryRun(pack, recipe, mode, base) {
   const { inputs, filledPacks } = base;
   let facts = placeholderFacts({
@@ -316,6 +336,7 @@ function dryRun(pack, recipe, mode, base) {
   for (const stage of STAGES) {
     if (!recipe.stages[stage]) continue;
     try {
+      facts = { ...base.examples[stage], ...facts };
       const steps = evaluateStage({ pack, recipe, inputs, facts, mode }, stage).steps;
       const before = cloneState(state);
       out.push(...sequenceProblems(stage, steps, facts, state));
@@ -360,12 +381,14 @@ function checkRecipe(pack, raw) {
   const recipe = raw;
   const statics = checkBlocks(pack, recipe);
   if (statics.length) return statics.map(problem);
-  const base = { inputs: placeholderInputs(pack), filledPacks: placeholderPacks(pack) };
+  const examples = Object.fromEntries(STAGES.map((st) => [st, exampleFacts(pack, st)]));
+  const base = { inputs: placeholderInputs(pack), filledPacks: placeholderPacks(pack), examples };
   return [...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))].map(problem);
 }
 
 export {
   placeholderCount,
   placeholderInputs,
+  exampleFacts,
   checkRecipe
 };

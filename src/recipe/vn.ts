@@ -33,7 +33,7 @@ export const VN_COLORS = [
   "yellow",
   "sage-green",
 ];
-/** VN's caption style ids (set_caption_style, import_srt captionStyle). */
+/** VN's caption style ids (set_caption_style, import_srt captionStyle): the 34 of its resource catalog (VN 0.7). */
 export const VN_CAPTION_STYLES = [
   "default",
   "shadow",
@@ -47,8 +47,28 @@ export const VN_CAPTION_STYLES = [
   "popping_words",
   "popping_lines",
   "expanding_lines",
+  "typewriter",
   "typewriter_classic",
   "yellow_bg_reveal",
+  "hollow_outline",
+  "word_slide_up",
+  "word_scale_down",
+  "shuffle_letters",
+  "active_line_yellow",
+  "active_line_green",
+  "typewriter_cursor",
+  "active_word_pink",
+  "active_word_cyan",
+  "widen_letter_spacing",
+  "word_bg_black",
+  "word_bg_pink",
+  "word_bg_blue_gradient",
+  "word_bg_pink_gradient",
+  "word_bg_purple_lines",
+  "word_bg_yellow",
+  "word_bg_purple_pill",
+  "word_fade_glow",
+  "typewriter_bg",
 ];
 /** Zoom options of set_clip_zoom (none removes the zoom). */
 export const VN_ZOOMS = ["none", "zoom-out", "zoom-in", "move-right", "move-left", "move-down", "move-up"];

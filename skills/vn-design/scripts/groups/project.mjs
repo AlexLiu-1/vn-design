@@ -21,6 +21,7 @@ import {
   readJsonInput,
   writeOut
 } from "../chunks/cli-files.mjs";
+import "../chunks/flows-geometry.mjs";
 import {
   isHex
 } from "../chunks/util-colour.mjs";

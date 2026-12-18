@@ -1,0 +1,503 @@
+{
+  "name": "drop",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "page_color": "#262626",
+    "font": "Inter-SemiBold",
+    "font_size": 19,
+    "caption_y": 0.85,
+    "text_color": "#FFFFFF",
+    "shadow_color": "#00000080",
+    "shadow_blur": 30,
+    "accent": "#FACC15",
+    "tail_sec": 0.8,
+    "reveal_sec": 0.12,
+    "fall": 0.09,
+    "land_sec": 0.24,
+    "out_sec": 0.2,
+    "tilt": 4
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Captions: drop",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId",
+        "timeline"
+      ],
+      "record": [
+        "items.captions",
+        "items.word"
+      ],
+      "blocks": [
+        {
+          "let": {
+            "tl": {
+              "$fact": "timeline"
+            },
+            "cues": {
+              "$var": "tl.cues"
+            },
+            "words": {
+              "$var": "tl.words"
+            },
+            "last_end": {
+              "$get": [
+                {
+                  "$at": [
+                    {
+                      "$var": "cues"
+                    },
+                    {
+                      "$sub": [
+                        {
+                          "$len": [
+                            {
+                              "$var": "cues"
+                            }
+                          ]
+                        },
+                        1
+                      ]
+                    }
+                  ]
+                },
+                "endSec"
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$var": "last_end"
+                },
+                {
+                  "$param": "tail_sec"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "assert": {
+            "$lt": [
+              {
+                "$max": {
+                  "$map": [
+                    {
+                      "$var": "cues"
+                    },
+                    "c",
+                    {
+                      "$var": "c.lines"
+                    }
+                  ]
+                }
+              },
+              2
+            ]
+          },
+          "message": "a caption takes more than one line, and this effect follows one line: cut the captions shorter (vn-design captions group --max-words 4) and run captions words again"
+        },
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$var": "total"
+          }
+        },
+        {
+          "block": "captions_srt",
+          "as": "captions",
+          "srt_paths": {
+            "$input": "captions"
+          },
+          "font": {
+            "$param": "font"
+          },
+          "font_size": {
+            "$param": "font_size"
+          },
+          "color": "#FFFFFF00",
+          "y": {
+            "$param": "caption_y"
+          },
+          "shadow_color": "none",
+          "stroke_color": "none"
+        },
+        {
+          "for_each": {
+            "$var": "words"
+          },
+          "item": "w",
+          "blocks": [
+            {
+              "block": "title_text",
+              "as": "word",
+              "content": {
+                "$var": "w.text"
+              },
+              "at": {
+                "$var": "w.startSec"
+              },
+              "duration": {
+                "$sub": [
+                  {
+                    "$get": [
+                      {
+                        "$at": [
+                          {
+                            "$var": "cues"
+                          },
+                          {
+                            "$var": "w.cue"
+                          }
+                        ]
+                      },
+                      "endSec"
+                    ]
+                  },
+                  {
+                    "$var": "w.startSec"
+                  }
+                ]
+              },
+              "font": {
+                "$param": "font"
+              },
+              "font_size": {
+                "$param": "font_size"
+              },
+              "color": {
+                "$param": "text_color"
+              },
+              "x": {
+                "$var": "w.x"
+              },
+              "y": {
+                "$var": "w.y"
+              },
+              "alignment": "center",
+              "shadow_color": {
+                "$param": "shadow_color"
+              },
+              "shadow_blur": {
+                "$param": "shadow_blur"
+              }
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            1,
+            3
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "timeline"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "let": {
+            "tl": {
+              "$fact": "timeline"
+            },
+            "cues": {
+              "$var": "tl.cues"
+            },
+            "words": {
+              "$var": "tl.words"
+            },
+            "last_end": {
+              "$get": [
+                {
+                  "$at": [
+                    {
+                      "$var": "cues"
+                    },
+                    {
+                      "$sub": [
+                        {
+                          "$len": [
+                            {
+                              "$var": "cues"
+                            }
+                          ]
+                        },
+                        1
+                      ]
+                    }
+                  ]
+                },
+                "endSec"
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$var": "last_end"
+                },
+                {
+                  "$param": "tail_sec"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "for_each": {
+            "$var": "words"
+          },
+          "item": "w",
+          "index": "i",
+          "blocks": [
+            {
+              "block": "keyframes",
+              "ref": "word",
+              "index": {
+                "$var": "i"
+              },
+              "frames": [
+                {
+                  "at": {
+                    "$var": "w.startSec"
+                  },
+                  "opacity": 0,
+                  "y": {
+                    "$sub": [
+                      {
+                        "$var": "w.y"
+                      },
+                      {
+                        "$param": "fall"
+                      }
+                    ]
+                  },
+                  "rotation": {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$mod": [
+                              {
+                                "$var": "i"
+                              },
+                              3
+                            ]
+                          },
+                          1
+                        ]
+                      },
+                      {
+                        "$param": "tilt"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "at": {
+                    "$add": [
+                      {
+                        "$var": "w.startSec"
+                      },
+                      0.06
+                    ]
+                  },
+                  "opacity": 1
+                },
+                {
+                  "at": {
+                    "$add": [
+                      {
+                        "$var": "w.startSec"
+                      },
+                      {
+                        "$param": "land_sec"
+                      }
+                    ]
+                  },
+                  "y": {
+                    "$var": "w.y"
+                  },
+                  "rotation": 0,
+                  "easing": "back-out"
+                },
+                {
+                  "at": {
+                    "$max": [
+                      {
+                        "$add": [
+                          {
+                            "$var": "w.startSec"
+                          },
+                          {
+                            "$param": "land_sec"
+                          },
+                          0.06
+                        ]
+                      },
+                      {
+                        "$sub": [
+                          {
+                            "$get": [
+                              {
+                                "$at": [
+                                  {
+                                    "$var": "cues"
+                                  },
+                                  {
+                                    "$var": "w.cue"
+                                  }
+                                ]
+                              },
+                              "endSec"
+                            ]
+                          },
+                          {
+                            "$param": "out_sec"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "opacity": 1,
+                  "y": {
+                    "$var": "w.y"
+                  },
+                  "rotation": 0
+                },
+                {
+                  "at": {
+                    "$sub": [
+                      {
+                        "$get": [
+                          {
+                            "$at": [
+                              {
+                                "$var": "cues"
+                              },
+                              {
+                                "$var": "w.cue"
+                              }
+                            ]
+                          },
+                          "endSec"
+                        ]
+                      },
+                      0.02
+                    ]
+                  },
+                  "opacity": 0,
+                  "y": {
+                    "$add": [
+                      {
+                        "$var": "w.y"
+                      },
+                      {
+                        "$param": "fall"
+                      }
+                    ]
+                  },
+                  "rotation": {
+                    "$mul": [
+                      {
+                        "$mul": [
+                          {
+                            "$sub": [
+                              {
+                                "$mod": [
+                                  {
+                                    "$var": "i"
+                                  },
+                                  3
+                                ]
+                              },
+                              1
+                            ]
+                          },
+                          {
+                            "$param": "tilt"
+                          }
+                        ]
+                      },
+                      -1
+                    ]
+                  },
+                  "easing": "ease-in"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            1,
+            3,
+            5
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

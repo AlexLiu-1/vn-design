@@ -1,0 +1,81 @@
+{
+  "_note": "All sizes are ratios of the 16:9 frame height (H) or width (W), measured as pixel bounding boxes on hi-res covers (Pillow thresholds). Cap heights are measured on the ink, so convert to a VN fontSize by trial (preview_frames) rather than by formula. Source 2 (66 channel thumbnails, tile 423x238) added the originals_template and the revised word budget.",
+  "headline_cap_height_pct_H": {
+    "two_line_stack_per_line": {
+      "value": 13.6,
+      "source": "[inferred] DUST RUNNER block 29.1% H for two lines minus line gap"
+    },
+    "single_line_big": {
+      "value": 22.0,
+      "source": "[measured] SOLARIS ink 69.8% to 91.8% H"
+    },
+    "single_line_bottom_centered": {
+      "value": 8.2,
+      "source": "[measured] PHONE TO FILM ink 81.9% to 90.1% H; the smallest headline seen"
+    },
+    "rule": "pick 13% to 22% for the main word; never below 8% so it still reads in a 200 px wide feed thumbnail"
+  },
+  "margins": {
+    "left_pct_W": {
+      "value": 4.7,
+      "source": "[measured] DUST RUNNER bar left edge; SOLARIS 3.8"
+    },
+    "bottom_pct_H": {
+      "value": 8.8,
+      "source": "[measured] DUST RUNNER 100 - 91.2; SOLARIS 8.2"
+    },
+    "top_right_chip_pct": {
+      "value": "right margin 2.8% W, top margin 5.2% H",
+      "source": "[measured] SOLARIS lime chip"
+    }
+  },
+  "accent_bar": {
+    "width_pct_W": 2.1,
+    "height": "equal to the headline ink block",
+    "gap_to_text_pct_W": 2.7,
+    "source": "[measured] DUST RUNNER"
+  },
+  "chip": {
+    "size_pct": "15.1% W x 15.7% H for the lime EP chip; glass chips are about 15% W x 8% H",
+    "source": "[measured] lime chip; [seen] glass chips"
+  },
+  "highlight_box": {
+    "height_pct_H": 12.9,
+    "source": "[measured] 'takes silence' box 48.6% to 61.5% H, x 7.1% to 50.4% W; box hugs the words with a small padding"
+  },
+  "word_budget": {
+    "main_headline_words": "1 to 3 on most covers, Originals 1 to 2, longest seen 5 (AI VIDEO IN 15 MINS WORKFLOW)",
+    "all_text_on_cover": "about 7 words; quote cover E is the exception (about 9 with name and role)",
+    "source": "[seen] 21 + 66 covers"
+  },
+  "safe_zone": {
+    "bottom_right": "keep the lowest-right 18% W x 14% H free of text and busy detail (YouTube duration badge)",
+    "source": "[seen] 64 of 66 channel thumbnails keep headline text clear of the lowest-right corner; ASTRA+BLENDER and HIDDEN NICHES run under the duration badge. Size of the area [inferred]."
+  },
+  "originals_template": {
+    "source": "[measured] 14 Originals thumbnails, Pillow: lime bar bbox and white title bbox (min channel > 240), percentile 1 to 99",
+    "bar": {
+      "x_pct_W": [
+        4.0,
+        5.0
+      ],
+      "width_pct_W": "1.0 to 1.2 (source 1 DUST RUNNER measured 2.1)",
+      "bottom_pct_H": 92.2,
+      "height_pct_H": "15.6 for one line, 24 for two lines (a little taller than the text block)"
+    },
+    "title": {
+      "x_left_pct_W": 8.1,
+      "bottom_pct_H": 92.4,
+      "one_line_cap_height_pct_H": 12.7,
+      "two_line_block_pct_H": 23.7,
+      "colour": "white (gold on 2 of 14)"
+    },
+    "check": "left margin 4.0 to 4.7 %W and bottom margin 7.6 to 8.8 %H agree across both sources"
+  },
+  "lime_area": {
+    "source": "[measured] lime-like pixel share per tile, source 2",
+    "none": "19 of 66 have none (<0.05%)",
+    "present": "41 of 66 have >=0.3%; median 1.6% when present, quartiles 0.5% and 2.7%, max 12.5% (NEW AI WORKFLOW headline)",
+    "rule": "lime stays small except when the headline itself is lime"
+  }
+}

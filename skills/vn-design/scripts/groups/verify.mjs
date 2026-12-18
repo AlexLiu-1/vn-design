@@ -7,14 +7,16 @@ import {
 import "../chunks/sequence-facts.mjs";
 import "../chunks/recipe-output.mjs";
 import "../chunks/svg-files.mjs";
-import {
-  aspectValue
-} from "../chunks/sequence-invariants.mjs";
+import "../chunks/sequence-invariants.mjs";
 import "../chunks/svg-audit.mjs";
 import "../chunks/util-spans.mjs";
 import "../chunks/pack-load.mjs";
 import "../chunks/svg-root.mjs";
+import "../chunks/text-faces.mjs";
 import "../chunks/cli-files.mjs";
+import {
+  aspectValue
+} from "../chunks/flows-geometry.mjs";
 import "../chunks/text-chars.mjs";
 import {
   findTool

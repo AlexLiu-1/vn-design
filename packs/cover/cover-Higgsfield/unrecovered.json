@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "question": "Does a base photo made from the text prompts of prompts.md give the candid skin texture, and which CawCut model is closest?",
+      "how_to_confirm": "Run one text-to-image prompt with the default model, look at the result against the photo-look tokens, then try a second model; every run needs a quote and the user's yes."
+    },
+    {
+      "question": "Does image-to-image keep the person's face?",
+      "how_to_confirm": "Run one image-to-image prompt on a photo the user agrees to upload and ask the user whether the person still looks like them."
+    },
+    {
+      "question": "Do rounded chips (set_mask), replace_media with a redone crop, and the still export work as described?",
+      "how_to_confirm": "Build one cover with them in VN and record the run in verification.json."
+    },
+    {
+      "question": "Is the style general, or does it belong to one brand and one host? Both reference sources come from one channel; the accent was shown to be a brand colour, but the big-face, big-headline, high-contrast frame is not tested elsewhere.",
+      "how_to_confirm": "Collect covers of a second channel in the same field and compare their layouts, accent use and word counts with layouts/layouts.json."
+    },
+    {
+      "question": "How good is the quick cut-out on other portraits (hair, busy backgrounds)?",
+      "how_to_confirm": "Run set_cutout_image method quick on three more portraits and preview the headline behind each."
+    },
+    {
+      "question": "The font names are guesses by eye: the reference fonts were not identified.",
+      "how_to_confirm": "Compare a typeset cover with a reference cover at the same size and adjust the font role in tokens/fonts.json."
+    }
+  ]
+}

@@ -1,0 +1,500 @@
+{
+  "name": "emoji",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "page_color": "#262626",
+    "font": "Inter-SemiBold",
+    "font_size": 19,
+    "caption_y": 0.85,
+    "text_color": "#FFFFFF",
+    "shadow_color": "#00000080",
+    "shadow_blur": 30,
+    "accent": "#FACC15",
+    "tail_sec": 0.8,
+    "reveal_sec": 0.12,
+    "default_emoji": "✨",
+    "emoji_size": 26,
+    "emoji_rise": 1,
+    "pop_sec": 0.15
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Captions: emoji",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId",
+        "timeline"
+      ],
+      "record": [
+        "items.captions",
+        "items.emoji"
+      ],
+      "blocks": [
+        {
+          "let": {
+            "tl": {
+              "$fact": "timeline"
+            },
+            "cues": {
+              "$var": "tl.cues"
+            },
+            "words": {
+              "$var": "tl.words"
+            },
+            "last_end": {
+              "$get": [
+                {
+                  "$at": [
+                    {
+                      "$var": "cues"
+                    },
+                    {
+                      "$sub": [
+                        {
+                          "$len": [
+                            {
+                              "$var": "cues"
+                            }
+                          ]
+                        },
+                        1
+                      ]
+                    }
+                  ]
+                },
+                "endSec"
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$var": "last_end"
+                },
+                {
+                  "$param": "tail_sec"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "assert": {
+            "$lt": [
+              {
+                "$max": {
+                  "$map": [
+                    {
+                      "$var": "cues"
+                    },
+                    "c",
+                    {
+                      "$var": "c.lines"
+                    }
+                  ]
+                }
+              },
+              2
+            ]
+          },
+          "message": "a caption takes more than one line, and this effect follows one line: cut the captions shorter (vn-design captions group --max-words 4) and run captions words again"
+        },
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$var": "total"
+          }
+        },
+        {
+          "block": "captions_srt",
+          "as": "captions",
+          "srt_paths": {
+            "$input": "captions"
+          },
+          "font": {
+            "$param": "font"
+          },
+          "font_size": {
+            "$param": "font_size"
+          },
+          "color": {
+            "$param": "text_color"
+          },
+          "y": {
+            "$param": "caption_y"
+          },
+          "shadow_color": {
+            "$param": "shadow_color"
+          },
+          "shadow_blur": {
+            "$param": "shadow_blur"
+          }
+        },
+        {
+          "let": {
+            "given": {
+              "$flat": {
+                "$map": [
+                  {
+                    "$var": "words"
+                  },
+                  "w",
+                  {
+                    "$if": [
+                      {
+                        "$default": [
+                          {
+                            "$var": "w.emoji"
+                          },
+                          ""
+                        ]
+                      },
+                      [
+                        {
+                          "$var": "w"
+                        }
+                      ],
+                      []
+                    ]
+                  }
+                ]
+              }
+            },
+            "keys": {
+              "$flat": {
+                "$map": [
+                  {
+                    "$var": "words"
+                  },
+                  "w",
+                  {
+                    "$if": [
+                      {
+                        "$var": "w.key"
+                      },
+                      [
+                        {
+                          "$var": "w"
+                        }
+                      ],
+                      []
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "let": {
+            "picks": {
+              "$if": [
+                {
+                  "$len": [
+                    {
+                      "$var": "given"
+                    }
+                  ]
+                },
+                {
+                  "$var": "given"
+                },
+                {
+                  "$var": "keys"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "for_each": {
+            "$var": "picks"
+          },
+          "item": "w",
+          "blocks": [
+            {
+              "block": "title_text",
+              "as": "emoji",
+              "content": {
+                "$default": [
+                  {
+                    "$var": "w.emoji"
+                  },
+                  {
+                    "$param": "default_emoji"
+                  }
+                ]
+              },
+              "at": {
+                "$var": "w.startSec"
+              },
+              "duration": {
+                "$sub": [
+                  {
+                    "$get": [
+                      {
+                        "$at": [
+                          {
+                            "$var": "cues"
+                          },
+                          {
+                            "$var": "w.cue"
+                          }
+                        ]
+                      },
+                      "endSec"
+                    ]
+                  },
+                  {
+                    "$var": "w.startSec"
+                  }
+                ]
+              },
+              "font_size": {
+                "$param": "emoji_size"
+              },
+              "x": {
+                "$var": "w.x"
+              },
+              "y": {
+                "$sub": [
+                  {
+                    "$var": "w.y"
+                  },
+                  {
+                    "$mul": [
+                      {
+                        "$var": "w.height"
+                      },
+                      {
+                        "$param": "emoji_rise"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "alignment": "center"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            1,
+            3
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "timeline"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "let": {
+            "tl": {
+              "$fact": "timeline"
+            },
+            "cues": {
+              "$var": "tl.cues"
+            },
+            "words": {
+              "$var": "tl.words"
+            },
+            "last_end": {
+              "$get": [
+                {
+                  "$at": [
+                    {
+                      "$var": "cues"
+                    },
+                    {
+                      "$sub": [
+                        {
+                          "$len": [
+                            {
+                              "$var": "cues"
+                            }
+                          ]
+                        },
+                        1
+                      ]
+                    }
+                  ]
+                },
+                "endSec"
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$var": "last_end"
+                },
+                {
+                  "$param": "tail_sec"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "let": {
+            "given": {
+              "$flat": {
+                "$map": [
+                  {
+                    "$var": "words"
+                  },
+                  "w",
+                  {
+                    "$if": [
+                      {
+                        "$default": [
+                          {
+                            "$var": "w.emoji"
+                          },
+                          ""
+                        ]
+                      },
+                      [
+                        {
+                          "$var": "w"
+                        }
+                      ],
+                      []
+                    ]
+                  }
+                ]
+              }
+            },
+            "keys": {
+              "$flat": {
+                "$map": [
+                  {
+                    "$var": "words"
+                  },
+                  "w",
+                  {
+                    "$if": [
+                      {
+                        "$var": "w.key"
+                      },
+                      [
+                        {
+                          "$var": "w"
+                        }
+                      ],
+                      []
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "let": {
+            "picks": {
+              "$if": [
+                {
+                  "$len": [
+                    {
+                      "$var": "given"
+                    }
+                  ]
+                },
+                {
+                  "$var": "given"
+                },
+                {
+                  "$var": "keys"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "animate_items",
+          "ref": "emoji",
+          "count": {
+            "$len": [
+              {
+                "$var": "picks"
+              }
+            ]
+          },
+          "animation": "scale-up",
+          "duration": {
+            "$param": "pop_sec"
+          }
+        },
+        {
+          "block": "preview",
+          "times": [
+            1,
+            3,
+            5
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

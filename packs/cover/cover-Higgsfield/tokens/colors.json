@@ -1,0 +1,107 @@
+{
+  "_note": "Sampled with Pillow from source 1 (21 gallery covers) and source 2 (66 Higgsfield channel thumbnails, 2026-12-04). Starting values, not hard constraints.",
+  "accent": {
+    "acid_lime": {
+      "hex": "#D2FD02",
+      "source": "[measured] median of the lime pixels on the 4 hi-res covers: #D4FD00 #D2FD01 #D2FD03 #CEFC04",
+      "range_on_16_grid": "#BBF60D to #D6F911 (thumbnail compression and glow)",
+      "role": "brand accent: bar, highlight box, chip fill, brand tile, one headline or one headline word",
+      "cross_check": "[measured] source 2 flat areas: EP.1 chip #D0FD23, brand tile fills #D1FB24 to #D3FC17; median of all lime-like pixels on the 22 tiles with >=1.5% lime is #D7FB28 (glow and compression shift it). Use #D2FD02."
+    },
+    "on_lime_text": {
+      "hex": "#000000",
+      "source": "[seen]",
+      "role": "text on a lime box or chip"
+    }
+  },
+  "neutrals": {
+    "white": {
+      "hex": "#FFFFFF",
+      "source": "[measured] hi-res white text pixels all channels > 238",
+      "role": "headline, quote, arrow strokes"
+    },
+    "near_black": {
+      "hex": "#0E0F13",
+      "source": "[measured] background of the gallery grid (14,15,19)",
+      "role": "dark studio backdrop; black headline on white-studio covers"
+    },
+    "black": {
+      "hex": "#000000",
+      "source": "[seen]",
+      "role": "headline on white and sunlit covers, text on lime"
+    }
+  },
+  "photo_grade": {
+    "note": "[seen] not a token to type in; this is what the generated photo must look like",
+    "dark_covers": "deep neutral blacks, teal/orange or warm key light, lime is the only saturated graphic colour",
+    "bright_covers": "sunlit sky blue or clean white studio, high-key, skin tones natural"
+  },
+  "chip_variants": {
+    "episode_lime": {
+      "fill": "#D2FD02",
+      "text": "#000000",
+      "example": "EP. 1 (Solaris, Frostborn); EP.1 / BTS on MORK, ZEPHYR (source 2)"
+    },
+    "episode_glass": {
+      "fill": "rgba(0,0,0,0.5)",
+      "text": "#FFFFFF",
+      "example": "EP. 04 (Last Watchmaker)"
+    },
+    "outline_glass": {
+      "fill": "rgba(255,255,255,0.12)",
+      "stroke": "rgba(255,255,255,0.6)",
+      "text": "#FFFFFF",
+      "example": "FEATURE, SHORT FILM"
+    },
+    "new_red": {
+      "fill": "#FD4949",
+      "text": "#FFFFFF",
+      "example": "NEW (AI+3D)",
+      "source": "[seen] colour not sampled"
+    },
+    "episode_white": {
+      "fill": "#FFFFFF",
+      "text": "#000000",
+      "example": "EP.1 on HELL GRIND (source 2)",
+      "source": "[seen]"
+    },
+    "episode_yellow": {
+      "fill": "#F7DF5B",
+      "text": "#000000",
+      "example": "EP 1 / EP 2 on the gold-title covers (source 2)",
+      "source": "[measured] fill"
+    },
+    "outline_label": {
+      "fill": "transparent or 10% white",
+      "stroke": "#FFFFFF 1px",
+      "text": "#FFFFFF",
+      "example": "SHORT FILM, FEATURE FILM, SPECIAL EP. top right on 8 Originals (source 2)",
+      "source": "[seen]"
+    }
+  },
+  "accent_rule": "[measured+seen] The accent is the brand's colour, not a law. Higgsfield uses acid lime on 41 of 66 channel thumbnails (>=0.3% of pixels); the other 25 use white or black headlines with a partner or topic colour (Claude coral, blue, gold, red). For another channel set `accent` to its own brand colour and keep the usage rules: 1 to 3 elements, never a full background. The pack default stays lime.",
+  "partner_accents": {
+    "_note": "[measured] region medians on source 2, thumbnail compression included; use only when the cover is about that partner",
+    "claude_coral": {
+      "hex": "#D36B53",
+      "example": "CLAUDE /MOTION headline"
+    },
+    "highlight_blue": {
+      "hex": "#0575F1",
+      "example": "'that sell.' box on AI ADS (white text on blue)"
+    },
+    "gold": {
+      "hex": "#E9D163",
+      "example": "HOW I MAKE AI FILMS and FIRST EVER AI MOVIE titles; EP chip yellow #F7DF5B"
+    },
+    "new_red_chip": {
+      "hex": "#FD4949",
+      "example": "NEW chip (4 of 66)",
+      "text": "#FFFFFF"
+    },
+    "deep_red_background": {
+      "hex": "#830213",
+      "example": "CLIP LIKE A PRO, HELL GRIND EP.1 backdrops (about 4 of 66)"
+    }
+  }
+}

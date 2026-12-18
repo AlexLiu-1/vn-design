@@ -1,0 +1,291 @@
+{
+  "_note": "Five archetypes. Frame = 16:9, ratios x/y/width/height of the frame from the top-left, same units as VN overlay `frame`. [measured] = pixel bounding boxes measured on the hi-res covers, [seen] = read by eye from the 376x211 grid tiles, [inferred] = our grouping or inference. Values are starting points. v0.3: source 2 (66 channel thumbnails, 423x238 tiles) added family F, the Originals template and tool icon tiles.",
+  "common": {
+    "canvas": "16:9, full-bleed photo, no border, no slide-deck blocks",
+    "subject": "close-up, eyes in the upper half (eye line about y 0.30 to 0.45), subject occupies one side; the other side is negative space for the headline [seen]",
+    "overlap": "headline and subject overlap in depth on several covers (SECRET WEAPON letters behind the head, STOP BLENDING IN under the penguins, PHONE TO FILM over the jacket) [seen]",
+    "bottom_right": "no headline text in the lowest-right 18% W x 14% H on 85 of 87 covers (21 + 66); ASTRA+BLENDER and HIDDEN NICHES run under the duration badge [seen]",
+    "accent_count": "lime appears in 1 to 3 elements per cover, never as a full background; 19 of 66 channel thumbnails use no lime at all and take a partner or topic colour instead [measured+seen]",
+    "tool_icon_tiles": "rounded-square app icons (YouTube, ChatGPT, Blender, After Effects, DaVinci, Meta) with a '+' between them, about 13 of 66 [seen]. They are third-party marks: the user supplies them, the generator must not draw logos.",
+    "brand_tile": "the channel logo as a lime rounded square, top-left or bottom-left, on roughly half of the 66 thumbnails [seen, rough]",
+    "new_chip": "red NEW chip, 4 of 66 [seen]"
+  },
+  "archetypes": {
+    "A_split_transformation": {
+      "refs": [
+        "AI+3D",
+        "$500 STUDIO",
+        "PHONE TO FILM"
+      ],
+      "idea": "left half = before / raw / 'bad' version, right half = after / polished; same pose and framing on both halves",
+      "split_x": {
+        "value": 0.5,
+        "source": "[measured] PHONE TO FILM divider at 50.0% W; [seen] others"
+      },
+      "divider": "thin dark line, about 0.4% W",
+      "headline": {
+        "anchor": "bottom, centred on the divider",
+        "x_span": [
+          0.158,
+          0.842
+        ],
+        "y_span": [
+          0.819,
+          0.901
+        ],
+        "source": "[measured] PHONE TO FILM",
+        "style": "wide black font, white, last word lime"
+      },
+      "chip": "optional NEW chip top-right (AI+3D)",
+      "left_half_look": "grey, flat, wireframe, dull wall, tired expression [seen]",
+      "right_half_look": "warm key light, shallow depth, happy or confident expression [seen]"
+    },
+    "B_sunlit_editorial": {
+      "refs": [
+        "MASTER AUDIO",
+        "SHIP FROM ANYWHERE",
+        "STOP BLENDING IN",
+        "AI Animation"
+      ],
+      "idea": "bright natural light, a concept prop or metaphor in the scene, subject interacts with it; headline sits in sky or wall negative space",
+      "headline_examples": {
+        "MASTER AUDIO": {
+          "x_span": [
+            0.59,
+            0.96
+          ],
+          "y_span": [
+            0.07,
+            0.49
+          ],
+          "colour": "lime",
+          "source": "[measured] lime bbox"
+        },
+        "SHIP FROM ANYWHERE": {
+          "x_span": [
+            0.03,
+            0.3
+          ],
+          "y_span": [
+            0.05,
+            0.28
+          ],
+          "colour": "white/navy",
+          "source": "[seen]"
+        },
+        "STOP BLENDING IN": {
+          "x_span": [
+            0.03,
+            0.63
+          ],
+          "y_span": [
+            0.74,
+            0.96
+          ],
+          "colour": "lime",
+          "source": "[measured] lime bbox"
+        }
+      },
+      "handwritten_label": "AI Animation uses a pen-script label on a paper sketch [seen]"
+    },
+    "C_white_studio_proof": {
+      "refs": [
+        "BRAND IN 1 HR",
+        "0 TO 100K",
+        "4 SIDE HUSTLES",
+        "SOLO FILMMAKER"
+      ],
+      "idea": "clean backdrop (white, chalkboard or dark studio), the subject plus one piece of proof: product cutouts, a UI card with a chart, a table, a hand-drawn arrow",
+      "headline": {
+        "BRAND IN 1 HR": {
+          "x_span": [
+            0.04,
+            0.56
+          ],
+          "y_span": [
+            0.07,
+            0.3
+          ],
+          "colour": "dark green condensed",
+          "source": "[seen]"
+        },
+        "0 TO 100K": {
+          "x_span": [
+            0.55,
+            0.97
+          ],
+          "y_span": [
+            0.07,
+            0.45
+          ],
+          "colour": "black condensed",
+          "source": "[seen]"
+        },
+        "SOLO FILMMAKER": {
+          "x_span": [
+            0.108,
+            0.449
+          ],
+          "y_span": [
+            0.328,
+            0.588
+          ],
+          "colour": "white condensed, two lines",
+          "source": "[measured]"
+        }
+      },
+      "proof_element": {
+        "chalk_arrow": {
+          "x_span": [
+            0.108,
+            0.498
+          ],
+          "y_span": [
+            0.579,
+            0.728
+          ],
+          "source": "[measured] SOLO FILMMAKER arrow ink",
+          "note": "starts under the headline, curves up toward the subject's face or object"
+        },
+        "ui_card": "0 TO 100K: a small white card with a rising line chart, bottom-right of the subject, lime icon tile [seen]"
+      }
+    },
+    "D_cinematic_spectacle": {
+      "refs": [
+        "SOLARIS",
+        "DUST RUNNER",
+        "FROSTBORN",
+        "NEON RAIN",
+        "SECRET WEAPON",
+        "IMPOSSIBLE SHOTS",
+        "$50 COMMERCIAL"
+      ],
+      "idea": "film-poster frame: subject with a creature, robot or dramatic light; title bottom-left with a vertical lime bar; chip top-right",
+      "title": {
+        "DUST RUNNER": {
+          "bar": {
+            "x": 0.047,
+            "y": 0.619,
+            "width": 0.021,
+            "height": 0.291
+          },
+          "text_x_span": [
+            0.095,
+            0.548
+          ],
+          "text_y_span": [
+            0.621,
+            0.912
+          ],
+          "lines": 2,
+          "source": "[measured]"
+        },
+        "SOLARIS": {
+          "bar": {
+            "x": 0.038,
+            "y": 0.676,
+            "width": 0.018,
+            "height": 0.255
+          },
+          "text_x_span": [
+            0.084,
+            0.52
+          ],
+          "text_y_span": [
+            0.698,
+            0.918
+          ],
+          "lines": 1,
+          "source": "[measured]"
+        }
+      },
+      "chip": {
+        "SOLARIS EP.1": {
+          "x": 0.821,
+          "y": 0.052,
+          "width": 0.151,
+          "height": 0.157,
+          "fill": "lime",
+          "source": "[measured]"
+        },
+        "DUST RUNNER FEATURE": {
+          "x": 0.807,
+          "y": 0.067,
+          "width": 0.156,
+          "height": 0.083,
+          "style": "outline glass",
+          "source": "[seen]"
+        }
+      },
+      "spectacle_variant": "SECRET WEAPON and IMPOSSIBLE SHOTS use a huge condensed lime or white headline (top full-width or left stack) instead of the bar [seen]",
+      "originals_template": {
+        "source": "[measured] 14 Originals thumbnails (Pillow); positions of chips and tile [seen]",
+        "bar": {
+          "x": [
+            0.04,
+            0.05
+          ],
+          "y_bottom": 0.922,
+          "height": "0.156 one line / 0.24 two lines"
+        },
+        "title": {
+          "x_left": 0.081,
+          "y_bottom": 0.924,
+          "cap_height_one_line": 0.127,
+          "two_line_block": 0.237
+        },
+        "top_left": "brand tile (lime rounded square with the channel mark) and a micro wordmark",
+        "top_right": "label chip: outline SHORT FILM / FEATURE FILM / SPECIAL EP. (8 of 16), or filled EP.1 / EP 2 / BTS (6 of 16); 14 of 16 have one",
+        "bottom_right": "kept clear for the duration badge"
+      }
+    },
+    "E_documentary_quote": {
+      "refs": [
+        "Good design takes silence",
+        "Small teams win big",
+        "THE LAST WATCHMAKER"
+      ],
+      "idea": "quiet portrait, dark background, left-aligned quote with the key words on a lime box, attribution in small text, pen-script role with a hand-drawn arrow toward the face",
+      "quote": {
+        "line1_x_span": [
+          0.054,
+          0.484
+        ],
+        "line1_y_span": [
+          0.356,
+          0.469
+        ],
+        "highlight_box": {
+          "x": 0.071,
+          "y": 0.486,
+          "width": 0.433,
+          "height": 0.129,
+          "fill": "lime",
+          "text": "black bold"
+        },
+        "source": "[measured] 'Good design takes silence'"
+      },
+      "attribution": "name small white below the box, role in pen script lower, arrow from the role to the face [seen]",
+      "watchmaker_variant": "label strip in lime with black text ('40 YEARS AT THE BENCH') above a white title with a lime vertical bar, EP chip top-right [seen]"
+    },
+    "F_host_reaction": {
+      "refs_source2": [
+        "MASTER AI COMMERCIAL",
+        "CLIP LIKE A PRO",
+        "MASTER AI REALISM (red helmet)",
+        "AI LOVE STORY TUTORIAL",
+        "HELL GRIND BREAKDOWN",
+        "AI CAR COMMERCIAL",
+        "MASTER AI FILMMAKING (2)",
+        "AI SHORT FILM",
+        "IMPOSSIBLE SHOTS",
+        "KLING3.0 TOO REAL",
+        "AI VIDEO IN 15 MINS WORKFLOW"
+      ],
+      "idea": "the host's face large and expressive on one side, saturated or dark backdrop, a huge condensed headline on the other side or across the top; brand tile or wordmark in a corner; sometimes a NEW chip",
+      "headline": "cap height 12% to 25% H, lime, white or white plus lime, upper case, tight leading [seen]",
+      "source": "[seen] 13 of 66; our grouping [inferred]"
+    },
+    "_counts_source2": "[inferred, our grouping of 66 channel thumbnails] A split 6, B sunlit/sky 11, C clean/proof 17, D Originals/cinematic 16, E quote 1, F host reaction 13, other 2 (title card, music video)"
+  }
+}
