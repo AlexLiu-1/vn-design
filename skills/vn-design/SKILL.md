@@ -2,7 +2,7 @@
 name: vn-design
 description: Make and edit editable VN video projects through the VN MCP server. Use for a video from an idea, a script or an outline, a video in a style pack's look, a one-to-one remake of a reference video, short clips from a long video, a new style pack, or changes to an existing project.
 vn:
-  kinds: [video-style, courseware, clip-slicing, effects]
+  kinds: [video-style, courseware, clip-slicing, effects, cover]
   tools: [add_audio, add_clips, add_magnifier, add_mosaic, add_overlay, add_sticker, add_svg, add_text, analyze_audio, analyze_music, cancel_job, change_voice, create_project, detect_beats, detect_scenes, duplicate_items, duplicate_project, export_project, extract_frame, freeze_frame, generate_captions_in_project, generate_tts, get_guide, get_item_raw, get_items, get_job, get_project, get_project_changes, get_resource, get_workspace, import_fonts, import_srt, inspect_media, list_projects, move_clip, move_to_track, preview_frames, remove_items, rename_project, replace_media, restore_project, reverse_clip, search_resources, set_animation, set_aspect_ratio, set_audio_denoise, set_background, set_beats, set_caption_style, set_clip_appearance, set_clip_audio, set_clip_extract_audio, set_clip_fx, set_clip_speed, set_clip_zoom, set_cover, set_crop, set_cutout_image, set_cutout_video, set_keyframes, set_locked, set_mask, set_text_voice, set_transition, set_video_quality, split_item, transcribe_media, trash_project, trim_clip, trim_media, undo, update_audio, update_overlay, update_svg, update_text]
   may_spend_credits: true
   may_upload_media: true

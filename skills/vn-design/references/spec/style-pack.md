@@ -46,6 +46,7 @@ structure in pages; in a video, a page is a shot or a segment.
 | `courseware` | explainer videos, multi-page explanations | page types, layouts, text limits, reveal timing, narration |
 | `clip-slicing` | cutting panels, interviews and long videos into short clips | selection rules, framing rules, cover and copy |
 | `effects` | one category of effects (for example AI interface scenes), each entry a scene of its own | see the kind modules below |
+| `cover` | still covers and thumbnails (a 16:9 video cover, a poster): the picture is made in VN, then exported as one frame | layouts as fractions of the frame, headline and accent rules, base-photo look |
 
 ## 3. Folder layout
 
@@ -72,6 +73,7 @@ structure in pages; in a video, a page is a shot or a segment.
 ├── 01-keyframes/ … 09-camera-lighting/   video-style only
 ├── pages/                 courseware only: page types and layouts
 ├── selection/             clip-slicing only: selection rules, scored samples, framing
+├── layouts/               cover only: the layouts as fractions of the frame
 ├── tests/                 optional, in this repository only: the pack's own tests; setup does not install them
 └── cawcut/                optional CawCut layer
 ```
@@ -319,6 +321,12 @@ Kind modules:
   what differs; every entry that works is a variant with its own build file in `builds/` (`--variant` picks it);
   ways of making a move that several entries share go in `reusable/`. These are conventions: `pack check` does not
   require `builds/` or variants for this kind. The sample pack `ai` is the model.
+- **cover**: a still cover or thumbnail made as a one-frame VN project. `layouts/layouts.json` holds each layout as
+  fractions of the frame (the units of a VN overlay `frame`), with the safe zones; the style card says what makes the
+  style (headline size, accent colour rules, photo look), which parts of the photo VN cannot make (the photo
+  itself comes from the user, or from CawCut as a credit step the pack declares in `vn.credit_steps`), and how to check the cover at
+  thumbnail size. All text is typeset in VN, never inside the photo. These are conventions: `pack check` does not
+  require `layouts/` for this kind. The sample pack `cover-Higgsfield` is the model.
 - **clip-slicing**: input limits (local files only, duration and language
   range), selection rules (clip length range, cut at sentence boundaries,
   scoring, number of candidates, fallback when nothing qualifies), framing rules,

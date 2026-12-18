@@ -1,0 +1,175 @@
+{
+  "effects": [
+    {
+      "id": "canvas",
+      "name": "16:9 canvas, one frame",
+      "status": "supported",
+      "vn": {
+        "tool": "create_project",
+        "args": "aspectRatio 16:9"
+      }
+    },
+    {
+      "id": "base-photo",
+      "name": "Full-bleed base photo, subject pushed to one side",
+      "status": "supported",
+      "vn": {
+        "tool": "add_clips",
+        "args": "scaleMode fill, crop to 75% of the frame to push the subject right; replace_media swaps the photo and the crop is redone"
+      },
+      "note": "replace_media is untested"
+    },
+    {
+      "id": "condensed-headline",
+      "name": "Condensed upper-case headline",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "font BebasNeueBold, textCase upper; fontSize 46 is about 15% of the frame height on a 16:9 project"
+      }
+    },
+    {
+      "id": "wide-headline",
+      "name": "Geometric or wide black headline",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text",
+        "args": "Inter-ExtraBold or PeaceSans (downloaded on first use)"
+      }
+    },
+    {
+      "id": "accent-word",
+      "name": "One headline word in the accent colour",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "a text has one colour, so each line or word is its own add_text; x is the centre of the text box, so left-aligned x is the left margin plus half the text width"
+      }
+    },
+    {
+      "id": "shadow",
+      "name": "White text over a busy photo",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "shadowColor #000000B3, shadowBlur 30"
+      }
+    },
+    {
+      "id": "long-title",
+      "name": "Title of 5 or 6 words",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "split into a small label (fontSize 18 to 34) and a 3 or 4 word big headline"
+      }
+    },
+    {
+      "id": "highlight-box",
+      "name": "Accent box with black text",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "backgroundColor #D2FD02, color #000000, a space on each side of the word for the padding; the box sticks out about 0.03 of the width on each side, shift x left by that much"
+      },
+      "deviation": "the padding is VN's, not set"
+    },
+    {
+      "id": "accent-bar",
+      "name": "Vertical accent bar",
+      "status": "untested",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "a solid colour overlay with frame from layouts/layouts.json"
+      }
+    },
+    {
+      "id": "label-chip",
+      "name": "Label chip (EP.1, SHORT FILM, NEW)",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text",
+        "args": "filled chip: backgroundColor; outline chip: set_clip_appearance border; rounded corners need set_mask"
+      },
+      "alternative": "a square chip"
+    },
+    {
+      "id": "arrow",
+      "name": "Hand-drawn arrow",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_sticker",
+        "args": "a white arrow sticker from reusable/vn-presets.json, recoloured with update_overlay svgColors"
+      },
+      "deviation": "no chalk or pen texture"
+    },
+    {
+      "id": "handwritten",
+      "name": "Handwritten role line",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "DancingScript-Regular"
+      }
+    },
+    {
+      "id": "headline-behind-subject",
+      "name": "Headline behind the subject",
+      "status": "supported",
+      "vn": {
+        "tool": "set_cutout_image",
+        "args": "the same image as an overlay with method quick (local, free), the headline on track overlay on a lower layer; other cut-out methods may cost credits"
+      },
+      "note": "verified on one image; move the text and preview after every change, a hidden letter is a failure"
+    },
+    {
+      "id": "split",
+      "name": "Before and after halves",
+      "status": "untested",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "one source twice with crop left half and right half, and a thin dark block as the divider"
+      }
+    },
+    {
+      "id": "tool-icons",
+      "name": "Tool icon tiles with a plus",
+      "status": "untested",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the user's own logo files, rounded with set_mask; the plus is an add_text"
+      },
+      "note": "logos are third-party marks the user supplies"
+    },
+    {
+      "id": "photo-quality",
+      "name": "Photo look: 24 mm candid feel, skin texture, falling light",
+      "status": "impossible",
+      "vn": {
+        "tool": "add_clips",
+        "args": "the look comes from the photo itself, not from VN"
+      },
+      "alternative": "the user's own photo, or a CawCut base image (prompts.md group 2)"
+    },
+    {
+      "id": "ai-base-image",
+      "name": "AI base image",
+      "status": "impossible",
+      "vn": {
+        "tool": "add_clips",
+        "args": "VN's MCP has no image generation tool"
+      },
+      "alternative": "CawCut text-to-image or image-to-image, downloaded and added with add_clips"
+    },
+    {
+      "id": "still-export",
+      "name": "Export one still",
+      "status": "approximate",
+      "vn": {
+        "tool": "export_project",
+        "args": "export an mp4, then extract_frame to a PNG (or set_cover)"
+      },
+      "deviation": "not run yet"
+    }
+  ]
+}

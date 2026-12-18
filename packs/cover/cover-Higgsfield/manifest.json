@@ -1,0 +1,206 @@
+{
+  "pack": "cover-Higgsfield",
+  "version": "0.4",
+  "spec_version": "2.1",
+  "kind": [
+    "cover"
+  ],
+  "created": "2026-12-04",
+  "summary": "Higgsfield-style 16:9 YouTube covers: huge 1-3 word headline over an expressive host or cinematic still, brand accent acid lime #D2FD02 (on ~60% of covers; other covers use partner colours), Originals template with vertical bar and label chips; six archetypes (split, sunlit, clean proof, cinematic/Originals, quote, host reaction). Two reference sources: a 21-cover gallery and 66 channel thumbnails. Pictures of the references are not shipped.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "macos": "1.8.0"
+    },
+    "verified_on": "1.8.0",
+    "pro_required": [],
+    "credit_steps": [
+      "CawCut text-to-image or image-to-image for the base photo (optional; run `quick --estimate` and get the user's yes first; VN MCP has no AI image tool)"
+    ],
+    "uploads_user_media": [
+      "the user's own portrait, uploaded to CawCut for image-to-image mode I (optional; ask first)"
+    ]
+  },
+  "inputs": [
+    {
+      "id": "base_photo",
+      "role": "base photo",
+      "type": "image",
+      "count": 1,
+      "replace_with": "the user's own photo (mode P), the user's photo edited by CawCut (mode I), or a CawCut text-to-image result the user approved (mode T)"
+    },
+    {
+      "id": "headline",
+      "role": "main headline",
+      "type": "text",
+      "count": 1,
+      "replace_with": "1 to 3 words"
+    },
+    {
+      "id": "chip_text",
+      "role": "chip or sub-line",
+      "type": "text",
+      "count": 1,
+      "replace_with": "optional, up to 4 words",
+      "optional": true
+    },
+    {
+      "id": "before_after_pair",
+      "role": "before and after images (archetype A only)",
+      "type": "image",
+      "count": 2,
+      "replace_with": "same pose and framing, or one image treated twice",
+      "optional": true
+    },
+    {
+      "id": "host_photo",
+      "role": "the on-camera person for family B, C, F (and D)",
+      "type": "image",
+      "count": 1,
+      "replace_with": "the user's own photo; keep the person, change scene, pose and expression",
+      "optional": true
+    },
+    {
+      "id": "tool_icons",
+      "role": "tool or app icon tiles ('YouTube + ChatGPT' style)",
+      "type": "image",
+      "count": "0 to 3",
+      "replace_with": "the user's own supplied logos (third-party marks; never generated)",
+      "optional": true
+    },
+    {
+      "id": "brand_tile",
+      "role": "the channel logo tile for a corner",
+      "type": "image",
+      "count": 1,
+      "replace_with": "the user's own channel logo",
+      "optional": true
+    },
+    {
+      "id": "accent_colour",
+      "role": "accent colour",
+      "type": "text",
+      "count": 1,
+      "replace_with": "default #D2FD02 (Higgsfield lime); the user's own brand colour for another channel",
+      "optional": true
+    },
+    {
+      "id": "label_text",
+      "role": "label chip text (SHORT FILM / EP.1 / NEW ...)",
+      "type": "text",
+      "count": 1,
+      "replace_with": "up to 3 words, optional",
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "assets": [
+    {
+      "path": "tokens/colors.json",
+      "module": "cover",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "rules"
+      ],
+      "shows": "colour tokens: the accent, neutrals, chip fills and partner accents",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "tokens/fonts.json",
+      "module": "cover",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "rules"
+      ],
+      "shows": "font roles with the closest VN font for each",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "tokens/type-scale.json",
+      "module": "cover",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "rules"
+      ],
+      "shows": "type scale and margins as ratios of the frame",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "tokens/photo-look.json",
+      "module": "cover",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "rules"
+      ],
+      "shows": "base-photo look, safe zones and the photo plan of each layout",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "layouts/layouts.json",
+      "module": "cover",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "rules"
+      ],
+      "shows": "six layouts as ratios of the frame, usable as VN overlay frames",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/vn-presets.json",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "rules"
+      ],
+      "shows": "VN font and arrow sticker candidates, and what the user must supply",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "usage-flow.md",
+      "module": "cover",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "rules"
+      ],
+      "shows": "the steps from the confirmation cards to the exported cover, and where to stop",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "usage-flow.svg",
+      "module": "cover",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "rules"
+      ],
+      "shows": "the usage flow as a drawing",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    }
+  ]
+}

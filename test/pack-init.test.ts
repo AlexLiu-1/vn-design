@@ -72,6 +72,16 @@ describe("initPack", () => {
     expect(m.kind).toEqual(["effects"]);
   });
 
+  it("a cover pack gets a layouts folder and none of the other kind folders", async () => {
+    const io = memoryIo({ env: { STYLE_PACKS_ROOT: await tmp() } });
+    const r = await initPack({ ...base, name: "thumbs", kinds: ["cover"] }, io);
+    expect(existsSync(path.join(r.pack, "layouts"))).toBe(true);
+    for (const d of ["pages", "selection", "builds", "01-keyframes"])
+      expect(existsSync(path.join(r.pack, d)), d).toBe(false);
+    const m = JSON.parse(await readFile(path.join(r.pack, "manifest.json"), "utf8"));
+    expect(m.kind).toEqual(["cover"]);
+  });
+
   it("init refuses existing pack", async () => {
     const io = memoryIo({ env: { STYLE_PACKS_ROOT: await tmp() } });
     await initPack({ ...base, name: "demo" }, io);

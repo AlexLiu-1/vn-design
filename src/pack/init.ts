@@ -25,6 +25,7 @@ const KIND_FOLDERS: Record<PackKind, string[]> = {
   courseware: ["pages"],
   "clip-slicing": ["selection"],
   effects: ["builds"],
+  cover: ["layouts"],
 };
 const CAWCUT_FOLDER = "cawcut";
 const SOURCE_RIGHTS =

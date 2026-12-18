@@ -1,7 +1,7 @@
 // src/pack/types.ts
 var SPEC_VERSION = "2.1";
 var SUPPORTED_SPEC_VERSIONS = ["2.1"];
-var KNOWN_KINDS = ["video-style", "courseware", "clip-slicing", "effects"];
+var KNOWN_KINDS = ["video-style", "courseware", "clip-slicing", "effects", "cover"];
 var KIND_DIRS = { courseware: "pages", "clip-slicing": "selection" };
 var RIGHTS = ["reference-only", "reusable"];
 var MEDIA_INPUT_TYPES = ["image", "video", "audio", "subtitles"];

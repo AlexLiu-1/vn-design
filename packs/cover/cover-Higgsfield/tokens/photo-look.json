@@ -1,0 +1,188 @@
+{
+  "_note": "Base-photo look as format-independent tokens, the source of the English blocks in prompts.md group 2. Tags: [seen] seen on the 21 reference covers, [inferred] inferred from the user's pasted skill text or from general photography practice, [unconfirmed] not tested with a model yet. Nothing here was measured with a tool except where the style card says so. v0.3: expression, pose and background modes widened after 66 channel thumbnails (source 2).",
+  "look": {
+    "shot": {
+      "value": "candid close-up, subject 0.5 to 1 m from camera, 24mm lens look, slight wide-angle perspective on the face",
+      "source": "[inferred] skill text says 24mm candid realism; [seen] faces fill 35-60% of frame height on DUST RUNNER, PHONE TO FILM, Good design"
+    },
+    "gaze": {
+      "value": "eyes to camera, eye line in the upper third (y about 0.30 to 0.45)",
+      "source": "[seen], layouts.json common.subject"
+    },
+    "expression": {
+      "value": "two modes. EXPRESSIVE for tutorial, news and reaction covers (families B, C, F): wide-eyed shock, open-mouth shout, big laugh, raised brows, finger on lips, looking up and thinking. RESTRAINED for Originals and quote covers (D, E): serious or neutral, wet or dusty skin, eyes to camera or just off it",
+      "source": "[seen] source 2: most of the ~40 host covers are expressive; the 16 Originals are restrained"
+    },
+    "light": {
+      "value": "one motivated source with natural falloff (window, sun, practical lights); real shadows on one side of the face",
+      "source": "[seen] Good design side light; [inferred]"
+    },
+    "depth": {
+      "value": "shallow depth of field, background softly out of focus, bokeh from practical lights in night scenes",
+      "source": "[seen] PHONE TO FILM right half, DUST RUNNER"
+    },
+    "skin_and_texture": {
+      "value": "real skin texture, pores, flyaway hair, sweat or dust where the story calls for it, subtle film grain, no plastic smoothing",
+      "source": "[seen] DUST RUNNER face dirt; [inferred] skill text"
+    },
+    "framing": {
+      "value": "slightly imperfect: the head may touch or leave the frame edge, a prop or creature overlaps the subject",
+      "source": "[seen] Good design head cut by the right edge; DUST RUNNER fox on shoulder"
+    },
+    "colour": {
+      "value": "two moods: warm golden (desert, sunlit) or teal-night with warm practicals; skin stays natural; background never competes with the lime accent",
+      "source": "[seen]; lime appears only as added design, never in the photo [inferred]"
+    },
+    "pose_vocabulary": {
+      "value": "flying or levitating, lying on a prop, reaching a hand toward the camera (forced perspective), pointing at the headline or at a UI card, holding the product, arms behind head lounging, finger on lips",
+      "source": "[seen]"
+    },
+    "subject_scale": {
+      "value": "face height about 35% to 70% of frame (extreme close-ups reach 70%)",
+      "source": "[seen]"
+    },
+    "backgrounds": {
+      "value": "saturated sky blue with clouds (about 9 of 66), deep red (about 4), white seamless or off-white (about 7), black or dark studio (many), simple gradient; a lime or coral prop may echo the accent",
+      "source": "[seen] counts are rough"
+    },
+    "compositing": {
+      "value": "the same person is placed into impossible scenes (flying over a cliff, between a bear and a chimp, on a floating slab, in a wedding); depth overlap between headline and subject (hair in front of the letters) appears on at least 4 of 66",
+      "source": "[seen]"
+    }
+  },
+  "safe_zones": {
+    "bottom_right": {
+      "x": 0.82,
+      "y": 0.86,
+      "width": 0.18,
+      "height": 0.14,
+      "rule": "empty, low detail, no bright edge: the YouTube duration badge sits here",
+      "source": "[seen+inferred]"
+    },
+    "text_side": "the side chosen for the headline stays calm, darker or evenly lit, no busy edges, no faces",
+    "no_text_in_photo": "the model must not render any letters, logos, numbers, signs or watermarks: all text is typeset in VN"
+  },
+  "archetype_photo_plan": {
+    "A": {
+      "frames": 2,
+      "plan": "one BEFORE (grey, flat, tired) and one AFTER (warm key, confident), identical pose, camera and framing; in image-to-image mode the AFTER is edited from the BEFORE",
+      "face_x": [
+        0.18,
+        0.82
+      ],
+      "eye_line_y": [
+        0.3,
+        0.45
+      ],
+      "headline_zone": {
+        "x": [
+          0.158,
+          0.842
+        ],
+        "y": [
+          0.819,
+          0.901
+        ]
+      }
+    },
+    "B": {
+      "frames": 1,
+      "plan": "bright natural light, a concept prop the subject interacts with, big sky or wall area for the headline",
+      "face_x": "either side, 0.05 to 0.45 or 0.55 to 0.95",
+      "empty_zone": "top 30% or one third of the width"
+    },
+    "C": {
+      "frames": 1,
+      "plan": "clean backdrop (white seamless, chalkboard or dark studio), one subject, one place left for a proof element (product, card, arrow)",
+      "face_x": [
+        0.5,
+        0.95
+      ],
+      "headline_zone": {
+        "x": [
+          0.108,
+          0.449
+        ],
+        "y": [
+          0.328,
+          0.588
+        ]
+      }
+    },
+    "D": {
+      "frames": 1,
+      "plan": "film still: subject plus creature, vehicle or dramatic light; atmosphere (dust, snow, smoke, neon rain)",
+      "face_x": [
+        0.3,
+        0.8
+      ],
+      "headline_zone": {
+        "x": [
+          0.05,
+          0.55
+        ],
+        "y": [
+          0.62,
+          0.92
+        ]
+      },
+      "chip_zone": {
+        "x": [
+          0.8,
+          0.97
+        ],
+        "y": [
+          0.05,
+          0.21
+        ]
+      }
+    },
+    "E": {
+      "frames": 1,
+      "plan": "quiet portrait, dark background, soft side light, face large in the right third and cut by the right edge",
+      "face_x": [
+        0.6,
+        1.0
+      ],
+      "eye_line_y": [
+        0.3,
+        0.45
+      ],
+      "quote_zone": {
+        "x": [
+          0.05,
+          0.5
+        ],
+        "y": [
+          0.35,
+          0.62
+        ]
+      }
+    },
+    "F": {
+      "frames": 1,
+      "plan": "the user's face or upper body large on one side, expressive, saturated background (deep red, black or sky blue), the other side for a huge headline; optional hand reaching toward the camera",
+      "face_x": [
+        0.45,
+        0.98
+      ],
+      "headline_zone": {
+        "x": [
+          0.04,
+          0.55
+        ],
+        "y": [
+          0.05,
+          0.55
+        ]
+      }
+    }
+  },
+  "model_defaults": {
+    "ratio": "16:9",
+    "resolution": "2K",
+    "quality": "medium",
+    "note": "[unconfirmed] starting values, not tested. Quality and resolution decide the price: read it from `quick ... --estimate`, never from this file."
+  },
+  "mode_note": "[seen] source 2 is built around one recurring on-camera host: real covers are mode I (the user's photo edited into scenes) far more than mode T. Keep the identity, change the scene, light, pose and expression."
+}

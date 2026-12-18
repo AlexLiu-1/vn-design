@@ -675,7 +675,8 @@ var KIND_FOLDERS = {
   ],
   courseware: ["pages"],
   "clip-slicing": ["selection"],
-  effects: ["builds"]
+  effects: ["builds"],
+  cover: ["layouts"]
 };
 var CAWCUT_FOLDER = "cawcut";
 var SOURCE_RIGHTS = "Third-party creator's work. Reference only: do not publish its picture, voice, text, handle or series name.";
