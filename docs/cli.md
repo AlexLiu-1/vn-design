@@ -1,7 +1,6 @@
 # Command reference
 
-`vn-design` (alias `vnd`) is the local command line of VN-Design. It reads and writes local files only; it never talks to VN. In this file, `vn-design` means `node <skill folder>/scripts/vn-design.mjs`. The README lists the main commands; this file lists all of them.
-
+`vn-design` (alias `vnd`) is the local command line of VN-Design. It reads and writes local files only; it never talks to VN. In this file, `vn-design` means `node <skill folder>/scripts/vn-design.mjs`.
 The table shows the main flags only.
 
 | Command | What it does |
