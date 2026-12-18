@@ -1,0 +1,33 @@
+# Captions effects: style card
+
+## Look
+
+- **Page:** one plain colour, #262626 by default.
+- **Captions:** VN captions from the user's SRT, Inter SemiBold at size 19, white #FFFFFF, a soft shadow, centred at 85% of the height.
+- **Accent:** one colour, yellow #FACC15 by default.
+- **Dim and bar:** the dimmed caption is #FFFFFF59; the redact bar is #0A0A0A.
+
+See `tokens/tokens.json`.
+
+## Effects
+
+- `underline`: a rounded bar under the word being spoken. It slides to the next word in about 0.15 s and hides between captions.
+- `marker`: a translucent accent block (80% opacity, about three quarters of the line high) behind the caption's keyword; it grows from the word's left edge in 0.25 s and stays until the caption ends.
+- `redact`: the caption is uncovered word by word in 0.12 s steps; a near-black bar #0A0A0A covers the rest of the line and shrinks from the left.
+- `dim-progress`: the caption at 35% white; a white copy over it is uncovered word by word and stays.
+- `stamp`: the caption's keyword is hidden by an inverted mask on the caption and stamped over by a red #EF4444 copy, tilted -8 to -4 degrees, and a rounded red frame (an SVG outline: VN has no outline rectangle) that slams down from 1.6 times its size in 0.09 s and settles; the frame sits a little low (0.6% of the height) to follow the tilted letters.
+- `drop`: the caption is made clear (it stays in the project, editable); a plain text a word falls 9% of the height from above, tilted up to 4 degrees, and lands with a back-out easing in 0.24 s; 0.2 s before the caption ends the words fall out and fade.
+- `emoji`: a colour emoji (a plain text at size 26) above the word, scaling up in 0.15 s; the emoji are given to captions words with `--emoji word=glyph`, or a sparkle goes over each caption's keyword. Emoji look like the system's emoji font (Windows and macOS differ).
+- `speaker`: the caption is made clear; over it a copy in the speaker's colour at 40% and a full-colour copy uncovered word by word. Speakers take #FACC15, #38BDF8, #F472B6 and #4ADE80 in the order they first speak.
+- `karaoke`: an accent copy over the white caption is uncovered across each word through its time.
+
+## How it is built
+
+- The captions are imported with import_srt. A canvas-sized colour block carries a rounded rectangle mask; set_keyframes moves and resizes the mask from word to word (underline, marker, the redact bar).
+- VN draws texts above every overlay: a block can sit behind the words, never over them. What covers or recolours words is a plain text over the caption (the same words, place and size) whose own mask grows word by word (dim-progress, karaoke), or a mask on the caption itself (redact).
+- Each caption's time is shared evenly over its words, as VN's own word animations share it. A caption takes one line.
+- The word places come from the face's glyph widths (vn-design captions words); VN kerns, so a bar can sit a few pixels off.
+
+## Names
+
+The effects follow the captions category of an open-source library. Effects that VN has of its own are not repeated here (see `feasibility.json`).

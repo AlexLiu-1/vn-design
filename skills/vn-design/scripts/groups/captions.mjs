@@ -4,9 +4,15 @@ import {
   parseSrt
 } from "../chunks/analyze-srt.mjs";
 import {
+  estimateWidth
+} from "../chunks/text-faces.mjs";
+import {
   readInputFile,
   writeOut
 } from "../chunks/cli-files.mjs";
+import {
+  aspectValue
+} from "../chunks/flows-geometry.mjs";
 import {
   CLOSERS,
   COMMA,
@@ -14,7 +20,8 @@ import {
   isCjk
 } from "../chunks/text-chars.mjs";
 import {
-  round3
+  round3,
+  round4
 } from "../chunks/util-round.mjs";
 import "../chunks/pack-files.mjs";
 import {
@@ -96,6 +103,94 @@ function groupCaptionWords(cues, maxWords) {
   return out;
 }
 
+// src/captions/words.ts
+var VN_LINE_PITCH = 20.7 / 1280 / 5;
+var bare = (text) => text.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+function keyIndex(texts, wanted) {
+  if (wanted.size > 0) return texts.findIndex((t) => wanted.has(bare(t)));
+  let best = 0;
+  let bestLength = -1;
+  for (const [i, t] of texts.entries()) {
+    const length = bare(t).length;
+    if (length > bestLength) [best, bestLength] = [i, length];
+  }
+  return best;
+}
+var SPEAKER = new RegExp("^(\\p{Lu}[\\p{L}\\p{N} .'-]{0,24}):\\s+(.+)$", "su");
+function layoutCaptionWords(cues, look) {
+  const widthOf = (text) => estimateWidth(text, { size: look.size, font: look.font });
+  const space = widthOf("a a") - 2 * widthOf("a");
+  const pitch = look.size * VN_LINE_PITCH * look.aspect;
+  const height = round4(pitch);
+  const wanted = new Set((look.keywords ?? []).map(bare));
+  const emojiOf = new Map(Object.entries(look.emoji ?? {}).map(([w, e]) => [bare(w), e]));
+  const speakerOf = /* @__PURE__ */ new Map();
+  const words = [];
+  const pages = [];
+  for (const raw of cues) {
+    const named = look.speakers ? SPEAKER.exec(raw.text) : null;
+    const cue = named ? { ...raw, text: named[2] } : raw;
+    const speaker = named ? named[1] : void 0;
+    if (speaker !== void 0 && !speakerOf.has(speaker)) speakerOf.set(speaker, speakerOf.size);
+    const texts = cue.text.split(/\s+/).filter((t) => t !== "");
+    if (texts.length === 0) continue;
+    const lines = [];
+    for (const text of texts) {
+      const width = widthOf(text);
+      const line = lines.at(-1);
+      if (line && line.width + space + width <= look.maxWidth) {
+        line.words.push({ text, width });
+        line.width += space + width;
+      } else lines.push({ words: [{ text, width }], width });
+    }
+    const slot = (cue.endSec - cue.startSec) / texts.length;
+    const key = keyIndex(texts, wanted);
+    const first = words.length;
+    let n = 0;
+    for (const [l, line] of lines.entries()) {
+      let left = 0.5 - line.width / 2;
+      const y = look.y + (l - (lines.length - 1) / 2) * pitch;
+      for (const w of line.words) {
+        const emoji = emojiOf.get(bare(w.text));
+        words.push({
+          text: w.text,
+          cue: pages.length,
+          line: l,
+          startSec: round3(cue.startSec + n * slot),
+          endSec: round3(cue.startSec + (n + 1) * slot),
+          x: round4(left + w.width / 2),
+          y: round4(y),
+          width: round4(w.width),
+          height,
+          first: n === 0,
+          last: n === texts.length - 1,
+          key: n === key,
+          ...emoji !== void 0 ? { emoji } : {}
+        });
+        left += w.width + space;
+        n++;
+      }
+    }
+    const top = lines[0];
+    pages.push({
+      index: pages.length,
+      text: cue.text,
+      startSec: cue.startSec,
+      endSec: cue.endSec,
+      lines: lines.length,
+      firstWord: first,
+      wordCount: texts.length,
+      left: round4(0.5 - top.width / 2),
+      width: round4(top.width),
+      ...look.speakers ? {
+        ...speaker !== void 0 ? { speaker } : {},
+        speakerIndex: speaker === void 0 ? 0 : speakerOf.get(speaker)
+      } : {}
+    });
+  }
+  return { cues: pages, words };
+}
+
 // src/captions/commands.ts
 registerCommand("captions group", async (args, io) => {
   const { values } = parseCommandArgs(
@@ -113,5 +208,59 @@ registerCommand("captions group", async (args, io) => {
     exit: 0,
     result: { wrote, cues: grouped.length, from: cues.length },
     text: `${cues.length} captions became ${grouped.length} groups of at most ${maxWords} words, written to ${wrote}`
+  };
+});
+function aspectOf(text) {
+  try {
+    return aspectValue(text);
+  } catch {
+    throw new UsageError("give --aspect as width:height, such as 16:9");
+  }
+}
+var listOf = (value) => typeof value === "string" ? value.split(",").map((k) => k.trim()).filter((k) => k !== "") : void 0;
+registerCommand("captions words", async (args, io) => {
+  const { values } = parseCommandArgs(
+    args,
+    {
+      srt: { type: "string" },
+      font: { type: "string" },
+      size: { type: "string" },
+      y: { type: "string" },
+      aspect: { type: "string" },
+      "max-width": { type: "string" },
+      keywords: { type: "string" },
+      emoji: { type: "string" },
+      speakers: { type: "boolean" },
+      out: { type: "string" }
+    },
+    0
+  );
+  const size = numberFlag(values, "size", { positive: true });
+  if (size === void 0) throw new UsageError("give --size <VN font size>");
+  if (typeof values.out !== "string") throw new UsageError("give --out <file.json>");
+  const { text } = await readInputFile(io, values.srt, "give --srt <file.srt>", "captions");
+  const y = numberFlag(values, "y") ?? 0.85;
+  const maxWidth = numberFlag(values, "max-width", { positive: true }) ?? 0.8;
+  if (y < 0 || y > 1 || maxWidth > 1) throw new UsageError("--y and --max-width are fractions of the picture (0 to 1)");
+  const font = typeof values.font === "string" ? values.font : "Inter-SemiBold";
+  const { cues } = parseSrt(text);
+  const pairs = listOf(values.emoji)?.map((pair) => pair.split("=").map((x) => x.trim()));
+  const emoji = pairs && Object.fromEntries(pairs.filter((p) => p.length === 2 && p[0] !== "" && p[1] !== ""));
+  const timeline = layoutCaptionWords(cues, {
+    font,
+    size,
+    y,
+    aspect: aspectOf(typeof values.aspect === "string" ? values.aspect : "16:9"),
+    maxWidth,
+    keywords: listOf(values.keywords),
+    emoji,
+    speakers: values.speakers === true
+  });
+  const wrote = await writeOut(io, values.out, `${JSON.stringify({ timeline }, null, 2)}
+`);
+  return {
+    exit: 0,
+    result: { wrote, cues: timeline.cues.length, words: timeline.words.length },
+    text: `${timeline.cues.length} captions, ${timeline.words.length} words placed and timed, written to ${wrote} (facts.timeline)`
   };
 });

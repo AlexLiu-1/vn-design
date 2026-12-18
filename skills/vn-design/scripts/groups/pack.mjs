@@ -23,11 +23,13 @@ import {
   usesCawcut
 } from "../chunks/pack-load.mjs";
 import "../chunks/svg-root.mjs";
+import "../chunks/text-faces.mjs";
 import {
   folderArg,
   readJsonInput,
   writeOut
 } from "../chunks/cli-files.mjs";
+import "../chunks/flows-geometry.mjs";
 import "../chunks/text-chars.mjs";
 import {
   probe

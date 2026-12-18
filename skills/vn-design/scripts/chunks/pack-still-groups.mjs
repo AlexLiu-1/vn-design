@@ -1,9 +1,9 @@
 import {
-  aspectValue
-} from "./sequence-invariants.mjs";
-import {
   svgRoot
 } from "./svg-root.mjs";
+import {
+  aspectValue
+} from "./flows-geometry.mjs";
 import {
   round3
 } from "./util-round.mjs";

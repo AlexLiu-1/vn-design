@@ -1,0 +1,562 @@
+{
+  "name": "underline",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "page_color": "#262626",
+    "font": "Inter-SemiBold",
+    "font_size": 19,
+    "caption_y": 0.85,
+    "text_color": "#FFFFFF",
+    "shadow_color": "#00000080",
+    "shadow_blur": 30,
+    "accent": "#FACC15",
+    "tail_sec": 0.8,
+    "bar_dy": 0.0435,
+    "bar_height": 0.009,
+    "slide_sec": 0.15
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Captions: underline",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId",
+        "timeline"
+      ],
+      "record": [
+        "items.captions",
+        "items.bar"
+      ],
+      "blocks": [
+        {
+          "let": {
+            "tl": {
+              "$fact": "timeline"
+            },
+            "cues": {
+              "$var": "tl.cues"
+            },
+            "words": {
+              "$var": "tl.words"
+            },
+            "last_end": {
+              "$get": [
+                {
+                  "$at": [
+                    {
+                      "$var": "cues"
+                    },
+                    {
+                      "$sub": [
+                        {
+                          "$len": [
+                            {
+                              "$var": "cues"
+                            }
+                          ]
+                        },
+                        1
+                      ]
+                    }
+                  ]
+                },
+                "endSec"
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$var": "last_end"
+                },
+                {
+                  "$param": "tail_sec"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "assert": {
+            "$lt": [
+              {
+                "$max": {
+                  "$map": [
+                    {
+                      "$var": "cues"
+                    },
+                    "c",
+                    {
+                      "$var": "c.lines"
+                    }
+                  ]
+                }
+              },
+              2
+            ]
+          },
+          "message": "a caption takes more than one line, and this effect follows one line: cut the captions shorter (vn-design captions group --max-words 4) and run captions words again"
+        },
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$var": "total"
+          }
+        },
+        {
+          "block": "captions_srt",
+          "as": "captions",
+          "srt_paths": {
+            "$input": "captions"
+          },
+          "font": {
+            "$param": "font"
+          },
+          "font_size": {
+            "$param": "font_size"
+          },
+          "color": {
+            "$param": "text_color"
+          },
+          "y": {
+            "$param": "caption_y"
+          },
+          "shadow_color": {
+            "$param": "shadow_color"
+          },
+          "shadow_blur": {
+            "$param": "shadow_blur"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "bar",
+          "items": [
+            {
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              },
+              "at": 0,
+              "duration": {
+                "$var": "total"
+              },
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            1,
+            3
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "timeline"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "let": {
+            "tl": {
+              "$fact": "timeline"
+            },
+            "cues": {
+              "$var": "tl.cues"
+            },
+            "words": {
+              "$var": "tl.words"
+            },
+            "last_end": {
+              "$get": [
+                {
+                  "$at": [
+                    {
+                      "$var": "cues"
+                    },
+                    {
+                      "$sub": [
+                        {
+                          "$len": [
+                            {
+                              "$var": "cues"
+                            }
+                          ]
+                        },
+                        1
+                      ]
+                    }
+                  ]
+                },
+                "endSec"
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$var": "last_end"
+                },
+                {
+                  "$param": "tail_sec"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "clip_mask",
+          "ref": "bar",
+          "count": 1,
+          "shape": "rectangle",
+          "x": {
+            "$get": [
+              {
+                "$at": [
+                  {
+                    "$var": "words"
+                  },
+                  0
+                ]
+              },
+              "x"
+            ]
+          },
+          "y": {
+            "$add": [
+              {
+                "$get": [
+                  {
+                    "$at": [
+                      {
+                        "$var": "words"
+                      },
+                      0
+                    ]
+                  },
+                  "y"
+                ]
+              },
+              {
+                "$param": "bar_dy"
+              }
+            ]
+          },
+          "width": {
+            "$get": [
+              {
+                "$at": [
+                  {
+                    "$var": "words"
+                  },
+                  0
+                ]
+              },
+              "width"
+            ]
+          },
+          "height": {
+            "$param": "bar_height"
+          },
+          "corner_radius": 100
+        },
+        {
+          "block": "keyframes",
+          "ref": "bar",
+          "index": 0,
+          "frames": {
+            "$flat": {
+              "$map": [
+                {
+                  "$var": "words"
+                },
+                "w",
+                {
+                  "$flat": [
+                    {
+                      "$if": [
+                        {
+                          "$var": "w.first"
+                        },
+                        [
+                          {
+                            "at": {
+                              "$max": [
+                                0,
+                                {
+                                  "$sub": [
+                                    {
+                                      "$var": "w.startSec"
+                                    },
+                                    0.06
+                                  ]
+                                }
+                              ]
+                            },
+                            "opacity": 0,
+                            "mask": {
+                              "x": {
+                                "$var": "w.x"
+                              },
+                              "y": {
+                                "$add": [
+                                  {
+                                    "$var": "w.y"
+                                  },
+                                  {
+                                    "$param": "bar_dy"
+                                  }
+                                ]
+                              },
+                              "width": {
+                                "$var": "w.width"
+                              },
+                              "height": {
+                                "$param": "bar_height"
+                              }
+                            }
+                          }
+                        ],
+                        []
+                      ]
+                    },
+                    [
+                      {
+                        "at": {
+                          "$var": "w.startSec"
+                        },
+                        "opacity": 1,
+                        "mask": {
+                          "x": {
+                            "$var": "w.x"
+                          },
+                          "y": {
+                            "$add": [
+                              {
+                                "$var": "w.y"
+                              },
+                              {
+                                "$param": "bar_dy"
+                              }
+                            ]
+                          },
+                          "width": {
+                            "$var": "w.width"
+                          },
+                          "height": {
+                            "$param": "bar_height"
+                          }
+                        },
+                        "easing": "cubic-out"
+                      },
+                      {
+                        "at": {
+                          "$sub": [
+                            {
+                              "$var": "w.endSec"
+                            },
+                            {
+                              "$min": [
+                                {
+                                  "$param": "slide_sec"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "w.endSec"
+                                        },
+                                        {
+                                          "$var": "w.startSec"
+                                        }
+                                      ]
+                                    },
+                                    0.3
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "opacity": 1,
+                        "mask": {
+                          "x": {
+                            "$var": "w.x"
+                          },
+                          "y": {
+                            "$add": [
+                              {
+                                "$var": "w.y"
+                              },
+                              {
+                                "$param": "bar_dy"
+                              }
+                            ]
+                          },
+                          "width": {
+                            "$var": "w.width"
+                          },
+                          "height": {
+                            "$param": "bar_height"
+                          }
+                        }
+                      }
+                    ],
+                    {
+                      "$if": [
+                        {
+                          "$var": "w.last"
+                        },
+                        [
+                          {
+                            "at": {
+                              "$var": "w.endSec"
+                            },
+                            "opacity": 1,
+                            "mask": {
+                              "x": {
+                                "$var": "w.x"
+                              },
+                              "y": {
+                                "$add": [
+                                  {
+                                    "$var": "w.y"
+                                  },
+                                  {
+                                    "$param": "bar_dy"
+                                  }
+                                ]
+                              },
+                              "width": {
+                                "$var": "w.width"
+                              },
+                              "height": {
+                                "$param": "bar_height"
+                              }
+                            }
+                          },
+                          {
+                            "at": {
+                              "$add": [
+                                {
+                                  "$var": "w.endSec"
+                                },
+                                0.06
+                              ]
+                            },
+                            "opacity": 0,
+                            "mask": {
+                              "x": {
+                                "$var": "w.x"
+                              },
+                              "y": {
+                                "$add": [
+                                  {
+                                    "$var": "w.y"
+                                  },
+                                  {
+                                    "$param": "bar_dy"
+                                  }
+                                ]
+                              },
+                              "width": {
+                                "$var": "w.width"
+                              },
+                              "height": {
+                                "$param": "bar_height"
+                              }
+                            }
+                          }
+                        ],
+                        []
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "preview",
+          "times": [
+            1,
+            3,
+            5
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

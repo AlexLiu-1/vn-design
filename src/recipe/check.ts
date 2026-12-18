@@ -1,9 +1,12 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { UsageError } from "../cli/errors.js";
+import { stripBom } from "../pack/files.js";
 import type { Inputs, LoadedPack, PackInput } from "../pack/load.js";
 import { isListInput, isMediaInput } from "../pack/load.js";
 import { isObject, type Json, type Problem } from "../pack/types.js";
 import { cloneState, forgetItems, newSequenceState } from "../sequence/invariants.js";
-import { MODES, type Mode, STAGES, type Stage, type Step } from "../sequence/types.js";
+import { type Facts, MODES, type Mode, STAGES, type Stage, type Step } from "../sequence/types.js";
 import { expectOf, expectProblems } from "../verify/expect.js";
 import {
   blockSpec,
@@ -362,10 +365,34 @@ function placeholderPacks(pack: LoadedPack): LoadedPack[] {
   return [{ ...pack, presets: fillNull(presets) } as LoadedPack, ...empty.map(only)];
 }
 
+/**
+ * The facts the pack's example gives a stage (example/<variant>/facts.<stage>.json, else example/facts.<stage>.json),
+ * without the ids a dry run makes up itself: what the agent writes for each video (a timeline from vn-design captions
+ * words, say) has no placeholder, so a dry run borrows the example's.
+ */
+export function exampleFacts(pack: LoadedPack, stage: Stage): Partial<Facts> {
+  if (typeof pack.dir !== "string") return {};
+  const dirs = [pack.variant, undefined].map((v) => path.join(pack.dir, "example", ...(v === undefined ? [] : [v])));
+  for (const dir of dirs) {
+    let text: string;
+    try {
+      text = readFileSync(path.join(dir, `facts.${stage}.json`), "utf8");
+    } catch {
+      continue;
+    }
+    // a broken file is not hidden behind the shared one
+    const { projectId: _p, revision: _r, items: _i, ...rest } = JSON.parse(stripBom(text)) as Facts;
+    return rest;
+  }
+  return {};
+}
+
 /** What a dry run needs that does not depend on the mode, made once for all the modes. */
 interface DryRunBase {
   inputs: Inputs;
   filledPacks: LoadedPack[];
+  /** The example's facts of each stage (see exampleFacts). */
+  examples: Partial<Record<Stage, Partial<Facts>>>;
 }
 
 function dryRun(pack: LoadedPack, recipe: BuildRecipe, mode: Mode, base: DryRunBase): string[] {
@@ -383,6 +410,7 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe, mode: Mode, base: DryRunB
   for (const stage of STAGES as readonly Stage[]) {
     if (!recipe.stages[stage]) continue;
     try {
+      facts = { ...base.examples[stage], ...facts };
       const steps = evaluateStage({ pack, recipe, inputs, facts, mode }, stage).steps;
       const before = cloneState(state);
       out.push(...sequenceProblems(stage, steps, facts, state));
@@ -440,6 +468,7 @@ export function checkRecipe(pack: LoadedPack, raw: unknown): Problem[] {
   if (statics.length) return statics.map(problem);
   // Dry-run in both modes, so a block that only runs in one is checked too; a recipe without modes gives the same
   // problems twice, which the set keeps once.
-  const base: DryRunBase = { inputs: placeholderInputs(pack), filledPacks: placeholderPacks(pack) };
+  const examples = Object.fromEntries(STAGES.map((st) => [st, exampleFacts(pack, st)]));
+  const base: DryRunBase = { inputs: placeholderInputs(pack), filledPacks: placeholderPacks(pack), examples };
   return [...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))].map(problem);
 }

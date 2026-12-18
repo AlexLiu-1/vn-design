@@ -1,0 +1,345 @@
+{
+  "effects": [
+    {
+      "id": "underline",
+      "name": "A bar slides under the word being spoken",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "a canvas-sized colour block with a rounded rectangle mask under the word; set_keyframes moves and resizes the mask from word to word and hides it between captions"
+      },
+      "alternative": "active-word-background (VN)",
+      "deviation": "word times are the caption's time shared evenly over its words, as in VN; captions must take one line"
+    },
+    {
+      "id": "marker",
+      "name": "A highlighter swipe behind the words that matter",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "a canvas-sized colour block at 55% opacity behind the keyword, its rectangle mask growing from the word's left edge"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; the keyword is the longest word of the caption unless keywords are given; the highlighter grows in 0.25 s and stays to the caption's end"
+    },
+    {
+      "id": "redact",
+      "name": "The phrase starts blacked out and each bar pulls away as its word is spoken",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_mask",
+        "args": "a mask on each caption that uncovers it word by word, and a canvas-sized dark block behind the line whose mask covers the rest"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; one bar covers the rest of the line, where the reference has a bar for each word"
+    },
+    {
+      "id": "dim-progress",
+      "name": "The phrase sits dimmed and each word brightens as it is spoken, and stays bright",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "the caption dimmed and a white plain text over it whose mask uncovers it word by word"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; the bright copy is uncovered in a 0.12 s step at each word, where the reference fades each word up"
+    },
+    {
+      "id": "karaoke",
+      "name": "Each word fills with colour left to right as it is spoken",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "an accent plain text over the caption whose mask grows across each word in its time"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; the fill is uncovered linearly over each word's time with a hard edge"
+    },
+    {
+      "id": "blur-in",
+      "name": "Each word resolves out of a soft blur",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text",
+        "args": "VN texts have no blur: fade and scale per word"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": null
+    },
+    {
+      "id": "drop",
+      "name": "Each word falls into place and bounces",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "the caption made clear; a plain text a word with y, rotation and opacity keyframes"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; one plain text a word (many items for a long video); a back-out easing instead of a spring"
+    },
+    {
+      "id": "slice",
+      "name": "Each word arrives cut in two, the halves sliding in from both sides",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text",
+        "args": "two masked copies of each word"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": null
+    },
+    {
+      "id": "stamp",
+      "name": "The words that matter slam down like a rubber stamp",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "an inverted mask on the caption hides the keyword; a tilted red plain text of it and a red SVG frame with scale and opacity keyframes slam down"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; the tilt steps through -8, -6 and -4 degrees instead of a random angle; no ink texture"
+    },
+    {
+      "id": "weight",
+      "name": "The spoken word swells from light to heavy",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text",
+        "args": "two weights of each word cross-fading"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": null
+    },
+    {
+      "id": "prosody",
+      "name": "Word size follows the delivery",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text",
+        "args": "a text per word sized from its duration"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": null
+    },
+    {
+      "id": "scramble",
+      "name": "Each word arrives as random glyphs and decodes",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text",
+        "args": "a few texts per word swapping"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": null
+    },
+    {
+      "id": "split-flap",
+      "name": "Each letter clatters through flap tiles before landing",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text",
+        "args": "a tile and a text per letter"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": null
+    },
+    {
+      "id": "label-maker",
+      "name": "Each phrase is punched into embossing tape",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text",
+        "args": "a tape block and letters typed in"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": null
+    },
+    {
+      "id": "handwrite",
+      "name": "Each word is inked in by hand",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text",
+        "args": "a handwriting face uncovered by a mask"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": null
+    },
+    {
+      "id": "emoji",
+      "name": "An emoji pops up above a chosen word",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "a plain text with the emoji above the word and a scale-up entrance"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; the emoji is the system emoji font, so it differs between Windows and macOS; a scale-up entrance instead of a spring with a turn"
+    },
+    {
+      "id": "knockout",
+      "name": "A solid plate with the words cut through it",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text",
+        "args": "the cut-out text style over a plate"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": null
+    },
+    {
+      "id": "speaker",
+      "name": "Each phrase takes its speaker's colour",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "the caption made clear; a dim and a full-colour copy in the speaker's colour, the full one uncovered word by word"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; the speaker comes from a \"Name: \" at the start of each caption; four colours in turn"
+    },
+    {
+      "id": "stack",
+      "name": "Two words a line, the keyword large on its own line",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text",
+        "args": "plain texts per caption in two sizes"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": null
+    },
+    {
+      "id": "teleprompter",
+      "name": "The transcript scrolls through a window, the current line centred",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text",
+        "args": "one text with y keyframes and a mask"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": null
+    },
+    {
+      "id": "timeline",
+      "name": "The transcript on a strip sliding under a playhead",
+      "status": "untested",
+      "vn": {
+        "tool": "add_text",
+        "args": "one text with x keyframes and a playhead block"
+      },
+      "alternative": "one of VN's own caption animations",
+      "deviation": null
+    },
+    {
+      "id": "cube",
+      "name": "Each phrase turns into view as the next face of a 3D cube",
+      "status": "impossible",
+      "vn": {
+        "tool": "none",
+        "args": "VN has no 3D"
+      },
+      "alternative": "line-by-line (VN)",
+      "deviation": null
+    },
+    {
+      "id": "active-pop",
+      "name": "The spoken word turns to the accent and pops",
+      "status": "supported",
+      "vn": {
+        "tool": "set_animation",
+        "args": "active-word-zoom"
+      },
+      "alternative": null,
+      "deviation": "VN has this as its own caption animation (active-word-zoom); use it through VN MCP directly, this pack does not repeat it"
+    },
+    {
+      "id": "highlight-box",
+      "name": "A box travels behind the word being spoken",
+      "status": "supported",
+      "vn": {
+        "tool": "set_animation",
+        "args": "active-word-background"
+      },
+      "alternative": null,
+      "deviation": "VN has this as its own caption animation (active-word-background); use it through VN MCP directly, this pack does not repeat it"
+    },
+    {
+      "id": "bounce-in",
+      "name": "Each word springs into place",
+      "status": "supported",
+      "vn": {
+        "tool": "set_animation",
+        "args": "popping-word-by-word"
+      },
+      "alternative": null,
+      "deviation": "VN has this as its own caption animation (popping-word-by-word); use it through VN MCP directly, this pack does not repeat it"
+    },
+    {
+      "id": "rise",
+      "name": "Each word slides up into place",
+      "status": "supported",
+      "vn": {
+        "tool": "set_animation",
+        "args": "word-slide-up"
+      },
+      "alternative": null,
+      "deviation": "VN has this as its own caption animation (word-slide-up); use it through VN MCP directly, this pack does not repeat it"
+    },
+    {
+      "id": "typewriter",
+      "name": "Each word types out with a caret",
+      "status": "supported",
+      "vn": {
+        "tool": "set_animation",
+        "args": "typewriter-cursor"
+      },
+      "alternative": null,
+      "deviation": "VN has this as its own caption animation (typewriter-cursor); use it through VN MCP directly, this pack does not repeat it"
+    },
+    {
+      "id": "subtitle",
+      "name": "A whole phrase on a translucent plate",
+      "status": "supported",
+      "vn": {
+        "tool": "set_animation",
+        "args": "caption style black_fill"
+      },
+      "alternative": null,
+      "deviation": "VN has this as its own caption animation (caption style black_fill); use it through VN MCP directly, this pack does not repeat it"
+    },
+    {
+      "id": "word-pop",
+      "name": "One large word at a time pops in",
+      "status": "supported",
+      "vn": {
+        "tool": "set_animation",
+        "args": "popping-words"
+      },
+      "alternative": null,
+      "deviation": "VN has this as its own caption animation (popping-words); use it through VN MCP directly, this pack does not repeat it"
+    },
+    {
+      "id": "outline",
+      "name": "Stroked captions, the spoken word in a contrast colour",
+      "status": "supported",
+      "vn": {
+        "tool": "set_animation",
+        "args": "active-word with a stroke"
+      },
+      "alternative": null,
+      "deviation": "VN has this as its own caption animation (active-word with a stroke); use it through VN MCP directly, this pack does not repeat it"
+    },
+    {
+      "id": "slot",
+      "name": "One line at a time, rolling up",
+      "status": "supported",
+      "vn": {
+        "tool": "set_animation",
+        "args": "line-by-line"
+      },
+      "alternative": null,
+      "deviation": "VN has this as its own caption animation (line-by-line); use it through VN MCP directly, this pack does not repeat it"
+    }
+  ]
+}

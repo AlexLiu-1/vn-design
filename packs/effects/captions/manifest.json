@@ -1,0 +1,117 @@
+{
+  "pack": "captions",
+  "version": "0.1",
+  "spec_version": "2.1",
+  "kind": [
+    "effects"
+  ],
+  "created": "2026-12-18",
+  "summary": "Word-timed caption effects that VN does not have as a caption animation of its own, built from VN items over the user's SRT captions: a bar that slides under the word being spoken ; a highlighter swipe behind the keyword; captions uncovered word by word from behind a black bar; dimmed captions that brighten word by word; a karaoke fill. The effects follow the captions category of an open-source Remotion library; VN's own caption styles and text animations are used through VN MCP directly and are not repeated here.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.7.0.298",
+      "macos": "1.9.0"
+    },
+    "verified_on": "0.7.0.300",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "captions",
+      "role": "the captions as an SRT file, one short line a caption (about 4 words): each caption is timed as in the file and its time is shared evenly over its words. Run vn-design captions words on it and give the result to the build as facts.timeline",
+      "type": "subtitles",
+      "count": 1
+    },
+    {
+      "id": "accent",
+      "role": "the accent colour (the bar, the highlighter, the karaoke fill); leave it out for yellow #FACC15",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "page_color",
+      "role": "the colour behind the captions; leave it out for #262626",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "reusable/svg/stamp-frame.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the rounded frame of a stamp in the stamp variant"
+      ],
+      "shows": "a rounded red rectangle outline",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    }
+  ],
+  "variants": [
+    {
+      "id": "underline",
+      "use": "plain captions with an accent bar under the word being spoken: the bar slides to the next word and hides between captions",
+      "build": "builds/underline.json"
+    },
+    {
+      "id": "marker",
+      "use": "plain captions where the keyword of each caption gets a highlighter swipe behind it as it is spoken; the keyword is the longest word unless keywords are given to captions words",
+      "build": "builds/marker.json"
+    },
+    {
+      "id": "redact",
+      "use": "each caption starts blacked out and shows word by word as it is spoken, a black bar covering what is still hidden",
+      "build": "builds/redact.json"
+    },
+    {
+      "id": "dim-progress",
+      "use": "each caption sits dimmed and each word brightens as it is spoken and stays bright",
+      "build": "builds/dim-progress.json"
+    },
+    {
+      "id": "karaoke",
+      "use": "each word fills with the accent colour from left to right through the time it is spoken",
+      "build": "builds/karaoke.json"
+    },
+    {
+      "id": "stamp",
+      "use": "plain captions where the keyword of each caption is stamped over in red: a tilted red copy of the word and a rounded red frame slam down as it is spoken",
+      "build": "builds/stamp.json"
+    },
+    {
+      "id": "drop",
+      "use": "each word falls into its place from above and bounces as it is spoken; the phrase drops out when the caption ends (the captions stay in the project, clear)",
+      "build": "builds/drop.json"
+    },
+    {
+      "id": "emoji",
+      "use": "an emoji pops up above a chosen word as it is spoken and stays until the caption ends (the words and emoji you give to captions words, or a sparkle over each caption's keyword)",
+      "build": "builds/emoji.json"
+    },
+    {
+      "id": "speaker",
+      "use": "dialogue captions in each speaker's colour, dim until each word is spoken; the captions start with the speaker's name and a colon (Ana: ...), which captions words --speakers takes off",
+      "build": "builds/speaker.json"
+    }
+  ]
+}

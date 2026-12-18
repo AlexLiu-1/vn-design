@@ -13,7 +13,7 @@ import {
 } from "../pack/load.js";
 import { isObject, type Json } from "../pack/types.js";
 import { type VnRuntime, vnVersionWarning } from "../pack/version.js";
-import { placeholderCount, placeholderInputs } from "../recipe/check.js";
+import { exampleFacts, placeholderCount, placeholderInputs } from "../recipe/check.js";
 import {
   blockCallsOf,
   isExplainerPack,
@@ -254,6 +254,8 @@ export async function planProduction(opts: {
     };
     for (const stage of PRODUCTION_STAGES) {
       try {
+        // what the user's facts leave out, the example's facts of the stage give
+        facts = { ...exampleFacts(pack, stage), ...facts };
         const seq = buildSequence({
           pack,
           inputs: { ...placeholderInputs(pack, { optional: false }), ...usable },
