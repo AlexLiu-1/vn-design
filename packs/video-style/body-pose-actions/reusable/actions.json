@@ -16,7 +16,7 @@
   "walk": {
    "view": "side",
    "kind": "loop-mirror",
-   "cycle_sec": 1,
+   "cycle_sec": 1.0,
    "cycle_range": [
     0.8,
     1.4
@@ -232,7 +232,7 @@
    "cycle_sec": 0.7,
    "cycle_range": [
     0.5,
-    1
+    1.0
    ],
    "keys": [
     [
@@ -294,6 +294,88 @@
    "label": "Turn",
    "macro": true,
    "prompt_en": "Turns on the spot: stands still, then shoulders and head lead the body round through the front (or back) to the other direction with small shuffling steps, and settles."
+  },
+  "run_front": {
+   "view": "front",
+   "kind": "loop-mirror",
+   "cycle_sec": 0.7,
+   "cycle_range": [
+    0.5,
+    0.9
+   ],
+   "keys": [
+    "rf_contact",
+    "rf_down",
+    "rf_pass",
+    "rf_flight"
+   ],
+   "travel": true,
+   "stride_of": "run",
+   "alt_of": "run",
+   "label": "Run, head-on (towards the camera)",
+   "prompt_en": "Runs straight at the camera: elbows bent at right angles and flaring slightly out, the forearms foreshortened, the fists alternating between the belly and just below the chest (one near the waist while the other is a little higher), never raised to the shoulders or beside the face, and never flung out to the sides, knees high, two flight phases per stride, hips swaying a little, getting closer and larger."
+  },
+  "run_back": {
+   "view": "back",
+   "kind": "loop-mirror",
+   "cycle_sec": 0.7,
+   "cycle_range": [
+    0.5,
+    0.9
+   ],
+   "keys": [
+    "rb_contact",
+    "rb_down",
+    "rb_pass",
+    "rb_flight"
+   ],
+   "travel": true,
+   "stride_of": "run",
+   "alt_of": "run",
+   "label": "Run, seen from behind (away from the camera)",
+   "prompt_en": "Runs away from the camera, seen from behind, the way a real runner does: elbows bent at right angles and flaring slightly out, the forearms foreshortened, the fists alternating between the waist and just below the chest (one near the waist while the other is a little higher), never raised to the shoulders, the neck or behind the head, and never flung out to the sides, knees high, two flight phases per stride, the shoulders rocking a little, getting farther and smaller.",
+   "pose_view": "front"
+  },
+  "walk_front": {
+   "view": "front",
+   "kind": "loop-mirror",
+   "cycle_sec": 1.0,
+   "cycle_range": [
+    0.8,
+    1.4
+   ],
+   "keys": [
+    "wf_contact",
+    "wf_down",
+    "wf_pass",
+    "wf_up"
+   ],
+   "travel": true,
+   "stride_of": "walk",
+   "alt_of": "walk",
+   "label": "Walk, head-on (towards the camera)",
+   "prompt_en": "Walks naturally straight at the camera: arms hanging loosely with the elbows slightly bent, swinging a little forward and back beside the body (foreshortened from the front, the hands always by the hips, never flung out to the sides), the feet landing on two lines a hip-width apart, hips swaying a little, getting closer and larger."
+  },
+  "walk_back": {
+   "view": "back",
+   "kind": "loop-mirror",
+   "cycle_sec": 1.0,
+   "cycle_range": [
+    0.8,
+    1.4
+   ],
+   "keys": [
+    "wb_contact",
+    "wb_down",
+    "wb_pass",
+    "wb_up"
+   ],
+   "travel": true,
+   "stride_of": "walk",
+   "alt_of": "walk",
+   "label": "Walk, seen from behind (away from the camera)",
+   "prompt_en": "Walks naturally away from the camera, seen from behind: arms hanging loosely with the elbows slightly bent and flaring a little out, swinging a little forward and back beside the body (foreshortened from behind, the hands always by the hips, never flung out to the sides), the feet landing on two lines a hip-width apart, the shoulders rocking a little, getting farther and smaller.",
+   "pose_view": "front"
   }
  }
 }

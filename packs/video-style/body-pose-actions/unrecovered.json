@@ -19,6 +19,14 @@
     {
       "question": "How well do video models follow the multi-camera parkour reference (close, extreme close, rear, head-on, overhead)? The sample averages under one second a shot.",
       "how_to_confirm": "Generate it in segments of 4 to 6 seconds and compare each shot with script.md."
+    },
+    {
+      "question": "The limits and the arm numbers of the front and rear walks and runs come from two real-person reference pictures; a different way of running (a sprint, a jog) may need new numbers.",
+      "how_to_confirm": "Get a reference picture of that gait, add a row to GAITS in engine/frontal.py, and run tools/audit_frontal.py."
+    },
+    {
+      "question": "Two characters on screen in one shot, and the numbers of the parkour, car show and desk scenarios for characters other than man_1 (children especially), have not been done or calibrated.",
+      "how_to_confirm": "Build the samples with --character boy or girl and read the warnings in the log."
     }
   ]
 }

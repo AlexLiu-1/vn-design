@@ -1,12 +1,12 @@
 {
   "pack": "bust-face-expressions",
-  "version": "0.5",
+  "version": "0.6",
   "spec_version": "2.1",
   "kind": [
     "video-style"
   ],
   "created": "2026-12-11",
-  "summary": "A flat, front-facing bust of a character on a plain dark-blue background, camera still. For each of ten pieces of headwear the headwear pops in, the face shows a reaction and then a held expression while the head tilts, and everything settles. Its timeline (a 15 s one on a 120 BPM grid by default) is data the agent can replace; made of SVG overlays with keyframes.",
+  "summary": "A flat, front-facing bust of a character on a plain dark-blue background, camera still. For each of ten pieces of headwear the headwear pops in, the face shows a reaction and then a held expression while the head tilts, and everything settles. Its timeline (a 15 s one on a 120 BPM grid by default) is data the agent can replace; made of SVG overlays with keyframes. A second mode, a face / head / hands reference video for AI video generation, makes a script and a flipbook from a short timeline: 14 parametric expressions that blend smoothly, head actions (nod, shake, turn, look, tilt), a talking mouth and five hand gestures (engine/reference.py).",
   "docs": {
     "style_card": "style-card.md",
     "prompts": "prompts.md",
@@ -387,6 +387,174 @@
       ],
       "shows": "the same ten effects with each one as long as it needs, 15 s",
       "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "engine/face.py",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "reference video mode"
+      ],
+      "shows": "parametric face: 14 expressions as numbers, blending, a talking mouth, and an English description of each",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "engine/bust.py",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "reference video mode"
+      ],
+      "shows": "the bust with a parametric face, head yaw / pitch / roll and arms; the contact sheet",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "engine/arms.py",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "reference video mode"
+      ],
+      "shows": "forearms and hands for five gestures (chin, mouth, cheek, wave, point)",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "engine/motion.py",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "reference video mode"
+      ],
+      "shows": "timeline -> the state at any time, and the written action script",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "engine/reference.py",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "reference video mode"
+      ],
+      "shows": "timeline -> script.md, flipbook.svg and (with --video) reference.mp4",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "engine/render.py",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "reference video mode"
+      ],
+      "shows": "SVG to PNG and PNG frames to mp4 helpers (macOS qlmanage and ffmpeg, local only)",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "engine/tests/test_face.py",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "reference video mode"
+      ],
+      "shows": "tests for the face, the head turn and the contact sheet",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "engine/tests/test_motion.py",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "reference video mode"
+      ],
+      "shows": "tests for the timeline, the arms, the script and the command line",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "00-style-board/bust-board.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "style board"
+      ],
+      "shows": "the reference video mode on one picture: 14 expressions, a blend, head turns, nods, tilts and hand gestures",
+      "origin": "made with engine/bust.py",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "00-style-board/bust-board.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "style board"
+      ],
+      "shows": "vector source of the reference video board",
+      "origin": "made with engine/bust.py",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/bust-demo/timeline.json",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example reference timeline"
+      ],
+      "shows": "a 12 s demo timeline: wave, smile and nod while talking, surprise with both hands on the cheeks, think with a hand on the chin, sad shake, smirk, laugh with a hand over the mouth, wink",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/bust-demo/out/script.md",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "prompt"
+      ],
+      "shows": "the action script of the demo, to paste into a video prompt",
+      "origin": "made with engine/reference.py",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/bust-demo/out/flipbook.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example reference video"
+      ],
+      "shows": "the demo as one SVG with a group per frame, switched by SMIL, for add_svg",
+      "origin": "made with engine/reference.py",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/bust-demo/out/reference.mp4",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example reference video"
+      ],
+      "shows": "reference video of the demo timeline (16:9, 12 fps)",
+      "origin": "made with engine/reference.py",
       "license": "CC0-1.0"
     }
   ],

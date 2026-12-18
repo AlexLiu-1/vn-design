@@ -39,7 +39,7 @@ def test_the_cup_tips_toward_the_face_only_while_sipping() -> None:
 
 
 def test_an_unknown_prop_is_refused() -> None:
-    assert HOLDABLE == ("cup",)
+    assert HOLDABLE == ("cup", "phone")
     with pytest.raises(ValueError):
         figure_svg(_placed("sit", "sit", "teapot"), LIB.body, load_tokens())
 

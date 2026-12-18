@@ -1,0 +1,115 @@
+{
+ "_note": "Desk script, 8.5 s: 4 shots (2 + 2.5 + 1 + 3 s). Front-view only: the woman faces the camera behind an office desk with a cup (image-left) and a phone (image-right). The script's left-front / right-front camera angles are not drawn (one front view; the shots differ in framing and in where the figure sits in the frame). `follow` cameras so VN plans tilt the same way.",
+ "canvas": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "ground_y": 1.18,
+ "scale": 2.4,
+ "camera": "follow",
+ "follow_x": 0.5,
+ "props": [
+  {
+   "type": "desk",
+   "items": [
+    {
+     "type": "cup",
+     "pose": "desk_cup_down"
+    },
+    {
+     "type": "phone",
+     "pose": "desk_phone_down"
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "title": "Front medium shot: the right hand reaches for the cup, grips it and raises it to the chest",
+   "scale": 3.0,
+   "segments": [
+    {
+     "action": "desk_reach_cup",
+     "dur": 0.6,
+     "x0": 0.5,
+     "facing": "right",
+     "scale0": 3.0,
+     "scale1": 2.8
+    },
+    {
+     "action": "desk_lift_cup",
+     "dur": 1.4,
+     "facing": "right",
+     "scale0": 2.8,
+     "scale1": 2.2
+    }
+   ],
+   "focus": {
+    "on": 0.42,
+    "at": 0.7
+   }
+  },
+  {
+   "title": "Medium close-up: the rim to the lips for a sip, then the cup goes back on the desk",
+   "scale": 2.6,
+   "follow_x": 0.56,
+   "focus": {
+    "on": "head",
+    "at": 0.34
+   },
+   "segments": [
+    {
+     "action": "desk_sip",
+     "dur": 2.5,
+     "x0": 0.5,
+     "facing": "right"
+    }
+   ]
+  },
+  {
+   "title": "Close-up: the hand rests on the cup, then lets go and leaves the cup wall",
+   "scale": 4.0,
+   "follow_x": 0.8,
+   "focus": {
+    "on": 0.43,
+    "at": 0.58
+   },
+   "segments": [
+    {
+     "action": "desk_hold_cup",
+     "dur": 0.5,
+     "x0": 0.5,
+     "facing": "right"
+    },
+    {
+     "action": "desk_release_cup",
+     "dur": 0.5,
+     "facing": "right"
+    }
+   ]
+  },
+  {
+   "title": "Medium close-up: the left hand picks up the phone, raises it to the chest and the head looks down at the screen",
+   "scale": 2.6,
+   "follow_x": 0.44,
+   "focus": {
+    "on": "head",
+    "at": 0.34
+   },
+   "segments": [
+    {
+     "action": "desk_take_phone",
+     "dur": 0.6,
+     "x0": 0.5,
+     "facing": "right"
+    },
+    {
+     "action": "desk_phone_up",
+     "dur": 2.4,
+     "facing": "right"
+    }
+   ]
+  }
+ ]
+}

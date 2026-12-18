@@ -1,566 +1,1048 @@
 {
-  "_note": "Angles in degrees, absolute (see engine/rig.py). arm_x = [upper, fore]; leg_x = [thigh, shin, foot]. n/f = near/far limb (side view); l/r = image-left/image-right limb (front view). `base` inherits from another pose in the same view.",
-  "side": {
-    "stand": {
-      "torso": 0,
-      "head": 0,
-      "arm_n": [
-        3,
-        8
-      ],
-      "arm_f": [
-        1,
-        6
-      ],
-      "leg_n": [
-        0,
-        0,
-        0
-      ],
-      "leg_f": [
-        0,
-        0,
-        0
-      ]
-    },
-    "walk_contact": {
-      "base": "stand",
-      "torso": 3.0,
-      "head": 0.0,
-      "arm_n": [
-        -28.0,
-        -16.0
-      ],
-      "arm_f": [
-        28.0,
-        54.0
-      ],
-      "leg_n": [
-        30.4,
-        16.7,
-        18.0
-      ],
-      "leg_f": [
-        9.3,
-        -59.1,
-        -45.0
-      ]
-    },
-    "walk_down": {
-      "base": "stand",
-      "torso": 3.0,
-      "head": 0.0,
-      "arm_n": [
-        -19.8,
-        -7.8
-      ],
-      "arm_f": [
-        19.8,
-        41.7
-      ],
-      "leg_n": [
-        24.9,
-        -1.9,
-        0.0
-      ],
-      "leg_f": [
-        18.4,
-        -62.3,
-        -50.0
-      ]
-    },
-    "walk_pass": {
-      "base": "stand",
-      "torso": 3.0,
-      "head": 0.0,
-      "arm_n": [
-        -0.0,
-        12.0
-      ],
-      "arm_f": [
-        0.0,
-        12.0
-      ],
-      "leg_n": [
-        11.7,
-        -12.3,
-        0.0
-      ],
-      "leg_f": [
-        41.2,
-        -37.2,
-        -25.0
-      ]
-    },
-    "walk_up": {
-      "base": "stand",
-      "torso": 3.0,
-      "head": 0.0,
-      "arm_n": [
-        19.8,
-        41.7
-      ],
-      "arm_f": [
-        -19.8,
-        -7.8
-      ],
-      "leg_n": [
-        16.0,
-        -41.0,
-        -25.0
-      ],
-      "leg_f": [
-        42.6,
-        -7.1,
-        5.0
-      ]
-    },
-    "run_contact": {
-      "base": "stand",
-      "torso": 12,
-      "head": 3,
-      "arm_n": [
-        -55,
-        25
-      ],
-      "arm_f": [
-        45,
-        120
-      ],
-      "leg_n": [
-        28,
-        12,
-        10
-      ],
-      "leg_f": [
-        -30,
-        -100,
-        -70
-      ]
-    },
-    "run_low": {
-      "base": "stand",
-      "torso": 14,
-      "head": 3,
-      "arm_n": [
-        -30,
-        40
-      ],
-      "arm_f": [
-        28,
-        100
-      ],
-      "leg_n": [
-        18,
-        -20,
-        0
-      ],
-      "leg_f": [
-        10,
-        -90,
-        -60
-      ]
-    },
-    "run_push": {
-      "base": "stand",
-      "torso": 14,
-      "head": 3,
-      "arm_n": [
-        30,
-        100
-      ],
-      "arm_f": [
-        -50,
-        20
-      ],
-      "leg_n": [
-        -25,
-        -30,
-        -50
-      ],
-      "leg_f": [
-        55,
-        -5,
-        -20
-      ],
-      "air": 10
-    },
-    "run_flight": {
-      "base": "stand",
-      "torso": 13,
-      "head": 3,
-      "arm_n": [
-        48,
-        115
-      ],
-      "arm_f": [
-        -55,
-        15
-      ],
-      "leg_n": [
-        -35,
-        -105,
-        -70
-      ],
-      "leg_f": [
-        60,
-        10,
-        -10
-      ],
-      "air": 45
-    },
-    "jump_load": {
-      "base": "stand",
-      "torso": 28,
-      "head": 8,
-      "arm_n": [
-        -45,
-        -30
-      ],
-      "arm_f": [
-        -48,
-        -32
-      ],
-      "leg_n": [
-        60,
-        -45,
-        0
-      ],
-      "leg_f": [
-        60,
-        -45,
-        0
-      ]
-    },
-    "jump_push": {
-      "base": "stand",
-      "torso": 8,
-      "head": 0,
-      "arm_n": [
-        150,
-        150
-      ],
-      "arm_f": [
-        146,
-        146
-      ],
-      "leg_n": [
-        -5,
-        -5,
-        -55
-      ],
-      "leg_f": [
-        -5,
-        -5,
-        -55
-      ],
-      "air": 18
-    },
-    "jump_apex": {
-      "base": "stand",
-      "torso": 4,
-      "head": -4,
-      "arm_n": [
-        165,
-        170
-      ],
-      "arm_f": [
-        160,
-        166
-      ],
-      "leg_n": [
-        40,
-        -30,
-        -30
-      ],
-      "leg_f": [
-        30,
-        -35,
-        -30
-      ],
-      "air": 120
-    },
-    "jump_land": {
-      "base": "stand",
-      "torso": 30,
-      "head": 8,
-      "arm_n": [
-        60,
-        70
-      ],
-      "arm_f": [
-        56,
-        66
-      ],
-      "leg_n": [
-        65,
-        -40,
-        5
-      ],
-      "leg_f": [
-        65,
-        -40,
-        5
-      ]
-    },
-    "crouch": {
-      "base": "stand",
-      "torso": 38,
-      "head": 8,
-      "arm_n": [
-        40,
-        50
-      ],
-      "arm_f": [
-        36,
-        46
-      ],
-      "leg_n": [
-        88,
-        -52,
-        0
-      ],
-      "leg_f": [
-        88,
-        -52,
-        0
-      ]
-    },
-    "bend_squat": {
-      "base": "stand",
-      "torso": 60,
-      "head": 20,
-      "arm_n": [
-        8,
-        12
-      ],
-      "arm_f": [
-        6,
-        10
-      ],
-      "leg_n": [
-        75,
-        -50,
-        0
-      ],
-      "leg_f": [
-        75,
-        -50,
-        0
-      ]
-    },
-    "bend_rise": {
-      "base": "stand",
-      "torso": 30,
-      "head": 6,
-      "arm_n": [
-        38,
-        70
-      ],
-      "arm_f": [
-        34,
-        66
-      ],
-      "leg_n": [
-        40,
-        -25,
-        0
-      ],
-      "leg_f": [
-        40,
-        -25,
-        0
-      ]
-    },
-    "reach_up": {
-      "base": "stand",
-      "torso": -3,
-      "head": -18,
-      "arm_n": [
-        165,
-        172
-      ],
-      "arm_f": [
-        160,
-        168
-      ],
-      "leg_n": [
-        0,
-        0,
-        -55
-      ],
-      "leg_f": [
-        0,
-        0,
-        -55
-      ]
-    },
-    "sit_prep": {
-      "base": "stand",
-      "torso": 16,
-      "head": 4,
-      "arm_n": [
-        20,
-        28
-      ],
-      "arm_f": [
-        18,
-        26
-      ],
-      "leg_n": [
-        30,
-        -10,
-        0
-      ],
-      "leg_f": [
-        30,
-        -10,
-        0
-      ],
-      "hx": -14
-    },
-    "sit_mid": {
-      "base": "stand",
-      "torso": 28,
-      "head": 8,
-      "arm_n": [
-        35,
-        48
-      ],
-      "arm_f": [
-        32,
-        44
-      ],
-      "leg_n": [
-        65,
-        -22,
-        0
-      ],
-      "leg_f": [
-        65,
-        -22,
-        0
-      ],
-      "hx": -52
-    },
-    "sit_touch": {
-      "base": "stand",
-      "torso": 18,
-      "head": 4,
-      "arm_n": [
-        20,
-        62
-      ],
-      "arm_f": [
-        18,
-        58
-      ],
-      "leg_n": [
-        85,
-        -8,
-        0
-      ],
-      "leg_f": [
-        85,
-        -8,
-        0
-      ],
-      "hx": -80
-    },
-    "sit": {
-      "base": "stand",
-      "torso": 2,
-      "head": 0,
-      "arm_n": [
-        5,
-        62
-      ],
-      "arm_f": [
-        3,
-        58
-      ],
-      "leg_n": [
-        90,
-        0,
-        0
-      ],
-      "leg_f": [
-        90,
-        0,
-        0
-      ],
-      "hx": -92
-    }
+ "_note": "Angles in degrees, absolute (see engine/rig.py). arm_x = [upper, fore]; leg_x = [thigh, shin, foot]. n/f = near/far limb (side view); l/r = image-left/image-right limb (front view). `base` inherits from another pose in the same view.",
+ "side": {
+  "stand": {
+   "torso": 0,
+   "head": 0,
+   "arm_n": [
+    3,
+    8
+   ],
+   "arm_f": [
+    1,
+    6
+   ],
+   "leg_n": [
+    0,
+    0,
+    0
+   ],
+   "leg_f": [
+    0,
+    0,
+    0
+   ]
   },
-  "front": {
-    "stand_front": {
-      "torso": 0,
-      "head": 0,
-      "arm_l": [
-        -7,
-        -4
-      ],
-      "arm_r": [
-        7,
-        4
-      ],
-      "leg_l": [
-        -3,
-        -3,
-        0
-      ],
-      "leg_r": [
-        3,
-        3,
-        0
-      ]
-    },
-    "wave_a": {
-      "base": "stand_front",
-      "arm_r": [
-        118,
-        158
-      ]
-    },
-    "wave_b": {
-      "base": "stand_front",
-      "arm_r": [
-        118,
-        205
-      ]
-    },
-    "jj_closed": {
-      "base": "stand_front",
-      "arm_l": [
-        -8,
-        -8
-      ],
-      "arm_r": [
-        8,
-        8
-      ]
-    },
-    "jj_open": {
-      "base": "stand_front",
-      "arm_l": [
-        -165,
-        -170
-      ],
-      "arm_r": [
-        165,
-        170
-      ],
-      "leg_l": [
-        -22,
-        -22,
-        0
-      ],
-      "leg_r": [
-        22,
-        22,
-        0
-      ],
-      "air": 25
-    }
+  "walk_contact": {
+   "base": "stand",
+   "torso": 3.0,
+   "head": 0.0,
+   "arm_n": [
+    -28.0,
+    -16.0
+   ],
+   "arm_f": [
+    28.0,
+    54.0
+   ],
+   "leg_n": [
+    30.4,
+    16.7,
+    18.0
+   ],
+   "leg_f": [
+    9.3,
+    -59.1,
+    -45.0
+   ]
+  },
+  "walk_down": {
+   "base": "stand",
+   "torso": 3.0,
+   "head": 0.0,
+   "arm_n": [
+    -19.8,
+    -7.8
+   ],
+   "arm_f": [
+    19.8,
+    41.7
+   ],
+   "leg_n": [
+    24.9,
+    -1.9,
+    0.0
+   ],
+   "leg_f": [
+    18.4,
+    -62.3,
+    -50.0
+   ]
+  },
+  "walk_pass": {
+   "base": "stand",
+   "torso": 3.0,
+   "head": 0.0,
+   "arm_n": [
+    -0.0,
+    12.0
+   ],
+   "arm_f": [
+    0.0,
+    12.0
+   ],
+   "leg_n": [
+    11.7,
+    -12.3,
+    0.0
+   ],
+   "leg_f": [
+    41.2,
+    -37.2,
+    -25.0
+   ]
+  },
+  "walk_up": {
+   "base": "stand",
+   "torso": 3.0,
+   "head": 0.0,
+   "arm_n": [
+    19.8,
+    41.7
+   ],
+   "arm_f": [
+    -19.8,
+    -7.8
+   ],
+   "leg_n": [
+    16.0,
+    -41.0,
+    -25.0
+   ],
+   "leg_f": [
+    42.6,
+    -7.1,
+    5.0
+   ]
+  },
+  "run_contact": {
+   "base": "stand",
+   "torso": 12,
+   "head": 3,
+   "arm_n": [
+    -55,
+    25
+   ],
+   "arm_f": [
+    45,
+    120
+   ],
+   "leg_n": [
+    28,
+    12,
+    10
+   ],
+   "leg_f": [
+    -30,
+    -100,
+    -70
+   ]
+  },
+  "run_low": {
+   "base": "stand",
+   "torso": 14,
+   "head": 3,
+   "arm_n": [
+    -30,
+    40
+   ],
+   "arm_f": [
+    28,
+    100
+   ],
+   "leg_n": [
+    18,
+    -20,
+    0
+   ],
+   "leg_f": [
+    10,
+    -90,
+    -60
+   ]
+  },
+  "run_push": {
+   "base": "stand",
+   "torso": 14,
+   "head": 3,
+   "arm_n": [
+    30,
+    100
+   ],
+   "arm_f": [
+    -50,
+    20
+   ],
+   "leg_n": [
+    -25,
+    -30,
+    -50
+   ],
+   "leg_f": [
+    55,
+    -5,
+    -20
+   ],
+   "air": 10
+  },
+  "run_flight": {
+   "base": "stand",
+   "torso": 13,
+   "head": 3,
+   "arm_n": [
+    48,
+    115
+   ],
+   "arm_f": [
+    -55,
+    15
+   ],
+   "leg_n": [
+    -35,
+    -105,
+    -70
+   ],
+   "leg_f": [
+    60,
+    10,
+    -10
+   ],
+   "air": 45
+  },
+  "jump_load": {
+   "base": "stand",
+   "torso": 28,
+   "head": 8,
+   "arm_n": [
+    -45,
+    -30
+   ],
+   "arm_f": [
+    -48,
+    -32
+   ],
+   "leg_n": [
+    60,
+    -45,
+    0
+   ],
+   "leg_f": [
+    60,
+    -45,
+    0
+   ]
+  },
+  "jump_push": {
+   "base": "stand",
+   "torso": 8,
+   "head": 0,
+   "arm_n": [
+    150,
+    150
+   ],
+   "arm_f": [
+    146,
+    146
+   ],
+   "leg_n": [
+    -5,
+    -5,
+    -55
+   ],
+   "leg_f": [
+    -5,
+    -5,
+    -55
+   ],
+   "air": 18
+  },
+  "jump_apex": {
+   "base": "stand",
+   "torso": 4,
+   "head": -4,
+   "arm_n": [
+    165,
+    170
+   ],
+   "arm_f": [
+    160,
+    166
+   ],
+   "leg_n": [
+    40,
+    -30,
+    -30
+   ],
+   "leg_f": [
+    30,
+    -35,
+    -30
+   ],
+   "air": 120
+  },
+  "jump_land": {
+   "base": "stand",
+   "torso": 30,
+   "head": 8,
+   "arm_n": [
+    60,
+    70
+   ],
+   "arm_f": [
+    56,
+    66
+   ],
+   "leg_n": [
+    65,
+    -40,
+    5
+   ],
+   "leg_f": [
+    65,
+    -40,
+    5
+   ]
+  },
+  "crouch": {
+   "base": "stand",
+   "torso": 38,
+   "head": 8,
+   "arm_n": [
+    40,
+    50
+   ],
+   "arm_f": [
+    36,
+    46
+   ],
+   "leg_n": [
+    88,
+    -52,
+    0
+   ],
+   "leg_f": [
+    88,
+    -52,
+    0
+   ]
+  },
+  "bend_squat": {
+   "base": "stand",
+   "torso": 60,
+   "head": 20,
+   "arm_n": [
+    8,
+    12
+   ],
+   "arm_f": [
+    6,
+    10
+   ],
+   "leg_n": [
+    75,
+    -50,
+    0
+   ],
+   "leg_f": [
+    75,
+    -50,
+    0
+   ]
+  },
+  "bend_rise": {
+   "base": "stand",
+   "torso": 30,
+   "head": 6,
+   "arm_n": [
+    38,
+    70
+   ],
+   "arm_f": [
+    34,
+    66
+   ],
+   "leg_n": [
+    40,
+    -25,
+    0
+   ],
+   "leg_f": [
+    40,
+    -25,
+    0
+   ]
+  },
+  "reach_up": {
+   "base": "stand",
+   "torso": -3,
+   "head": -18,
+   "arm_n": [
+    165,
+    172
+   ],
+   "arm_f": [
+    160,
+    168
+   ],
+   "leg_n": [
+    0,
+    0,
+    -55
+   ],
+   "leg_f": [
+    0,
+    0,
+    -55
+   ]
+  },
+  "sit_prep": {
+   "base": "stand",
+   "torso": 16,
+   "head": 4,
+   "arm_n": [
+    20,
+    28
+   ],
+   "arm_f": [
+    18,
+    26
+   ],
+   "leg_n": [
+    30,
+    -10,
+    0
+   ],
+   "leg_f": [
+    30,
+    -10,
+    0
+   ],
+   "hx": -14
+  },
+  "sit_mid": {
+   "base": "stand",
+   "torso": 28,
+   "head": 8,
+   "arm_n": [
+    35,
+    48
+   ],
+   "arm_f": [
+    32,
+    44
+   ],
+   "leg_n": [
+    65,
+    -22,
+    0
+   ],
+   "leg_f": [
+    65,
+    -22,
+    0
+   ],
+   "hx": -52
+  },
+  "sit_touch": {
+   "base": "stand",
+   "torso": 18,
+   "head": 4,
+   "arm_n": [
+    20,
+    62
+   ],
+   "arm_f": [
+    18,
+    58
+   ],
+   "leg_n": [
+    85,
+    -8,
+    0
+   ],
+   "leg_f": [
+    85,
+    -8,
+    0
+   ],
+   "hx": -80
+  },
+  "sit": {
+   "base": "stand",
+   "torso": 2,
+   "head": 0,
+   "arm_n": [
+    5,
+    62
+   ],
+   "arm_f": [
+    3,
+    58
+   ],
+   "leg_n": [
+    90,
+    0,
+    0
+   ],
+   "leg_f": [
+    90,
+    0,
+    0
+   ],
+   "hx": -92
   }
+ },
+ "front": {
+  "stand_front": {
+   "torso": 0,
+   "head": 0,
+   "arm_l": [
+    -7,
+    -4
+   ],
+   "arm_r": [
+    7,
+    4
+   ],
+   "leg_l": [
+    -3,
+    -3,
+    0
+   ],
+   "leg_r": [
+    3,
+    3,
+    0
+   ]
+  },
+  "wave_a": {
+   "base": "stand_front",
+   "arm_r": [
+    118,
+    158
+   ]
+  },
+  "wave_b": {
+   "base": "stand_front",
+   "arm_r": [
+    118,
+    205
+   ]
+  },
+  "jj_closed": {
+   "base": "stand_front",
+   "arm_l": [
+    -8,
+    -8
+   ],
+   "arm_r": [
+    8,
+    8
+   ]
+  },
+  "jj_open": {
+   "base": "stand_front",
+   "arm_l": [
+    -165,
+    -170
+   ],
+   "arm_r": [
+    165,
+    170
+   ],
+   "leg_l": [
+    -22,
+    -22,
+    0
+   ],
+   "leg_r": [
+    22,
+    22,
+    0
+   ],
+   "air": 25
+  },
+  "rf_contact": {
+   "base": "stand_front",
+   "torso": 3,
+   "head": -2,
+   "hx": -10,
+   "arm_l": [
+    -30,
+    45,
+    0.85,
+    0.42
+   ],
+   "arm_r": [
+    22,
+    -150,
+    0.85,
+    0.4
+   ],
+   "leg_l": [
+    -3,
+    -3,
+    0
+   ],
+   "leg_r": [
+    6,
+    6,
+    0
+   ],
+   "len_l": 0.86,
+   "len_r": 0.78
+  },
+  "rf_down": {
+   "base": "stand_front",
+   "torso": 4,
+   "head": -2,
+   "hx": -6,
+   "arm_l": [
+    -28,
+    85,
+    0.85,
+    0.4
+   ],
+   "arm_r": [
+    25,
+    -120,
+    0.85,
+    0.4
+   ],
+   "leg_l": [
+    -3,
+    -3,
+    0
+   ],
+   "leg_r": [
+    5,
+    5,
+    0
+   ],
+   "len_l": 0.8,
+   "len_r": 0.92
+  },
+  "rf_pass": {
+   "base": "stand_front",
+   "torso": 3,
+   "head": -1,
+   "hx": 0,
+   "arm_l": [
+    -25,
+    120,
+    0.85,
+    0.4
+   ],
+   "arm_r": [
+    28,
+    -85,
+    0.85,
+    0.4
+   ],
+   "leg_l": [
+    -2,
+    -2,
+    0
+   ],
+   "leg_r": [
+    5,
+    5,
+    0
+   ],
+   "len_l": 1.0,
+   "len_r": 0.66
+  },
+  "rf_flight": {
+   "base": "stand_front",
+   "torso": 2,
+   "head": -1,
+   "hx": 6,
+   "arm_l": [
+    -22,
+    150,
+    0.85,
+    0.4
+   ],
+   "arm_r": [
+    30,
+    -45,
+    0.85,
+    0.42
+   ],
+   "leg_l": [
+    -5,
+    -5,
+    0
+   ],
+   "leg_r": [
+    4,
+    4,
+    0
+   ],
+   "len_l": 0.78,
+   "len_r": 0.84,
+   "air": 48
+  },
+  "rb_contact": {
+   "base": "stand_front",
+   "torso": 3,
+   "head": -2,
+   "hx": -10,
+   "arm_l": [
+    -36,
+    45,
+    0.85,
+    0.52
+   ],
+   "arm_r": [
+    28,
+    -150,
+    0.85,
+    0.5
+   ],
+   "leg_l": [
+    -3,
+    -3,
+    0
+   ],
+   "leg_r": [
+    6,
+    6,
+    0
+   ],
+   "len_l": 0.86,
+   "len_r": 0.78
+  },
+  "rb_down": {
+   "base": "stand_front",
+   "torso": 4,
+   "head": -2,
+   "hx": -6,
+   "arm_l": [
+    -34,
+    85,
+    0.85,
+    0.5
+   ],
+   "arm_r": [
+    31,
+    -120,
+    0.85,
+    0.5
+   ],
+   "leg_l": [
+    -3,
+    -3,
+    0
+   ],
+   "leg_r": [
+    5,
+    5,
+    0
+   ],
+   "len_l": 0.8,
+   "len_r": 0.92
+  },
+  "rb_pass": {
+   "base": "stand_front",
+   "torso": 3,
+   "head": -1,
+   "hx": 0,
+   "arm_l": [
+    -31,
+    120,
+    0.85,
+    0.5
+   ],
+   "arm_r": [
+    34,
+    -85,
+    0.85,
+    0.5
+   ],
+   "leg_l": [
+    -2,
+    -2,
+    0
+   ],
+   "leg_r": [
+    5,
+    5,
+    0
+   ],
+   "len_l": 1.0,
+   "len_r": 0.66
+  },
+  "rb_flight": {
+   "base": "stand_front",
+   "torso": 2,
+   "head": -1,
+   "hx": 6,
+   "arm_l": [
+    -28,
+    150,
+    0.85,
+    0.5
+   ],
+   "arm_r": [
+    36,
+    -45,
+    0.85,
+    0.52
+   ],
+   "leg_l": [
+    -5,
+    -5,
+    0
+   ],
+   "leg_r": [
+    4,
+    4,
+    0
+   ],
+   "len_l": 0.78,
+   "len_r": 0.84,
+   "air": 48
+  },
+  "wf_contact": {
+   "base": "stand_front",
+   "torso": 2,
+   "head": -1,
+   "hx": -8,
+   "arm_l": [
+    -9,
+    -6,
+    1.0,
+    1.0
+   ],
+   "arm_r": [
+    9,
+    6,
+    0.96,
+    0.8
+   ],
+   "leg_l": [
+    -3,
+    -3,
+    0
+   ],
+   "leg_r": [
+    4,
+    4,
+    0
+   ],
+   "len_l": 1.0,
+   "len_r": 0.86
+  },
+  "wf_down": {
+   "base": "stand_front",
+   "torso": 2,
+   "head": -1,
+   "hx": -8,
+   "arm_l": [
+    -9,
+    -6,
+    1.0,
+    0.94
+   ],
+   "arm_r": [
+    9,
+    6,
+    0.98,
+    0.86
+   ],
+   "leg_l": [
+    -3,
+    -3,
+    0
+   ],
+   "leg_r": [
+    3,
+    3,
+    0
+   ],
+   "len_l": 1.0,
+   "len_r": 0.76
+  },
+  "wf_pass": {
+   "base": "stand_front",
+   "torso": 1,
+   "head": 0,
+   "hx": -5,
+   "arm_l": [
+    -9,
+    -6,
+    0.98,
+    0.86
+   ],
+   "arm_r": [
+    9,
+    6,
+    1.0,
+    0.94
+   ],
+   "leg_l": [
+    -2,
+    -2,
+    0
+   ],
+   "leg_r": [
+    3,
+    3,
+    0
+   ],
+   "len_l": 1.0,
+   "len_r": 0.8
+  },
+  "wf_up": {
+   "base": "stand_front",
+   "torso": 0,
+   "head": 0,
+   "hx": -2,
+   "arm_l": [
+    -9,
+    -6,
+    0.96,
+    0.8
+   ],
+   "arm_r": [
+    9,
+    6,
+    1.0,
+    1.0
+   ],
+   "leg_l": [
+    -3,
+    -3,
+    0
+   ],
+   "leg_r": [
+    4,
+    4,
+    0
+   ],
+   "len_l": 0.98,
+   "len_r": 0.94
+  },
+  "wb_contact": {
+   "base": "stand_front",
+   "torso": 2,
+   "head": -1,
+   "hx": -8,
+   "arm_l": [
+    -13,
+    -6,
+    1.0,
+    1.0
+   ],
+   "arm_r": [
+    13,
+    6,
+    0.96,
+    0.82
+   ],
+   "leg_l": [
+    -3,
+    -3,
+    0
+   ],
+   "leg_r": [
+    4,
+    4,
+    0
+   ],
+   "len_l": 1.0,
+   "len_r": 0.86
+  },
+  "wb_down": {
+   "base": "stand_front",
+   "torso": 2,
+   "head": -1,
+   "hx": -8,
+   "arm_l": [
+    -13,
+    -6,
+    1.0,
+    0.95
+   ],
+   "arm_r": [
+    13,
+    6,
+    0.98,
+    0.88
+   ],
+   "leg_l": [
+    -3,
+    -3,
+    0
+   ],
+   "leg_r": [
+    3,
+    3,
+    0
+   ],
+   "len_l": 1.0,
+   "len_r": 0.76
+  },
+  "wb_pass": {
+   "base": "stand_front",
+   "torso": 1,
+   "head": 0,
+   "hx": -5,
+   "arm_l": [
+    -13,
+    -6,
+    0.98,
+    0.88
+   ],
+   "arm_r": [
+    13,
+    6,
+    1.0,
+    0.95
+   ],
+   "leg_l": [
+    -2,
+    -2,
+    0
+   ],
+   "leg_r": [
+    3,
+    3,
+    0
+   ],
+   "len_l": 1.0,
+   "len_r": 0.8
+  },
+  "wb_up": {
+   "base": "stand_front",
+   "torso": 0,
+   "head": 0,
+   "hx": -2,
+   "arm_l": [
+    -13,
+    -6,
+    0.96,
+    0.82
+   ],
+   "arm_r": [
+    13,
+    6,
+    1.0,
+    1.0
+   ],
+   "leg_l": [
+    -3,
+    -3,
+    0
+   ],
+   "leg_r": [
+    4,
+    4,
+    0
+   ],
+   "len_l": 0.98,
+   "len_r": 0.94
+  }
+ }
 }

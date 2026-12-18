@@ -15,7 +15,7 @@ from engine.timeline import resolve_shots
 
 PACK = Path(__file__).resolve().parents[2]
 LIB = Library()
-SAMPLE = json.loads((PACK / "scenarios/parkour/coverage/timeline.json").read_text(encoding="utf-8"))
+SAMPLE = json.loads((PACK / "scenarios/parkour/multi-camera/timeline.json").read_text(encoding="utf-8"))
 SHOTS = resolve_shots(SAMPLE, LIB)
 HAVE_FFMPEG = shutil.which("ffmpeg") is not None and shutil.which("ffprobe") is not None
 
@@ -33,8 +33,8 @@ def test_each_script_covers_that_shot_alone_with_times_from_zero(tmp_path: Path)
     info = write_shots(LIB, SHOTS, tmp_path, None)
     for sh, e in zip(SHOTS, info):
         text = (tmp_path / e["script"]).read_text(encoding="utf-8")
-        assert text.count("\n## Shot") == 1 and f"Shot {sh.index + 1}" in text
-        assert "(0–" in text                      # the shot's own timeline starts at 0
+        assert text.count("### Shot") == 1 and f"# Shot {sh.index + 1} " in text
+        assert "(0-" in text                      # the shot's own timeline starts at 0
         assert "Venue and route" in text                 # course block repeated so the shot stands alone
 
 

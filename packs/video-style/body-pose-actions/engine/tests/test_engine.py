@@ -327,7 +327,8 @@ def test_vn_plan_lint_passes_the_samples_and_catches_known_mistakes(tmp_path: Pa
 
 def test_vn_sync_only_redoes_what_changed(tmp_path: Path) -> None:
     sync = _tool("vn_sync")
-    plan = json.loads((PACK / "scenarios/autoshow/20s/out/plan.json").read_text(encoding="utf-8"))
+    from engine.build import build_plan
+    plan = build_plan(LIB, TOK, resolve_shots(json.loads((PACK / "scenarios/autoshow/20s/timeline.json").read_text(encoding="utf-8")), LIB), tmp_path, 12, False)
     ids: dict[str, Any] = {"project": "62", "items": {k: {"id": f"ID-{k}", "digest": d} for k, d in sync.plan_digests(plan).items()}}
     assert sync.steps(plan, ids)["add"] == [] and sync.steps(plan, ids)["remove"] == []
     first = plan["operations"][1]["key"]

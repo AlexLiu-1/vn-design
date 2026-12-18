@@ -30,7 +30,7 @@ def palette(tok: dict[str, Any] | None = None) -> dict[str, str]:
     c = (tok or {}).get("colors", {})
     return {"pad": c.get("plan_pad", PAD), "shadow": c.get("plan_shadow", SHADOW), "dim": c.get("plan_dim", DIM),
             "low": c.get("plan_low", CLASS_FILL[0][2]), "mid": c.get("plan_mid", CLASS_FILL[1][2]), "high": c.get("plan_high", CLASS_FILL[2][2]),
-            "border": c.get("plan_border", "#4A5A8A"), "rail": c.get("plan_rail", "#C9D2EA"), "zone": c.get("light", ROUTE)}
+            "border": c.get("plan_border", "#4A5A8A"), "rail": c.get("plan_rail", "#C9D2EA"), "zone": c.get("plan_zone", c.get("light", ROUTE)), "route": c.get("plan_route", ROUTE)}
 
 
 def load(path: Path) -> dict[str, Any]:
@@ -169,22 +169,23 @@ def plan_inner(venue: dict[str, Any], route_marks: bool = True, tok: dict[str, A
     ly = r["lane_y"]
     x0, y0 = _mp(r["start_x"], ly)
     x1, _ = _mp(r["end_x"], ly)
-    route = (f'<path d="M{x0:.1f} {y0:.1f}L{x1:.1f} {y0:.1f}" stroke="{ROUTE}" stroke-width="6" stroke-linecap="round" '
+    rc = pal["route"]
+    route = (f'<path d="M{x0:.1f} {y0:.1f}L{x1:.1f} {y0:.1f}" stroke="{rc}" stroke-width="6" stroke-linecap="round" '
              f'stroke-dasharray="2 16" fill="none"/>'
-             f'<path d="M{x1 - 26:.1f} {y0 - 16:.1f}L{x1:.1f} {y0:.1f}L{x1 - 26:.1f} {y0 + 16:.1f}" stroke="{ROUTE}" '
+             f'<path d="M{x1 - 26:.1f} {y0 - 16:.1f}L{x1:.1f} {y0:.1f}L{x1 - 26:.1f} {y0 + 16:.1f}" stroke="{rc}" '
              f'stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
-             f'<circle cx="{x0:.1f}" cy="{y0:.1f}" r="12" fill="{ROUTE}"/>')
+             f'<circle cx="{x0:.1f}" cy="{y0:.1f}" r="12" fill="{rc}"/>')
     dots = "".join(
         f'<circle cx="{_mp(s["x"], ly)[0]:.1f}" cy="{y0:.1f}" r="13" fill="{STATION_COLORS[s["kind"]]}" stroke="#F4FAFF" stroke-width="3"/>'
         for s in venue.get("stations", []))
     return inkify(pad + items, tok or {}, plan_w) + route + dots
 
 
-def plan_svg(venue: dict[str, Any], cameras: list[dict[str, Any]] | None = None) -> str:
+def plan_svg(venue: dict[str, Any], cameras: list[dict[str, Any]] | None = None, tok: dict[str, Any] | None = None) -> str:
     sx, sy = venue["size"]["x"], venue["size"]["y"]
     W, H = MARGIN * 2 + sx * PX, MARGIN + sy * PX + (len(cameras) * 16 + 20 if cameras else 0)
     marks = camera_marks(cameras, MARGIN / 2 + sy * PX + 26) if cameras else ""
-    return doc(W, H, plan_inner(venue) + marks, None)
+    return doc(W, H, plan_inner(venue, tok=tok) + marks, None)
 
 
 # ---- elevation ----------------------------------------------------------------------------------------------------
@@ -226,7 +227,7 @@ def elevation_svg(venue: dict[str, Any], lib: Library, tok: dict[str, Any]) -> s
     ids = {f["id"] for f in on_route(venue)}
     far = "".join(_elev_item(f, base, False) for f in venue["facilities"] if f["id"] not in ids)
     near = "".join(_elev_item(f, base, True) for f in venue["facilities"] if f["id"] in ids)
-    ground = f'<path d="M0 {base:.1f}L{W:.1f} {base:.1f}" stroke="{tok["colors"]["ground"]}" stroke-width="6"/>'
+    ground = f'<path d="M0 {base:.1f}L{W:.1f} {base:.1f}" stroke="{tok["colors"].get("course_line", tok["colors"]["ground"])}" stroke-width="6"/>'
     ruler = "".join(
         f'<path d="M{MARGIN - 40:.1f} {base - _eh(k * 0.5):.1f}L{MARGIN - (24 if k % 2 else 12):.1f} {base - _eh(k * 0.5):.1f}" '
         f'stroke="#8D99BD" stroke-width="3"/>' for k in range(1, int(top_h / 0.5) + 1))
@@ -236,7 +237,10 @@ def elevation_svg(venue: dict[str, Any], lib: Library, tok: dict[str, Any]) -> s
     stations = "".join(
         f'<circle cx="{MARGIN + s["x"] * PX:.1f}" cy="{base + 16:.1f}" r="10" fill="{STATION_COLORS[s["kind"]]}"/>'
         for s in venue.get("stations", []))
-    return doc(W, H, far + near + ground + ruler + fig + stations, None)
+    floor_c = tok["colors"].get("course_floor")
+    strip = (f'<rect x="0" y="{base:.1f}" width="{W:.1f}" height="34" fill="{floor_c}"/>'
+             if floor_c and tok.get("render_style", "flat") in ("flat", "skeleton") else "")   # the ground under the line, the colour the cameras show
+    return doc(W, H, far + near + strip + ground + ruler + fig + stations, None)
 
 
 def table_md(venue: dict[str, Any]) -> str:
@@ -276,7 +280,7 @@ def cameras_md(cameras: list[dict[str, Any]], unit: float) -> str:
 
 def write_layout(venue: dict[str, Any], lib: Library, tok: dict[str, Any], out: Path, cameras: list[dict[str, Any]] | None = None) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    (out / "plan.svg").write_text(plan_svg(venue, cameras), encoding="utf-8")
+    (out / "plan.svg").write_text(plan_svg(venue, cameras, tok), encoding="utf-8")
     (out / "elevation.svg").write_text(elevation_svg(venue, lib, tok), encoding="utf-8")
     md = table_md(venue)
     if cameras:

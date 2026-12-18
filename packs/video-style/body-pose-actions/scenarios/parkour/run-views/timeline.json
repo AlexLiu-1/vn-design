@@ -1,0 +1,40 @@
+{
+ "_note": "Small sample (4.5 s) of the two frontal run views on the clear stretch of the parkour lane after the platform P2: a rear chase shot (the runner runs away from the camera) cut to a head-on shot (the runner runs at the camera). The arms and legs follow engine/frontal.py. Build all four styles with: for s in flat skeleton outline tube: python3 -m engine.build scenarios/parkour/run-views/timeline.json scenarios/parkour/run-views/out-$s --video --style $s",
+ "canvas": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "venue": "scenarios/parkour/venue.json",
+ "start_x": 11.0,
+ "shots": [
+  {
+   "title": "Rear chase: running away from the camera",
+   "view": "rear",
+   "cam_h": 0.9,
+   "horizon": 0.4,
+   "segments": [
+    {
+     "action": "run",
+     "wx0": 11.0,
+     "wx1": 15.4,
+     "dur": 2.2
+    }
+   ]
+  },
+  {
+   "title": "Head-on: running towards the camera",
+   "view": "front",
+   "cam_h": 0.9,
+   "horizon": 0.4,
+   "segments": [
+    {
+     "action": "run",
+     "wx0": 15.4,
+     "wx1": 19.9,
+     "dur": 2.3
+    }
+   ]
+  }
+ ]
+}

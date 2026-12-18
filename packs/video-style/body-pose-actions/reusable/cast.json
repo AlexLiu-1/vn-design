@@ -1,0 +1,299 @@
+{
+ "_note": "Cast of characters. A timeline (or one shot of it) picks one with `\"character\": \"woman_2\"`; no key = the default. man_1 is the original figure (curly hair, red top, blue trousers) and has no overrides, so every older sample is unchanged. body.height scales every bone length (1.0 = the adult man of assets/rig.json), body.head scales the head on top of that, body.width scales shoulders, hips and stroke widths. hair.style: curly | shaved | cap | long | ponytail | bob | spiky | pigtails. outfit.pants_len: share of the leg the trousers cover (1 = long, 0.5 = shorts, 0 = bare legs); outfit.skirt = {len, flare} draws a skirt or dress (colour = `skirt`, else the top). `colors` is for the flat style (dark blue page), `colors_outline` for the outline style (white page); the far-side shades are derived. The skeleton style keeps its black-and-white palette and only shows the build, the hair silhouette, glasses and the skirt as thin lines.",
+ "default": "man_1",
+ "characters": {
+  "man_1": {
+   "kind": "man",
+   "label": "Man 1: curly short hair, red T-shirt, blue trousers",
+   "desc": "an adult man with short curly dark-brown hair, a red T-shirt, blue trousers and white sneakers",
+   "tube_desc": "A grey figure: a big round grey head sitting directly on the torso (no neck) with two close dot eyes, a tall rectangular grey slab torso, constant-width round-ended grey tube arms and legs, no hands, only a short stub for a foot; every part has a thin black outline, on a dark night-blue background"
+  },
+  "man_2": {
+   "kind": "man",
+   "body": {
+    "height": 1.0,
+    "head": 1.0,
+    "width": 1.0
+   },
+   "hair": {
+    "style": "shaved",
+    "color": "#2B1B12",
+    "beard": true,
+    "glasses": true
+   },
+   "colors": {
+    "skin": "#C98F65",
+    "top": "#3E8E6B",
+    "pants": "#9AA0AB"
+   },
+   "colors_outline": {
+    "skin": "#A9704A",
+    "top": "#2E9E6B",
+    "pants": "#7A8591"
+   },
+   "tube": {
+    "torso": "block",
+    "hat": {
+     "color": "#16161C",
+     "band": "#E0527A"
+    },
+    "tie": "#F2C230",
+    "colors": {
+     "top": "#16161C",
+     "pants": "#4A4B54"
+    }
+   },
+   "label": "Man 2: shaved head, beard and glasses, green top, grey trousers",
+   "desc": "an adult man with a shaved head, a short beard and black-framed glasses, a green short-sleeved top, grey trousers and white sneakers, medium-brown skin",
+   "tube_desc": "A grey tube figure in a black top hat with a pink band, a plain black rectangular suit torso and a small yellow tie, dark grey tube legs; every part has a thin black outline, on a dark night-blue background"
+  },
+  "man_3": {
+   "kind": "man",
+   "body": {
+    "height": 1.05,
+    "head": 1.0,
+    "width": 1.14
+   },
+   "hair": {
+    "style": "cap",
+    "color": "#3A2A1E",
+    "accent": "#F4F4F4",
+    "accent2": "#CFCFCF",
+    "accent_outline": "#2A6FD6",
+    "accent2_outline": "#1F55A8"
+   },
+   "outfit": {
+    "pants_len": 0.5
+   },
+   "colors": {
+    "skin": "#E9B58E",
+    "top": "#E8A33C",
+    "pants": "#4C6A9C"
+   },
+   "colors_outline": {
+    "skin": "#E0A678",
+    "top": "#F0A030",
+    "pants": "#4B6FA5"
+   },
+   "tube": {
+    "torso": "block",
+    "backpack": {
+     "color": "#5C6B8A"
+    },
+    "colors": {
+     "top": "#D9A441"
+    }
+   },
+   "label": "Man 3: tall and broad, white baseball cap, amber top, blue shorts",
+   "desc": "a tall, broad-built adult man in a white baseball cap with short light-brown hair, an amber-orange short-sleeved top, blue athletic shorts and white sneakers",
+   "tube_desc": "A tall grey tube figure with a mustard-yellow rectangular shirt torso and a small blue-grey backpack; every part has a thin black outline, on a dark night-blue background"
+  },
+  "woman_1": {
+   "kind": "woman",
+   "body": {
+    "height": 0.95,
+    "head": 1.0,
+    "width": 0.9
+   },
+   "hair": {
+    "style": "long",
+    "color": "#1E1410"
+   },
+   "colors": {
+    "skin": "#F5CDB0",
+    "top": "#B58BE0",
+    "pants": "#E7E2D6"
+   },
+   "colors_outline": {
+    "skin": "#F0C09C",
+    "top": "#9B6FD0",
+    "pants": "#D8CDB5"
+   },
+   "tube": {
+    "bow": {
+     "color": "#E5584F"
+    },
+    "dress": {
+     "color": "#E5584F",
+     "len": 0.42,
+     "flare": 1.0
+    }
+   },
+   "label": "Woman 1: long black hair, lilac top, cream trousers",
+   "desc": "an adult woman with long straight black hair, a lilac short-sleeved top, cream trousers and white sneakers",
+   "tube_desc": "A grey tube figure with a coral-red bow on the top left of the head and a coral-red A-line dress down to the knees, grey tube arms and legs; every part has a thin black outline, on a dark night-blue background"
+  },
+  "woman_2": {
+   "kind": "woman",
+   "body": {
+    "height": 0.96,
+    "head": 1.0,
+    "width": 0.88
+   },
+   "hair": {
+    "style": "ponytail",
+    "color": "#8A4B1F",
+    "accent": "#F4F4F4"
+   },
+   "colors": {
+    "skin": "#D9A27A",
+    "top": "#F07A5A",
+    "pants": "#6A4C93"
+   },
+   "colors_outline": {
+    "skin": "#C98F65",
+    "top": "#F0603F",
+    "pants": "#6A4C93"
+   },
+   "tube": {
+    "head": "round",
+    "bow": {
+     "color": "#8E6BD6"
+    },
+    "torso": "block",
+    "colors": {
+     "top": "#8E6BD6",
+     "head": "#F2F2F2"
+    }
+   },
+   "label": "Woman 2: high chestnut ponytail, coral top, purple leggings",
+   "desc": "an adult woman with a high chestnut-brown ponytail, a coral short-sleeved top, purple leggings and white sneakers, tan skin",
+   "tube_desc": "A white round head with a violet bow, a violet rectangular top for the torso, grey tube arms and legs; every part has a thin black outline, on a dark night-blue background"
+  },
+  "woman_3": {
+   "kind": "woman",
+   "body": {
+    "height": 0.95,
+    "head": 1.0,
+    "width": 0.9
+   },
+   "hair": {
+    "style": "bob",
+    "color": "#D9A441"
+   },
+   "outfit": {
+    "pants_len": 0.0,
+    "skirt": {
+     "len": 0.46,
+     "flare": 1.0
+    }
+   },
+   "colors": {
+    "skin": "#F2C4A3",
+    "top": "#33B3A6",
+    "pants": "#C74A7A",
+    "skirt": "#C74A7A"
+   },
+   "colors_outline": {
+    "skin": "#F0C09C",
+    "top": "#1FA89A",
+    "pants": "#C74A7A",
+    "skirt": "#C74A7A"
+   },
+   "tube": {
+    "dress": {
+     "color": "#4AA8E8",
+     "len": 0.8,
+     "flare": 0.8
+    },
+    "bow": {
+     "color": "#4AA8E8"
+    }
+   },
+   "label": "Woman 3: blonde chin-length bob with bangs, teal top, raspberry knee-length skirt",
+   "desc": "an adult woman with a blonde chin-length bob and bangs, a teal short-sleeved top, a raspberry-red knee-length A-line skirt, bare legs and white sneakers",
+   "tube_desc": "A grey tube figure with a sky-blue bow and a sky-blue A-line gown down to the ankles, only the lower shins show; every part has a thin black outline, on a dark night-blue background"
+  },
+  "boy": {
+   "kind": "child",
+   "body": {
+    "height": 0.62,
+    "head": 1.32,
+    "width": 1.0
+   },
+   "hair": {
+    "style": "spiky",
+    "color": "#2B1B12"
+   },
+   "outfit": {
+    "pants_len": 0.45
+   },
+   "colors": {
+    "skin": "#E9B58E",
+    "top": "#4DA3FF",
+    "pants": "#C9B27C"
+   },
+   "colors_outline": {
+    "skin": "#E0A678",
+    "top": "#38B6E8",
+    "pants": "#B9A06A"
+   },
+   "tube": {
+    "head": "cube",
+    "backpack": {
+     "color": "#8E959F"
+    },
+    "colors": {
+     "skin": "#F2F2F2",
+     "skin_far": "#C4C7D1",
+     "pants": "#F2F2F2",
+     "pants_far": "#C4C7D1",
+     "top": "#F2F2F2",
+     "top_far": "#C4C7D1"
+    }
+   },
+   "label": "Boy: short spiky hair, sky-blue T-shirt, khaki shorts",
+   "desc": "a boy of about seven with short spiky black hair, a sky-blue T-shirt, khaki shorts and white sneakers",
+   "tube_desc": "A small all-white figure: a white square paper-note head with a folded top-right corner and two dot eyes, white tube body, a small grey backpack; every part has a thin black outline, on a dark night-blue background"
+  },
+  "girl": {
+   "kind": "child",
+   "body": {
+    "height": 0.58,
+    "head": 1.34,
+    "width": 1.0
+   },
+   "hair": {
+    "style": "pigtails",
+    "color": "#2B1B12",
+    "accent": "#FF4F8B"
+   },
+   "outfit": {
+    "pants_len": 0.0,
+    "skirt": {
+     "len": 0.36,
+     "flare": 1.2
+    }
+   },
+   "colors": {
+    "skin": "#F2C4A3",
+    "top": "#FF8FB8",
+    "pants": "#FF8FB8",
+    "skirt": "#FF8FB8"
+   },
+   "colors_outline": {
+    "skin": "#F0C09C",
+    "top": "#FF8FB8",
+    "pants": "#FF8FB8",
+    "skirt": "#FF8FB8"
+   },
+   "tube": {
+    "head": "round",
+    "bow": {
+     "color": "#F06BA8"
+    },
+    "dress": {
+     "color": "#F06BA8",
+     "len": 0.36,
+     "flare": 1.2
+    },
+    "colors": {
+     "head": "#F4F4F4"
+    }
+   },
+   "label": "Girl: pigtails with pink ribbons, pink dress",
+   "desc": "a girl of about six with black pigtails tied with pink ribbons, a short pink dress, bare legs and white sneakers",
+   "tube_desc": "A small girl: white round head with a pink bow on the top left, a pink A-line dress, thin grey tube arms and legs; every part has a thin black outline, on a dark night-blue background"
+  }
+ }
+}

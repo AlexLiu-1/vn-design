@@ -165,7 +165,7 @@ def test_script_gives_real_sizes_and_no_runway_words() -> None:
     text = script_text(LIB, SHOTS)
     assert "0.96 m" in text and "2.19 m" in text and "Parkour box" in text and "top 0.96 m high" in text
     assert "runway" not in text.lower()
-    assert text.count("Position") >= len(SEGS) // 2
+    assert text.count("[at ") >= len(SEGS) // 2
 
 
 def test_maps_have_no_text_and_list_every_facility() -> None:
@@ -194,14 +194,14 @@ def test_roll_poses_match_their_generator() -> None:
         assert poses[name] == json.loads(json.dumps(mod.rotated(phi))), name
 
 
-# ---- coverage sample: several cameras on one line ---------------------------------------------------------------
+# ---- multi-camera sample: several cameras on one line ---------------------------------------------------------------
 
-COVER = json.loads((PACK / "scenarios/parkour/coverage/timeline.json").read_text(encoding="utf-8"))
+COVER = json.loads((PACK / "scenarios/parkour/multi-camera/timeline.json").read_text(encoding="utf-8"))
 CSHOTS = resolve_shots(COVER, LIB)
 CSEGS = [(sh, seg) for sh in CSHOTS for seg in sh.rs.segs]
 
 
-def test_coverage_sample_has_no_warnings_and_every_camera_kind() -> None:
+def test_multi_camera_sample_has_no_warnings_and_every_camera_kind() -> None:
     assert [w for _, seg in CSEGS for w in seg.warnings] == []
     kinds = {("top" if sh.rs.top else "rear/front" if sh.rs.cc else "focus" if sh.rs.focus else "side") for sh in CSHOTS}
     assert kinds == {"top", "rear/front", "focus", "side"}
@@ -300,7 +300,11 @@ def test_overhead_shadow_grows_with_height() -> None:
 
 
 def test_render_only_shots_become_clips_in_the_plan() -> None:
-    plan = json.loads((PACK / "scenarios/parkour/coverage/out/plan.json").read_text(encoding="utf-8"))
+    """Needs a plan written with the local render (`engine.build ... --video`); the pack ships none, so it skips on a clean checkout."""
+    path = PACK / "scenarios/parkour/multi-camera/out/plan.json"
+    if not path.is_file():
+        pytest.skip("no local render of the multi-camera sample (run engine.build with --video, which needs macOS qlmanage and ffmpeg)")
+    plan = json.loads(path.read_text(encoding="utf-8"))
     clips = [o for o in plan["operations"] if o["tool"] == "add_overlay"]
     render_only = [sh.index for sh in CSHOTS if sh.rs.cc or sh.rs.top]
     assert [o["key"] for o in clips] == [f"shot{i}_clip" for i in render_only]
@@ -450,3 +454,117 @@ def test_the_samples_write_no_coordinates() -> None:
     for tl in (SAMPLE, COVER):
         text = json.dumps(tl)
         assert '"wx0"' not in text and '"wx1"' not in text
+
+
+# ---- rear / head-on cameras: what stands between the lens and the runner is not drawn ----------------------------
+
+AFTER_VAULT = {"cam_h": 0.5, "horizon": 0.42, "view": "rear", "segments": [{"action": "run", "wx0": 4.0, "wx1": 5.4}]}
+
+
+def _after_vault():
+    """A rear camera at the moment the runner has just left the vaulted box B1 (x = 4.0 body heights, the box ends at 3.43)."""
+    return resolve_shots({**COVER, "shots": [AFTER_VAULT]}, LIB)[0].rs
+
+
+def test_a_box_the_runner_just_passed_is_not_drawn_between_the_rear_camera_and_him() -> None:
+    """The user saw a dark block 'in front of' the runner that the map does not have: the vaulted box B1, nearer to the rear camera than the runner,
+    was painted behind him and so read as a block ahead. It is cut away now (the camera sees through it)."""
+    import engine.scene as sc
+    rs = _after_vault()
+    assert "B1" in sc.cut_away(rs, 0.0)
+    tok = load_tokens()
+    fill = f'fill="{tok["colors"]["box_low"]}"'
+    shown = sc.persp_course(rs, tok, 0.0).count(fill)
+    orig = sc.cut_away
+    sc.cut_away = lambda *_a, **_k: []                              # type: ignore[assignment]
+    try:
+        all_drawn = sc.persp_course(rs, tok, 0.0).count(fill)
+    finally:
+        sc.cut_away = orig                                          # type: ignore[assignment]
+    assert all_drawn > shown
+
+
+def test_only_facilities_in_the_lane_and_nearer_than_the_runner_are_cut_away() -> None:
+    from engine.scene import cut_away
+    rs = _after_vault()
+    lane = rs.cc["lane"]
+    by_id = {f["id"]: f for f in rs.course["facilities"]}
+    for t in (0.0, 0.2, 0.4, 0.6):
+        for fid in cut_away(rs, t):
+            f = by_id[fid]
+            y0, y1 = (f["y"] - f["r"], f["y"] + f["r"]) if f["type"] == "cylinder" else (f["y"], f["y"] + f["d"])
+            assert y0 < lane + 0.55 and y1 > lane - 0.55, fid      # in the lane: what stands beside it stays
+    assert "P1" not in cut_away(rs, 0.0)                            # ahead of the runner: drawn
+
+
+def test_the_platform_the_runner_stands_on_is_never_cut_away() -> None:
+    from engine.scene import cut_away
+    shots = [sh for sh in CSHOTS if sh.rs.cc and sh.rs.cc["look"] == "rear" and sh.rs.cc["on_floor"]]
+    assert shots, "the multi-camera sample has a rear shot on a platform"
+    for sh in shots:
+        for t in (0.05, sh.rs.total / 2, sh.rs.total - 0.05):
+            assert "P1" not in cut_away(sh.rs, t)
+
+
+def test_the_camera_text_says_which_facility_is_left_out() -> None:
+    from engine.build import course_camera_text
+    low = next(sh for sh in CSHOTS if sh.rs.cc and sh.rs.cc["look"] == "rear" and not sh.rs.cc["on_floor"])
+    text = course_camera_text(low.rs)
+    assert "B1" in text and "sees through it" in text
+
+
+# ---- the ground must not look like the facilities ----------------------------------------------------------------
+
+def _lum(hex_: str) -> float:
+    r, g, b = (int(hex_[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+@pytest.mark.parametrize("style,gap", [("flat", 0.2), ("skeleton", 0.08)])
+def test_course_floor_is_clearly_different_from_every_facility_colour(style: str, gap: float) -> None:
+    """The user found the ground (a dark blue) too close to the boxes (lighter blues): flat now has a light concrete ground, skeleton a floor
+    a step darker than its boxes."""
+    c = load_tokens(style=style)["colors"]
+    for k in ("box_low", "box_mid", "box_high"):
+        assert abs(_lum(c["course_floor"]) - _lum(c[k])) >= gap, (style, k)
+
+
+def test_plan_facilities_stand_out_from_the_concrete_pad() -> None:
+    c = load_tokens()["colors"]
+    for k in ("plan_low", "plan_mid", "plan_high", "plan_route"):
+        assert abs(_lum(c["plan_pad"]) - _lum(c[k])) >= 0.2, k
+    assert _lum(c["plan_shadow"]) < _lum(c["plan_pad"])           # a shadow is darker than the ground it falls on
+
+
+def test_side_view_shows_a_floor_band_in_flat_and_skeleton_only() -> None:
+    from engine.scene import course_ground
+    shot = next(sh for sh in CSHOTS if not sh.rs.cc and not sh.rs.top and not sh.rs.focus and sh.rs.course)
+    for style, want in (("flat", True), ("skeleton", True), ("outline", False), ("tube", False)):
+        tok = load_tokens(style=style)
+        floor_c, _ = course_ground(tok)
+        svg = frame_svg(LIB, tok, shot.rs, 0.2)
+        band = f'<rect x="0" y="{shot.rs.ground:g}" width="' in svg and f'fill="{floor_c}"/>' in svg
+        assert band == want, style
+
+
+def test_other_styles_keep_their_old_ground_colours() -> None:
+    """The ground change is the flat style's: outline and tube still draw the colours they had."""
+    for style in ("outline", "tube"):
+        c = load_tokens(style=style)["colors"]
+        assert c["course_line"] == c["ground"], style
+
+
+# ---- running seen from behind / head-on: the arms pump near the body, they do not wave --------------------------
+
+@pytest.mark.parametrize("name,view", [("run_front", "front"), ("run_back", "back")])
+def test_run_arms_stay_near_the_body_in_a_rear_or_head_on_view(name: str, view: str) -> None:
+    """The arms of a rear or head-on run must look like the reference footage (elbows bent and a little out, the forearm foreshortened, the fists at
+    belly-to-chest height). Two failures the user reported: (1) the forearm swung out sideways to 142 px (a wave); (2) the fists folded up to the
+    shoulders / neck, a hands-at-the-face signal for a video model. So: the hand stays within 70 px of the hip line and at least 35 px below the shoulders."""
+    act = LIB.action(name)
+    for k in range(101):
+        pl = place(sample(act, k / 100), view, LIB.body, 0.0, 0.0)
+        for arm in pl.arms:
+            hx, hy = arm[2]
+            assert abs(hx - pl.hip[0]) <= 70.0, (name, k)
+            assert hy >= pl.neck_base[1] + 35.0, (name, k)      # y grows downward: the hand is well below the shoulders

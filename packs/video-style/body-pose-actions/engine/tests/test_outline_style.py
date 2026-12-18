@@ -18,7 +18,7 @@ PACK = Path(__file__).resolve().parents[2]
 LIB = Library()
 OL, FLAT = load_tokens(style="outline"), load_tokens()
 HEX = re.compile(r"#[0-9A-Fa-f]{6}")
-COVER = json.loads((PACK / "scenarios/parkour/coverage/timeline.json").read_text(encoding="utf-8"))
+COVER = json.loads((PACK / "scenarios/parkour/multi-camera/timeline.json").read_text(encoding="utf-8"))
 CSHOTS = resolve_shots(COVER, LIB)
 
 
@@ -27,7 +27,7 @@ def _colours(svg: str) -> set[str]:
 
 
 def test_styles_are_listed_and_unknown_ones_are_refused() -> None:
-    assert STYLES == ("flat", "skeleton", "outline")
+    assert STYLES == ("flat", "skeleton", "outline", "tube")
     with pytest.raises(ValueError):
         load_tokens(style="watercolour")
     assert OL["colors"]["background"] == "#FFFFFF" and OL["render_style"] == "outline"
@@ -114,7 +114,7 @@ def test_props_are_outlined_and_other_styles_are_left_alone() -> None:
 
 
 def test_no_flat_colours_leak_in_any_camera() -> None:
-    """Side, rear, head-on and overhead frames of the coverage sample use only the outline palette (and its derived ink)."""
+    """Side, rear, head-on and overhead frames of the multi-camera sample use only the outline palette (and its derived ink)."""
     banned = {v.upper() for k, v in FLAT["colors"].items() if k in ("top", "pants", "pants_far", "skin", "hair", "plan_pad", "plan_low", "plan_mid",
                                                                   "plan_high", "box_low", "box_mid", "box_high", "background", "runway", "ground")}
     banned -= {v.upper() for v in OL["colors"].values()}

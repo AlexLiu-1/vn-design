@@ -14,6 +14,9 @@ A flat, front-facing bust of a character on a plain dark-blue background. The ca
 | [rules.json](rules.json) | the rules for the video |
 | [checklist.json](checklist.json) | acceptance checklist |
 | [00-style-board/style-board.jpg](00-style-board/style-board.jpg) | one picture with the 20 key moments (expressions, tilts, headwear) |
+| [00-style-board/bust-board.jpg](00-style-board/bust-board.jpg) | one picture of the reference video mode: 14 expressions, a blend, head turns, nods, tilts, hand gestures |
+| [engine/](engine/) | the Python of the reference video mode (face, head, hands, timeline, script) |
+| [example/bust-demo/](example/bust-demo/) | a 12 s demo timeline with its script, flipbook and reference video |
 
 ## Inputs
 
@@ -27,6 +30,29 @@ Nothing else is needed: the pack has a timeline of its own, 15 s with ten effect
 2. A colour theme changes the background: `--theme snow` or `--theme forest`.
 3. A timeline of your own: write `{ "timeline": { ... } }` into the facts file of the stages `rough` and `style` (the shape is in the production files format, under `timeline`); `example/timeline-120bpm.json` and `example/timeline-as-built.json` are two to start from. The effects, their number, their expressions, their headwear and their times all come from it, and the background clip is as long as `total_sec`.
 
+## Face, head and hands: a reference video for AI video generation (0.6)
+
+The second mode makes a reference video and an action script for an AI video model. The face is the main thing, then the head, then the hands. An expression is no longer one of eleven fixed pictures but a set of numbers (eyes, brows, mouth, cheeks), so two expressions can **blend smoothly** and the video model sees the change from calm to surprised.
+
+| What | Content |
+|---|---|
+| 14 expressions | neutral, smile, surprise, pain, angry, think, sad, fear, disgust, laugh, wink, smirk, sleepy, shy; each has a written description; `intensity` makes a milder version |
+| Head actions | `nod` and `shake` (a number of cycles and an amplitude); `turn`, `look` (up or down) and `tilt` (to an angle, then hold). Turning and nodding are approximations and only fit within about +/-45 deg and +/-30 deg |
+| Speech | `speak`: the mouth opens and closes to a rhythm for a time, on top of the current expression |
+| Hands | A bust shot does not show a whole arm, so only the **forearm and the hand** are drawn (the forearm comes up from the bottom edge; the hand is about half a head tall): `chin`, `mouth`, `cheek`, `wave`, `point`. `arm` is `l`, `r` or `both` (`r` = right of the picture = the character's left hand) |
+
+Run it in the pack folder (Python 3.9 or later, standard library only; `--video` also needs macOS `qlmanage` and `ffmpeg`, and VN does not need them):
+
+```bash
+python3 -m engine.reference example/bust-demo/timeline.json OUT --ratio 16:9     # picture shape: 16:9, 3:4 or 9:16
+python3 -m engine.reference example/bust-demo/timeline.json OUT --video          # also render reference.mp4 locally
+python3 -m engine.bust --out DIR                                                   # the board: every expression, head action and gesture
+```
+
+It writes `script.md` (one line for each stretch in which something changes, ready to paste into a video prompt), `flipbook.svg` (one group per frame, switched by SMIL, for `add_svg` in VN, then export the video from VN) and `reference.mp4` (with `--video`). The timeline format is described at the top of `engine/motion.py` and shown in `example/bust-demo/timeline.json`; a wrong name stops the run and lists the choices. The board is in [00-style-board/bust-board.jpg](00-style-board/bust-board.jpg) and the example in `example/bust-demo/` (12 s: wave, smile and nod while talking, surprise with both hands on the cheeks, think with a hand on the chin, sad shake, smirk, laugh with a hand over the mouth, wink).
+
+Not done yet: a real side view (a turn slides the face under the hair to approximate it); separate blinks and gaze moves; the hands have five poses and no separate fingers; there is only this one long-haired character; the flipbook has not been checked in VN; no comparison with a photo of a real person. The reference mode is local Python and does not change the VN recipe above.
+
 ## Rules of use
 
 1. Every SVG in `reusable/` is original flat art made for this pack (`rights: reusable`, CC0-1.0): it may go into output and be shared.
@@ -35,6 +61,8 @@ Nothing else is needed: the pack has a timeline of its own, 15 s with ten effect
 4. The character's three-view reference picture for live footage is the user's own: it is not in this pack.
 
 ## Status
+
+0.6: the reference video mode for face, head and hands (`engine/`, `example/bust-demo/`, `00-style-board/bust-board.jpg`; 35 tests). The VN recipe, the timeline and the live-footage prompts are unchanged.
 
 0.5: the live-footage prompts of `prompts.md` are now B1 (video and music made together, the default; it worked in practice) and B2 (no music, the alternative); the separate music prompt is the alternative when the music of B1 is not good. `flow.md` and `pitfalls.md` are new: the build step by step and the lessons of nine exported versions. The default timeline is `example/timeline-120bpm.json`; use it unless the user names a rhythm.
 

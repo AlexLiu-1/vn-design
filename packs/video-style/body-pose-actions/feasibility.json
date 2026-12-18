@@ -131,6 +131,54 @@
       "alternative": "",
       "ref": "",
       "deviation": "not done for any sample"
+    },
+    {
+      "id": "E12",
+      "name": "the tube style and the cast (hair, clothes, build): the same flipbook SVGs drawn another way",
+      "status": "supported",
+      "vn": {
+        "tool": "add_svg",
+        "args": "the same flipbook SVG per segment as in the other styles; only the drawing differs"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "not previewed in VN on its own; the SVGs use the same elements as the flat style"
+    },
+    {
+      "id": "E13",
+      "name": "cutting chunks, shots and first / last frames from the exported mp4 with trim_media and extract_frame",
+      "status": "supported",
+      "vn": {
+        "tool": "trim_media, extract_frame, inspect_media",
+        "args": "the calls listed in post_export.md, with start and end times between frames"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "cut for real on the six shots and the whole film of the parkour 10 s sample: every frame count and every first frame was right"
+    },
+    {
+      "id": "E14",
+      "name": "rear, head-on and overhead camera shots",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the shots are rendered locally (--video, needs ffmpeg) and placed as clips"
+      },
+      "alternative": "render the shot locally and place the clip",
+      "ref": "",
+      "deviation": "VN cannot draw a perspective or overhead view of the figure"
+    },
+    {
+      "id": "E15",
+      "name": "the office desk scenario (a desk, a cup and a phone, front view)",
+      "status": "approximate",
+      "vn": {
+        "tool": "none",
+        "args": "the desk and the phone are not in the VN plan"
+      },
+      "alternative": "render the sample locally with --video",
+      "ref": "",
+      "deviation": "plan.json has no SVG for the desk or the phone"
     }
   ]
 }

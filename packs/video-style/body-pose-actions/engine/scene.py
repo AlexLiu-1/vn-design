@@ -148,6 +148,50 @@ def runner_wx(rs: Resolved, t: float) -> tuple[float, Any]:
 
 
 _SOLID = ("box", "block", "deck", "slab", "lowwall", "cylinder", "ramp")
+BAND_STYLES = ("flat", "skeleton")      # styles whose side-view course shots show a floor band under the ground line
+
+
+def course_ground(tok: dict) -> tuple[str, str]:
+    """(floor, line) colours of a parkour course: its own tokens, falling back to the page's floor and ground line."""
+    c = tok["colors"]
+    return c.get("course_floor", c["floor"]), c.get("course_line", c["ground"])
+
+
+def course_look(tok: dict, rs: "Resolved") -> tuple[dict, str | None]:
+    """(tokens with the course's ground line colour, floor-band colour or None): what a side-view course shot draws under the runner."""
+    if not rs.course:
+        return tok, None
+    floor_c, line_c = course_ground(tok)
+    gtok = {**tok, "colors": {**tok["colors"], "ground": line_c}}
+    return gtok, (floor_c if tok.get("render_style") in BAND_STYLES else None)
+
+
+LANE_HALF = 0.55          # half the width (body heights) of the sight line between a rear / head-on camera and the runner
+
+
+def cut_away(rs: Resolved, t: float) -> list[str]:
+    """Ids of the facilities a rear / head-on camera does not draw at shot time t: they stand in the lane between the lens and the runner
+    (the box the runner has just vaulted, seen from behind), so they would hide the runner's legs, and drawn behind him they would look like a
+    block ahead of him. The camera sees through them; facilities beside the lane, and the one the runner stands on, are drawn as usual."""
+    cc = rs.cc
+    if not cc or not rs.course:
+        return []
+    rx, seg = runner_wx(rs, t)
+    rear = cc["look"] == "rear"
+    cam_x = rx - cc["dist"] if rear else rx + cc["dist"]
+    lane = cc["lane"]
+    out = []
+    for f in rs.course.get("facilities", []):
+        if f["type"] not in _SOLID or f.get("h", 0) <= seg.elev + 1e-6:
+            continue                                                   # lower than the runner's feet (he is up on a platform): it hides nothing
+        if f["type"] == "cylinder":
+            x0, x1, y0, y1 = f["x"] - f["r"], f["x"] + f["r"], f["y"] - f["r"], f["y"] + f["r"]
+        else:
+            x0, x1, y0, y1 = f["x"], f["x"] + f["w"], f["y"], f["y"] + f["d"]
+        d_far = (x1 - cam_x) if rear else (cam_x - x0)
+        if 0.5 <= d_far < cc["dist"] - 0.05 and y0 < lane + LANE_HALF and y1 > lane - LANE_HALF:
+            out.append(str(f["id"]))
+    return out
 
 
 def persp_course(rs: Resolved, tok: dict, t: float) -> str:
@@ -164,6 +208,7 @@ def persp_course(rs: Resolved, tok: dict, t: float) -> str:
     cam_x = rx - cc["dist"] if rear else rx + cc["dist"]
     cam_h = cc["cam_h"] + (seg.elev if cc["on_floor"] else 0.0)
     lane, sgn = cc["lane"], (1.0 if rear else -1.0)
+    hidden = set(cut_away(rs, t))
 
     def depth(x: float) -> float:
         return (x - cam_x) if rear else (cam_x - x)
@@ -177,19 +222,20 @@ def persp_course(rs: Resolved, tok: dict, t: float) -> str:
     def quad(pts: list[tuple[float, float]], fill: str) -> str:
         return f'<path d="M{"L".join(f"{x:.1f} {y:.1f}" for x, y in pts)}Z" fill="{fill}"/>'
 
-    out = [f'<rect x="0" y="{hz:.1f}" width="{W:g}" height="{H - hz:.1f}" fill="{c["floor"]}"/>',
-           f'<path d="M0 {hz:.1f}L{W:g} {hz:.1f}" stroke="{c["ground"]}" stroke-width="{tok["stroke"]["ground"]}"/>']
+    floor_c, line_c = course_ground(tok)
+    out = [f'<rect x="0" y="{hz:.1f}" width="{W:g}" height="{H - hz:.1f}" fill="{floor_c}"/>',
+           f'<path d="M0 {hz:.1f}L{W:g} {hz:.1f}" stroke="{line_c}" stroke-width="{tok["stroke"]["ground"]}"/>']
     sign_d = 1.0 if rear else -1.0
     xn, xf = cam_x + sign_d * 0.45, cam_x + sign_d * 40.0           # the lane, from just in front of the lens to far away
     for lat in (lane - 0.5, lane + 0.5):
-        out.append(f'<path d="M{sx(lat, xn):.1f} {sy(0, xn):.1f}L{sx(lat, xf):.1f} {sy(0, xf):.1f}" stroke="{c["ground"]}" stroke-width="4"/>')
+        out.append(f'<path d="M{sx(lat, xn):.1f} {sy(0, xn):.1f}L{sx(lat, xf):.1f} {sy(0, xf):.1f}" stroke="{line_c}" stroke-width="4"/>')
     k0 = math.floor(min(xn, xf)) + 1
     for k in range(k0, k0 + 42):                                       # a mark across the lane every body height: motion reads
         xk = float(k)
         if depth(xk) < 0.6 or depth(xk) > 40:
             continue
         out.append(f'<path d="M{sx(lane - 0.5, xk):.1f} {sy(0, xk):.1f}L{sx(lane + 0.5, xk):.1f} {sy(0, xk):.1f}" '
-                   f'stroke="{c["ground"]}" stroke-width="{max(1.5, 4 * foc / depth(xk) / 4):.1f}"/>')
+                   f'stroke="{line_c}" stroke-width="{max(1.5, 4 * foc / depth(xk) / 4):.1f}"/>')
     items = []
     for f in (rs.course or {}).get("facilities", []):
         if f["type"] not in _SOLID or f.get("h", 0) <= 0:
@@ -201,6 +247,8 @@ def persp_course(rs: Resolved, tok: dict, t: float) -> str:
         near, far = (x0, x1) if rear else (x1, x0)
         if depth(far) < 0.5 or depth(near) > 45:
             continue
+        if str(f["id"]) in hidden:
+            continue                                                   # on the sight line, nearer than the runner: cut away
         items.append((depth(far), f, near, far, y0, y1))
     for _, f, near, far, y0, y1 in sorted(items, key=lambda i: -i[0]):
         h = float(f["h"])
@@ -269,7 +317,7 @@ def top_frame(lib: Library, rs: Resolved, tok: dict, t: float) -> str:
                 f'<circle cx="{sx_ + 0.02 * b:.1f}" cy="{sy_:.1f}" r="{hr:.1f}" fill="{c["hair"]}"/>')
     ring = ""
     if b < 120:                                               # a small runner in a wide shot gets a ring so the eye can find it
-        ring = f'<circle cx="{sx_:.1f}" cy="{sy_:.1f}" r="{max(0.55 * b, 16):.1f}" fill="none" stroke="{c["light"]}" stroke-width="3"/>'
+        ring = f'<circle cx="{sx_:.1f}" cy="{sy_:.1f}" r="{max(0.55 * b, 16):.1f}" fill="none" stroke="{c.get("plan_zone", c["light"])}" stroke-width="3"/>'
     return doc(W, H, plan + inkify(shadow + legs + body, tok, _screen(tok)) + ring, c["background"])
 
 
@@ -323,14 +371,20 @@ def frame_svg(lib: Library, tok: dict, rs: Resolved, t: float, joints: bool = Fa
     elif rs.persp:
         parts = [persp_runway(rs, tok, t)]
     else:
-        parts = [ground_svg(w, rs.ground, tok, rs.ground_style)]
+        gtok, floor_c = course_look(tok, rs)            # a parkour course: its own ground colour, and a floor band under the line (flat / skeleton)
+        band = f'<rect x="0" y="{rs.ground:g}" width="{w:g}" height="{h * 3:g}" fill="{floor_c}"/>' if floor_c else ""
+        parts = [band + ground_svg(w, rs.ground, gtok, rs.ground_style)]
         if rs.camera == "follow":
-            parts.append(ticks_path(rs, cam, rs.ground, 0.0, w, tok))
+            parts.append(ticks_path(rs, cam, rs.ground, 0.0, w, gtok))
         parts += [car_group(tok, c.back_x - cam, c.sign, rs.scale, rs.ground) for c in rs.cars]
         parts += [chair_group(lib, tok, type(c)(c.back_x - cam, c.sign), rs.scale, rs.ground) for c in rs.chairs]
         parts += [box_group(tok, b, b.x - cam, rs.scale, rs.ground) for b in rs.boxes]
-    parts.append(f'<g transform="translate({x - cam:.1f} {gy:.1f}) scale({sc:.4f})">'
-                 f'{figure_svg(pl, lib.body, tok, joints)}</g>')
+    body_svg = figure_svg(pl, lib.body, tok, joints)
+    if rs.desk:                                        # desk top and the things on it behind the figure, the front panel over its legs
+        from .desk import layout, layers
+        behind, front = layers(lib, tok, layout(lib, rs.desk), seg.hold)
+        body_svg = behind + body_svg + front
+    parts.append(f'<g transform="translate({x - cam:.1f} {gy:.1f}) scale({sc:.4f})">{body_svg}</g>')
     dy = cam_dy(lib, rs, t)
     if dy:
         return doc(w, h, f'<g transform="translate(0 {dy:.1f})">{"".join(parts)}</g>', tok["colors"]["background"])
@@ -383,10 +437,15 @@ def _world_items(lib: Library, tok: dict, rs: Resolved, out: Path, prefix: str, 
         return ops
     if rs.ground > H + 10:                       # close-up: the ground is below the frame
         return []
+    gtok, floor_c = course_look(tok, rs)
     if rs.camera != "follow" and not rs.pan:
         yl = 4.0
         gh = yl + (tok["stroke"]["deck"] if rs.ground_style == "runway" else 0.0) + 4.0
-        (svg_dir / f"{prefix}ground.svg").write_text(doc(W, gh, ground_svg(W, yl, tok, rs.ground_style), None), encoding="utf-8")
+        fill = ""
+        if floor_c:                              # the floor band runs from the line to the bottom of the frame
+            gh = yl + max(H - rs.ground, 0.0) + 4.0
+            fill = f'<rect x="0" y="{yl:g}" width="{W:g}" height="{gh - yl:g}" fill="{floor_c}"/>'
+        (svg_dir / f"{prefix}ground.svg").write_text(doc(W, gh, fill + ground_svg(W, yl, gtok, rs.ground_style), None), encoding="utf-8")
         static: list[dict[str, Any]] = [{"tool": "add_svg", "key": "ground", "args": {
             "path": str(svg_dir / f"{prefix}ground.svg"), "atSec": 0, "durationSec": dur,
             "frame": frame_ratio(rs, W / 2, rs.ground + gh / 2 - yl, W, gh)}}]
@@ -424,9 +483,10 @@ def _world_items(lib: Library, tok: dict, rs: Resolved, out: Path, prefix: str, 
     top = -(CAR_H + 10) * s if rs.cars else (-230.0 * s if rs.chairs else -20.0)
     if rs.boxes:
         top = min(top, -(max(b.h for b in rs.boxes) * BODY_H * s + 20))
-    world = f'<g transform="translate({lo:g} 0)">{ground_svg(hi - lo, 0, tok, rs.ground_style)}</g>'
+    fill = f'<rect x="0" y="0" width="{hi - lo:g}" height="{H * 3:g}" fill="{floor_c}"/>' if floor_c else ""
+    world = f'<g transform="translate({lo:g} 0)">{fill}{ground_svg(hi - lo, 0, gtok, rs.ground_style)}</g>'
     step = TICK * s
-    world += tick_elements([k * step for k in range(math.floor(lo / step), math.ceil(hi / step) + 1)], 0.0, tok, rs.ground_style)
+    world += tick_elements([k * step for k in range(math.floor(lo / step), math.ceil(hi / step) + 1)], 0.0, gtok, rs.ground_style)
     for car in rs.cars:
         world += car_group(tok, car.back_x, car.sign, s, 0.0)
     for bx in rs.boxes:
@@ -452,9 +512,10 @@ def _world_items(lib: Library, tok: dict, rs: Resolved, out: Path, prefix: str, 
     values = ";".join(f"{tx:.1f} 0" for _, tx in pairs)
     anim = (f'<animateTransform attributeName="transform" type="translate" values="{values}" keyTimes="{key_times}" '
             f'dur="{rs.total:g}s" fill="freeze"/>')
-    band_h = 40 - top
+    bottom = max(H - rs.ground, 0.0) + 4.0 if floor_c else 40.0           # a floor band runs on to the bottom of the frame
+    band_h = bottom - top
     svg = doc(W, band_h, f'<g transform="translate({pairs[0][1]:.1f} 0)">{anim}{world}</g>', None, (0, top, W, band_h))
     (svg_dir / f"{prefix}world.svg").write_text(svg, encoding="utf-8")
     return [{"tool": "add_svg", "key": "world", "args": {
         "path": str(svg_dir / f"{prefix}world.svg"), "atSec": 0, "durationSec": dur,
-        "frame": frame_ratio(rs, W / 2, rs.ground + (top + 40) / 2, W, band_h)}, "check_layer": "below the figure"}]
+        "frame": frame_ratio(rs, W / 2, rs.ground + (top + bottom) / 2, W, band_h)}, "check_layer": "below the figure"}]
