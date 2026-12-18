@@ -1,0 +1,232 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "talk-nametag-kit",
+  "packVersion": "0.3",
+  "flow": "hud-brackets",
+  "stage": "style",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "tlh",
+          "index": 0
+        },
+        "in": {
+          "id": "reveal-from-left",
+          "durationSec": 0.3
+        },
+        "out": {
+          "id": "fade",
+          "durationSec": 0.25
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "tlh",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "tlv",
+          "index": 0
+        },
+        "in": {
+          "id": "reveal-from-top",
+          "durationSec": 0.3
+        },
+        "out": {
+          "id": "fade",
+          "durationSec": 0.25
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "tlv",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "brh",
+          "index": 0
+        },
+        "in": {
+          "id": "reveal-from-right",
+          "durationSec": 0.3
+        },
+        "out": {
+          "id": "fade",
+          "durationSec": 0.25
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "brh",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "brv",
+          "index": 0
+        },
+        "in": {
+          "id": "reveal-from-bottom",
+          "durationSec": 0.3
+        },
+        "out": {
+          "id": "fade",
+          "durationSec": 0.25
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "brv",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "name",
+          "index": 0
+        },
+        "in": {
+          "id": "fade",
+          "durationSec": 0.35
+        },
+        "out": {
+          "id": "fade",
+          "durationSec": 0.25
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "name",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "title",
+          "index": 0
+        },
+        "in": {
+          "id": "fade",
+          "durationSec": 0.35
+        },
+        "out": {
+          "id": "fade",
+          "durationSec": 0.25
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "title",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1.6,
+          3
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "styled",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": []
+}

@@ -1,0 +1,901 @@
+{
+  "name": "outline-frame",
+  "params": {
+    "geo": {
+      "16:9": {
+        "frame_x": 0,
+        "frame_up": 0.158,
+        "frame_w": 0.31,
+        "frame_h": 0.158,
+        "top_x": 0,
+        "top_up": 0.158,
+        "top_w": 0.31,
+        "top_h": 0.0042,
+        "bottom_x": 0,
+        "bottom_up": 0.0042,
+        "bottom_w": 0.31,
+        "bottom_h": 0.0042,
+        "left_x": 0,
+        "left_up": 0.158,
+        "left_w": 0.0023,
+        "left_h": 0.158,
+        "right_x": 0.3077,
+        "right_up": 0.158,
+        "right_w": 0.0023,
+        "right_h": 0.158,
+        "name_x": 0.155,
+        "name_up": 0.103,
+        "name_fs": 19,
+        "title_x": 0.155,
+        "title_up": 0.0323,
+        "title_fs": 8.5
+      },
+      "9:16": {
+        "frame_x": 0,
+        "frame_up": 0.085,
+        "frame_w": 0.53,
+        "frame_h": 0.085,
+        "top_x": 0,
+        "top_up": 0.085,
+        "top_w": 0.53,
+        "top_h": 0.0023,
+        "bottom_x": 0,
+        "bottom_up": 0.0023,
+        "bottom_w": 0.53,
+        "bottom_h": 0.0023,
+        "left_x": 0,
+        "left_up": 0.085,
+        "left_w": 0.0042,
+        "left_h": 0.085,
+        "right_x": 0.5258,
+        "right_up": 0.085,
+        "right_w": 0.0042,
+        "right_h": 0.085,
+        "name_x": 0.265,
+        "name_up": 0.0536,
+        "name_fs": 28,
+        "title_x": 0.265,
+        "title_up": 0.0205,
+        "title_fs": 12
+      }
+    },
+    "export_resolution": 720
+  },
+  "expect": {
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId",
+        "items.video"
+      ],
+      "blocks": [
+        {
+          "block": "create_project"
+        },
+        {
+          "block": "media_clips",
+          "as": "video",
+          "paths": {
+            "$input": "talk_video"
+          },
+          "scale": "fill"
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId",
+        "items.video"
+      ],
+      "record": [
+        "items.frame",
+        "items.top",
+        "items.bottom",
+        "items.left",
+        "items.right",
+        "items.name",
+        "items.title"
+      ],
+      "blocks": [
+        {
+          "let": {
+            "asp": {
+              "$default": [
+                {
+                  "$fact": "card.aspect"
+                },
+                "16:9"
+              ]
+            },
+            "g": {
+              "$get": [
+                {
+                  "$param": "geo"
+                },
+                {
+                  "$var": "asp"
+                }
+              ]
+            },
+            "L": {
+              "$default": [
+                {
+                  "$fact": "card.left"
+                },
+                0.04
+              ]
+            },
+            "Bm": {
+              "$default": [
+                {
+                  "$fact": "card.bottom"
+                },
+                0.83
+              ]
+            },
+            "S": {
+              "$default": [
+                {
+                  "$fact": "card.startSec"
+                },
+                0.4
+              ]
+            },
+            "D": {
+              "$default": [
+                {
+                  "$fact": "card.durationSec"
+                },
+                3
+              ]
+            },
+            "kn": {
+              "$min": [
+                1,
+                {
+                  "$div": [
+                    9,
+                    {
+                      "$default": [
+                        {
+                          "$fact": "card.nameChars"
+                        },
+                        9
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "kt": {
+              "$min": [
+                1,
+                {
+                  "$div": [
+                    16,
+                    {
+                      "$default": [
+                        {
+                          "$fact": "card.titleChars"
+                        },
+                        16
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlays",
+          "as": "frame",
+          "color": {
+            "$token": "colors.o_fill.value"
+          },
+          "count": 1,
+          "at": {
+            "$var": "S"
+          },
+          "duration": {
+            "$var": "D"
+          },
+          "frame": {
+            "x": {
+              "$add": [
+                {
+                  "$var": "L"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "frame_x"
+                  ]
+                }
+              ]
+            },
+            "y": {
+              "$sub": [
+                {
+                  "$var": "Bm"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "frame_up"
+                  ]
+                }
+              ]
+            },
+            "width": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "frame_w"
+              ]
+            },
+            "height": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "frame_h"
+              ]
+            }
+          },
+          "opacity": 0.35
+        },
+        {
+          "block": "overlays",
+          "as": "top",
+          "color": {
+            "$token": "colors.o_line.value"
+          },
+          "count": 1,
+          "at": {
+            "$var": "S"
+          },
+          "duration": {
+            "$var": "D"
+          },
+          "frame": {
+            "x": {
+              "$add": [
+                {
+                  "$var": "L"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "top_x"
+                  ]
+                }
+              ]
+            },
+            "y": {
+              "$sub": [
+                {
+                  "$var": "Bm"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "top_up"
+                  ]
+                }
+              ]
+            },
+            "width": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "top_w"
+              ]
+            },
+            "height": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "top_h"
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlays",
+          "as": "bottom",
+          "color": {
+            "$token": "colors.o_line.value"
+          },
+          "count": 1,
+          "at": {
+            "$var": "S"
+          },
+          "duration": {
+            "$var": "D"
+          },
+          "frame": {
+            "x": {
+              "$add": [
+                {
+                  "$var": "L"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "bottom_x"
+                  ]
+                }
+              ]
+            },
+            "y": {
+              "$sub": [
+                {
+                  "$var": "Bm"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "bottom_up"
+                  ]
+                }
+              ]
+            },
+            "width": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "bottom_w"
+              ]
+            },
+            "height": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "bottom_h"
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlays",
+          "as": "left",
+          "color": {
+            "$token": "colors.o_line.value"
+          },
+          "count": 1,
+          "at": {
+            "$var": "S"
+          },
+          "duration": {
+            "$var": "D"
+          },
+          "frame": {
+            "x": {
+              "$add": [
+                {
+                  "$var": "L"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "left_x"
+                  ]
+                }
+              ]
+            },
+            "y": {
+              "$sub": [
+                {
+                  "$var": "Bm"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "left_up"
+                  ]
+                }
+              ]
+            },
+            "width": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "left_w"
+              ]
+            },
+            "height": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "left_h"
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlays",
+          "as": "right",
+          "color": {
+            "$token": "colors.o_line.value"
+          },
+          "count": 1,
+          "at": {
+            "$var": "S"
+          },
+          "duration": {
+            "$var": "D"
+          },
+          "frame": {
+            "x": {
+              "$add": [
+                {
+                  "$var": "L"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "right_x"
+                  ]
+                }
+              ]
+            },
+            "y": {
+              "$sub": [
+                {
+                  "$var": "Bm"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "right_up"
+                  ]
+                }
+              ]
+            },
+            "width": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "right_w"
+              ]
+            },
+            "height": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "right_h"
+              ]
+            }
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "name",
+          "content": {
+            "$input": "name"
+          },
+          "at": {
+            "$add": [
+              {
+                "$var": "S"
+              },
+              0.15
+            ]
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$var": "D"
+              },
+              0.15
+            ]
+          },
+          "font": "PlayfairDisplay-Bold",
+          "font_size": {
+            "$mul": [
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "name_fs"
+                ]
+              },
+              {
+                "$var": "kn"
+              }
+            ]
+          },
+          "color": {
+            "$token": "colors.o_ink.value"
+          },
+          "x": {
+            "$add": [
+              {
+                "$var": "L"
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "name_x"
+                ]
+              }
+            ]
+          },
+          "y": {
+            "$sub": [
+              {
+                "$var": "Bm"
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "name_up"
+                ]
+              }
+            ]
+          },
+          "alignment": "center"
+        },
+        {
+          "block": "title_text",
+          "as": "title",
+          "content": {
+            "$input": "title"
+          },
+          "at": {
+            "$add": [
+              {
+                "$var": "S"
+              },
+              0.2
+            ]
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$var": "D"
+              },
+              0.2
+            ]
+          },
+          "font": "JuliusSansOne-Regular",
+          "font_size": {
+            "$mul": [
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "title_fs"
+                ]
+              },
+              {
+                "$var": "kt"
+              }
+            ]
+          },
+          "color": {
+            "$token": "colors.o_sub.value"
+          },
+          "x": {
+            "$add": [
+              {
+                "$var": "L"
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "title_x"
+                ]
+              }
+            ]
+          },
+          "y": {
+            "$sub": [
+              {
+                "$var": "Bm"
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "title_up"
+                ]
+              }
+            ]
+          },
+          "alignment": "center",
+          "letter_spacing": 1,
+          "text_case": "upper"
+        },
+        {
+          "block": "preview",
+          "times": [
+            {
+              "$add": [
+                {
+                  "$var": "S"
+                },
+                1.2
+              ]
+            }
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.frame",
+        "items.top",
+        "items.bottom",
+        "items.left",
+        "items.right",
+        "items.name",
+        "items.title"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "let": {
+            "asp": {
+              "$default": [
+                {
+                  "$fact": "card.aspect"
+                },
+                "16:9"
+              ]
+            },
+            "g": {
+              "$get": [
+                {
+                  "$param": "geo"
+                },
+                {
+                  "$var": "asp"
+                }
+              ]
+            },
+            "L": {
+              "$default": [
+                {
+                  "$fact": "card.left"
+                },
+                0.04
+              ]
+            },
+            "Bm": {
+              "$default": [
+                {
+                  "$fact": "card.bottom"
+                },
+                0.83
+              ]
+            },
+            "S": {
+              "$default": [
+                {
+                  "$fact": "card.startSec"
+                },
+                0.4
+              ]
+            },
+            "D": {
+              "$default": [
+                {
+                  "$fact": "card.durationSec"
+                },
+                3
+              ]
+            },
+            "kn": {
+              "$min": [
+                1,
+                {
+                  "$div": [
+                    9,
+                    {
+                      "$default": [
+                        {
+                          "$fact": "card.nameChars"
+                        },
+                        9
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "kt": {
+              "$min": [
+                1,
+                {
+                  "$div": [
+                    16,
+                    {
+                      "$default": [
+                        {
+                          "$fact": "card.titleChars"
+                        },
+                        16
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "animate_items",
+          "ref": "frame",
+          "count": 1,
+          "animation": "fade",
+          "duration": 0.4,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "animate_items",
+          "ref": "top",
+          "count": 1,
+          "animation": "reveal-from-left",
+          "duration": 0.4,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "animate_items",
+          "ref": "bottom",
+          "count": 1,
+          "animation": "reveal-from-right",
+          "duration": 0.4,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "animate_items",
+          "ref": "left",
+          "count": 1,
+          "animation": "reveal-from-top",
+          "duration": 0.4,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "animate_items",
+          "ref": "right",
+          "count": 1,
+          "animation": "reveal-from-bottom",
+          "duration": 0.4,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "animate_items",
+          "ref": "name",
+          "count": 1,
+          "animation": "fade",
+          "duration": 0.4,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "animate_items",
+          "ref": "title",
+          "count": 1,
+          "animation": "fade",
+          "duration": 0.4,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "preview",
+          "times": [
+            {
+              "$add": [
+                {
+                  "$var": "S"
+                },
+                1.2
+              ]
+            },
+            {
+              "$sub": [
+                {
+                  "$add": [
+                    {
+                      "$var": "S"
+                    },
+                    {
+                      "$var": "D"
+                    }
+                  ]
+                },
+                0.4
+              ]
+            }
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            {
+              "$add": [
+                {
+                  "$default": [
+                    {
+                      "$fact": "card.startSec"
+                    },
+                    0.4
+                  ]
+                },
+                1.2
+              ]
+            }
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

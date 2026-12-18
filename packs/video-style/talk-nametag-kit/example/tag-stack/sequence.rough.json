@@ -1,0 +1,206 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "talk-nametag-kit",
+  "packVersion": "0.3",
+  "flow": "tag-stack",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#FFB400",
+            "atSec": 0.4,
+            "durationSec": 3,
+            "frame": {
+              "x": 0.04,
+              "y": 0.655,
+              "width": 0.13,
+              "height": 0.035
+            }
+          }
+        ]
+      },
+      "saveAs": "tagbox",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#12161C",
+            "atSec": 0.45,
+            "durationSec": 2.95,
+            "opacity": 0.92,
+            "frame": {
+              "x": 0.04,
+              "y": 0.69,
+              "width": 0.31,
+              "height": 0.14
+            }
+          }
+        ]
+      },
+      "saveAs": "card",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#FFB400",
+            "atSec": 0.65,
+            "durationSec": 2.75,
+            "frame": {
+              "x": 0.04,
+              "y": 0.824,
+              "width": 0.31,
+              "height": 0.006
+            }
+          }
+        ]
+      },
+      "saveAs": "line",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "01",
+        "atSec": 0.55,
+        "durationSec": 2.85,
+        "font": "Inter-Bold",
+        "color": "#111111",
+        "x": 0.105,
+        "y": 0.6725,
+        "fontSize": 7,
+        "alignment": "center",
+        "letterSpacing": 2,
+        "textCase": "upper"
+      },
+      "saveAs": "tag",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Sofia Reyes",
+        "atSec": 0.6,
+        "durationSec": 2.8,
+        "font": "OpenSans-ExtraBoldItalic",
+        "color": "#FFFFFF",
+        "x": 0.195,
+        "y": 0.7325,
+        "fontSize": 18,
+        "alignment": "center"
+      },
+      "saveAs": "name",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Brand Strategist",
+        "atSec": 0.65,
+        "durationSec": 2.75,
+        "font": "Inter-Regular",
+        "color": "#D0D0D0",
+        "x": 0.195,
+        "y": 0.7915,
+        "fontSize": 10,
+        "alignment": "center"
+      },
+      "saveAs": "title",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1.6
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.tagbox",
+    "items.card",
+    "items.line",
+    "items.tag",
+    "items.name",
+    "items.title",
+    "revision"
+  ],
+  "notes": [
+    "overlays: without VN's Sub-Track Extension an overlay must start inside the main track, so add the main-track clips first."
+  ]
+}

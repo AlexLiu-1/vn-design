@@ -37,6 +37,12 @@ All 23 sample packs of VN-Design, by what you want to make. Back to the [README]
 |---|---|---|
 | [`DataChart-Motion-Kit`](../packs/video-style/DataChart-Motion-Kit) | the aspect (16:9 or 9:16), a theme (colours), a topic wording and the data | dark-background, neon-accent data-chart motion graphics (number roll, progress bars, comparison bars, timelines, donut, rose donut, highlight card, flow fan-out) as an editable VN project; no credits; it places SVG items (Windows 0.7.0.298, macOS 1.9.0) |
 
+## Talking-head name cards
+
+| Sample pack | You give it | You get |
+|---|---|---|
+| [`talk-nametag-kit`](../packs/video-style/talk-nametag-kit) | a talking-head video (16:9 or 9:16), a name and a job title, optionally a tag, initials and a dark background | one of 14 animated name cards (lower-third) as editable VN items, placed in the left-bottom third away from the speaker and timed to the words; no credits, no SVG |
+
 ## AI interface scenes
 
 <table width="100%">

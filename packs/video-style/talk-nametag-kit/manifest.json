@@ -1,0 +1,207 @@
+{
+  "pack": "talk-nametag-kit",
+  "version": "0.3",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-12-18",
+  "summary": "Talking-head name cards (lower thirds) in 14 styles: reads where the subject is, puts the card in the left-bottom zone (or left-top / left-middle), sizes it for 16:9 or 9:16, times it, swaps in the name and title, and builds it as editable VN items.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.6.4.282",
+      "macos": "1.7.0 (917)"
+    },
+    "verified_on": "1.9.0",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "talk_video",
+      "role": "the talking-head video the card goes on",
+      "type": "video",
+      "count": 1,
+      "constraints": {
+        "minSec": 3
+      }
+    },
+    {
+      "id": "name",
+      "role": "the person's name",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 20
+      }
+    },
+    {
+      "id": "title",
+      "role": "job title or one-line introduction",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 30
+      }
+    },
+    {
+      "id": "tag",
+      "role": "short badge text (a step number), used by the pill-step style",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 4
+      }
+    },
+    {
+      "id": "initials",
+      "role": "initials in the avatar circle, used by the avatar-card style",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 3
+      }
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "00-style-board/board-16x9.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "category": "style-board",
+      "shows": "the first 8 styles on a 16:9 talking head (frames of results made with this kind of card)",
+      "for_generation": false,
+      "origin": "made by the pack authors from their own sample footage",
+      "license": "all rights reserved by the pack authors"
+    },
+    {
+      "path": "00-style-board/board-9x16.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "category": "style-board",
+      "shows": "the first styles on a 9:16 talking head",
+      "for_generation": false,
+      "origin": "made by the pack authors from their own sample footage",
+      "license": "all rights reserved by the pack authors"
+    },
+    {
+      "path": "00-style-board/showcase-9x16-frames.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "category": "style-board",
+      "shows": "eight frames of the showcase video",
+      "for_generation": false,
+      "origin": "made with this pack from the authors own sample footage",
+      "license": "all rights reserved by the pack authors"
+    },
+    {
+      "path": "00-style-board/board-new6-16x9.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "category": "style-board",
+      "shows": "tag-stack, outline-frame, marker-highlight, social-handle, swiss-badge, hud-brackets on a 16:9 talking head, built by the recipes",
+      "for_generation": false,
+      "origin": "made by the pack authors from their own sample footage",
+      "license": "all rights reserved by the pack authors"
+    },
+    {
+      "path": "00-style-board/board-new6-9x16.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "category": "style-board",
+      "shows": "the same six styles, rough stage, on a 9:16 talking head",
+      "for_generation": false,
+      "origin": "made by the pack authors from their own sample footage",
+      "license": "all rights reserved by the pack authors"
+    }
+  ],
+  "variants": [
+    {
+      "id": "minimal-line",
+      "use": "Bright, calm talking head (creator, interview, course intro); a thin accent line and clean type that stay out of the way",
+      "build": "builds/minimal-line.json"
+    },
+    {
+      "id": "news-bar",
+      "use": "Interview, news, commentary: a red name block next to a white title block; loud and clear (an approximation of VN's slanted name-bar template)",
+      "build": "builds/news-bar.json"
+    },
+    {
+      "id": "dark-card",
+      "use": "General purpose on mid-tone or bright footage; a dark rounded card with a serif name; calm and a little premium",
+      "build": "builds/dark-card.json"
+    },
+    {
+      "id": "pill-step",
+      "use": "Tutorials, step-by-step and playful explainers: a yellow pill with a number badge; friendly and bold",
+      "build": "builds/pill-step.json"
+    },
+    {
+      "id": "avatar-card",
+      "use": "Guests, creators and testimonials: a white card with an avatar circle and initials; friendly, easy to read on any footage",
+      "build": "builds/avatar-card.json"
+    },
+    {
+      "id": "editorial-blocks",
+      "use": "Magazine, fashion and brand talk: a solid block with condensed capitals over a colour block; high contrast, graphic",
+      "build": "builds/editorial-blocks.json"
+    },
+    {
+      "id": "neon-tech",
+      "use": "AI, software, gadgets and launch videos: a deep blue strip with a cyan edge, wide futuristic name and a typed title",
+      "build": "builds/neon-tech.json"
+    },
+    {
+      "id": "cinematic-serif",
+      "use": "Documentary, brand film and long interviews: a translucent card with an italic serif name, a gold rule and spaced capitals",
+      "build": "builds/cinematic-serif.json"
+    },
+    {
+      "id": "tag-stack",
+      "use": "Interviews, podcasts and panels: a small label (role or topic) on top of a dark card with an italic name and an accent underline",
+      "build": "builds/tag-stack.json"
+    },
+    {
+      "id": "outline-frame",
+      "use": "Fashion, travel, lifestyle and art: a light frosted box drawn with a thin outline and a bold serif name; airy and elegant",
+      "build": "builds/outline-frame.json"
+    },
+    {
+      "id": "marker-highlight",
+      "use": "Vlogs, education and short-form creators: the name is highlighted like a marker stroke, with a plain title under it; lively and informal",
+      "build": "builds/marker-highlight.json"
+    },
+    {
+      "id": "social-handle",
+      "use": "Short-form and creator videos: a white pill with name and @handle plus a coloured follow chip; friendly and social",
+      "build": "builds/social-handle.json"
+    },
+    {
+      "id": "swiss-badge",
+      "use": "Design, architecture, business and product talks: a square accent block with big initials beside a dark panel with a condensed name; sharp and modern",
+      "build": "builds/swiss-badge.json"
+    },
+    {
+      "id": "hud-brackets",
+      "use": "Gaming, gadgets, engineering and sci-fi explainers: two pairs of corner brackets frame a spaced name and a small caps title, no fill",
+      "build": "builds/hud-brackets.json"
+    }
+  ]
+}

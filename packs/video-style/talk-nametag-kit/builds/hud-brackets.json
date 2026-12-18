@@ -1,0 +1,849 @@
+{
+  "name": "hud-brackets",
+  "params": {
+    "geo": {
+      "16:9": {
+        "tlh_x": 0,
+        "tlh_up": 0.15,
+        "tlh_w": 0.04,
+        "tlh_h": 0.0055,
+        "tlv_x": 0,
+        "tlv_up": 0.15,
+        "tlv_w": 0.003,
+        "tlv_h": 0.07,
+        "brh_x": 0.27,
+        "brh_up": 0.0055,
+        "brh_w": 0.04,
+        "brh_h": 0.0055,
+        "brv_x": 0.307,
+        "brv_up": 0.07,
+        "brv_w": 0.003,
+        "brv_h": 0.07,
+        "name_x": 0.155,
+        "name_up": 0.095,
+        "name_fs": 14,
+        "title_x": 0.155,
+        "title_up": 0.04,
+        "title_fs": 9
+      },
+      "9:16": {
+        "tlh_x": 0,
+        "tlh_up": 0.085,
+        "tlh_w": 0.06,
+        "tlh_h": 0.0031,
+        "tlv_x": 0,
+        "tlv_up": 0.085,
+        "tlv_w": 0.0056,
+        "tlv_h": 0.035,
+        "brh_x": 0.47,
+        "brh_up": 0.0031,
+        "brh_w": 0.06,
+        "brh_h": 0.0031,
+        "brv_x": 0.5244,
+        "brv_up": 0.035,
+        "brv_w": 0.0056,
+        "brv_h": 0.035,
+        "name_x": 0.265,
+        "name_up": 0.055,
+        "name_fs": 24,
+        "title_x": 0.265,
+        "title_up": 0.025,
+        "title_fs": 12
+      }
+    },
+    "export_resolution": 720
+  },
+  "expect": {
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId",
+        "items.video"
+      ],
+      "blocks": [
+        {
+          "block": "create_project"
+        },
+        {
+          "block": "media_clips",
+          "as": "video",
+          "paths": {
+            "$input": "talk_video"
+          },
+          "scale": "fill"
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId",
+        "items.video"
+      ],
+      "record": [
+        "items.tlh",
+        "items.tlv",
+        "items.brh",
+        "items.brv",
+        "items.name",
+        "items.title"
+      ],
+      "blocks": [
+        {
+          "let": {
+            "asp": {
+              "$default": [
+                {
+                  "$fact": "card.aspect"
+                },
+                "16:9"
+              ]
+            },
+            "g": {
+              "$get": [
+                {
+                  "$param": "geo"
+                },
+                {
+                  "$var": "asp"
+                }
+              ]
+            },
+            "L": {
+              "$default": [
+                {
+                  "$fact": "card.left"
+                },
+                0.04
+              ]
+            },
+            "Bm": {
+              "$default": [
+                {
+                  "$fact": "card.bottom"
+                },
+                0.83
+              ]
+            },
+            "S": {
+              "$default": [
+                {
+                  "$fact": "card.startSec"
+                },
+                0.4
+              ]
+            },
+            "D": {
+              "$default": [
+                {
+                  "$fact": "card.durationSec"
+                },
+                3
+              ]
+            },
+            "kn": {
+              "$min": [
+                1,
+                {
+                  "$div": [
+                    9,
+                    {
+                      "$default": [
+                        {
+                          "$fact": "card.nameChars"
+                        },
+                        9
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "kt": {
+              "$min": [
+                1,
+                {
+                  "$div": [
+                    16,
+                    {
+                      "$default": [
+                        {
+                          "$fact": "card.titleChars"
+                        },
+                        16
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlays",
+          "as": "tlh",
+          "color": {
+            "$token": "colors.k_line.value"
+          },
+          "count": 1,
+          "at": {
+            "$var": "S"
+          },
+          "duration": {
+            "$var": "D"
+          },
+          "frame": {
+            "x": {
+              "$add": [
+                {
+                  "$var": "L"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "tlh_x"
+                  ]
+                }
+              ]
+            },
+            "y": {
+              "$sub": [
+                {
+                  "$var": "Bm"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "tlh_up"
+                  ]
+                }
+              ]
+            },
+            "width": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "tlh_w"
+              ]
+            },
+            "height": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "tlh_h"
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlays",
+          "as": "tlv",
+          "color": {
+            "$token": "colors.k_line.value"
+          },
+          "count": 1,
+          "at": {
+            "$var": "S"
+          },
+          "duration": {
+            "$var": "D"
+          },
+          "frame": {
+            "x": {
+              "$add": [
+                {
+                  "$var": "L"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "tlv_x"
+                  ]
+                }
+              ]
+            },
+            "y": {
+              "$sub": [
+                {
+                  "$var": "Bm"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "tlv_up"
+                  ]
+                }
+              ]
+            },
+            "width": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "tlv_w"
+              ]
+            },
+            "height": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "tlv_h"
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlays",
+          "as": "brh",
+          "color": {
+            "$token": "colors.k_line.value"
+          },
+          "count": 1,
+          "at": {
+            "$add": [
+              {
+                "$var": "S"
+              },
+              0.1
+            ]
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$var": "D"
+              },
+              0.1
+            ]
+          },
+          "frame": {
+            "x": {
+              "$add": [
+                {
+                  "$var": "L"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "brh_x"
+                  ]
+                }
+              ]
+            },
+            "y": {
+              "$sub": [
+                {
+                  "$var": "Bm"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "brh_up"
+                  ]
+                }
+              ]
+            },
+            "width": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "brh_w"
+              ]
+            },
+            "height": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "brh_h"
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlays",
+          "as": "brv",
+          "color": {
+            "$token": "colors.k_line.value"
+          },
+          "count": 1,
+          "at": {
+            "$add": [
+              {
+                "$var": "S"
+              },
+              0.1
+            ]
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$var": "D"
+              },
+              0.1
+            ]
+          },
+          "frame": {
+            "x": {
+              "$add": [
+                {
+                  "$var": "L"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "brv_x"
+                  ]
+                }
+              ]
+            },
+            "y": {
+              "$sub": [
+                {
+                  "$var": "Bm"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "brv_up"
+                  ]
+                }
+              ]
+            },
+            "width": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "brv_w"
+              ]
+            },
+            "height": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "brv_h"
+              ]
+            }
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "name",
+          "content": {
+            "$input": "name"
+          },
+          "at": {
+            "$add": [
+              {
+                "$var": "S"
+              },
+              0.15
+            ]
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$var": "D"
+              },
+              0.15
+            ]
+          },
+          "font": "Inter-Bold",
+          "font_size": {
+            "$mul": [
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "name_fs"
+                ]
+              },
+              {
+                "$var": "kn"
+              }
+            ]
+          },
+          "color": {
+            "$token": "colors.k_name.value"
+          },
+          "x": {
+            "$add": [
+              {
+                "$var": "L"
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "name_x"
+                ]
+              }
+            ]
+          },
+          "y": {
+            "$sub": [
+              {
+                "$var": "Bm"
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "name_up"
+                ]
+              }
+            ]
+          },
+          "alignment": "center",
+          "letter_spacing": 2,
+          "text_case": "upper",
+          "shadow_color": {
+            "$token": "colors.k_shadow.value"
+          },
+          "shadow_blur": 40
+        },
+        {
+          "block": "title_text",
+          "as": "title",
+          "content": {
+            "$input": "title"
+          },
+          "at": {
+            "$add": [
+              {
+                "$var": "S"
+              },
+              0.2
+            ]
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$var": "D"
+              },
+              0.2
+            ]
+          },
+          "font": "Play-Regular",
+          "font_size": {
+            "$mul": [
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "title_fs"
+                ]
+              },
+              {
+                "$var": "kt"
+              }
+            ]
+          },
+          "color": {
+            "$token": "colors.k_title.value"
+          },
+          "x": {
+            "$add": [
+              {
+                "$var": "L"
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "title_x"
+                ]
+              }
+            ]
+          },
+          "y": {
+            "$sub": [
+              {
+                "$var": "Bm"
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "title_up"
+                ]
+              }
+            ]
+          },
+          "alignment": "center",
+          "letter_spacing": 1,
+          "text_case": "upper",
+          "shadow_color": {
+            "$token": "colors.k_shadow.value"
+          },
+          "shadow_blur": 40
+        },
+        {
+          "block": "preview",
+          "times": [
+            {
+              "$add": [
+                {
+                  "$var": "S"
+                },
+                1.2
+              ]
+            }
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.tlh",
+        "items.tlv",
+        "items.brh",
+        "items.brv",
+        "items.name",
+        "items.title"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "let": {
+            "asp": {
+              "$default": [
+                {
+                  "$fact": "card.aspect"
+                },
+                "16:9"
+              ]
+            },
+            "g": {
+              "$get": [
+                {
+                  "$param": "geo"
+                },
+                {
+                  "$var": "asp"
+                }
+              ]
+            },
+            "L": {
+              "$default": [
+                {
+                  "$fact": "card.left"
+                },
+                0.04
+              ]
+            },
+            "Bm": {
+              "$default": [
+                {
+                  "$fact": "card.bottom"
+                },
+                0.83
+              ]
+            },
+            "S": {
+              "$default": [
+                {
+                  "$fact": "card.startSec"
+                },
+                0.4
+              ]
+            },
+            "D": {
+              "$default": [
+                {
+                  "$fact": "card.durationSec"
+                },
+                3
+              ]
+            },
+            "kn": {
+              "$min": [
+                1,
+                {
+                  "$div": [
+                    9,
+                    {
+                      "$default": [
+                        {
+                          "$fact": "card.nameChars"
+                        },
+                        9
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "kt": {
+              "$min": [
+                1,
+                {
+                  "$div": [
+                    16,
+                    {
+                      "$default": [
+                        {
+                          "$fact": "card.titleChars"
+                        },
+                        16
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "animate_items",
+          "ref": "tlh",
+          "count": 1,
+          "animation": "reveal-from-left",
+          "duration": 0.3,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "animate_items",
+          "ref": "tlv",
+          "count": 1,
+          "animation": "reveal-from-top",
+          "duration": 0.3,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "animate_items",
+          "ref": "brh",
+          "count": 1,
+          "animation": "reveal-from-right",
+          "duration": 0.3,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "animate_items",
+          "ref": "brv",
+          "count": 1,
+          "animation": "reveal-from-bottom",
+          "duration": 0.3,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "animate_items",
+          "ref": "name",
+          "count": 1,
+          "animation": "fade",
+          "duration": 0.35,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "animate_items",
+          "ref": "title",
+          "count": 1,
+          "animation": "fade",
+          "duration": 0.35,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "preview",
+          "times": [
+            {
+              "$add": [
+                {
+                  "$var": "S"
+                },
+                1.2
+              ]
+            },
+            {
+              "$sub": [
+                {
+                  "$add": [
+                    {
+                      "$var": "S"
+                    },
+                    {
+                      "$var": "D"
+                    }
+                  ]
+                },
+                0.4
+              ]
+            }
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            {
+              "$add": [
+                {
+                  "$default": [
+                    {
+                      "$fact": "card.startSec"
+                    },
+                    0.4
+                  ]
+                },
+                1.2
+              ]
+            }
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}
