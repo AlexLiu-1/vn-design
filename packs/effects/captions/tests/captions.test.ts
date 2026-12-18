@@ -21,6 +21,10 @@ const VARIANTS = [
   "speaker",
   "weight",
   "slice",
+  "blur-in",
+  "stack",
+  "teleprompter",
+  "timeline",
 ];
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const json = async (rel: string) => JSON.parse(await readFile(path.join(dir, rel), "utf8"));
@@ -158,5 +162,68 @@ describe("the effects pack captions", () => {
       .map((s) => s.args as { itemId: { $ref: string }; x: number });
     expect(masks.length).toBeGreaterThan(0);
     for (const m of masks) expect(m.x, m.itemId.$ref).toBe(m.itemId.$ref === "top" ? 0 : 1);
+  });
+
+  it("blur-in: each word goes from a wide halo to the normal shadow, and the keyframes never share a time", async () => {
+    const runs = (await build("blur-in", "style")).steps
+      .filter((s) => s.tool === "set_keyframes")
+      .map((s) => s.args.keyframes as (Frame & { shadowBlur?: number })[]);
+    expect(runs.length).toBeGreaterThan(0);
+    for (const run of runs) {
+      expect(run[0]?.shadowBlur).toBe(90);
+      expect(run.find((f) => f.shadowBlur !== undefined && f.shadowBlur < 90)?.shadowBlur).toBe(30);
+      for (let i = 1; i < run.length; i++)
+        expect((run[i]?.atSec ?? 0) - (run[i - 1]?.atSec ?? 0)).toBeGreaterThan(0.05);
+    }
+  });
+
+  it("stack: the keyword of each caption is larger than the other words and on a line of its own", async () => {
+    const stackFacts = (await json("example/stack/facts.style.json")) as Facts;
+    const words = (stackFacts.timeline as { words: { cue: number; line: number; key: boolean; size: number }[] }).words;
+    const cues = [...new Set(words.map((w) => w.cue))];
+    expect(cues.length).toBeGreaterThan(0);
+    for (const c of cues) {
+      const inCue = words.filter((w) => w.cue === c);
+      const key = inCue.filter((w) => w.key);
+      expect(key).toHaveLength(1);
+      expect(inCue.filter((w) => w.line === key[0]?.line)).toHaveLength(1);
+      for (const w of inCue.filter((x) => !x.key)) expect(w.size).toBeLessThan(key[0]?.size ?? 0);
+    }
+  });
+
+  it("teleprompter: a line is at the middle in its own caption's time and above or below it otherwise", async () => {
+    const cues = ((await styleFacts()).timeline as { cues: { startSec: number }[] }).cues;
+    const runs = (await build("teleprompter", "style")).steps
+      .filter((s) => s.tool === "set_keyframes")
+      .map((s) => s.args.keyframes as (Frame & { y?: number })[]);
+    expect(runs).toHaveLength(cues.length);
+    for (const [k, run] of runs.entries()) {
+      const own = run.find((f) => Math.abs(f.atSec - (cues[k]?.startSec ?? -1)) < 1e-6);
+      expect(own?.y, `line ${k}`).toBeCloseTo(0.5, 6);
+      expect(own?.opacity, `line ${k}`).toBe(1);
+    }
+  });
+
+  it("timeline: each word enters right of the playhead and leaves left of it, at one speed for all", async () => {
+    const timelineFacts = (await json("example/timeline/facts.style.json")) as Facts;
+    const words = (timelineFacts.timeline as { words: { startSec: number; endSec: number }[] }).words;
+    const runs = buildSequence({
+      pack: await loadPack(dir, "timeline"),
+      inputs: { captions: "c.srt" },
+      facts: timelineFacts,
+      stage: "style",
+    })
+      .steps.filter((s) => s.tool === "set_keyframes")
+      .map((s) => s.args.keyframes as (Frame & { x?: number })[])
+      .filter((run) => run.some((f) => f.x !== undefined));
+    expect(runs).toHaveLength(words.length);
+    const speeds = runs.map((run, i) => {
+      const xs = run.filter((f) => f.x !== undefined);
+      const [a, b] = [xs[0], xs.at(-1)];
+      expect(a?.x, `word ${i}`).toBeGreaterThan(0.5);
+      expect(b?.x, `word ${i}`).toBeLessThan(0.5);
+      return ((a?.x ?? 0) - (b?.x ?? 0)) / ((b?.atSec ?? 0) - (a?.atSec ?? 0));
+    });
+    for (const v of speeds) expect(v).toBeCloseTo(0.26, 3);
   });
 });

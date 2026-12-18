@@ -350,7 +350,8 @@ async function checkVariants(packDir, manifest) {
       problems.push(problem(`${at}.build: ${build} is missing or is not a JSON object`));
       continue;
     }
-    problems.push(...checkRecipe(base, recipe).map((p) => problem(`variant ${String(id)}: ${p.message}`)));
+    const own = { ...base, variant: String(id) };
+    problems.push(...checkRecipe(own, recipe).map((p) => problem(`variant ${String(id)}: ${p.message}`)));
   }
   return problems;
 }

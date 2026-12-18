@@ -20,7 +20,11 @@ See `tokens/tokens.json`.
 - `emoji`: a colour emoji (a plain text at size 26) above the word, scaling up in 0.15 s; the emoji are given to captions words with `--emoji word=glyph`, or a sparkle goes over each caption's keyword. Emoji look like the system's emoji font (Windows and macOS differ).
 - `speaker`: the caption is made clear; over it a copy in the speaker's colour at 40% and a full-colour copy uncovered word by word. Speakers take #FACC15, #38BDF8, #F472B6 and #4ADE80 in the order they first speak.
 - `weight`: the caption is made clear; a light copy of each word (Inter Regular, white at 70%) stays all caption long; a heavy copy (Inter ExtraBold, white, shadow) fades in over 0.08 s when the word starts and out 0.08 s before the next word, so only one heavy word shows.
-- `slice`: the caption is made clear; each word is two plain texts, the top and the bottom one with a mask over its half; the top mask opens from the left and the bottom from the right in 0.2 s (VN does not move a text that has a mask).
+- `slice`: the caption is made clear; each word is two plain texts, the top and the bottom one with a mask over its half; the top mask opens from the left and the bottom from the right in 0.2 s.
+- `blur-in`: the caption is made clear; a plain text a word starts at 35% white inside a white shadow of blur 90, and within 0.2 s the shadow turns the normal dark one (blur 30) and the word full white. VN texts have no blur, so the halo is a shadow.
+- `stack`: the caption is made clear; a plain text a word, set two words a line with the caption's keyword (the longest word, or the ones given) on a line of its own at 1.7 times the size in the accent; the block is centred on y 0.5 and each word rises 1.2% of the height into place in 0.14 s. A caption may take several lines here.
+- `teleprompter`: the caption made clear; a plain text a caption for the whole video, lines 12% of the height apart; 0.3 s before a caption starts the lines scroll up so that it sits at the middle (y 0.5), full white, the lines next to it at 42%, the next ones at 16% and the rest hidden.
+- `timeline`: the caption made clear; a plain text a word that moves left at a fixed speed (0.26 of the picture's width a second, size 14; the recipe stops when two words of a caption would touch) with x keyframes from the right edge to the left edge, so each word is at the middle (under a thin playhead bar) at the middle of its time and the gaps between captions show as space; the word under the playhead is in the accent.
 - `karaoke`: an accent copy over the white caption is uncovered across each word through its time.
 
 ## How it is built
@@ -34,4 +38,4 @@ See `tokens/tokens.json`.
 
 ## Names
 
-The effects follow the captions category of an open-source library. Effects that VN has of its own are not repeated here (see `feasibility.json`).
+Effects that VN has of its own are not repeated here (see `feasibility.json`).

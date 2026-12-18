@@ -184,3 +184,44 @@ describe("layoutCaptionWords baseline", () => {
     expect(Object.values(w).every((x) => x.inkY === x.y)).toBe(true);
   });
 });
+
+describe("layoutCaptionWords stack", () => {
+  const stacked = (text: string) => layoutCaptionWords([cue(text)], { ...look, stack: true });
+
+  it("sets two words a line, the keyword large on a line of its own", () => {
+    const { words, cues } = stacked("we ship a big idea tonight");
+    // the keyword is the longest word: "tonight"; the words before it go two by two
+    expect(words.map((w) => w.line)).toEqual([0, 0, 1, 1, 2, 3]);
+    expect(words.map((w) => w.size)).toEqual([19, 19, 19, 19, 19, 19 * 1.7].map((x) => x));
+    expect(cues[0]?.lines).toBe(4);
+  });
+
+  it("stacks the lines around y: the large line is taller, the block is centred", () => {
+    const { words } = stacked("we ship a big idea tonight");
+    const lines = [0, 1, 2, 3].map((l) => words.find((w) => w.line === l));
+    expect(lines.every((w, i) => i === 0 || (w?.y ?? 0) > (lines[i - 1]?.y ?? 0))).toBe(true);
+    const first = lines[0]?.y ?? 0;
+    const last = lines[3]?.y ?? 0;
+    const heights = lines.map((w) => w?.height ?? 0);
+    expect((first - heights[0]! / 2 + (last + heights[3]! / 2)) / 2).toBeCloseTo(look.y, 3);
+  });
+
+  it("gives the large keyword its own width and the words after it their own lines", () => {
+    const { words } = stacked("go big now please");
+    const big = words.find((w) => w.key);
+    expect(big?.text).toBe("please");
+    expect(big?.line).toBe(2);
+    expect(big?.width).toBeCloseTo(estimateWidth("please", { size: 19 * 1.7, font: look.font }), 3);
+  });
+});
+
+describe("layoutCaptionWords baseDy", () => {
+  it("gives the same offset to words of the same reach in different captions, whatever else their caption holds", () => {
+    const { words } = layoutCaptionWords([cue("in swap"), { index: 2, startSec: 5, endSec: 7, text: "in" }], look);
+    const ins = words.filter((w) => w.text === "in");
+    expect(ins).toHaveLength(2);
+    // in the first caption "in" shares a line with a descender, so its inkY differs from the lone "in" of the second
+    expect(ins[0]?.inkY).not.toBeCloseTo((ins[1]?.inkY ?? 0) - 0, 5);
+    expect(ins[0]?.baseDy).toBeCloseTo(ins[1]?.baseDy ?? 1, 6);
+  });
+});

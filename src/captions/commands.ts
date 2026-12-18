@@ -57,6 +57,8 @@ registerCommand("captions words", async (args, io) => {
       keywords: { type: "string" },
       emoji: { type: "string" },
       speakers: { type: "boolean" },
+      stack: { type: "boolean" },
+      "key-scale": { type: "string" },
       out: { type: "string" },
     },
     0,
@@ -82,6 +84,8 @@ registerCommand("captions words", async (args, io) => {
     keywords: listOf(values.keywords),
     emoji,
     speakers: values.speakers === true,
+    stack: values.stack === true,
+    keyScale: numberFlag(values, "key-scale", { positive: true }),
   });
   const wrote = await writeOut(io, values.out, `${JSON.stringify({ timeline }, null, 2)}\n`);
   return {

@@ -58,13 +58,13 @@
     {
       "id": "blur-in",
       "name": "Each word resolves out of a soft blur",
-      "status": "untested",
+      "status": "approximate",
       "vn": {
         "tool": "add_text",
-        "args": "VN texts have no blur: fade and scale per word"
+        "args": "a plain text a word with shadow blur and colour keyframes: a wide white halo around a faint word tightens into the sharp word"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "VN texts have no blur: the halo is a white shadow; word times are the caption's time shared evenly over its words; captions must take one line"
     },
     {
       "id": "drop",
@@ -86,7 +86,7 @@
         "args": "the caption made clear; two plain texts a word with a mask over each half, the mask opening from opposite sides"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; the halves are uncovered, not moved (VN does not move a text that has a mask)"
+      "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; the halves are uncovered, not moved"
     },
     {
       "id": "stamp",
@@ -113,24 +113,24 @@
     {
       "id": "prosody",
       "name": "Word size follows the delivery",
-      "status": "untested",
+      "status": "impossible",
       "vn": {
-        "tool": "add_text",
-        "args": "a text per word sized from its duration"
+        "tool": "none",
+        "args": "word size follows the delivery: it needs the real time of each word, which VN does not give through MCP (a caption's time is shared evenly over its words, so every word of a caption has the same length)"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "needs word times that VN does not have"
     },
     {
       "id": "scramble",
       "name": "Each word arrives as random glyphs and decodes",
-      "status": "untested",
+      "status": "impossible",
       "vn": {
-        "tool": "add_text",
-        "args": "a few texts per word swapping"
+        "tool": "set_animation",
+        "args": "VN has the text animation shuffle-letters (the letters of a word appear in a scrambled order); use it through VN MCP"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "random glyphs that decode into the word are not made here"
     },
     {
       "id": "split-flap",
@@ -138,10 +138,10 @@
       "status": "untested",
       "vn": {
         "tool": "add_text",
-        "args": "a tile and a text per letter"
+        "args": "a tile and a text a letter, changing a few times before it lands"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "a tile and several texts for every letter: hundreds of items for a short caption; not built"
     },
     {
       "id": "label-maker",
@@ -149,10 +149,10 @@
       "status": "untested",
       "vn": {
         "tool": "add_text",
-        "args": "a tape block and letters typed in"
+        "args": "a tape block and the letters typed in one by one"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "needs a tape look and a letter-by-letter reveal; not built"
     },
     {
       "id": "handwrite",
@@ -160,10 +160,10 @@
       "status": "untested",
       "vn": {
         "tool": "add_text",
-        "args": "a handwriting face uncovered by a mask"
+        "args": "a handwriting face uncovered by a mask word by word"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "VN has no handwriting face; not built"
     },
     {
       "id": "emoji",
@@ -182,10 +182,10 @@
       "status": "untested",
       "vn": {
         "tool": "add_text",
-        "args": "the cut-out text style over a plate"
+        "args": "the cut-out text style over a plate, a picture or video showing through the letters"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "needs a picture or video input; not built yet"
     },
     {
       "id": "speaker",
@@ -201,35 +201,35 @@
     {
       "id": "stack",
       "name": "Two words a line, the keyword large on its own line",
-      "status": "untested",
+      "status": "approximate",
       "vn": {
         "tool": "add_text",
-        "args": "plain texts per caption in two sizes"
+        "args": "a plain text a word set two words a line, the keyword large in the accent on its own line (captions words --stack)"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "word times are the caption's time shared evenly over its words; the keyword is the longest word unless given"
     },
     {
       "id": "teleprompter",
       "name": "The transcript scrolls through a window, the current line centred",
-      "status": "untested",
+      "status": "approximate",
       "vn": {
         "tool": "add_text",
-        "args": "one text with y keyframes and a mask"
+        "args": "a plain text a caption for the whole video with y and opacity keyframes that scroll it"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "a line is a whole caption (not wrapped transcript text); no mask window, so lines fade out instead of being cut at the edge of a window"
     },
     {
       "id": "timeline",
       "name": "The transcript on a strip sliding under a playhead",
-      "status": "untested",
+      "status": "approximate",
       "vn": {
         "tool": "add_text",
-        "args": "one text with x keyframes and a playhead block"
+        "args": "a plain text a word with x keyframes at a fixed speed and a thin playhead block"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "word times are the caption's time shared evenly over its words, so only the gaps between captions show as space; a word is placed by its middle, so long words can touch"
     },
     {
       "id": "cube",

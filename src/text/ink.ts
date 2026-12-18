@@ -37,3 +37,6 @@ export function inkMiddleOfLine(texts: string[]): number {
   }
   return (top + bottom) / 2;
 }
+
+/** The middle of the ink of a line with both an ascender and a descender: the reference line a baseline is measured from. */
+export const FULL_LINE_MIDDLE = (ASCENDER - DESCENDER) / 2;

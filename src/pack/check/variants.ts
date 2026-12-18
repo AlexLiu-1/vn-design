@@ -49,7 +49,9 @@ export async function checkVariants(packDir: string, manifest: Json): Promise<Pr
       problems.push(problem(`${at}.build: ${build} is missing or is not a JSON object`));
       continue;
     }
-    problems.push(...checkRecipe(base, recipe).map((p) => problem(`variant ${String(id)}: ${p.message}`)));
+    // a dry run borrows the example facts of this style (example/<style>/facts.<stage>.json) before the shared ones
+    const own = { ...base, variant: String(id) };
+    problems.push(...checkRecipe(own, recipe).map((p) => problem(`variant ${String(id)}: ${p.message}`)));
   }
   return problems;
 }
