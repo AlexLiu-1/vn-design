@@ -14,7 +14,7 @@
         },
         "clips": [
           {
-            "color": "#000000",
+            "color": "#131313",
             "durationSec": 5.5
           }
         ]
@@ -41,7 +41,7 @@
             "durationSec": 5.5,
             "frame": {
               "x": 0.3172,
-              "y": 0.2822,
+              "y": 0.3014,
               "width": 0.3656,
               "height": 0.1167
             },
@@ -66,14 +66,14 @@
         },
         "overlays": [
           {
-            "color": "#161616",
+            "color": "#232323",
             "atSec": 0,
             "durationSec": 5.5,
             "frame": {
               "x": 0.1094,
-              "y": 0.4544,
+              "y": 0.4847,
               "width": 0.7813,
-              "height": 0.2083
+              "height": 0.1556
             }
           }
         ]
@@ -88,49 +88,20 @@
     },
     {
       "id": "s04",
-      "tool": "add_overlay",
-      "args": {
-        "projectId": {
-          "$ref": "project"
-        },
-        "overlays": [
-          {
-            "color": "#2B7FFF",
-            "atSec": 0,
-            "durationSec": 5.5,
-            "frame": {
-              "x": 0.1094,
-              "y": 0.4544,
-              "width": 0.0031,
-              "height": 0.2083
-            }
-          }
-        ]
-      },
-      "saveAs": "bar",
-      "targets": [],
-      "rebase": "bound",
-      "checkpoint": null,
-      "quote": false,
-      "upload": false,
-      "revision": true
-    },
-    {
-      "id": "s05",
       "tool": "add_text",
       "args": {
         "projectId": {
           "$ref": "project"
         },
-        "content": "Ask anything... ",
+        "content": "Ask anything... \"Cut a 20 s teaser\"",
         "atSec": 0,
-        "durationSec": 5.5,
+        "durationSec": 1.6,
         "font": "JetBrainsMono-Regular",
-        "color": "#6B6B6B",
-        "y": 0.5239,
-        "fontSize": 6,
+        "color": "#7A7A7A",
+        "y": 0.5319,
+        "fontSize": 5,
         "alignment": "left",
-        "x": 0.211
+        "x": 0.271
       },
       "saveAs": "placeholder",
       "targets": [],
@@ -141,7 +112,7 @@
       "revision": true
     },
     {
-      "id": "s06",
+      "id": "s05",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -153,10 +124,10 @@
             "atSec": 0,
             "durationSec": 1.6,
             "frame": {
-              "x": 0.2895,
-              "y": 0.5072,
-              "width": 0.0094,
-              "height": 0.0333
+              "x": 0.1328,
+              "y": 0.5181,
+              "width": 0.0078,
+              "height": 0.0278
             },
             "fit": "fit"
           }
@@ -171,23 +142,23 @@
       "revision": true
     },
     {
-      "id": "s07",
+      "id": "s06",
       "tool": "add_text",
       "args": {
         "projectId": {
           "$ref": "project"
         },
-        "content": "Edit",
+        "content": "+",
         "atSec": 0,
         "durationSec": 5.5,
         "font": "JetBrainsMono-Regular",
-        "color": "#2B7FFF",
-        "y": 0.595,
+        "color": "#7A7A7A",
+        "y": 0.5986,
         "fontSize": 6,
         "alignment": "left",
-        "x": 0.154
+        "x": 0.136
       },
-      "saveAs": "agent",
+      "saveAs": "plus",
       "targets": [],
       "rebase": "safe",
       "checkpoint": null,
@@ -196,21 +167,21 @@
       "revision": true
     },
     {
-      "id": "s08",
+      "id": "s07",
       "tool": "add_text",
       "args": {
         "projectId": {
           "$ref": "project"
         },
-        "content": "VN MCP",
+        "content": "Claude Opus 5.5",
         "atSec": 0,
         "durationSec": 5.5,
         "font": "JetBrainsMono-Regular",
-        "color": "#EDEDED",
-        "y": 0.595,
-        "fontSize": 6,
+        "color": "#A8A8A8",
+        "y": 0.5986,
+        "fontSize": 4,
         "alignment": "left",
-        "x": 0.214
+        "x": 0.217
       },
       "saveAs": "model",
       "targets": [],
@@ -221,25 +192,60 @@
       "revision": true
     },
     {
-      "id": "s09",
-      "tool": "add_text",
+      "id": "s08",
+      "tool": "add_overlay",
       "args": {
         "projectId": {
           "$ref": "project"
         },
-        "content": "VN Design",
-        "atSec": 0,
-        "durationSec": 5.5,
-        "font": "JetBrainsMono-Regular",
-        "color": "#6B6B6B",
-        "y": 0.595,
-        "fontSize": 6,
-        "alignment": "left",
-        "x": 0.299
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/chevron-down.svg",
+            "atSec": 0,
+            "durationSec": 5.5,
+            "frame": {
+              "x": 0.271,
+              "y": 0.5875,
+              "width": 0.0125,
+              "height": 0.0222
+            },
+            "fit": "fit"
+          }
+        ]
       },
-      "saveAs": "provider",
+      "saveAs": "chevron",
       "targets": [],
-      "rebase": "safe",
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s09",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/send-square.svg",
+            "atSec": 0,
+            "durationSec": 5.5,
+            "frame": {
+              "x": 0.8484,
+              "y": 0.5778,
+              "width": 0.0234,
+              "height": 0.0417
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "send",
+      "targets": [],
+      "rebase": "bound",
       "checkpoint": null,
       "quote": false,
       "upload": false,
@@ -247,24 +253,28 @@
     },
     {
       "id": "s10",
-      "tool": "add_text",
+      "tool": "add_overlay",
       "args": {
         "projectId": {
           "$ref": "project"
         },
-        "content": "tools",
-        "atSec": 0,
-        "durationSec": 5.5,
-        "font": "JetBrainsMono-Regular",
-        "color": "#6B6B6B",
-        "y": 0.7028,
-        "fontSize": 5,
-        "alignment": "right",
-        "x": 0.871
+        "overlays": [
+          {
+            "color": "#BDBDBD",
+            "atSec": 0,
+            "durationSec": 5.5,
+            "frame": {
+              "x": 0.1219,
+              "y": 0.6708,
+              "width": 0.0141,
+              "height": 0.025
+            }
+          }
+        ]
       },
-      "saveAs": "hint_4",
+      "saveAs": "avatar",
       "targets": [],
-      "rebase": "safe",
+      "rebase": "bound",
       "checkpoint": null,
       "quote": false,
       "upload": false,
@@ -277,17 +287,17 @@
         "projectId": {
           "$ref": "project"
         },
-        "content": "ctrl+p",
+        "content": "L",
         "atSec": 0,
         "durationSec": 5.5,
         "font": "JetBrainsMono-Regular",
-        "color": "#EDEDED",
-        "y": 0.7028,
-        "fontSize": 5,
-        "alignment": "right",
-        "x": 0.82
+        "color": "#1B1B1B",
+        "x": 0.1289,
+        "y": 0.6833,
+        "fontSize": 3,
+        "alignment": "center"
       },
-      "saveAs": "hint_3",
+      "saveAs": "avatar_letter",
       "targets": [],
       "rebase": "safe",
       "checkpoint": null,
@@ -302,17 +312,17 @@
         "projectId": {
           "$ref": "project"
         },
-        "content": "packs",
+        "content": "launch-teaser",
         "atSec": 0,
         "durationSec": 5.5,
         "font": "JetBrainsMono-Regular",
-        "color": "#6B6B6B",
-        "y": 0.7028,
-        "fontSize": 5,
-        "alignment": "right",
-        "x": 0.759
+        "color": "#A8A8A8",
+        "y": 0.6833,
+        "fontSize": 4,
+        "alignment": "left",
+        "x": 0.184
       },
-      "saveAs": "hint_2",
+      "saveAs": "project_name",
       "targets": [],
       "rebase": "safe",
       "checkpoint": null,
@@ -327,17 +337,17 @@
         "projectId": {
           "$ref": "project"
         },
-        "content": "tab",
+        "content": "/",
         "atSec": 0,
         "durationSec": 5.5,
         "font": "JetBrainsMono-Regular",
-        "color": "#EDEDED",
-        "y": 0.7028,
-        "fontSize": 5,
-        "alignment": "right",
-        "x": 0.721
+        "color": "#7A7A7A",
+        "y": 0.6833,
+        "fontSize": 4,
+        "alignment": "left",
+        "x": 0.236
       },
-      "saveAs": "hint_1",
+      "saveAs": "slash",
       "targets": [],
       "rebase": "safe",
       "checkpoint": null,
@@ -347,20 +357,155 @@
     },
     {
       "id": "s14",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/icon-monitor.svg",
+            "atSec": 0,
+            "durationSec": 5.5,
+            "frame": {
+              "x": 0.247412,
+              "y": 0.6722,
+              "width": 0.0125,
+              "height": 0.0222
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "icon_where",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s15",
       "tool": "add_text",
       "args": {
         "projectId": {
           "$ref": "project"
         },
-        "content": "\"Which style pack fits a product demo?\"",
+        "content": "Local",
+        "atSec": 0,
+        "durationSec": 5.5,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A8A8A8",
+        "y": 0.6833,
+        "fontSize": 4,
+        "alignment": "left",
+        "x": 0.281
+      },
+      "saveAs": "where",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s16",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/icon-branch.svg",
+            "atSec": 0,
+            "durationSec": 5.5,
+            "frame": {
+              "x": 0.316913,
+              "y": 0.6722,
+              "width": 0.0125,
+              "height": 0.0222
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "icon_branch",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s17",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "teaser-cut",
+        "atSec": 0,
+        "durationSec": 5.5,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A8A8A8",
+        "y": 0.6833,
+        "fontSize": 4,
+        "alignment": "left",
+        "x": 0.366
+      },
+      "saveAs": "branch",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s18",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "~/videos/launch-teaser",
+        "atSec": 0,
+        "durationSec": 5.5,
+        "font": "JetBrainsMono-Regular",
+        "color": "#7A7A7A",
+        "y": 0.6833,
+        "fontSize": 4,
+        "alignment": "right",
+        "x": 0.808
+      },
+      "saveAs": "path",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s19",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Which style pack fits a product demo?",
         "atSec": 1.6,
         "durationSec": 3.9,
         "font": "JetBrainsMono-Regular",
-        "color": "#9A9A9A",
-        "y": 0.5239,
-        "fontSize": 6,
+        "color": "#EDEDED",
+        "y": 0.5319,
+        "fontSize": 5,
         "alignment": "left",
-        "x": 0.475
+        "x": 0.279
       },
       "saveAs": "query",
       "targets": [],
@@ -371,7 +516,7 @@
       "revision": true
     },
     {
-      "id": "s15",
+      "id": "s20",
       "tool": "add_overlay",
       "args": {
         "projectId": {
@@ -380,13 +525,13 @@
         "overlays": [
           {
             "path": "<pack>/reusable/svg/idle-block.svg",
-            "atSec": 3.55,
-            "durationSec": 1.95,
+            "atSec": 3.45,
+            "durationSec": 2.05,
             "frame": {
-              "x": 0.6639,
-              "y": 0.5072222222222222,
-              "width": 0.0094,
-              "height": 0.03333333333333333
+              "x": 0.4288,
+              "y": 0.5180555555555556,
+              "width": 0.0078,
+              "height": 0.027777777777777776
             },
             "fit": "fit"
           }
@@ -401,7 +546,7 @@
       "revision": true
     },
     {
-      "id": "s16",
+      "id": "s21",
       "tool": "preview_frames",
       "args": {
         "projectId": {
@@ -427,16 +572,21 @@
     "items.wordmark",
     "items.logo",
     "items.box",
-    "items.bar",
     "items.placeholder",
     "items.caret",
-    "items.agent",
+    "items.plus",
     "items.model",
-    "items.provider",
-    "items.hint_4",
-    "items.hint_3",
-    "items.hint_2",
-    "items.hint_1",
+    "items.chevron",
+    "items.send",
+    "items.avatar",
+    "items.avatar_letter",
+    "items.project_name",
+    "items.slash",
+    "items.icon_where",
+    "items.where",
+    "items.icon_branch",
+    "items.branch",
+    "items.path",
     "items.query",
     "items.idle",
     "revision"

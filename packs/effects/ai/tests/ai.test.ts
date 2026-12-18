@@ -59,13 +59,13 @@ describe("the effects pack ai", () => {
     }
   });
 
-  it("keeps words out of its SVG files, except the counting timer whose text changes every frame", async () => {
+  it("keeps words out of its SVG files, except the counting timers whose text changes every frame", async () => {
     const svgDir = path.join(dir, "reusable", "svg");
     for (const name of await readdir(svgDir)) {
       const svg = await readFile(path.join(svgDir, name), "utf8");
       expect(svg, name).toMatch(/data-vn-reason="(undrawable|per-frame|group)"/);
       if (svg.includes("<text")) {
-        expect(name).toBe("ar-timer.svg");
+        expect(name).toMatch(/^(ar-timer|cc-run-\d)\.svg$/);
         expect(svg, name).toContain('data-vn-reason="per-frame"');
       }
     }
@@ -117,7 +117,7 @@ describe("the variant chat-gpt", () => {
     expect(frames?.some((f) => "width" in f || "height" in f)).toBe(false);
   });
 
-  it("colours the send button with the accent input, and falls back to the default blue", async () => {
+  it("colours the send button with the accent input, and falls back to ChatGPT black", async () => {
     const facts = await factsOf("facts.style.json");
     const recolour = (accent?: string) =>
       stepsOf(
@@ -125,7 +125,7 @@ describe("the variant chat-gpt", () => {
         "update_overlay",
       )[0]?.svgColors;
     expect(recolour("#D97757")).toEqual([{ original: "#2563EB", color: "#D97757" }]);
-    expect(recolour()).toEqual([{ original: "#2563EB", color: "#2563EB" }]);
+    expect(recolour()).toEqual([{ original: "#2563EB", color: "#0D0D0D" }]);
   });
 
   it("masks every pill and chip as a full pill and sets the masks before any keyframes on them", () => {
@@ -230,14 +230,14 @@ describe("the terminal variants", () => {
     expect(arcade).toEqual({ id: "typewriter-cursor", durationSec: 2.4 });
   });
 
-  it("claude-code draws the library's window: a bar with three lights, a dashed panel, the mascot in the accent", async () => {
+  it("claude-code draws the library's window: a bar with three lights, a solid rounded panel, the mascot in the accent", async () => {
     const rough = (await stage("claude-code", "rough")).seq;
     const colours = stepsOf(rough, "add_overlay").flatMap((a) => (a.overlays as Args[]).map((o) => o.color));
     expect(colours).toEqual(expect.arrayContaining(["#3A3633", "#1B1A18", "#FF5F57", "#FEBC2E", "#28C840"]));
     const files = stepsOf(rough, "add_overlay").flatMap((a) =>
       (a.overlays as Args[]).map((o) => path.basename(String(o.path ?? ""))),
     );
-    expect(files).toEqual(expect.arrayContaining(["dashed-panel.svg", "dashed-rule.svg", "claude-code-mascot.svg"]));
+    expect(files).toEqual(expect.arrayContaining(["welcome-panel.svg", "welcome-rule.svg", "claude-code-mascot.svg"]));
     const style = (await stage("claude-code", "style")).seq;
     const mascot = style.steps.find(
       (s) => s.tool === "update_overlay" && (s.args as Args).itemId && JSON.stringify(s.args).includes("mascot"),
@@ -483,7 +483,7 @@ describe("the variants v0 and opencode", () => {
     expect(arrows).toHaveLength(2);
   });
 
-  it("opencode shows the library's block wordmark and types the query after the placeholder", async () => {
+  it("opencode shows the library's block wordmark and types the query where the placeholder was", async () => {
     const pack = await loadPack(dir, "opencode");
     const rough = buildSequence({ pack, inputs: inputs(), facts: { projectId: "p" }, stage: "rough" });
     const files = stepsOf(rough, "add_overlay").flatMap((a) =>
@@ -493,9 +493,9 @@ describe("the variants v0 and opencode", () => {
     expect(stepsOf(rough, "add_text").some((a) => a.font === "PressStart2P-Regular")).toBe(false);
     const idle = rough.steps.find((s) => s.saveAs === "idle")?.args as Args | undefined;
     const frame = ((idle?.overlays as Args[] | undefined)?.[0]?.frame ?? {}) as { x: number };
-    // the query starts after the 16 letters of "Ask anything... ", 32 px into the box at x 140
-    const queryX = (172 + 16 * 6 * 2.048) / 1280;
-    expect(frame.x).toBeCloseTo(queryX + 2 / 1280 + (inputs().prompt.length * 6 * 2.048) / 1280, 3);
+    // the query starts where the placeholder starts, 28 px into the card at x 140
+    const queryX = 168 / 1280;
+    expect(frame.x).toBeCloseTo(queryX + 2 / 1280 + (inputs().prompt.length * 5 * 2.048) / 1280, 3);
   });
 });
 

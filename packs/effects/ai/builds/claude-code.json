@@ -3,7 +3,7 @@
   "params": {
     "aspect": "16:9",
     "export_resolution": 1080,
-    "total_sec": 5.5,
+    "total_sec": 14.5,
     "page_color": "#2B2A28",
     "bar_color": "#3A3633",
     "body": "#1B1A18",
@@ -15,19 +15,36 @@
     "accent": "#D97757",
     "mono": "JetBrainsMono-Regular",
     "em": 0.0016,
-    "title": "VN Design v1.0",
+    "title": "Claude Code v2.1.0",
     "welcome_text": "Welcome back VN Design!",
     "folder": "/users/vn-design/videos/launch",
-    "tips_head": "What's new",
+    "tips_head": "Tips for getting started",
     "tips": [
-      "/plan to count the VN calls",
-      "/pack check before you share a pack",
-      "/preview to see frames of a project"
+      "Run /plan to count the VN calls first",
+      "Run /pack check before you share a pack",
+      "Run /preview to see frames of a project"
     ],
-    "tips_more": "... /help for more",
+    "recent_head": "Recent activity",
+    "recent": [
+      "2d ago   city-grid-beat teaser",
+      "5d ago   product demo cut"
+    ],
     "placeholder": "Try \"make a video from <idea> ...\"",
     "typing_at": 1.6,
-    "type_cps": 18
+    "type_cps": 18,
+    "reply": "I'll inspect the clips first, then cut them to the beat.",
+    "tool_calls": [
+      "vn - inspect_media (MCP)(paths: 6 files)",
+      "vn - detect_scenes (MCP)(clips: 6)",
+      "vn - add_clips (MCP)(shots: 9)"
+    ],
+    "tool_results": [
+      "⎿  6 clips, 3 min 12 s, 1080p",
+      "⎿  42 scene cuts found",
+      "⎿  9 shots on the main track"
+    ],
+    "out_done": "Done: teaser.mp4, 20 s, 1080p. Export it when you are ready.",
+    "ok_color": "#28C840"
   },
   "expect": {
     "aspect": {
@@ -78,13 +95,32 @@
         "items.tip_1",
         "items.tip_2",
         "items.tip_3",
-        "items.tips_more",
+        "items.tips_rule",
+        "items.recent_head",
+        "items.recent_1",
+        "items.recent_2",
         "items.prompt_rule",
         "items.chevron",
         "items.caret",
         "items.placeholder",
         "items.prompt",
-        "items.idle"
+        "items.idle",
+        "items.out_reply_dot",
+        "items.out_reply",
+        "items.out_call_dot_1",
+        "items.out_call_1",
+        "items.out_run_1",
+        "items.out_result_1",
+        "items.out_call_dot_2",
+        "items.out_call_2",
+        "items.out_run_2",
+        "items.out_result_2",
+        "items.out_call_dot_3",
+        "items.out_call_3",
+        "items.out_run_3",
+        "items.out_result_3",
+        "items.out_ok",
+        "items.out_done"
       ],
       "blocks": [
         {
@@ -260,7 +296,7 @@
           "items": [
             {
               "path": {
-                "$asset": "reusable/svg/dashed-panel.svg"
+                "$asset": "reusable/svg/welcome-panel.svg"
               },
               "at": 0,
               "duration": {
@@ -373,12 +409,8 @@
           },
           "font_size": 6,
           "y": 0.2069,
-          "alignment": "left",
-          "monospaced": true,
-          "em": {
-            "$param": "em"
-          },
-          "left": 0.1117
+          "alignment": "center",
+          "x": 0.2654
         },
         {
           "block": "overlay_items",
@@ -454,12 +486,8 @@
           },
           "font_size": 4,
           "y": 0.4139,
-          "alignment": "left",
-          "monospaced": true,
-          "em": {
-            "$param": "em"
-          },
-          "left": 0.1117,
+          "alignment": "center",
+          "x": 0.2654,
           "when": {
             "$input": "model_name"
           }
@@ -482,12 +510,8 @@
           },
           "font_size": 4,
           "y": 0.4444,
-          "alignment": "left",
-          "monospaced": true,
-          "em": {
-            "$param": "em"
-          },
-          "left": 0.1117
+          "alignment": "center",
+          "x": 0.2654
         },
         {
           "block": "overlay_items",
@@ -495,7 +519,7 @@
           "items": [
             {
               "path": {
-                "$asset": "reusable/svg/dashed-rule.svg"
+                "$asset": "reusable/svg/welcome-rule.svg"
               },
               "at": 0,
               "duration": {
@@ -634,10 +658,31 @@
           "left": 0.4566
         },
         {
+          "block": "overlay_items",
+          "as": "tips_rule",
+          "items": [
+            {
+              "color": {
+                "$param": "rule_color"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "frame": {
+                "x": 0.4566,
+                "y": 0.3458,
+                "width": 0.4316,
+                "height": 0.0021
+              }
+            }
+          ]
+        },
+        {
           "block": "title_text",
-          "as": "tips_more",
+          "as": "recent_head",
           "content": {
-            "$param": "tips_more"
+            "$param": "recent_head"
           },
           "at": 0,
           "duration": {
@@ -647,10 +692,77 @@
             "$param": "mono"
           },
           "color": {
-            "$param": "dim"
+            "$default": [
+              {
+                "$input": "accent"
+              },
+              {
+                "$param": "accent"
+              }
+            ]
           },
           "font_size": 4,
-          "y": 0.3358,
+          "y": 0.3694,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.4566
+        },
+        {
+          "block": "title_text",
+          "as": "recent_1",
+          "content": {
+            "$at": [
+              {
+                "$param": "recent"
+              },
+              0
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": 4,
+          "y": 0.4011,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.4566
+        },
+        {
+          "block": "title_text",
+          "as": "recent_2",
+          "content": {
+            "$at": [
+              {
+                "$param": "recent"
+              },
+              1
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": 4,
+          "y": 0.4328,
           "alignment": "left",
           "monospaced": true,
           "em": {
@@ -814,9 +926,7 @@
               },
               "duration": {
                 "$sub": [
-                  {
-                    "$param": "total_sec"
-                  },
+                  5.6,
                   {
                     "$add": [
                       {
@@ -870,10 +980,424 @@
           ]
         },
         {
+          "block": "title_text",
+          "as": "out_reply_dot",
+          "content": "●",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": 4,
+          "y": 0.6194,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.0922
+        },
+        {
+          "block": "title_text",
+          "as": "out_reply",
+          "content": {
+            "$param": "reply"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": 4,
+          "y": 0.6194,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.105
+        },
+        {
+          "block": "title_text",
+          "as": "out_call_dot_1",
+          "content": "●",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ok_color"
+          },
+          "font_size": 4,
+          "y": 0.6639,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.0922
+        },
+        {
+          "block": "title_text",
+          "as": "out_call_1",
+          "content": {
+            "$at": [
+              {
+                "$param": "tool_calls"
+              },
+              0
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": 4,
+          "y": 0.6639,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.105
+        },
+        {
+          "block": "overlay_items",
+          "as": "out_run_1",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/cc-run-1.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0.105,
+                "y": 0.6792,
+                "width": 0.2656,
+                "height": 0.0306
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "out_result_1",
+          "content": {
+            "$at": [
+              {
+                "$param": "tool_results"
+              },
+              0
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": 4,
+          "y": 0.6944,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.105
+        },
+        {
+          "block": "title_text",
+          "as": "out_call_dot_2",
+          "content": "●",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ok_color"
+          },
+          "font_size": 4,
+          "y": 0.7278,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.0922
+        },
+        {
+          "block": "title_text",
+          "as": "out_call_2",
+          "content": {
+            "$at": [
+              {
+                "$param": "tool_calls"
+              },
+              1
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": 4,
+          "y": 0.7278,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.105
+        },
+        {
+          "block": "overlay_items",
+          "as": "out_run_2",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/cc-run-2.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0.105,
+                "y": 0.7431,
+                "width": 0.2656,
+                "height": 0.0306
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "out_result_2",
+          "content": {
+            "$at": [
+              {
+                "$param": "tool_results"
+              },
+              1
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": 4,
+          "y": 0.7583,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.105
+        },
+        {
+          "block": "title_text",
+          "as": "out_call_dot_3",
+          "content": "●",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ok_color"
+          },
+          "font_size": 4,
+          "y": 0.7917,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.0922
+        },
+        {
+          "block": "title_text",
+          "as": "out_call_3",
+          "content": {
+            "$at": [
+              {
+                "$param": "tool_calls"
+              },
+              2
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": 4,
+          "y": 0.7917,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.105
+        },
+        {
+          "block": "overlay_items",
+          "as": "out_run_3",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/cc-run-3.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0.105,
+                "y": 0.8069,
+                "width": 0.2656,
+                "height": 0.0306
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "out_result_3",
+          "content": {
+            "$at": [
+              {
+                "$param": "tool_results"
+              },
+              2
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": 4,
+          "y": 0.8222,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.105
+        },
+        {
+          "block": "title_text",
+          "as": "out_ok",
+          "content": "●",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": 4,
+          "y": 0.8639,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.0922
+        },
+        {
+          "block": "title_text",
+          "as": "out_done",
+          "content": {
+            "$param": "out_done"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": 4,
+          "y": 0.8639,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.105
+        },
+        {
           "block": "preview",
           "times": [
             0.5,
-            3.5
+            3.5,
+            7,
+            9,
+            13.5
           ],
           "checkpoint": "rough_cut"
         }
@@ -1467,23 +1991,92 @@
         },
         {
           "block": "keyframes",
-          "ref": "tips_more",
+          "ref": "tips_rule",
           "index": 0,
           "frames": [
             {
               "at": 0,
               "opacity": 0,
-              "y": 0.3914
+              "y": 0.4024
             },
             {
               "at": 0.4,
               "opacity": 0,
-              "y": 0.3539
+              "y": 0.365
             },
             {
               "at": 1,
               "opacity": 1,
-              "y": 0.3358,
+              "y": 0.3469,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "recent_head",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.425
+            },
+            {
+              "at": 0.4,
+              "opacity": 0,
+              "y": 0.3876
+            },
+            {
+              "at": 1,
+              "opacity": 1,
+              "y": 0.3694,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "recent_1",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.4567
+            },
+            {
+              "at": 0.4,
+              "opacity": 0,
+              "y": 0.4192
+            },
+            {
+              "at": 1,
+              "opacity": 1,
+              "y": 0.4011,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "recent_2",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.4883
+            },
+            {
+              "at": 0.4,
+              "opacity": 0,
+              "y": 0.4509
+            },
+            {
+              "at": 1,
+              "opacity": 1,
+              "y": 0.4328,
               "easing": "ease-out"
             }
           ]
@@ -1581,13 +2174,317 @@
           ]
         },
         {
+          "block": "keyframes",
+          "ref": "out_reply_dot",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.6333
+            },
+            {
+              "at": 5.6,
+              "opacity": 0,
+              "y": 0.6333
+            },
+            {
+              "at": 5.85,
+              "opacity": 1,
+              "y": 0.6194,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "out_reply",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.6333
+            },
+            {
+              "at": 5.6,
+              "opacity": 0,
+              "y": 0.6333
+            },
+            {
+              "at": 5.85,
+              "opacity": 1,
+              "y": 0.6194,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "out_call_dot_1",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.6778
+            },
+            {
+              "at": 6.4,
+              "opacity": 0,
+              "y": 0.6778
+            },
+            {
+              "at": 6.65,
+              "opacity": 1,
+              "y": 0.6639,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "out_call_1",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.6778
+            },
+            {
+              "at": 6.4,
+              "opacity": 0,
+              "y": 0.6778
+            },
+            {
+              "at": 6.65,
+              "opacity": 1,
+              "y": 0.6639,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "out_result_1",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.7083
+            },
+            {
+              "at": 8,
+              "opacity": 0,
+              "y": 0.7083
+            },
+            {
+              "at": 8.25,
+              "opacity": 1,
+              "y": 0.6944,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "out_call_dot_2",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.7417
+            },
+            {
+              "at": 8.6,
+              "opacity": 0,
+              "y": 0.7417
+            },
+            {
+              "at": 8.85,
+              "opacity": 1,
+              "y": 0.7278,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "out_call_2",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.7417
+            },
+            {
+              "at": 8.6,
+              "opacity": 0,
+              "y": 0.7417
+            },
+            {
+              "at": 8.85,
+              "opacity": 1,
+              "y": 0.7278,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "out_result_2",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.7722
+            },
+            {
+              "at": 10.6,
+              "opacity": 0,
+              "y": 0.7722
+            },
+            {
+              "at": 10.85,
+              "opacity": 1,
+              "y": 0.7583,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "out_call_dot_3",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.8056
+            },
+            {
+              "at": 10.9,
+              "opacity": 0,
+              "y": 0.8056
+            },
+            {
+              "at": 11.15,
+              "opacity": 1,
+              "y": 0.7917,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "out_call_3",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.8056
+            },
+            {
+              "at": 10.9,
+              "opacity": 0,
+              "y": 0.8056
+            },
+            {
+              "at": 11.15,
+              "opacity": 1,
+              "y": 0.7917,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "out_result_3",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.8361
+            },
+            {
+              "at": 12.5,
+              "opacity": 0,
+              "y": 0.8361
+            },
+            {
+              "at": 12.75,
+              "opacity": 1,
+              "y": 0.8222,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "out_ok",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.8778
+            },
+            {
+              "at": 13,
+              "opacity": 0,
+              "y": 0.8778
+            },
+            {
+              "at": 13.25,
+              "opacity": 1,
+              "y": 0.8639,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "out_done",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.8778
+            },
+            {
+              "at": 13,
+              "opacity": 0,
+              "y": 0.8778
+            },
+            {
+              "at": 13.25,
+              "opacity": 1,
+              "y": 0.8639,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
           "block": "preview",
           "times": [
             0.3,
             0.9,
             1.5,
             2.4,
-            4.5
+            4.5,
+            6,
+            7,
+            9,
+            11.5,
+            14
           ],
           "checkpoint": "styled"
         }

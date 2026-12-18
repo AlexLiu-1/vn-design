@@ -22,8 +22,8 @@
 | `claude-chat` | a warm light page, a serif greeting, a white input box; the prompt is typed and the wave button turns into a send button |
 | `chat-gpt` | a plain page, a pill input with a plus; the prompt is typed and the wave button turns into a send arrow |
 | `v0` | a black page, a large greeting and a dark rounded prompt box; the prompt is typed and the microphone button turns into a white send button |
-| `claude-code` | a dark window with three lights, a dashed welcome panel (greeting, pixel mascot, model and folder; a What's new column) and a prompt typed after a `>` sign |
-| `opencode` | a black page with the block wordmark, a dark input with an accent bar; a query is typed after the placeholder, a block blinks at its end, an agent, model and provider line and a hints line below |
+| `claude-code` | a dark window with three lights, a rounded welcome panel (greeting, pixel mascot, model and folder; Tips for getting started and Recent activity) and a prompt typed after a `>` sign; then a reply line and three MCP tool calls follow one after another, each with a `Running… (Ns)` timer that counts the seconds and is replaced by its result, and a final line closes the 14.5 s scene |
+| `opencode` | a dark page with the block wordmark and a rounded composer card; a query is typed where the placeholder was, a block blinks at its end, a plus, the model with a chevron and a square send button sit under it, and a project row (avatar, project, where it runs, branch, folder) below the card |
 | `terminal-arcade` | the same screen in a pixel face with chunky bars |
 | `agent-run` | a light panel with a title and a running clock: the prompt bubble, Thinking turning into Thought for 5s, a numbered plan, four tool rows whose spinners turn into checks (the last with source chips), then an answer with a heading, cited lines, bullets and a code block that scrolls up |
 

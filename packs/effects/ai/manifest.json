@@ -210,6 +210,30 @@
       "license": "CC0-1.0"
     },
     {
+      "path": "reusable/svg/icon-monitor.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the small monitor before Local in the project row of the opencode scene"
+      ],
+      "shows": "a grey monitor outline",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/icon-branch.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the small branch before the branch name in the project row of the opencode scene"
+      ],
+      "shows": "a grey branch icon",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
       "path": "reusable/svg/claude-code-mascot.svg",
       "module": "core",
       "rights": "reusable",
@@ -222,26 +246,26 @@
       "license": "MIT"
     },
     {
-      "path": "reusable/svg/dashed-panel.svg",
+      "path": "reusable/svg/welcome-panel.svg",
       "module": "core",
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "the dashed welcome panel of the claude-code scene"
+        "the welcome panel of the claude-code scene"
       ],
-      "shows": "a 1044 x 246 rounded rectangle with a dashed accent border",
+      "shows": "a 1044 x 246 rounded rectangle with a solid accent border",
       "origin": "drawn by the pack authors after an open-source AI interface library (MIT code)",
       "license": "MIT"
     },
     {
-      "path": "reusable/svg/dashed-rule.svg",
+      "path": "reusable/svg/welcome-rule.svg",
       "module": "core",
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "the dashed rule between the two columns of the claude-code scene"
+        "the rule between the two columns of the claude-code scene"
       ],
-      "shows": "a 192 high dashed accent line",
+      "shows": "a 192 high solid accent line",
       "origin": "drawn by the pack authors after an open-source AI interface library (MIT code)",
       "license": "MIT"
     },
@@ -467,23 +491,47 @@
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "the header clock of the agent run, 0.0s to 27.7s, one value a frame (made by tools/make-agent-run-svgs.mjs)"
+        "the header clock of the agent run, 0.0s to 27.7s, one value a frame"
       ],
       "shows": "seconds counting up in grey",
       "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
       "license": "MIT"
     },
     {
-      "path": "tools/make-agent-run-svgs.mjs",
+      "path": "reusable/svg/cc-run-1.svg",
       "module": "core",
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "writes the agent-run SVGs again"
+        "the running counter of tool call 1 in the claude-code scene: Running… with the seconds counting while it runs (times inside the file)"
       ],
-      "shows": "a Node script",
+      "shows": "a muted line, ⎿  Running… (0s), (1s) …",
       "origin": "written by the pack authors",
-      "license": "MIT"
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/cc-run-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the running counter of tool call 2 in the claude-code scene: Running… with the seconds counting while it runs (times inside the file)"
+      ],
+      "shows": "a muted line, ⎿  Running… (0s), (1s) …",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/cc-run-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the running counter of tool call 3 in the claude-code scene: Running… with the seconds counting while it runs (times inside the file)"
+      ],
+      "shows": "a muted line, ⎿  Running… (0s), (1s) …",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
     }
   ],
   "variants": [
@@ -499,7 +547,7 @@
     },
     {
       "id": "claude-code",
-      "use": "a dark window with three lights and a dashed welcome panel (greeting, pixel mascot, model and folder, a What's new column); a prompt is typed after a > sign in a monospaced face",
+      "use": "a dark window with three lights and a rounded welcome panel (greeting, pixel mascot, model and folder; Tips for getting started and Recent activity); a prompt is typed after a > sign in a monospaced face",
       "build": "builds/claude-code.json"
     },
     {

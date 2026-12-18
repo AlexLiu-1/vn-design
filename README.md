@@ -86,19 +86,19 @@ video is made the same way and others can use it. Click a preview to open the pa
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/video-style/through-the-year-recap"><img src="docs/assets/sample-through-the-year-recap.webp" width="195" height="110" alt="A 16:9 year-in-review mini-vlog built only from VN colour blocks: a year knockout rolls up to 2026 and zooms through the digits, a serif title card says And with that the 2026 season comes to an end, then a different colour block cuts in every 0.3 seconds under four white corner labels"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/courseware/signal-card-promo"><img src="docs/assets/sample-signal-card-promo-anim.webp" width="195" height="110" alt="A dark card with a big number, a row of names and an orange card with a large title"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/courseware/split-panel-quotes"><img src="docs/assets/sample-split-panel-quotes-anim.webp" width="195" height="110" alt="A white panel above a blue one with a large quote across the seam"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/ai"><img src="docs/assets/sample-effects-ai-claude-code.webp" width="195" height="110" alt="A dark terminal window with a rounded welcome panel, a pixel mascot, tips and recent activity; a prompt about making a 15 second intro is typed, then a reply and three tool calls follow, each with a counting Running line that turns into its result"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/courseware/film-chapter-cards"><img src="docs/assets/sample-film-chapter-cards-anim.webp" width="195" height="110" alt="A wide film title card on a warm light-leak backdrop with a cream serif title"></a></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="top"><sub><b>Through the year recap</b></sub><br><sub>a year in review</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Signal card promo</b></sub><br><sub>cards with a huge title</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Split panel quotes</b></sub><br><sub>a quote across the seam</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>AI interface scenes</b></sub><br><sub>chat, terminal and agent screens</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Film chapter cards</b></sub><br><sub>2.35:1 chapter titles</sub></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/video-style/showreel-hud-promo"><img src="docs/assets/sample-showreel-hud-promo.webp" width="110" height="195" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/video-style/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="110" height="195" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a></td>
-<td rowspan="2" colspan="2" align="center" valign="middle"><b>+ more packs</b><br><sub>talking heads, title cards, charts,<br>clip slicing, explainers, stickman scenes<br><a href="docs/sample-packs.md">See the full list</a></sub></td>
+<td width="50%" colspan="2" rowspan="2" align="center" valign="middle"><b>+ more packs</b><br><sub>talking heads, title cards, charts,<br>clip slicing, explainers, stickman scenes<br><a href="docs/sample-packs.md">See the full list</a></sub></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="top"><sub><b>Showreel HUD promo</b></sub><br><sub>a 15 s promo on the beat</sub></td>
