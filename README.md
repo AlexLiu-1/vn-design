@@ -65,7 +65,7 @@ and change the topic or the path.
 
 <!-- TODO(DESIGN-07): three annotated screenshots of turning on the MCP server in VN (Auto Edit -> MCP Server, copy the configuration). Put them in a <details> so they do not take the first screen. -->
 
-## Make with VN-Design
+## Made with VN-Design
 
 A style pack saves a look: the files, the recipe and the honest list of what VN can and cannot reproduce, so the next
 video is made the same way and others can use it. Click a preview to open the pack.
@@ -98,7 +98,7 @@ video is made the same way and others can use it. Click a preview to open the pa
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/video-style/showreel-hud-promo"><img src="docs/assets/sample-showreel-hud-promo.webp" width="110" height="195" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/video-style/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="110" height="195" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a></td>
-<td rowspan="2" colspan="2" align="center" valign="middle"><b>+ more packs</b><br><sub>talking heads, title cards, charts,<br>clip slicing, explainers, stickman scenes<br><a href="#all-sample-packs">See the full list</a></sub></td>
+<td rowspan="2" colspan="2" align="center" valign="middle"><b>+ more packs</b><br><sub>talking heads, title cards, charts,<br>clip slicing, explainers, stickman scenes<br><a href="docs/sample-packs.md">See the full list</a></sub></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="top"><sub><b>Showreel HUD promo</b></sub><br><sub>a 15 s promo on the beat</sub></td>
@@ -115,64 +115,10 @@ video is made the same way and others can use it. Click a preview to open the pa
 |  | Best for | Say this |
 |---|---|---|
 | **From an idea** | A topic, an outline or a script, and no footage. The agent writes down the look, shows you the plan and builds each scene from VN's own items. | `Make a 30 second explainer about how tides form, 16:9, a clean white studio look, English voice.` |
-| **In a style pack's look** | Your own photos, clips or words in a look that is already worked out. [sample packs](#make-with-vn-design). | `Make a video in the style of city-grid-beat from this photo: /path/to/photo.jpg` |
+| **In a style pack's look** | Your own photos, clips or words in a look that is already worked out. [sample packs](docs/sample-packs.md). | `Make a video in the style of city-grid-beat from this photo: /path/to/photo.jpg` |
 | **Remake a reference video** | A video you have the right to remake, rebuilt one to one as an editable VN project and scored against the original. | `Remake this video in VN one to one: /path/to/reference.mp4` |
 | **Clips from a long video** | A talk, a podcast or an interview cut into vertical clips that start and end on a sentence, with captions. | `Cut vertical clips from this talk, with captions: /path/to/talk.mp4` |
 | **Explainer from a script** | A script and your recording (or VN's voice): one page for each step, timed by the narration. | `Turn this script and my recording into an explainer video: /path/to/script.md /path/to/recording.m4a` |
-
-<details id="all-sample-packs">
-<summary><b>All 22 sample packs</b>, by what you want to make (click to expand)</summary>
-
-#### Talking-head videos
-
-| Sample pack | You give it | You get |
-|---|---|---|
-| [`swiss-grid-stat-cards`](packs/video-style/swiss-grid-stat-cards) | a wide video of someone speaking, a title, captions, when each number is said | a light grid page, the speaker in a rounded frame with a shadow that moves to the free side at each stat card, an off-white intro, navy captions |
-| [`swiss-stat-callouts`](packs/video-style/swiss-stat-callouts) | an upright video of someone speaking, captions, when each number is said | the speaker full screen with callouts that slide in, black-on-white captions, curtain wipes |
-
-#### Cards and titles
-
-| Sample pack | You give it | You get |
-|---|---|---|
-| [`signal-card-promo`](packs/courseware/signal-card-promo) | a name and a headline for each of 3 to 6 cards, optionally music | a dark stage, a section number, a row of names with the lit one, an orange card with a very large title |
-| [`split-panel-quotes`](packs/courseware/split-panel-quotes) | a name and a one-sentence quote for each of 3 to 6 cards, optionally music | white above and blue below, a large quote across the seam: black on the white, white on the blue |
-| [`glitch-title-cards`](packs/courseware/glitch-title-cards) | a title and a line for each of 3 to 6 cards, optionally music | a near black screen with a faint grid and scanlines, a large title in a pale, a cyan and a magenta copy, small status texts around it, and three glitch bursts in each card |
-| [`typed-cursor-cards`](packs/courseware/typed-cursor-cards) | a small line and a sentence for each of 3 to 6 cards, optionally music | a near black screen with soft light rays, a large white text typed out letter by letter with a block cursor, a small line under it |
-| [`film-chapter-cards`](packs/courseware/film-chapter-cards) | a few titles, each with one short line, optionally music | wide 2.35:1 cards on a grainy light-leak backdrop with scratches, typewriter captions and a cream serif title |
-| [`city-grid-beat`](packs/video-style/city-grid-beat) | a photo, a title, optionally music | one photo cut into a 3x3 grid whose cells appear on the beat |
-| [`bust-face-expressions`](packs/video-style/bust-face-expressions) | a project name (the 15 s timeline is part of the pack) | a flat bust on a plain dark-blue background that tilts its head and changes expression as each of ten pieces of headwear pops in |
-| [`body-pose-actions`](packs/video-style/body-pose-actions) | an optional timeline of actions | a full-body figure drawn from joint-angle tables in three styles (flat, skeleton, outline): 35 actions (walk, run, runway catwalk, sit, parkour moves, a cup in the hand) with camera moves, for pose references; script-driven, its own Python engine |
-
-#### Promos and showreels
-
-| Sample pack | You give it | You get |
-|---|---|---|
-| [`showreel-hud-promo`](packs/video-style/showreel-hud-promo) | a brand name, four payoff words, four verbs, dashboard numbers, a 120 BPM music track | a 15 s 9:16 promo of nine flat ink, orange and cream scenes cut on the beat, with a fixed HUD frame (corner brackets, timecode, progress bar); no credits; Windows not verified |
-| [`beat-photo-stack`](packs/video-style/beat-photo-stack) | at least 12 different photos, a background clip with sideways camera motion, optionally a music track | a 16:9 short of about 9.5 s: one fast-sweeping background, a rotated photo landing in the centre every 0.2 s (or on every half beat of your music) and the pile growing, four corner words with a bracket on each side; needs Node.js for its slot-table script; checked in VN for Windows only |
-| [`splitscreen-relay-montage`](packs/video-style/splitscreen-relay-montage) | about 20 images, 0 to 6 short videos, one music track with a clear pulse | a 13 s 16:9 beat-synced montage on black: slanted strips, bands, columns, a six-cell grid, photo flash and a film-strip marquee; the slanted strips need VN Pro (columns instead without it); one beat upload to VN, no credits |
-| [`through-the-year-recap`](packs/video-style/through-the-year-recap) | one calm opening clip, 59 short clips or photos (VN colour blocks work too), a final calm clip, one licensed music track, a year and the title words | a 36 s 16:9 year-in-review mini-vlog: a black year knockout that rolls and zooms through the digits into the picture, a word-by-word serif title card, fast cuts under four corner labels, a fade to black; no credits; a rolled-year matte for 2026 is included, other years need Windows PowerShell scripts; checked in VN for Windows and, with colour blocks and photos, on macOS; beat lock depends on the track |
-
-#### Charts and data
-
-| Sample pack | You give it | You get |
-|---|---|---|
-| [`DataChart-Motion-Kit`](packs/video-style/DataChart-Motion-Kit) | the aspect (16:9 or 9:16), a theme (colours), a topic wording and the data | dark-background, neon-accent data-chart motion graphics (number roll, progress bars, comparison bars, timelines, donut, rose donut, highlight card, flow fan-out) as an editable VN project; no credits; it places SVG items (Windows 0.7.0.298, macOS 1.9.0) |
-
-#### Clips and explainers
-
-| Sample pack | You give it | You get |
-|---|---|---|
-| [`panel-talk-clips`](packs/clip-slicing/panel-talk-clips) | a long talking video and its transcript | 20 to 60 s vertical clips that start and end on a sentence, cropped around the speaker, with captions and a title: one VN project for each clip, or one for all |
-| [`talk-highlight-clipper`](packs/clip-slicing/talk-highlight-clipper) | a long local interview, podcast or live-stream video you have the right to use | vertical clips cut chapter by chapter and scored, with one-line captions (optionally bilingual), an optional title for each clip and a QA list; transcription is local by default, cloud transcription is optional and spends credits; needs Python 3; no recipe, so `plan` and `build` do not apply |
-| [`science-explainer`](packs/courseware/science-explainer) | a script of `# Title` pages and your recording (or VN's voice) | one page for each step on the main track, timed by the narration, with a title, captions and a dissolve between pages |
-| [`stickman-director-styles`](packs/courseware/stickman-director-styles) | your own animated SVG scenes (one for each page), optionally a caption file and music | eight styles in one pack (`--variant`): minimal, colorful, classic-light, classic-dark, whiteboard (the pen draws the strokes), pixel (a crisp 8-bit grid), modern-studio (a white studio with glowing glass) and retro-tv (a grain and a vignette); each scene SVG is the stick-figure animation layer (per-frame character motion, `data-vn-reason` `group`), an exception kept for that complex motion, over a VN card of the style |
-| [`Linework-Explainer-Kit`](packs/video-style/Linework-Explainer-Kit) | a narration script (one idea per sentence, English) and a VN voice | an explainer in a hand-drawn stick-figure look as an editable VN project: figures with 37 faces, 51 arm poses, 88 acting presets and 35 actions, hand-drawn charts and marks, every beat anchored to a spoken word; the voice spends credits (quoted first); it places SVG items (Windows 0.7.0.298, macOS 1.9.0) |
-| [`pendulum-spotlight-steps`](packs/video-style/pendulum-spotlight-steps) | five hook lines, a two-line claim, four steps, your logo and a call to action | a 27 s 9:16 explainer with no footage: an orange pendulum ball uncovers the hooks, a spotlight reveals the claim, a rounded timeline walks through the steps; no credits; Windows not verified |
-| [`stickman-svg-layers`](packs/video-style/stickman-svg-layers) | a storyboard (a JSON file) | layered SVG scenes drawn by the pack's Python engine, captions, sound effects and VN's voice (spends credits); its documents are in Chinese; no recipe, so `plan` and `build` do not apply |
-
-A pack may be written in any language. A pack of your own comes from a reference video or from a video you made from an idea.
-
-</details>
 
 ## Why VN-Design
 

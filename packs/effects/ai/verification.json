@@ -1,0 +1,62 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-18",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "the example inputs of each scene (example/<scene>/inputs.json), 16:9, 5.5 s for the chat and terminal scenes and 10.5 s for the agent run; JetBrains Mono imported with import_fonts for the terminal scene; the account had VN Pro and was not signed in",
+      "checked": [
+        "plan: no credit step and no upload for any scene",
+        "chat-gpt, claude-chat, claude-code, terminal-arcade and agent-run were each built in VN from the steps that vn-design build generates for the example inputs (create_project, add_clips, add_overlay, add_text, set_mask, set_animation, update_overlay, set_keyframes) and VN refused no call except one: a keyframe of an item before the item starts (fixed in the agent-run recipe)",
+        "preview frames of every scene at the times of the checklist: the prompt is typed with a block cursor, the wave button turns into the send button, the idle block blinks at the end of the typed line in the terminal scene, the tool rows turn from a spinner into a check mark and the timer counts to 4.5 s",
+        "each scene was exported once at 720p (about 4.6 Mbit/s)",
+        "the primitives (typed line, idle block, button change, spinner and check mark, counting timer, mono font) were tried one by one: see reusable/primitives.md",
+        "Pro: every resource the recipes use is free in VN's catalog 2026.12.2+9298947 (Inter-Regular, Inter-SemiBold, PlayfairDisplay-Regular, PressStart2P-Regular, text animation typewriter-cursor: none is marked pro), and the masks are rectangles, which need no Pro; so vn.pro_required is empty"
+      ],
+      "not_checked": [
+        "VN for macOS",
+        "the acceptance checklist looked at by the user",
+        "a prompt of 120 characters in the chat scenes and a tool list of five rows in the agent scene (the recipes show three rows and one-line prompts)",
+        "a run on a VN account without Pro (the test account had Pro)"
+      ],
+      "result": "partial",
+      "notes": "The letter widths of the terminal scene were measured on one screen (0.0016 of the width for each letter and font size unit for JetBrains Mono, 0.00266 for Press Start 2P), so the idle block can sit a little off on another canvas size."
+    },
+    {
+      "date": "2026-12-18",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "all seven scenes with their example inputs in one project \"AI interface scenes (ai pack)\" (43.5 s, 16:9), each scene's steps shifted to its start",
+      "checked": [
+        "v0 and opencode built for the first time from the steps vn-design build generates (shifted in time); VN refused no call",
+        "preview frames of every scene, and the exported 1080p file looked at on a contact sheet",
+        "detect_scenes on the export: the only black spans are the fade-ins on the black pages of v0 and opencode"
+      ],
+      "not_checked": [
+        "v0 and opencode on their own, at time 0 (only inside the combined project)",
+        "VN for macOS"
+      ],
+      "result": "partial",
+      "notes": "The combined project is a run of the recipes, not a variant of the pack."
+    },
+    {
+      "date": "2026-12-18",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "claude-code, opencode and agent-run rebuilt in the library's look with the pack's own words, each in its own project from the steps vn-design build generates (example inputs)",
+      "checked": [
+        "claude-code: every rough and style step ran; frames 0.1-5 s show the window rising, the panel, the right column and the prompt row fading up in turn, the prompt typed and the block blinking after it",
+        "opencode: every rough and style step ran; frames 0.3-4 s show the wordmark, the input box and the hints fading up, the query typed after the placeholder and the block after it",
+        "agent-run: every rough and style step ran after two fixes found in VN (every overlay starts at 0 s; texts on the text track); frames 0.3-11.5 s show the header clock and spinner, Thinking to Thought for 5s, the plan, four rows turning into checks, the chips, the answer line by line and its scroll under the header",
+        "the Inter width estimate was calibrated from these frames (em 0.0033 at size 4, 0.0031 at 5-6)"
+      ],
+      "not_checked": [
+        "the exported video files of these three scenes",
+        "the optional logo input in VN",
+        "VN for macOS"
+      ],
+      "result": "partial",
+      "notes": "agent-run in VN: a text fades out as it reaches the header instead of being clipped by it; the outline of the tool box changes with opacity cuts."
+    }
+  ]
+}

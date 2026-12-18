@@ -82,3 +82,44 @@ describe("estimateWidth: the width of a text in VN, as a fraction of the picture
     expect(estimateWidth("iiii\nMM", { size: 4, em: 0.001, monospaced: true })).toBeCloseTo(4 * 4 * 0.001, 6);
   });
 });
+
+describe("estimateWidth with a face whose glyph widths are known", () => {
+  // Measured in VN for Windows 0.7.0.300 on a 16:9 picture shown 1080 px wide: the width of each text's background box.
+  const measured: Array<[string, string, number, number]> = [
+    ["Agy line one", "Inter-Regular", 5, 83 / 1080],
+    ["Phone viewers left twice", "Inter-SemiBold", 6, 203 / 1080],
+    ["Agy nbsp", "Inter-Regular", 5, 64 / 1080],
+    ["Agy braille", "Inter-Regular", 5, 71 / 1080],
+  ];
+
+  it("gives VN's width within 1.5% from the face's own glyph widths, with no em to give", () => {
+    for (const [text, font, size, width] of measured) {
+      const got = estimateWidth(text, { size, font });
+      expect(Math.abs(got - width) / width, `${font} ${text}`).toBeLessThan(0.015);
+    }
+  });
+
+  it("tells a narrow line from a wide one of the same length", () => {
+    const narrow = estimateWidth("iiiiiiiiii", { size: 5, font: "Inter-Regular" });
+    const wide = estimateWidth("mmmmmmmmmm", { size: 5, font: "Inter-Regular" });
+    expect(wide).toBeGreaterThan(narrow * 3);
+  });
+
+  it("falls back to the letter estimate for a letter the face has no width for", () => {
+    const accented = estimateWidth("é", { size: 5, font: "Inter-Regular" });
+    expect(accented).toBeGreaterThan(0);
+  });
+
+  it("keeps the old estimate for a face it has no widths for", () => {
+    const look = { size: 5, em: 0.0029 };
+    expect(estimateWidth("Agy line one", { ...look, font: "PlayfairDisplay-Regular" })).toBe(
+      estimateWidth("Agy line one", look),
+    );
+  });
+
+  it("uses VN's em with the face's widths: an em given was tuned for the letter estimate, not for real widths", () => {
+    expect(estimateWidth("Agy line one", { size: 5, font: "Inter-Regular", em: 0.0033 })).toBe(
+      estimateWidth("Agy line one", { size: 5, font: "Inter-Regular" }),
+    );
+  });
+});

@@ -1,0 +1,88 @@
+{
+  "effects": [
+    {
+      "id": "claude-chat",
+      "name": "Warm chat input: a serif greeting, a rounded input box, the prompt typed in, the wave button turning into a send button",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "add_text (typewriter-cursor, Playfair Display greeting), colour blocks and a shape for the card, two add_svg overlays for the buttons with set_keyframes"
+      },
+      "alternative": "a still card of the scene (page_media)",
+      "ref": "content/docs/ai/claude-chat.mdx (Chat composers, tech, 150 frames)",
+      "deviation": "claude-chat: a serif greeting, a rounded card, the prompt typed with a block cursor, the model name with a down arrow, and the wave button turning into a warm send button; the plus and the wave are not in bordered icon buttons, there is no idle blinking block and no dark theme"
+    },
+    {
+      "id": "chat-gpt",
+      "name": "Pill chat input: a pill box with a plus, the prompt typed in, the wave button turning into a send arrow",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "add_text (typewriter-cursor), a rounded shape for the pill, two add_svg overlays for the buttons with set_keyframes"
+      },
+      "alternative": "a still card of the scene (page_media)",
+      "ref": "content/docs/ai/chat-gpt.mdx (Chat composers, tech, 150 frames)",
+      "deviation": "chat-gpt: the voice button turns into a send button, the prompt is typed with a block cursor and the three suggestion chips fade away; the chips have no icons, there is no idle blinking block after the typing (the width of proportional text is not known), and there is no dark theme"
+    },
+    {
+      "id": "v0",
+      "name": "Black composer: a large greeting, a dark rounded prompt box, the prompt typed in, the microphone button turning into a white send button",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "add_text (typewriter-cursor), colour blocks with a rounded rectangle mask for the box, two add_overlay SVG files for the buttons with set_keyframes"
+      },
+      "alternative": "a still card of the scene (page_media)",
+      "ref": "content/docs/ai/v0.mdx (Chat composers, tech, 150 frames)",
+      "deviation": "v0: bottom row as in the source (a plus, the model name with a down arrow on the left; the project name with a down arrow and the button on the right); the v0 mark before the model name is left out (no logo), the mic button is a dark square instead of a white one"
+    },
+    {
+      "id": "claude-code",
+      "name": "Terminal window: three lights, a dashed welcome panel with the mascot and a What's new column, a prompt typed after a > sign",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "add_text in JetBrains Mono with typewriter-cursor, masked colour blocks for the window and lights, SVG overlays for the dashed lines, the mascot and the blinking block, y and opacity keyframes for the spring and the fades"
+      },
+      "alternative": "a still card of the scene (page_media)",
+      "ref": "content/docs/ai/claude-code.mdx (Coding agents, tech, 160 frames)",
+      "deviation": "claude-code, rebuilt from the library's source (1280 x 720 stage mapped onto 16:9): the window springs up with a cubic ease instead of the spring and without its 3 % scale, no drop shadow, the bold words are in the regular face, VN font sizes are whole numbers (15 and 14 px both show as 4), the dashes are SVG"
+    },
+    {
+      "id": "opencode",
+      "name": "TUI input: the block wordmark, a dark input with an accent bar, a query typed after the placeholder with a blinking block, an agent, model and provider line, a hints line",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "add_text in JetBrains Mono (typewriter-cursor), colour blocks for the input and the bar, SVG overlays for the wordmark and the blinking block, y and opacity keyframes for the fades"
+      },
+      "alternative": "a still card of the scene (page_media)",
+      "ref": "content/docs/ai/opencode.mdx (Coding agents, tech, 150 frames)",
+      "deviation": "opencode, rebuilt from the library's source: the agent name and hint keys are in the regular face, 22 and 20 px both show as VN size 6"
+    },
+    {
+      "id": "agent-run",
+      "name": "Agent run: header clock and spinner, prompt bubble, Thinking to Thought, plan, four tool rows with spinners, checks and source chips, an answer with citations, bullets and a code block that scrolls",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "add_text on the overlay track for the words, masked colour blocks and SVG overlays for the panel, box, chips, icons, spinners, checks and the clock (reason per-frame), y and opacity keyframes for the reveals and the scroll, covers above the scrolled content"
+      },
+      "alternative": "a still card of the scene (page_media)",
+      "ref": "content/docs/ai/agent-run.mdx (Agent runs, tech, 310 frames)",
+      "deviation": "agent-run, in the library's look with our own run (a launch teaser built with VN's MCP tools): the plan and answer arrive line by line, not word by word; the heading does not grow out of its markdown mark; the Thinking shimmer is a breathing opacity; the scroll is five eased steps; citation pills and the inline code sit after an estimated text width; a text fades out as it reaches the header instead of being clipped (VN draws texts above overlays, and texts stay on the text track because VN refused new full-length overlays past about 66 overlay rows)"
+    },
+    {
+      "id": "terminal-arcade",
+      "name": "Arcade terminal: the terminal welcome screen in a pixel face with chunky bars",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "add_text in Press Start 2P with typewriter-cursor, colour blocks for the bars, one add_svg for the idle block"
+      },
+      "alternative": "claude-code",
+      "ref": "no counterpart in the library: the pack's own variant",
+      "deviation": "the pack's own variant; in Press Start 2P with chunky yellow bars"
+    }
+  ]
+}

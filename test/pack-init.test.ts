@@ -63,6 +63,15 @@ describe("initPack", () => {
     expect(m.cawcut.enabled).toBe(true);
   });
 
+  it("an effects pack gets a builds folder and none of the other kind folders", async () => {
+    const io = memoryIo({ env: { STYLE_PACKS_ROOT: await tmp() } });
+    const r = await initPack({ ...base, name: "fx", kinds: ["effects"] }, io);
+    expect(existsSync(path.join(r.pack, "builds"))).toBe(true);
+    for (const d of ["pages", "selection", "01-keyframes"]) expect(existsSync(path.join(r.pack, d)), d).toBe(false);
+    const m = JSON.parse(await readFile(path.join(r.pack, "manifest.json"), "utf8"));
+    expect(m.kind).toEqual(["effects"]);
+  });
+
   it("init refuses existing pack", async () => {
     const io = memoryIo({ env: { STYLE_PACKS_ROOT: await tmp() } });
     await initPack({ ...base, name: "demo" }, io);

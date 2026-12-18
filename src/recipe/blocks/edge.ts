@@ -4,7 +4,6 @@ import type { ArgSpec } from "../types.js";
 import { round3 } from "./shared.js";
 
 /** One em of one size unit, as a fraction of the picture's width: measured for an italic serif face in VN on Windows. */
-const DEFAULT_EM = 0.0029;
 
 /**
  * VN places a text box by its middle, so a text's edges move with its length. `left` or `right` (0 to 1, a fraction of the
@@ -50,7 +49,8 @@ export function placeByEdge(
 ): { x: number; alignment: "left" | "right"; past?: "left" | "right" } {
   const width = estimateWidth(content, {
     size: a.font_size as number,
-    em: (a.em as number | undefined) ?? DEFAULT_EM,
+    em: a.em as number | undefined,
+    font: typeof a.font === "string" ? a.font : undefined,
     letterSpacing: a.letter_spacing as number | undefined,
     monospaced: a.monospaced === true,
     textCase: a.text_case as string | undefined,

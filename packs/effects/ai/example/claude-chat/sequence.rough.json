@@ -1,0 +1,342 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "ai",
+  "packVersion": "0.1",
+  "flow": "claude-chat",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "#F5F4EF",
+            "durationSec": 5.5
+          }
+        ]
+      },
+      "saveAs": "page",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Good evening, editor",
+        "atSec": 0,
+        "durationSec": 5.5,
+        "font": "PlayfairDisplay-Regular",
+        "color": "#1F1E1D",
+        "x": 0.5,
+        "y": 0.24,
+        "fontSize": 13,
+        "alignment": "center"
+      },
+      "saveAs": "greeting",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#E8E5DD",
+            "atSec": 0,
+            "durationSec": 5.5,
+            "frame": {
+              "x": 0.1641,
+              "y": 0.4167,
+              "width": 0.6719,
+              "height": 0.2083
+            }
+          }
+        ]
+      },
+      "saveAs": "card_edge",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#FFFFFF",
+            "atSec": 0,
+            "durationSec": 5.5,
+            "frame": {
+              "x": 0.1657,
+              "y": 0.4195,
+              "width": 0.6687,
+              "height": 0.2027
+            }
+          }
+        ]
+      },
+      "saveAs": "card_fill",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "+",
+        "atSec": 0,
+        "durationSec": 5.5,
+        "font": "Inter-Regular",
+        "color": "#73726C",
+        "x": 0.194,
+        "y": 0.558,
+        "fontSize": 8,
+        "alignment": "center"
+      },
+      "saveAs": "plus",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "VN MCP · 97 tools",
+        "atSec": 0,
+        "durationSec": 5.5,
+        "font": "Inter-Regular",
+        "color": "#73726C",
+        "y": 0.558,
+        "fontSize": 5,
+        "alignment": "right",
+        "x": 0.693
+      },
+      "saveAs": "model",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/chevron-down.svg",
+            "atSec": 0,
+            "durationSec": 5.5,
+            "frame": {
+              "x": 0.7552,
+              "y": 0.5469,
+              "width": 0.0125,
+              "height": 0.0222
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "chevron",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "How can I help you today?",
+        "atSec": 0,
+        "durationSec": 1.4,
+        "font": "Inter-Regular",
+        "color": "#73726C",
+        "y": 0.4722,
+        "fontSize": 6,
+        "alignment": "left",
+        "x": 0.285
+      },
+      "saveAs": "placeholder",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s09",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Make a 20 s launch teaser from these six clips",
+        "atSec": 1.4,
+        "durationSec": 4.1,
+        "font": "Inter-Regular",
+        "color": "#1F1E1D",
+        "y": 0.4722,
+        "fontSize": 6,
+        "alignment": "left",
+        "x": 0.36
+      },
+      "saveAs": "prompt",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s10",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/voice-button.svg",
+            "atSec": 0,
+            "durationSec": 5.5,
+            "frame": {
+              "x": 0.7797,
+              "y": 0.5276,
+              "width": 0.0344,
+              "height": 0.0611
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "voice",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s11",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/send-button.svg",
+            "atSec": 1.4,
+            "durationSec": 4.1,
+            "frame": {
+              "x": 0.7797,
+              "y": 0.5276,
+              "width": 0.0344,
+              "height": 0.0611
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "send",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s12",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.5,
+          3.5
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.page",
+    "items.greeting",
+    "items.card_edge",
+    "items.card_fill",
+    "items.plus",
+    "items.model",
+    "items.placeholder",
+    "items.prompt",
+    "items.voice",
+    "items.send",
+    "items.chevron",
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+  ]
+}

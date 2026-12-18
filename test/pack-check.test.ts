@@ -79,7 +79,7 @@ const cases: Case[] = [
   { rule: "kind.invalid", message: "kind must be a non-empty list", pack: { manifest: { kind: [] } } },
   {
     rule: "kind.unknown",
-    message: "unknown kind: ads (known: video-style, courseware, clip-slicing)",
+    message: "unknown kind: ads (known: video-style, courseware, clip-slicing, effects)",
     pack: { manifest: { kind: ["ads"] } },
   },
   {
@@ -184,6 +184,15 @@ describe("checkPack baseline", () => {
       { public: true },
     );
     expect(r.problems).toEqual([]);
+  });
+
+  it("an effects pack passes without a kind folder, also with --public", async () => {
+    const dir = await makePack({ manifest: { kind: ["effects"] } });
+    for (const pub of [false, true]) {
+      const r = await checkPack(dir, { public: pub });
+      expect(r.problems).toEqual([]);
+      expect(r.summary?.kind).toEqual(["effects"]);
+    }
   });
 
   it("valid pack passes, also with --public", async () => {

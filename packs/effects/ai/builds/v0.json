@@ -1,0 +1,1101 @@
+{
+  "name": "v0",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 5.5,
+    "page_color": "#000000",
+    "ink": "#EDEDED",
+    "muted": "#8A8A8A",
+    "border": "#2A2A2A",
+    "card": "#0A0A0A",
+    "greeting_size": 13,
+    "greeting_y": 0.29,
+    "card_radius": 21,
+    "card_x": 0.1563,
+    "card_y": 0.375,
+    "card_w": 0.6875,
+    "card_h": 0.2083,
+    "inset_x": 0.0016,
+    "inset_y": 0.0028,
+    "text_left": 0.2,
+    "text_y": 0.43,
+    "text_size": 5,
+    "plus_x": 0.18,
+    "row_y": 0.535,
+    "model_x": 0.72,
+    "model_size": 4,
+    "btn_x": 0.7969,
+    "btn_y": 0.5,
+    "btn_w": 0.03125,
+    "btn_h": 0.0556,
+    "fade_start": 0.33,
+    "fade_end": 0.87,
+    "typing_at": 1.4,
+    "typing_sec": 2,
+    "morph_sec": 0.5,
+    "project": "Launch video",
+    "placeholder": "Describe a video...",
+    "send_color": "#FFFFFF",
+    "chev_w": 0.0109,
+    "chev_h": 0.0194,
+    "model_left": 0.197,
+    "char_w": 0.00133,
+    "chev2_x": 0.7739,
+    "project_right": 0.7709,
+    "icon": "#A0A0A0",
+    "logo_w": 0.0156,
+    "logo_h": 0.0278,
+    "logo_gap": 0.0055
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "AI composer (v0 style)",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.greeting",
+        "items.card_edge",
+        "items.card_fill",
+        "items.plus",
+        "items.model",
+        "items.placeholder",
+        "items.prompt",
+        "items.voice",
+        "items.send",
+        "items.chevron",
+        "items.project_label",
+        "items.chevron2",
+        "items.logo"
+      ],
+      "blocks": [
+        {
+          "assert": {
+            "$lt": [
+              {
+                "$len": [
+                  {
+                    "$input": "prompt"
+                  }
+                ]
+              },
+              71
+            ]
+          },
+          "message": "the prompt has more than 70 characters, more than the v0 scene holds on one line: shorten it"
+        },
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$param": "page_color"
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "greeting",
+          "content": {
+            "$default": [
+              {
+                "$input": "greeting"
+              },
+              "What do you want to create?"
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$preset": "sans_bold"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": {
+            "$param": "greeting_size"
+          },
+          "y": {
+            "$param": "greeting_y"
+          },
+          "alignment": "center",
+          "x": 0.5
+        },
+        {
+          "block": "overlay_items",
+          "as": "card_edge",
+          "items": [
+            {
+              "color": {
+                "$param": "border"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "frame": {
+                "x": {
+                  "$param": "card_x"
+                },
+                "y": {
+                  "$param": "card_y"
+                },
+                "width": {
+                  "$param": "card_w"
+                },
+                "height": {
+                  "$param": "card_h"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "card_fill",
+          "items": [
+            {
+              "color": {
+                "$param": "card"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "frame": {
+                "x": {
+                  "$add": [
+                    {
+                      "$param": "card_x"
+                    },
+                    {
+                      "$param": "inset_x"
+                    }
+                  ]
+                },
+                "y": {
+                  "$add": [
+                    {
+                      "$param": "card_y"
+                    },
+                    {
+                      "$param": "inset_y"
+                    }
+                  ]
+                },
+                "width": {
+                  "$sub": [
+                    {
+                      "$param": "card_w"
+                    },
+                    {
+                      "$mul": [
+                        2,
+                        {
+                          "$param": "inset_x"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    {
+                      "$param": "card_h"
+                    },
+                    {
+                      "$mul": [
+                        2,
+                        {
+                          "$param": "inset_y"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "plus",
+          "content": "+",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$preset": "sans_font"
+          },
+          "color": {
+            "$param": "icon"
+          },
+          "font_size": 6,
+          "y": {
+            "$param": "row_y"
+          },
+          "alignment": "center",
+          "x": {
+            "$param": "plus_x"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "model",
+          "content": {
+            "$input": "model_name"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$preset": "sans_font"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": {
+            "$param": "model_size"
+          },
+          "y": {
+            "$param": "row_y"
+          },
+          "alignment": "left",
+          "when": {
+            "$input": "model_name"
+          },
+          "left": {
+            "$if": [
+              {
+                "$input": "logo"
+              },
+              {
+                "$add": [
+                  {
+                    "$param": "model_left"
+                  },
+                  {
+                    "$param": "logo_w"
+                  },
+                  {
+                    "$param": "logo_gap"
+                  }
+                ]
+              },
+              {
+                "$param": "model_left"
+              }
+            ]
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "chevron",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/chevron-down.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": {
+                  "$add": [
+                    {
+                      "$if": [
+                        {
+                          "$input": "logo"
+                        },
+                        {
+                          "$add": [
+                            {
+                              "$param": "model_left"
+                            },
+                            {
+                              "$param": "logo_w"
+                            },
+                            {
+                              "$param": "logo_gap"
+                            }
+                          ]
+                        },
+                        {
+                          "$param": "model_left"
+                        }
+                      ]
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$len": [
+                            {
+                              "$default": [
+                                {
+                                  "$input": "model_name"
+                                },
+                                "Standard"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$param": "model_size"
+                        },
+                        {
+                          "$param": "char_w"
+                        }
+                      ]
+                    },
+                    0.004
+                  ]
+                },
+                "y": {
+                  "$sub": [
+                    {
+                      "$param": "row_y"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$param": "chev_h"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                "width": {
+                  "$param": "chev_w"
+                },
+                "height": {
+                  "$param": "chev_h"
+                }
+              }
+            }
+          ],
+          "when": {
+            "$input": "model_name"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "project_label",
+          "content": {
+            "$param": "project"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$preset": "sans_font"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": {
+            "$param": "model_size"
+          },
+          "y": {
+            "$param": "row_y"
+          },
+          "right": {
+            "$param": "project_right"
+          },
+          "alignment": "right"
+        },
+        {
+          "block": "overlay_items",
+          "as": "chevron2",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/chevron-down.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": {
+                  "$param": "chev2_x"
+                },
+                "y": {
+                  "$sub": [
+                    {
+                      "$param": "row_y"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$param": "chev_h"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                "width": {
+                  "$param": "chev_w"
+                },
+                "height": {
+                  "$param": "chev_h"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "placeholder",
+          "content": {
+            "$param": "placeholder"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "typing_at"
+          },
+          "font": {
+            "$preset": "sans_font"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": {
+            "$param": "text_size"
+          },
+          "y": {
+            "$param": "text_y"
+          },
+          "alignment": "left",
+          "left": {
+            "$param": "text_left"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "prompt",
+          "content": {
+            "$input": "prompt"
+          },
+          "at": {
+            "$param": "typing_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "typing_at"
+              }
+            ]
+          },
+          "font": {
+            "$preset": "sans_font"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": {
+            "$param": "text_size"
+          },
+          "y": {
+            "$param": "text_y"
+          },
+          "alignment": "left",
+          "left": {
+            "$param": "text_left"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "voice",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/mic-button.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": {
+                  "$param": "btn_x"
+                },
+                "y": {
+                  "$param": "btn_y"
+                },
+                "width": {
+                  "$param": "btn_w"
+                },
+                "height": {
+                  "$param": "btn_h"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "send",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/send-square.svg"
+              },
+              "at": {
+                "$param": "typing_at"
+              },
+              "duration": {
+                "$sub": [
+                  {
+                    "$param": "total_sec"
+                  },
+                  {
+                    "$param": "typing_at"
+                  }
+                ]
+              },
+              "fit": "fit",
+              "frame": {
+                "x": {
+                  "$param": "btn_x"
+                },
+                "y": {
+                  "$param": "btn_y"
+                },
+                "width": {
+                  "$param": "btn_w"
+                },
+                "height": {
+                  "$param": "btn_h"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo",
+          "when": {
+            "$input": "logo"
+          },
+          "items": [
+            {
+              "path": {
+                "$input": "logo"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": {
+                  "$param": "model_left"
+                },
+                "y": {
+                  "$sub": [
+                    {
+                      "$param": "row_y"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$param": "logo_h"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                "width": {
+                  "$param": "logo_w"
+                },
+                "height": {
+                  "$param": "logo_h"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.5,
+            3.5
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "clip_mask",
+          "ref": "card_edge",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 1,
+          "height": 1,
+          "corner_radius": {
+            "$param": "card_radius"
+          }
+        },
+        {
+          "block": "clip_mask",
+          "ref": "card_fill",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 1,
+          "height": 1,
+          "corner_radius": {
+            "$param": "card_radius"
+          }
+        },
+        {
+          "block": "animate_items",
+          "ref": "prompt",
+          "count": 1,
+          "text_animation": "typewriter-cursor",
+          "text_duration": {
+            "$param": "typing_sec"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "send",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FFFFFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "send_color"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "greeting",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": {
+                "$add": [
+                  {
+                    "$param": "greeting_y"
+                  },
+                  0.025
+                ]
+              }
+            },
+            {
+              "at": {
+                "$param": "fade_end"
+              },
+              "opacity": 1,
+              "y": {
+                "$param": "greeting_y"
+              },
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "card_edge",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_start"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_end"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "card_fill",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_start"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_end"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "plus",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_start"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_end"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "model",
+          "index": 0,
+          "when": {
+            "$input": "model_name"
+          },
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_start"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_end"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "chevron",
+          "index": 0,
+          "when": {
+            "$input": "model_name"
+          },
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_start"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_end"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "project_label",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_start"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_end"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "chevron2",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_start"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_end"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "placeholder",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_start"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_end"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "voice",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_start"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_end"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            },
+            {
+              "at": {
+                "$param": "typing_at"
+              },
+              "opacity": 1
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "typing_at"
+                  },
+                  0.4
+                ]
+              },
+              "opacity": 0,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "send",
+          "index": 0,
+          "frames": [
+            {
+              "at": {
+                "$param": "typing_at"
+              },
+              "opacity": 0,
+              "scale": 0.6
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "typing_at"
+                  },
+                  {
+                    "$param": "morph_sec"
+                  }
+                ]
+              },
+              "opacity": 1,
+              "scale": 1,
+              "easing": "custom",
+              "curve": {
+                "points": [
+                  {
+                    "x": 0.5,
+                    "y": 1.15
+                  },
+                  {
+                    "x": 0.8,
+                    "y": 0.98
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo",
+          "index": 0,
+          "when": {
+            "$input": "logo"
+          },
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_start"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "fade_end"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.2,
+            0.8,
+            1.6,
+            1.9,
+            4
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,447 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "ai",
+  "packVersion": "0.1",
+  "flow": "opencode",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "#000000",
+            "durationSec": 5.5
+          }
+        ]
+      },
+      "saveAs": "page",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/opencode-wordmark.svg",
+            "atSec": 0,
+            "durationSec": 5.5,
+            "frame": {
+              "x": 0.3172,
+              "y": 0.2822,
+              "width": 0.3656,
+              "height": 0.1167
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "wordmark",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#161616",
+            "atSec": 0,
+            "durationSec": 5.5,
+            "frame": {
+              "x": 0.1094,
+              "y": 0.4544,
+              "width": 0.7813,
+              "height": 0.2083
+            }
+          }
+        ]
+      },
+      "saveAs": "box",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#2B7FFF",
+            "atSec": 0,
+            "durationSec": 5.5,
+            "frame": {
+              "x": 0.1094,
+              "y": 0.4544,
+              "width": 0.0031,
+              "height": 0.2083
+            }
+          }
+        ]
+      },
+      "saveAs": "bar",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Ask anything... ",
+        "atSec": 0,
+        "durationSec": 5.5,
+        "font": "JetBrainsMono-Regular",
+        "color": "#6B6B6B",
+        "y": 0.5239,
+        "fontSize": 6,
+        "alignment": "left",
+        "x": 0.211
+      },
+      "saveAs": "placeholder",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/idle-block.svg",
+            "atSec": 0,
+            "durationSec": 1.6,
+            "frame": {
+              "x": 0.2895,
+              "y": 0.5072,
+              "width": 0.0094,
+              "height": 0.0333
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "caret",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Edit",
+        "atSec": 0,
+        "durationSec": 5.5,
+        "font": "JetBrainsMono-Regular",
+        "color": "#2B7FFF",
+        "y": 0.595,
+        "fontSize": 6,
+        "alignment": "left",
+        "x": 0.154
+      },
+      "saveAs": "agent",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "VN MCP",
+        "atSec": 0,
+        "durationSec": 5.5,
+        "font": "JetBrainsMono-Regular",
+        "color": "#EDEDED",
+        "y": 0.595,
+        "fontSize": 6,
+        "alignment": "left",
+        "x": 0.214
+      },
+      "saveAs": "model",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s09",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "VN Design",
+        "atSec": 0,
+        "durationSec": 5.5,
+        "font": "JetBrainsMono-Regular",
+        "color": "#6B6B6B",
+        "y": 0.595,
+        "fontSize": 6,
+        "alignment": "left",
+        "x": 0.299
+      },
+      "saveAs": "provider",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s10",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "tools",
+        "atSec": 0,
+        "durationSec": 5.5,
+        "font": "JetBrainsMono-Regular",
+        "color": "#6B6B6B",
+        "y": 0.7028,
+        "fontSize": 5,
+        "alignment": "right",
+        "x": 0.871
+      },
+      "saveAs": "hint_4",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s11",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "ctrl+p",
+        "atSec": 0,
+        "durationSec": 5.5,
+        "font": "JetBrainsMono-Regular",
+        "color": "#EDEDED",
+        "y": 0.7028,
+        "fontSize": 5,
+        "alignment": "right",
+        "x": 0.82
+      },
+      "saveAs": "hint_3",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s12",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "packs",
+        "atSec": 0,
+        "durationSec": 5.5,
+        "font": "JetBrainsMono-Regular",
+        "color": "#6B6B6B",
+        "y": 0.7028,
+        "fontSize": 5,
+        "alignment": "right",
+        "x": 0.759
+      },
+      "saveAs": "hint_2",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s13",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "tab",
+        "atSec": 0,
+        "durationSec": 5.5,
+        "font": "JetBrainsMono-Regular",
+        "color": "#EDEDED",
+        "y": 0.7028,
+        "fontSize": 5,
+        "alignment": "right",
+        "x": 0.721
+      },
+      "saveAs": "hint_1",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s14",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "\"Which style pack fits a product demo?\"",
+        "atSec": 1.6,
+        "durationSec": 3.9,
+        "font": "JetBrainsMono-Regular",
+        "color": "#9A9A9A",
+        "y": 0.5239,
+        "fontSize": 6,
+        "alignment": "left",
+        "x": 0.475
+      },
+      "saveAs": "query",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s15",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/idle-block.svg",
+            "atSec": 3.55,
+            "durationSec": 1.95,
+            "frame": {
+              "x": 0.6639,
+              "y": 0.5072222222222222,
+              "width": 0.0094,
+              "height": 0.03333333333333333
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "idle",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s16",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.5,
+          3.5
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.page",
+    "items.wordmark",
+    "items.logo",
+    "items.box",
+    "items.bar",
+    "items.placeholder",
+    "items.caret",
+    "items.agent",
+    "items.model",
+    "items.provider",
+    "items.hint_4",
+    "items.hint_3",
+    "items.hint_2",
+    "items.hint_1",
+    "items.query",
+    "items.idle",
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+  ]
+}

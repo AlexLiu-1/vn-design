@@ -1,4 +1,5 @@
 import { isCjk, isFullWidth } from "./chars.js";
+import { faceWidths } from "./faces.js";
 
 /**
  * How wide each Latin letter is, in ems, in a proportional italic serif face (narrow i, l, t; wide m, w). Measured: for
@@ -48,11 +49,26 @@ export function textUnits(text: string): number {
  */
 export const LETTER_SPACING_UNIT = 0.00268;
 
+/**
+ * How much of the picture's width one em takes for one unit of VN's font size, for a face whose glyph widths are known.
+ * Measured in VN for Windows 0.7.0.300: four texts in Inter at sizes 5 and 6 gave 0.00264 to 0.00266, and JetBrains Mono
+ * (0.6 em a letter) gives 0.0016 a letter.
+ */
+export const VN_EM = 0.00265;
+
+/** The em of the letter estimate when a text gives none: about 0.0029 for the italic serif face of the film pack. */
+export const DEFAULT_EM = 0.0029;
+
 type WidthLook = {
   /** VN's font size. */
   size: number;
-  /** How much of the picture's width one em takes for one unit of size (about 0.0029 for the italic serif of the film pack). */
-  em: number;
+  /**
+   * How much of the picture's width one em takes for one unit of size (about 0.0029 for the italic serif of the film pack).
+   * For the letter estimate only (DEFAULT_EM when left out): a face whose glyph widths are known is measured with VN_EM.
+   */
+  em?: number;
+  /** The face's PostScript name: when its glyph widths are known (Inter), they replace the estimate of each letter. */
+  font?: string;
   letterSpacing?: number;
   /** A face whose letters are all as wide: each letter is one unit, and `em` is the width of one letter for one unit of size. */
   monospaced?: boolean;
@@ -63,15 +79,21 @@ type WidthLook = {
 export function estimateWidth(text: string, look: WidthLook): number {
   const shown = look.textCase === "upper" ? text.toUpperCase() : look.textCase === "lower" ? text.toLowerCase() : text;
   const gap = (look.letterSpacing ?? 0) * LETTER_SPACING_UNIT;
+  const face = look.monospaced ? undefined : faceWidths(look.font);
+  // a known face is measured with VN's own em: an em given was tuned for the letter estimate
+  const em = face ? VN_EM : (look.em ?? DEFAULT_EM);
+  // a letter the face has no width for (an accent, a CJK character) falls back to the letter estimate
+  const unitsOf = (ch: string): number =>
+    look.monospaced ? 1 : face?.[ch] !== undefined ? face[ch] / 1000 : charUnits(ch);
   let widest = 0;
   for (const line of shown.split("\n")) {
     let letters = 0;
     let units = 0;
     for (const ch of line) {
       letters++;
-      units += look.monospaced ? 1 : charUnits(ch);
+      units += unitsOf(ch);
     }
-    widest = Math.max(widest, units * look.size * look.em + Math.max(0, letters - 1) * gap);
+    widest = Math.max(widest, units * look.size * em + Math.max(0, letters - 1) * gap);
   }
   return widest;
 }

@@ -1,0 +1,992 @@
+{
+  "name": "opencode",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 5.5,
+    "page_color": "#000000",
+    "box_color": "#161616",
+    "ink": "#EDEDED",
+    "muted": "#6B6B6B",
+    "query_color": "#9A9A9A",
+    "caret_color": "#979797",
+    "accent": "#2B7FFF",
+    "mono": "JetBrainsMono-Regular",
+    "em": 0.0016,
+    "placeholder": "Ask anything... ",
+    "agent": "Edit",
+    "model_default": "VN MCP",
+    "provider": "VN Design",
+    "hints": [
+      "tab",
+      "packs",
+      "ctrl+p",
+      "tools"
+    ],
+    "typing_at": 1.6,
+    "type_cps": 20
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "AI agent input",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.wordmark",
+        "items.logo",
+        "items.box",
+        "items.bar",
+        "items.placeholder",
+        "items.caret",
+        "items.agent",
+        "items.model",
+        "items.provider",
+        "items.hint_4",
+        "items.hint_3",
+        "items.hint_2",
+        "items.hint_1",
+        "items.query",
+        "items.idle"
+      ],
+      "blocks": [
+        {
+          "assert": {
+            "$lt": [
+              {
+                "$len": [
+                  {
+                    "$input": "prompt"
+                  }
+                ]
+              },
+              71
+            ]
+          },
+          "message": "the prompt has more than 70 characters, more than the opencode input holds on one line after its placeholder: shorten it"
+        },
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$param": "page_color"
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "wordmark",
+          "when": {
+            "$if": [
+              {
+                "$input": "logo"
+              },
+              false,
+              true
+            ]
+          },
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/opencode-wordmark.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0.3172,
+                "y": 0.2822,
+                "width": 0.3656,
+                "height": 0.1167
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo",
+          "when": {
+            "$input": "logo"
+          },
+          "items": [
+            {
+              "path": {
+                "$input": "logo"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0.3172,
+                "y": 0.2822,
+                "width": 0.3656,
+                "height": 0.1167
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "box",
+          "items": [
+            {
+              "color": {
+                "$param": "box_color"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "frame": {
+                "x": 0.1094,
+                "y": 0.4544,
+                "width": 0.7813,
+                "height": 0.2083
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "bar",
+          "items": [
+            {
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "frame": {
+                "x": 0.1094,
+                "y": 0.4544,
+                "width": 0.0031,
+                "height": 0.2083
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "placeholder",
+          "content": {
+            "$param": "placeholder"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": 6,
+          "y": 0.5239,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.1344
+        },
+        {
+          "block": "overlay_items",
+          "as": "caret",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/idle-block.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "typing_at"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0.2895,
+                "y": 0.5072,
+                "width": 0.0094,
+                "height": 0.0333
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "agent",
+          "content": {
+            "$param": "agent"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "accent"
+              },
+              {
+                "$param": "accent"
+              }
+            ]
+          },
+          "font_size": 6,
+          "y": 0.595,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.1344
+        },
+        {
+          "block": "title_text",
+          "as": "model",
+          "content": {
+            "$default": [
+              {
+                "$input": "model_name"
+              },
+              {
+                "$param": "model_default"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": 6,
+          "y": 0.595,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.1853
+        },
+        {
+          "block": "title_text",
+          "as": "provider",
+          "content": {
+            "$param": "provider"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": 6,
+          "y": 0.595,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": {
+            "$add": [
+              0.1978,
+              {
+                "$div": [
+                  {
+                    "$mul": [
+                      {
+                        "$len": [
+                          {
+                            "$default": [
+                              {
+                                "$input": "model_name"
+                              },
+                              {
+                                "$param": "model_default"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      12.288
+                    ]
+                  },
+                  1280
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "hint_4",
+          "content": "tools",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": 5,
+          "y": 0.7028,
+          "alignment": "right",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "right": 0.8906
+        },
+        {
+          "block": "title_text",
+          "as": "hint_3",
+          "content": "ctrl+p",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": 5,
+          "y": 0.7028,
+          "alignment": "right",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "right": 0.8444
+        },
+        {
+          "block": "title_text",
+          "as": "hint_2",
+          "content": "packs",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": 5,
+          "y": 0.7028,
+          "alignment": "right",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "right": 0.7792
+        },
+        {
+          "block": "title_text",
+          "as": "hint_1",
+          "content": "tab",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": 5,
+          "y": 0.7028,
+          "alignment": "right",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "right": 0.7329
+        },
+        {
+          "block": "title_text",
+          "as": "query",
+          "content": {
+            "$input": "prompt"
+          },
+          "at": {
+            "$param": "typing_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "typing_at"
+              }
+            ]
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "query_color"
+          },
+          "font_size": 6,
+          "y": 0.5239,
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": 0.288
+        },
+        {
+          "block": "overlay_items",
+          "as": "idle",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/idle-block.svg"
+              },
+              "at": {
+                "$add": [
+                  {
+                    "$param": "typing_at"
+                  },
+                  {
+                    "$div": [
+                      {
+                        "$len": [
+                          {
+                            "$input": "prompt"
+                          }
+                        ]
+                      },
+                      {
+                        "$param": "type_cps"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "duration": {
+                "$sub": [
+                  {
+                    "$param": "total_sec"
+                  },
+                  {
+                    "$add": [
+                      {
+                        "$param": "typing_at"
+                      },
+                      {
+                        "$div": [
+                          {
+                            "$len": [
+                              {
+                                "$input": "prompt"
+                              }
+                            ]
+                          },
+                          {
+                            "$param": "type_cps"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "fit": "fit",
+              "frame": {
+                "x": {
+                  "$add": [
+                    0.2895,
+                    {
+                      "$div": [
+                        {
+                          "$mul": [
+                            {
+                              "$len": [
+                                {
+                                  "$input": "prompt"
+                                }
+                              ]
+                            },
+                            12.288
+                          ]
+                        },
+                        1280
+                      ]
+                    }
+                  ]
+                },
+                "y": 0.5072222222222222,
+                "width": 0.0094,
+                "height": 0.03333333333333333
+              }
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.5,
+            3.5
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "overlay_edit",
+          "ref": "caret",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#E6EDF3",
+              "color": {
+                "$param": "caret_color"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "idle",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#E6EDF3",
+              "color": {
+                "$param": "caret_color"
+              }
+            }
+          ]
+        },
+        {
+          "block": "animate_items",
+          "ref": "query",
+          "count": 1,
+          "text_animation": "typewriter-cursor",
+          "text_duration": {
+            "$div": [
+              {
+                "$len": [
+                  {
+                    "$input": "prompt"
+                  }
+                ]
+              },
+              {
+                "$param": "type_cps"
+              }
+            ]
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "wordmark",
+          "index": 0,
+          "when": {
+            "$if": [
+              {
+                "$input": "logo"
+              },
+              false,
+              true
+            ]
+          },
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.3728
+            },
+            {
+              "at": 0.133,
+              "opacity": 0,
+              "y": 0.3646
+            },
+            {
+              "at": 0.733,
+              "opacity": 1,
+              "y": 0.3406,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo",
+          "index": 0,
+          "when": {
+            "$input": "logo"
+          },
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.3728
+            },
+            {
+              "at": 0.133,
+              "opacity": 0,
+              "y": 0.3646
+            },
+            {
+              "at": 0.733,
+              "opacity": 1,
+              "y": 0.3406,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "box",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.5986
+            },
+            {
+              "at": 0.4,
+              "opacity": 0,
+              "y": 0.5761
+            },
+            {
+              "at": 1,
+              "opacity": 1,
+              "y": 0.5586,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "bar",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.5986
+            },
+            {
+              "at": 0.4,
+              "opacity": 0,
+              "y": 0.5761
+            },
+            {
+              "at": 1,
+              "opacity": 1,
+              "y": 0.5586,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "placeholder",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.5639
+            },
+            {
+              "at": 0.4,
+              "opacity": 0,
+              "y": 0.5414
+            },
+            {
+              "at": 1,
+              "opacity": 1,
+              "y": 0.5239,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "caret",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.5639
+            },
+            {
+              "at": 0.4,
+              "opacity": 0,
+              "y": 0.5414
+            },
+            {
+              "at": 1,
+              "opacity": 1,
+              "y": 0.5239,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "agent",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.635
+            },
+            {
+              "at": 0.4,
+              "opacity": 0,
+              "y": 0.6125
+            },
+            {
+              "at": 1,
+              "opacity": 1,
+              "y": 0.595,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "model",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.635
+            },
+            {
+              "at": 0.4,
+              "opacity": 0,
+              "y": 0.6125
+            },
+            {
+              "at": 1,
+              "opacity": 1,
+              "y": 0.595,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "provider",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.635
+            },
+            {
+              "at": 0.4,
+              "opacity": 0,
+              "y": 0.6125
+            },
+            {
+              "at": 1,
+              "opacity": 1,
+              "y": 0.595,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "hint_4",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.7194
+            },
+            {
+              "at": 0.667,
+              "opacity": 0,
+              "y": 0.7194
+            },
+            {
+              "at": 1.267,
+              "opacity": 1,
+              "y": 0.7028,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "hint_3",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.7194
+            },
+            {
+              "at": 0.667,
+              "opacity": 0,
+              "y": 0.7194
+            },
+            {
+              "at": 1.267,
+              "opacity": 1,
+              "y": 0.7028,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "hint_2",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.7194
+            },
+            {
+              "at": 0.667,
+              "opacity": 0,
+              "y": 0.7194
+            },
+            {
+              "at": 1.267,
+              "opacity": 1,
+              "y": 0.7028,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "hint_1",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.7194
+            },
+            {
+              "at": 0.667,
+              "opacity": 0,
+              "y": 0.7194
+            },
+            {
+              "at": 1.267,
+              "opacity": 1,
+              "y": 0.7028,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.3,
+            0.9,
+            1.5,
+            2.6,
+            4.5
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}
