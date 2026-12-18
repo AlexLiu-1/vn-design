@@ -24,7 +24,6 @@
 <p align="center">
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-Apache%202.0-blue.svg?style=flat"></a>
   <img alt="node" src="https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg?style=flat">
-  <img alt="status" src="https://img.shields.io/badge/status-pre--alpha-orange.svg?style=flat">
   <img alt="agents" src="https://img.shields.io/badge/agents-any%20MCP%20agent-green.svg?style=flat">
 </p>
 
@@ -99,7 +98,7 @@ video is made the same way and others can use it. Click a preview to open the pa
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/video-style/showreel-hud-promo"><img src="docs/assets/sample-showreel-hud-promo.webp" width="110" height="195" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/video-style/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="110" height="195" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a></td>
-<td rowspan="2" colspan="2" align="center" valign="middle"><b>+ 12 more packs</b><br><sub>talking heads, title cards, charts,<br>clip slicing, explainers, stickman scenes<br><a href="#all-sample-packs">See the full list</a></sub></td>
+<td rowspan="2" colspan="2" align="center" valign="middle"><b>+ more packs</b><br><sub>talking heads, title cards, charts,<br>clip slicing, explainers, stickman scenes<br><a href="#all-sample-packs">See the full list</a></sub></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="top"><sub><b>Showreel HUD promo</b></sub><br><sub>a 15 s promo on the beat</sub></td>
@@ -116,29 +115,10 @@ video is made the same way and others can use it. Click a preview to open the pa
 |  | Best for | Say this |
 |---|---|---|
 | **From an idea** | A topic, an outline or a script, and no footage. The agent writes down the look, shows you the plan and builds each scene from VN's own items. | `Make a 30 second explainer about how tides form, 16:9, a clean white studio look, English voice.` |
-| **In a style pack's look** | Your own photos, clips or words in a look that is already worked out. [22 sample packs](#make-with-vn-design). | `Make a video in the style of city-grid-beat from this photo: /path/to/photo.jpg` |
+| **In a style pack's look** | Your own photos, clips or words in a look that is already worked out. [sample packs](#make-with-vn-design). | `Make a video in the style of city-grid-beat from this photo: /path/to/photo.jpg` |
 | **Remake a reference video** | A video you have the right to remake, rebuilt one to one as an editable VN project and scored against the original. | `Remake this video in VN one to one: /path/to/reference.mp4` |
 | **Clips from a long video** | A talk, a podcast or an interview cut into vertical clips that start and end on a sentence, with captions. | `Cut vertical clips from this talk, with captions: /path/to/talk.mp4` |
 | **Explainer from a script** | A script and your recording (or VN's voice): one page for each step, timed by the narration. | `Turn this script and my recording into an explainer video: /path/to/script.md /path/to/recording.m4a` |
-
-The agent shows the plan before anything starts, asks before it spends credits, and stops after the rough cut, after
-styling and before export. Every build is a normal VN project: open it in VN and change anything.
-
-### What you can make
-
-| Video | How |
-|---|---|
-| An explainer from a topic, or from a script and your narration | [From an idea](skills/vn-design/references/create.md), [`science-explainer`](packs/courseware/science-explainer) |
-| A vertical promo | [`showreel-hud-promo`](packs/video-style/showreel-hud-promo), [`pendulum-spotlight-steps`](packs/video-style/pendulum-spotlight-steps) |
-| A beat edit or montage from your photos and music | [`beat-photo-stack`](packs/video-style/beat-photo-stack), [`splitscreen-relay-montage`](packs/video-style/splitscreen-relay-montage), [`city-grid-beat`](packs/video-style/city-grid-beat) |
-| A year in review | [`through-the-year-recap`](packs/video-style/through-the-year-recap) |
-| Title cards, quotes and chapter cards | [`signal-card-promo`](packs/courseware/signal-card-promo), [`split-panel-quotes`](packs/courseware/split-panel-quotes), [`film-chapter-cards`](packs/courseware/film-chapter-cards), [`glitch-title-cards`](packs/courseware/glitch-title-cards), [`typed-cursor-cards`](packs/courseware/typed-cursor-cards) |
-| A talking head with stat callouts | [`swiss-grid-stat-cards`](packs/video-style/swiss-grid-stat-cards), [`swiss-stat-callouts`](packs/video-style/swiss-stat-callouts) |
-| Vertical clips from a long talk | [`panel-talk-clips`](packs/clip-slicing/panel-talk-clips), [`talk-highlight-clipper`](packs/clip-slicing/talk-highlight-clipper) |
-| Animated charts and data graphics | [`DataChart-Motion-Kit`](packs/video-style/DataChart-Motion-Kit) |
-| A hand-drawn stick-figure explainer | [`Linework-Explainer-Kit`](packs/video-style/Linework-Explainer-Kit), [`stickman-director-styles`](packs/courseware/stickman-director-styles) |
-| A character or a body-pose reference | [`bust-face-expressions`](packs/video-style/bust-face-expressions), [`body-pose-actions`](packs/video-style/body-pose-actions) |
-| The same video as one you have, in VN | [Remake a reference video](skills/vn-design/references/recreate.md) |
 
 <details id="all-sample-packs">
 <summary><b>All 22 sample packs</b>, by what you want to make (click to expand)</summary>
@@ -209,14 +189,10 @@ Most AI video tools hand you a finished file. VN-Design leaves you a project you
 <!-- TODO(DESIGN-04): "one output, two results" infographic (an mp4 file icon vs mp4 + VN timeline), light and dark. -->
 <!-- TODO(DESIGN-05): the same project open on VN desktop and VN mobile (needs real screenshots from product). -->
 
-- **It measures before it draws.** A reference video is read frame by frame (cuts, transitions, camera, tone, sound), so the
-  agent fixes numbers instead of guessing from stills.
 - **It says what VN cannot do.** Shaders, 3D and HTML inside an SVG are named, not faked, and every SVG carries its reason,
   which `vn-design svg audit` checks.
-- **Open, local and agent-agnostic.** We do not ship an agent: Claude Code, Codex, Cursor or any other agent that supports
-  MCP, reads a skills folder and runs a command can drive it, with VN as the editor. Packs, sequences and exports are plain
-  files with a spec, every sample pack passes `pack check --public`, and each effect is marked supported, approximate or
-  impossible, with how VN makes it.
+- **Open and local.** Packs, sequences and exports are plain files with a spec, every sample pack passes
+  `pack check --public`, and each effect is marked supported, approximate or impossible, with how VN makes it.
 
 <!-- TODO(DESIGN-06): 6-10 s animation: the user turns a caption red in VN, the agent reports it read the change and carries on without undoing it. -->
 
@@ -287,7 +263,7 @@ What it measures stays in a work folder, never in a style pack: see [the FAQ](#f
 
 ## Permissions
 
-VN-Design runs only on your computer and never runs files from a style pack. In Claude Code,
+VN-Design runs only on your computer: the command line reads and writes local files only, and the agent makes every VN MCP call. It never runs files from a style pack. In Claude Code,
 you can let the agent run VN-Design itself without asking each time, for example by allowing
 `node <skills folder>/vn-design/scripts/vn-design.mjs *`. Keep confirmations on for every other
 command, and do not "always allow" anything inside a style pack's folder.
@@ -312,18 +288,10 @@ and the agent quotes each price before it calls.
 
 </details>
 
-<details>
-<summary>Does the command line talk to VN?</summary>
-
-No. The agent makes every VN MCP call. `vn-design` reads and writes local files only: it checks packs, plans a production,
-turns a recipe into calls and measures videos.
-
-</details>
-
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE). VN and CawCut are closed-source products and are not covered by this license;
-vn-design does not include, modify or redistribute them. "VN" and "CawCut" are trademarks of their respective owners,
-used here only to name the products vn-design works with, and do not imply endorsement. The background of the hero
+VN-Design does not include, modify or redistribute them. "VN" and "CawCut" are trademarks of their respective owners,
+used here only to name the products VN-Design works with, and do not imply endorsement. The background of the hero
 image was generated with CawCut; the VN logo in it belongs to VN (VlogNow) and is used only to show what VN-Design works
 with. The sample previews were exported from VN videos made with VN-Design.
