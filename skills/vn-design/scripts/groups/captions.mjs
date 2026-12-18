@@ -4,7 +4,9 @@ import {
   parseSrt
 } from "../chunks/analyze-srt.mjs";
 import {
-  estimateWidth
+  VN_EM,
+  estimateWidth,
+  faceWidths
 } from "../chunks/text-faces.mjs";
 import {
   readInputFile,
@@ -103,6 +105,36 @@ function groupCaptionWords(cues, maxWords) {
   return out;
 }
 
+// src/text/ink.ts
+var X_HEIGHT = 0.55;
+var ASCENDER = 0.76;
+var T_STEM = 0.66;
+var CAPITAL = 0.72;
+var DESCENDER = 0.2;
+function heightOf(ch) {
+  if (/[bdfhklij]/.test(ch)) return ASCENDER;
+  if (ch === "t") return T_STEM;
+  if (/[\p{Lu}\p{N}]/u.test(ch)) return CAPITAL;
+  return new RegExp("\\p{Ll}", "u").test(ch) ? X_HEIGHT : 0;
+}
+function inkMiddle(text) {
+  let top = 0;
+  for (const ch of text) top = Math.max(top, heightOf(ch));
+  const bottom = /[gjpqy]/.test(text) ? -DESCENDER : 0;
+  return { top, bottom, middle: (top + bottom) / 2 };
+}
+function inkMiddleOfLine(texts) {
+  const reaches = texts.map(inkMiddle);
+  let top = 0;
+  let bottom = 0;
+  for (const r of reaches) {
+    top = Math.max(top, r.top);
+    bottom = Math.min(bottom, r.bottom);
+  }
+  return (top + bottom) / 2;
+}
+var FULL_LINE_MIDDLE = (ASCENDER - DESCENDER) / 2;
+
 // src/captions/words.ts
 var VN_LINE_PITCH = 20.7 / 1280 / 5;
 var bare = (text) => text.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
@@ -117,11 +149,33 @@ function keyIndex(texts, wanted) {
   return best;
 }
 var SPEAKER = new RegExp("^(\\p{Lu}[\\p{L}\\p{N} .'-]{0,24}):\\s+(.+)$", "su");
+function wrapLines(texts, widthOf, space, maxWidth) {
+  const lines = [];
+  for (const text of texts) {
+    const width = widthOf(text);
+    const line = lines.at(-1);
+    if (line && line.width + space + width <= maxWidth) {
+      line.words.push({ text, width });
+      line.width += space + width;
+    } else lines.push({ words: [{ text, width }], width, scale: 1 });
+  }
+  return lines;
+}
+function stackLines(texts, key, scale, widthOf, space) {
+  const line = (items, s) => {
+    const words = items.map((text) => ({ text, width: widthOf(text) * s }));
+    return { words, width: words.reduce((sum, w) => sum + w.width, 0) + space * s * (words.length - 1), scale: s };
+  };
+  const pairs = (items) => Array.from({ length: Math.ceil(items.length / 2) }, (_, i) => line(items.slice(2 * i, 2 * i + 2), 1));
+  const at = Math.max(key, 0);
+  return [...pairs(texts.slice(0, at)), line([texts[at]], scale), ...pairs(texts.slice(at + 1))];
+}
 function layoutCaptionWords(cues, look) {
   const widthOf = (text) => estimateWidth(text, { size: look.size, font: look.font });
   const space = widthOf("a a") - 2 * widthOf("a");
   const pitch = look.size * VN_LINE_PITCH * look.aspect;
-  const height = round4(pitch);
+  const em = look.size * VN_EM * look.aspect;
+  const inked = faceWidths(look.font) !== void 0;
   const wanted = new Set((look.keywords ?? []).map(bare));
   const emojiOf = new Map(Object.entries(look.emoji ?? {}).map(([w, e]) => [bare(w), e]));
   const speakerOf = /* @__PURE__ */ new Map();
@@ -134,23 +188,22 @@ function layoutCaptionWords(cues, look) {
     if (speaker !== void 0 && !speakerOf.has(speaker)) speakerOf.set(speaker, speakerOf.size);
     const texts = cue.text.split(/\s+/).filter((t) => t !== "");
     if (texts.length === 0) continue;
-    const lines = [];
-    for (const text of texts) {
-      const width = widthOf(text);
-      const line = lines.at(-1);
-      if (line && line.width + space + width <= look.maxWidth) {
-        line.words.push({ text, width });
-        line.width += space + width;
-      } else lines.push({ words: [{ text, width }], width });
-    }
-    const slot = (cue.endSec - cue.startSec) / texts.length;
     const key = keyIndex(texts, wanted);
+    const lines = look.stack ? stackLines(texts, key, look.keyScale ?? 1.7, widthOf, space) : wrapLines(texts, widthOf, space, look.maxWidth);
+    const slot = (cue.endSec - cue.startSec) / texts.length;
+    const blockHeight = lines.reduce((sum, line) => sum + pitch * line.scale, 0);
+    let top = look.y - blockHeight / 2;
     const first = words.length;
     let n = 0;
     for (const [l, line] of lines.entries()) {
       let left = 0.5 - line.width / 2;
-      const y = look.y + (l - (lines.length - 1) / 2) * pitch;
+      const lineHeight = pitch * line.scale;
+      const y = top + lineHeight / 2;
+      top += lineHeight;
+      const lineEm = em * line.scale;
+      const lineMiddle = inked ? inkMiddleOfLine(line.words.map((w) => w.text)) : 0;
       for (const w of line.words) {
+        const wordMiddle = inked ? inkMiddle(w.text).middle : 0;
         const emoji = emojiOf.get(bare(w.text));
         words.push({
           text: w.text,
@@ -160,18 +213,21 @@ function layoutCaptionWords(cues, look) {
           endSec: round3(cue.startSec + (n + 1) * slot),
           x: round4(left + w.width / 2),
           y: round4(y),
+          inkY: round4(y + (lineMiddle - wordMiddle) * lineEm),
+          baseDy: round4(inked ? (FULL_LINE_MIDDLE - wordMiddle) * lineEm : 0),
           width: round4(w.width),
-          height,
+          height: round4(lineHeight),
+          size: look.size * line.scale,
           first: n === 0,
           last: n === texts.length - 1,
           key: n === key,
           ...emoji !== void 0 ? { emoji } : {}
         });
-        left += w.width + space;
+        left += w.width + space * line.scale;
         n++;
       }
     }
-    const top = lines[0];
+    const firstLine = lines[0];
     pages.push({
       index: pages.length,
       text: cue.text,
@@ -180,8 +236,8 @@ function layoutCaptionWords(cues, look) {
       lines: lines.length,
       firstWord: first,
       wordCount: texts.length,
-      left: round4(0.5 - top.width / 2),
-      width: round4(top.width),
+      left: round4(0.5 - firstLine.width / 2),
+      width: round4(firstLine.width),
       ...look.speakers ? {
         ...speaker !== void 0 ? { speaker } : {},
         speakerIndex: speaker === void 0 ? 0 : speakerOf.get(speaker)
@@ -231,6 +287,8 @@ registerCommand("captions words", async (args, io) => {
       keywords: { type: "string" },
       emoji: { type: "string" },
       speakers: { type: "boolean" },
+      stack: { type: "boolean" },
+      "key-scale": { type: "string" },
       out: { type: "string" }
     },
     0
@@ -254,7 +312,9 @@ registerCommand("captions words", async (args, io) => {
     maxWidth,
     keywords: listOf(values.keywords),
     emoji,
-    speakers: values.speakers === true
+    speakers: values.speakers === true,
+    stack: values.stack === true,
+    keyScale: numberFlag(values, "key-scale", { positive: true })
   });
   const wrote = await writeOut(io, values.out, `${JSON.stringify({ timeline }, null, 2)}
 `);

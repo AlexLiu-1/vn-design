@@ -1,5 +1,7 @@
 import type { Cue } from "../analyze/srt.js";
-import { estimateWidth } from "../text/width.js";
+import { faceWidths } from "../text/faces.js";
+import { FULL_LINE_MIDDLE, inkMiddle, inkMiddleOfLine } from "../text/ink.js";
+import { estimateWidth, VN_EM } from "../text/width.js";
 import { round3, round4 } from "../util/round.js";
 
 /**
@@ -25,6 +27,10 @@ export interface WordLook {
   emoji?: Record<string, string>;
   /** Captions start with their speaker's name and a colon ("Ana: ..."): take it off and number the speakers. */
   speakers?: boolean;
+  /** Two words a line with the keyword large on a line of its own, instead of one wrapped line. */
+  stack?: boolean;
+  /** With stack: how many times larger the keyword is than the other words (default 1.7). */
+  keyScale?: number;
 }
 
 export interface CaptionWord {
@@ -35,12 +41,18 @@ export interface CaptionWord {
   line: number;
   startSec: number;
   endSec: number;
+  /** The y to give the word as a text of its own so that its baseline is on the line's: VN centres a text's ink on y. */
+  inkY: number;
+  /** The same on a baseline that does not depend on the caption: add it to a y that is the middle of a full line (words of different captions on one row). */
+  baseDy: number;
   /** The word's centre, as fractions of the picture's width and height. */
   x: number;
   y: number;
   /** Its size, as fractions of the picture's width and height. */
   width: number;
   height: number;
+  /** The font size to draw it in: the caption's, or the keyword's in a stack. */
+  size: number;
   /** The first and the last word of its caption. */
   first: boolean;
   last: boolean;
@@ -85,7 +97,39 @@ function keyIndex(texts: string[], wanted: Set<string>): number {
 const SPEAKER = /^(\p{Lu}[\p{L}\p{N} .'-]{0,24}):\s+(.+)$/su;
 
 type Placed = { text: string; width: number };
-type Line = { words: Placed[]; width: number };
+type Line = { words: Placed[]; width: number; scale: number };
+
+/** Greedy lines: a word goes on the next line when it would make this one wider than maxWidth. */
+function wrapLines(texts: string[], widthOf: (text: string) => number, space: number, maxWidth: number): Line[] {
+  const lines: Line[] = [];
+  for (const text of texts) {
+    const width = widthOf(text);
+    const line = lines.at(-1);
+    if (line && line.width + space + width <= maxWidth) {
+      line.words.push({ text, width });
+      line.width += space + width;
+    } else lines.push({ words: [{ text, width }], width, scale: 1 });
+  }
+  return lines;
+}
+
+/** Two words a line, the keyword alone on a line of its own, `scale` times larger. */
+function stackLines(
+  texts: string[],
+  key: number,
+  scale: number,
+  widthOf: (text: string) => number,
+  space: number,
+): Line[] {
+  const line = (items: string[], s: number): Line => {
+    const words = items.map((text) => ({ text, width: widthOf(text) * s }));
+    return { words, width: words.reduce((sum, w) => sum + w.width, 0) + space * s * (words.length - 1), scale: s };
+  };
+  const pairs = (items: string[]) =>
+    Array.from({ length: Math.ceil(items.length / 2) }, (_, i) => line(items.slice(2 * i, 2 * i + 2), 1));
+  const at = Math.max(key, 0);
+  return [...pairs(texts.slice(0, at)), line([texts[at] as string], scale), ...pairs(texts.slice(at + 1))];
+}
 
 /**
  * Where and when each word of the captions shows: each caption's time shared evenly over its words (as VN's own word
@@ -96,7 +140,9 @@ export function layoutCaptionWords(cues: Cue[], look: WordLook): { cues: Caption
   const widthOf = (text: string) => estimateWidth(text, { size: look.size, font: look.font });
   const space = widthOf("a a") - 2 * widthOf("a");
   const pitch = look.size * VN_LINE_PITCH * look.aspect;
-  const height = round4(pitch);
+  const em = look.size * VN_EM * look.aspect;
+  // the ink metrics are Inter's: another face keeps its words on the caption's y
+  const inked = faceWidths(look.font) !== undefined;
   const wanted = new Set((look.keywords ?? []).map(bare));
   const emojiOf = new Map(Object.entries(look.emoji ?? {}).map(([w, e]) => [bare(w), e]));
   const speakerOf = new Map<string, number>();
@@ -110,23 +156,24 @@ export function layoutCaptionWords(cues: Cue[], look: WordLook): { cues: Caption
     const texts = cue.text.split(/\s+/).filter((t) => t !== "");
     if (texts.length === 0) continue;
     // greedy lines: a word goes on the next line when it would make this one wider than maxWidth
-    const lines: Line[] = [];
-    for (const text of texts) {
-      const width = widthOf(text);
-      const line = lines.at(-1);
-      if (line && line.width + space + width <= look.maxWidth) {
-        line.words.push({ text, width });
-        line.width += space + width;
-      } else lines.push({ words: [{ text, width }], width });
-    }
-    const slot = (cue.endSec - cue.startSec) / texts.length;
     const key = keyIndex(texts, wanted);
+    const lines = look.stack
+      ? stackLines(texts, key, look.keyScale ?? 1.7, widthOf, space)
+      : wrapLines(texts, widthOf, space, look.maxWidth);
+    const slot = (cue.endSec - cue.startSec) / texts.length;
+    const blockHeight = lines.reduce((sum, line) => sum + pitch * line.scale, 0);
+    let top = look.y - blockHeight / 2;
     const first = words.length;
     let n = 0;
     for (const [l, line] of lines.entries()) {
       let left = 0.5 - line.width / 2;
-      const y = look.y + (l - (lines.length - 1) / 2) * pitch;
+      const lineHeight = pitch * line.scale;
+      const y = top + lineHeight / 2;
+      top += lineHeight;
+      const lineEm = em * line.scale;
+      const lineMiddle = inked ? inkMiddleOfLine(line.words.map((w) => w.text)) : 0;
       for (const w of line.words) {
+        const wordMiddle = inked ? inkMiddle(w.text).middle : 0;
         const emoji = emojiOf.get(bare(w.text));
         words.push({
           text: w.text,
@@ -136,18 +183,21 @@ export function layoutCaptionWords(cues: Cue[], look: WordLook): { cues: Caption
           endSec: round3(cue.startSec + (n + 1) * slot),
           x: round4(left + w.width / 2),
           y: round4(y),
+          inkY: round4(y + (lineMiddle - wordMiddle) * lineEm),
+          baseDy: round4(inked ? (FULL_LINE_MIDDLE - wordMiddle) * lineEm : 0),
           width: round4(w.width),
-          height,
+          height: round4(lineHeight),
+          size: look.size * line.scale,
           first: n === 0,
           last: n === texts.length - 1,
           key: n === key,
           ...(emoji !== undefined ? { emoji } : {}),
         });
-        left += w.width + space;
+        left += w.width + space * line.scale;
         n++;
       }
     }
-    const top = lines[0] as Line;
+    const firstLine = lines[0] as Line;
     pages.push({
       index: pages.length,
       text: cue.text,
@@ -156,8 +206,8 @@ export function layoutCaptionWords(cues: Cue[], look: WordLook): { cues: Caption
       lines: lines.length,
       firstWord: first,
       wordCount: texts.length,
-      left: round4(0.5 - top.width / 2),
-      width: round4(top.width),
+      left: round4(0.5 - firstLine.width / 2),
+      width: round4(firstLine.width),
       ...(look.speakers
         ? {
             ...(speaker !== undefined ? { speaker } : {}),

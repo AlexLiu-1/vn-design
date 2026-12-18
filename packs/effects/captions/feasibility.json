@@ -58,13 +58,13 @@
     {
       "id": "blur-in",
       "name": "Each word resolves out of a soft blur",
-      "status": "untested",
+      "status": "approximate",
       "vn": {
         "tool": "add_text",
-        "args": "VN texts have no blur: fade and scale per word"
+        "args": "a plain text a word with shadow blur and colour keyframes: a wide white halo around a faint word tightens into the sharp word"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "VN texts have no blur: the halo is a white shadow; word times are the caption's time shared evenly over its words; captions must take one line"
     },
     {
       "id": "drop",
@@ -80,13 +80,13 @@
     {
       "id": "slice",
       "name": "Each word arrives cut in two, the halves sliding in from both sides",
-      "status": "untested",
+      "status": "approximate",
       "vn": {
         "tool": "add_text",
-        "args": "two masked copies of each word"
+        "args": "the caption made clear; two plain texts a word with a mask over each half, the mask opening from opposite sides"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; the halves are uncovered, not moved"
     },
     {
       "id": "stamp",
@@ -102,68 +102,13 @@
     {
       "id": "weight",
       "name": "The spoken word swells from light to heavy",
-      "status": "untested",
+      "status": "approximate",
       "vn": {
         "tool": "add_text",
-        "args": "two weights of each word cross-fading"
+        "args": "the caption made clear; a light plain text and a heavy plain text a word, the heavy one with opacity keyframes"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
-    },
-    {
-      "id": "prosody",
-      "name": "Word size follows the delivery",
-      "status": "untested",
-      "vn": {
-        "tool": "add_text",
-        "args": "a text per word sized from its duration"
-      },
-      "alternative": "one of VN's own caption animations",
-      "deviation": null
-    },
-    {
-      "id": "scramble",
-      "name": "Each word arrives as random glyphs and decodes",
-      "status": "untested",
-      "vn": {
-        "tool": "add_text",
-        "args": "a few texts per word swapping"
-      },
-      "alternative": "one of VN's own caption animations",
-      "deviation": null
-    },
-    {
-      "id": "split-flap",
-      "name": "Each letter clatters through flap tiles before landing",
-      "status": "untested",
-      "vn": {
-        "tool": "add_text",
-        "args": "a tile and a text per letter"
-      },
-      "alternative": "one of VN's own caption animations",
-      "deviation": null
-    },
-    {
-      "id": "label-maker",
-      "name": "Each phrase is punched into embossing tape",
-      "status": "untested",
-      "vn": {
-        "tool": "add_text",
-        "args": "a tape block and letters typed in"
-      },
-      "alternative": "one of VN's own caption animations",
-      "deviation": null
-    },
-    {
-      "id": "handwrite",
-      "name": "Each word is inked in by hand",
-      "status": "untested",
-      "vn": {
-        "tool": "add_text",
-        "args": "a handwriting face uncovered by a mask"
-      },
-      "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; the swell is a cross-fade between two weights, not a change of weight; the heavy word is a little wider than the light one"
     },
     {
       "id": "emoji",
@@ -175,17 +120,6 @@
       },
       "alternative": "one of VN's own caption animations",
       "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; the emoji is the system emoji font, so it differs between Windows and macOS; a scale-up entrance instead of a spring with a turn"
-    },
-    {
-      "id": "knockout",
-      "name": "A solid plate with the words cut through it",
-      "status": "untested",
-      "vn": {
-        "tool": "add_text",
-        "args": "the cut-out text style over a plate"
-      },
-      "alternative": "one of VN's own caption animations",
-      "deviation": null
     },
     {
       "id": "speaker",
@@ -201,46 +135,35 @@
     {
       "id": "stack",
       "name": "Two words a line, the keyword large on its own line",
-      "status": "untested",
+      "status": "approximate",
       "vn": {
         "tool": "add_text",
-        "args": "plain texts per caption in two sizes"
+        "args": "a plain text a word set two words a line, the keyword large in the accent on its own line (captions words --stack)"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "word times are the caption's time shared evenly over its words; the keyword is the longest word unless given"
     },
     {
       "id": "teleprompter",
       "name": "The transcript scrolls through a window, the current line centred",
-      "status": "untested",
+      "status": "approximate",
       "vn": {
         "tool": "add_text",
-        "args": "one text with y keyframes and a mask"
+        "args": "a plain text a caption for the whole video with y and opacity keyframes that scroll it"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
+      "deviation": "a line is a whole caption (not wrapped transcript text); no mask window, so lines fade out instead of being cut at the edge of a window"
     },
     {
       "id": "timeline",
       "name": "The transcript on a strip sliding under a playhead",
-      "status": "untested",
+      "status": "approximate",
       "vn": {
         "tool": "add_text",
-        "args": "one text with x keyframes and a playhead block"
+        "args": "a plain text a word with x keyframes at a fixed speed and a thin playhead block"
       },
       "alternative": "one of VN's own caption animations",
-      "deviation": null
-    },
-    {
-      "id": "cube",
-      "name": "Each phrase turns into view as the next face of a 3D cube",
-      "status": "impossible",
-      "vn": {
-        "tool": "none",
-        "args": "VN has no 3D"
-      },
-      "alternative": "line-by-line (VN)",
-      "deviation": null
+      "deviation": "word times are the caption's time shared evenly over its words, so only the gaps between captions show as space; a word is placed by its middle, so long words can touch"
     },
     {
       "id": "active-pop",

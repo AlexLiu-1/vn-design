@@ -12,9 +12,15 @@ Word-timed caption effects that VN does not have as a caption animation of its o
 | `drop` | each word falls into its place from above and bounces as it is spoken; the phrase drops out at the caption's end |
 | `emoji` | an emoji pops up above a chosen word as it is spoken and stays until the caption ends |
 | `speaker` | dialogue captions in each speaker's colour, dim until each word is spoken (captions written as `Name: words`) |
+| `weight` | the words sit in a light weight; a heavy copy of the word being spoken swells over it and goes back as the voice moves on |
+| `slice` | each word is uncovered by its top half from the left and its bottom half from the right and locks together as it is spoken |
+| `blur-in` | each word resolves out of a soft blur as it is spoken (a wide soft glow around a faint word tightens into the sharp word) |
+| `stack` | kinetic captions stacked two words a line, the keyword of each caption large, in the accent, on a line of its own |
+| `teleprompter` | the transcript scrolls through the middle of the picture, the caption being spoken centred and the lines before and after it dimmed |
+| `timeline` | the words sit on a strip where a second is a fixed width, so a pause shows as a gap; the strip slides left under a fixed playhead and the word under it lights |
 | `karaoke` | each word fills with the accent colour from left to right through the time it is spoken |
 
-Effects that VN has of its own (a highlighted word, a box behind the word, words that pop or type out) are VN caption styles and text animations: use them through VN MCP directly. `feasibility.json` lists every effect of the reference category and where each one stands.
+Effects that VN has of its own (a highlighted word, a box behind the word, words that pop or type out) are VN caption styles and text animations: use them through VN MCP directly. `feasibility.json` lists the effects the pack covers and where each one stands.
 
 ## Inputs
 

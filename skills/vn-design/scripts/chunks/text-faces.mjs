@@ -261,5 +261,7 @@ function estimateWidth(text, look) {
 }
 
 export {
+  faceWidths,
+  VN_EM,
   estimateWidth
 };

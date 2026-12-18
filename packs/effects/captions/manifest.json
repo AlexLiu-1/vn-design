@@ -6,7 +6,7 @@
     "effects"
   ],
   "created": "2026-12-18",
-  "summary": "Word-timed caption effects that VN does not have as a caption animation of its own, built from VN items over the user's SRT captions: a bar that slides under the word being spoken ; a highlighter swipe behind the keyword; captions uncovered word by word from behind a black bar; dimmed captions that brighten word by word; a karaoke fill. The effects follow the captions category of an open-source Remotion library; VN's own caption styles and text animations are used through VN MCP directly and are not repeated here.",
+  "summary": "Word-timed caption effects that VN does not have as a caption animation of its own, built from VN items over the user's SRT captions: a bar under the word being spoken, a highlighter swipe behind the keyword, captions uncovered word by word from behind a black bar, dimmed captions that brighten word by word, a karaoke fill, a keyword stamp, words that drop in, emoji above words, speaker colours, a light-to-heavy weight, words sliced in two, words that resolve out of a blur, kinetic stacked captions, a scrolling teleprompter and a sliding timeline strip. VN's own caption styles and text animations are used through VN MCP directly and are not repeated here.",
   "docs": {
     "style_card": "style-card.md",
     "prompts": "prompts.md"
@@ -112,6 +112,36 @@
       "id": "speaker",
       "use": "dialogue captions in each speaker's colour, dim until each word is spoken; the captions start with the speaker's name and a colon (Ana: ...), which captions words --speakers takes off",
       "build": "builds/speaker.json"
+    },
+    {
+      "id": "weight",
+      "use": "the words sit in a light weight; a heavy copy of the word being spoken swells over it and relaxes as the voice moves on, with no layout shift",
+      "build": "builds/weight.json"
+    },
+    {
+      "id": "slice",
+      "use": "each word arrives cut in two: the top half slides in from the left and the bottom half from the right, and they lock together as the word is spoken",
+      "build": "builds/slice.json"
+    },
+    {
+      "id": "blur-in",
+      "use": "each word resolves out of a soft blur as it is spoken: a wide soft glow around a faint word tightens into the sharp word (VN texts have no blur)",
+      "build": "builds/blur-in.json"
+    },
+    {
+      "id": "stack",
+      "use": "kinetic captions stacked two words a line with the keyword of each caption large, in the accent, on a line of its own (captions words --stack, a size of 19 and --y 0.5)",
+      "build": "builds/stack.json"
+    },
+    {
+      "id": "teleprompter",
+      "use": "the transcript scrolls through the middle of the picture, the caption being spoken centred and the lines before and after it dimmed",
+      "build": "builds/teleprompter.json"
+    },
+    {
+      "id": "timeline",
+      "use": "the words sit on a strip where a second is a fixed width, so a pause shows as a gap; the strip slides left under a fixed playhead and the word under it lights",
+      "build": "builds/timeline.json"
     }
   ]
 }
