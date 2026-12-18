@@ -1,0 +1,869 @@
+{
+  "pack": "DataChart-Motion-Kit",
+  "version": "0.5",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-12-16",
+  "summary": "Dark-background neon-accent data-chart motion graphics (16:9 + 9:16; number roll, progress bars, comparison bars, timelines, donut, rose donut, highlight card, flow fan-out). Confirmation path: aspect → colours → topic → data. Output is an editable VN project.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md",
+    "checklist": "checklist.json",
+    "feasibility": "feasibility.json",
+    "unrecovered": "unrecovered.json"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.7.0.298",
+      "macos": "1.9.0"
+    },
+    "verified_on": "VN 1.9.0, 2026-12-16",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "aspect",
+      "role": "aspect",
+      "type": "text",
+      "count": 1,
+      "replace_with": "16x9 or 9x16"
+    },
+    {
+      "id": "topic",
+      "role": "topic wording (JSON)",
+      "type": "json",
+      "count": 1,
+      "replace_with": "The user's topic: title / tag / notes (fields in chart_specs.json)"
+    },
+    {
+      "id": "data",
+      "role": "data (JSON)",
+      "type": "json",
+      "count": 1,
+      "replace_with": "The user's data: rows / periods / series / values"
+    },
+    {
+      "id": "theme",
+      "role": "theme colours",
+      "type": "json",
+      "count": 1,
+      "replace_with": "theme_orange.json or a custom theme"
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "00-style-board/style-board9_replicas.jpg",
+      "module": "video-style",
+      "category": "style-board",
+      "source_time_sec": null,
+      "shows": "Overview of the native VN builds",
+      "use": [
+        "visual reference",
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/style-board_replicas.jpg",
+      "module": "video-style",
+      "category": "style-board",
+      "source_time_sec": null,
+      "shows": "Overview of the native VN builds",
+      "use": [
+        "visual reference",
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica_dv01_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.0,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica_dv02_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.0,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica_dv03_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.0,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica_dv04_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.0,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica_dv05_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.0,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica_dv06_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.0,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv01_number-compare_16x9_orange-B.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": [
+        0,
+        7
+      ],
+      "shows": "VN export demo (orange-white theme, sample set B), 24 fps",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv02_progress-rank_16x9_orange-B.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": [
+        0,
+        7
+      ],
+      "shows": "VN export demo (orange-white theme, sample set B), 24 fps",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv03_diverging-bars_16x9_orange-B.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": [
+        0,
+        7
+      ],
+      "shows": "VN export demo (orange-white theme, sample set B), 24 fps",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv04_stacked-timeline_16x9_orange-B.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": [
+        0,
+        7
+      ],
+      "shows": "VN export demo (orange-white theme, sample set B), 24 fps",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv05_line-trend_16x9_orange-B.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": [
+        0,
+        7
+      ],
+      "shows": "VN export demo (orange-white theme, sample set B), 24 fps",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv06_donut-list_16x9_orange-B.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": [
+        0,
+        7
+      ],
+      "shows": "VN export demo (orange-white theme, sample set B), 24 fps",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/engine/README_dv.md",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "backgrounds/bg9_glow_orange.svg",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "backgrounds/bg9_grid_orange.svg",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "backgrounds/bg_glow_orange.svg",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "backgrounds/bg_grid_orange.svg",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/engine/build.py",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/engine/chart_specs.json",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/engine/dvlib.py",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/engine/metrics.py",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/engine/planner.py",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/engine/planner9.py",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/engine/samples/dv01.json",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/engine/samples/dv02.json",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/engine/samples/dv03.json",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/engine/samples/dv04.json",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/engine/samples/dv05.json",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/engine/samples/dv06.json",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/engine/theme_orange.json",
+      "module": "video-style",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "Planner / theme / samples / backgrounds",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "tokens/theme_orange.json",
+      "module": "video-style",
+      "category": "tokens",
+      "source_time_sec": null,
+      "shows": "Design tokens / theme",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "tokens/tokens.json",
+      "module": "video-style",
+      "category": "tokens",
+      "source_time_sec": null,
+      "shows": "Design tokens / theme",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/vn-presets.json",
+      "module": "video-style",
+      "category": "presets",
+      "source_time_sec": null,
+      "shows": "VN presets used",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "source/source.json",
+      "module": "video-style",
+      "category": "source",
+      "source_time_sec": null,
+      "shows": "Output specification and rights note",
+      "use": [
+        "note"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv01_number-compare_9x16_orange-B.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": [
+        0,
+        7
+      ],
+      "shows": "VN export demo (orange-white theme, sample set B), 24 fps",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv02_progress-rank_9x16_orange-B.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": [
+        0,
+        7
+      ],
+      "shows": "VN export demo (orange-white theme, sample set B), 24 fps",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv03_diverging-bars_9x16_orange-B.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": [
+        0,
+        7
+      ],
+      "shows": "VN export demo (orange-white theme, sample set B), 24 fps",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv04_stacked-timeline_9x16_orange-B.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": [
+        0,
+        7
+      ],
+      "shows": "VN export demo (orange-white theme, sample set B), 24 fps",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv05_line-trend_9x16_orange-B.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": [
+        0,
+        7
+      ],
+      "shows": "VN export demo (orange-white theme, sample set B), 24 fps",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv06_donut-list_9x16_orange-B.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": [
+        0,
+        7
+      ],
+      "shows": "VN export demo (orange-white theme, sample set B), 24 fps",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica9_dv01_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.0,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica9_dv02_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.0,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica9_dv03_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.0,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica9_dv04_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.0,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica9_dv05_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.0,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica9_dv06_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.0,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv07_rose-donut_16x9_orange.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": 6.5,
+      "shows": "Exported demo (480p, 24 fps)",
+      "use": [
+        "demo"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica_dv07_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.5,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv07_rose-donut_9x16_orange.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": 6.5,
+      "shows": "Exported demo (480p, 24 fps)",
+      "use": [
+        "demo"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica9_dv07_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.5,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv08_highlight-card_16x9_orange.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": 6.5,
+      "shows": "Exported demo (480p, 24 fps)",
+      "use": [
+        "demo"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica_dv08_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.5,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv08_highlight-card_9x16_orange.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": 6.5,
+      "shows": "Exported demo (480p, 24 fps)",
+      "use": [
+        "demo"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica9_dv08_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.5,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv09_flow-fanout_16x9_orange.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": 6.5,
+      "shows": "Exported demo (480p, 24 fps)",
+      "use": [
+        "demo"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica_dv09_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.5,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/demo/dv09_flow-fanout_9x16_orange.mp4",
+      "module": "video-style",
+      "category": "demo",
+      "source_time_sec": 6.5,
+      "shows": "Exported demo (480p, 24 fps)",
+      "use": [
+        "demo"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/replica9_dv09_orange.jpg",
+      "module": "video-style",
+      "category": "replica",
+      "source_time_sec": 6.5,
+      "shows": "Final-state frame of the build",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "tokens/design-notes.json",
+      "module": "video-style",
+      "category": "tokens",
+      "source_time_sec": null,
+      "shows": "themes, roles, type-scale ranges and layout of the design tokens",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-17",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "backgrounds/bg_glow_ocean.svg",
+      "module": "video-style",
+      "category": "backgrounds",
+      "source_time_sec": null,
+      "shows": "ocean theme glow background",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-17",
+      "license": "free to use and ship with this pack"
+    },
+    {
+      "path": "backgrounds/bg_grid_ocean.svg",
+      "module": "video-style",
+      "category": "backgrounds",
+      "source_time_sec": null,
+      "shows": "ocean theme grid background",
+      "use": [
+        "build step"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "our own build, 2026-12-17",
+      "license": "free to use and ship with this pack"
+    }
+  ]
+}

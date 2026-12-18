@@ -1,0 +1,261 @@
+{
+ "_doc": "The user supplies only TOPIC (wording, tone, highlight words, units) and DATA (numbers and categories). Everything else is DERIVED by rules. The THEME (colours) is independent of both; see theme_orange.json.",
+ "charts": {
+  "DV-01 number-compare": {
+   "topic": [
+    "tag",
+    "title",
+    "capA/capB and rowA/rowB: the two metric names",
+    "ratioNote (e.g. FEWER LISTENERS)",
+    "ratioSub (e.g. deeper loyalty)"
+   ],
+   "data": [
+    "A: [display text, number] (the base)",
+    "B: [display text, number] (the comparison)"
+   ],
+   "derived": [
+    "ratio = A/B rounded",
+    "mini-bar width = B/A",
+    "ratio roll sequence (6 steps up to the ratio)",
+    "segmented bar of 10 cells"
+   ],
+   "native": [
+    "colour blocks (segmented bar / mini bar / pill)",
+    "mask keyframes (bar growth)",
+    "text (title / numbers / labels / ratio roll)",
+    "text keyframes (number move + scale)"
+   ],
+   "svg": [
+    "background glow and arcs (bg_glow*.svg, main track)"
+   ]
+  },
+  "DV-02 progress-rank": {
+   "topic": [
+    "titleA (white first half)",
+    "titleB (theme-colour second half)",
+    "badge text",
+    "thresholdLabel"
+   ],
+   "data": [
+    "rows: [label, value %] x 3-6",
+    "threshold: number"
+   ],
+   "derived": [
+    "max = rounded-up maximum",
+    "bar width = value/max * track width",
+    "rank number",
+    "threshold line x",
+    "highlight = rows at or above the threshold"
+   ],
+   "native": [
+    "track / bar / rank square / badge / threshold line = colour blocks",
+    "bar growth = rectangle-mask width keyframes",
+    "title / names / values / ranks = VN text"
+   ],
+   "svg": [
+    "bg_grid*.svg (main track)"
+   ]
+  },
+  "DV-03 diverging-bars": {
+   "topic": [
+    "tag",
+    "title",
+    "left (column name)",
+    "right (column name)"
+   ],
+   "data": [
+    "rows: [label, value] x 3-6 (positive goes right, negative goes left)"
+   ],
+   "derived": [
+    "scale = usable half-width / max |value|",
+    "bar width, direction and colour (positive = secondary, negative = primary)",
+    "per-row timing 0.8 s"
+   ],
+   "native": [
+    "axis / bars / baselines / label blocks = colour blocks",
+    "bar growth = mask keyframes (right x 0→.5, left x 1→.5)",
+    "all text"
+   ],
+   "svg": [
+    "bg_grid*.svg"
+   ]
+  },
+  "DV-04 stacked-timeline": {
+   "topic": [
+    "titleA",
+    "titleB (theme colour)",
+    "calloutNote"
+   ],
+   "data": {
+    "periods": [
+     "period labels, 6-8"
+    ],
+    "series": [
+     "4 series; the last one is highlighted"
+    ],
+    "matrix": "periods x series percentages, each row sums to 100"
+   },
+   "derived": [
+    "column height = share * H",
+    "percent labels only on larger segments",
+    "last-period highlighted column, other columns dimmed",
+    "callout = last-period value of the highlighted series"
+   ],
+   "native": [
+    "legend / baseline / callout rule = colour blocks",
+    "title / years / in-column percentages / callout = VN text"
+   ],
+   "svg": [
+    "stacked columns columns_dv04.svg (32 segments with ids, editable via update_svg)",
+    "bg_grid*.svg"
+   ],
+   "why_svg": "32 segments as colour blocks would need 32 overlay layers plus 32 mask-keyframe groups; one SVG with ids is far cheaper to edit."
+  },
+  "DV-05 line-trend": {
+   "topic": [
+    "focus (series name)",
+    "ref (series name)",
+    "note (headline note)",
+    "cap (cap label)",
+    "capEnd, capUnit"
+   ],
+   "data": {
+    "x": [
+     "start",
+     "middle",
+     "end labels"
+    ],
+    "focus": "number[] (percent change, first point 0)",
+    "ref": "number[] (same length)"
+   },
+   "derived": [
+    "y ticks (0 / -40 / -80)",
+    "line path and length",
+    "area fill",
+    "headline = end value of the focus series in %",
+    "number roll sequences"
+   ],
+   "native": [
+    "grid lines / baseline / focus label block / rule / end markers = colour blocks",
+    "years / ticks / names / note / rolling numbers = VN text"
+   ],
+   "svg": [
+    "line + area lines_dv05.svg (no native diagonal or curve)",
+    "bg_grid*.svg"
+   ]
+  },
+  "DV-06 donut-list": {
+   "topic": [
+    "titleA",
+    "titleB (theme colour)",
+    "center (label)",
+    "note (highlight note)"
+   ],
+   "data": [
+    "items: [label, value, delta] x 2-4, same unit",
+    "unit: [prefix, suffix]"
+   ],
+   "derived": [
+    "share = value/sum",
+    "arc dasharray",
+    "centre sum roll sequence",
+    "first item is the highlighted row"
+   ],
+   "native": [
+    "list cards / row dividers / icons / badges = colour blocks",
+    "title / names / values / badge text / centre roll = VN text",
+    "row dimming = opacity keyframes"
+   ],
+   "svg": [
+    "ring arcs ring_donut.svg (no native arc)",
+    "bg_grid*.svg"
+   ]
+  },
+  "DV-07 rose donut": {
+   "topic": [
+    "titleA (line 1, white)",
+    "titleB1 (white) + titleB2 (theme colour)",
+    "headlineNote"
+   ],
+   "data": [
+    "rows[[label, value]] (3-5 rows, equal angle sectors)",
+    "headline (number for the roll / bar, 0-100)"
+   ],
+   "derived": [
+    "sector outer radius = inner + value/max*88",
+    "sector order clockwise from the top",
+    "label side by angle",
+    "headline bar width = headline %"
+   ],
+   "native": [
+    "title / labels / headline text",
+    "headline progress bar (mask keyframes)"
+   ],
+   "frames": [
+    "centre picture: VN Frame preset (Blob32), replace with replace_media"
+   ],
+   "svg": [
+    "rose sectors (varying radius, SMIL scale-in), centre ring"
+   ]
+  },
+  "DV-08 highlight card": {
+   "topic": [
+    "tag"
+   ],
+   "data": [
+    "line1, line2 (headline, shown grey then highlighted)",
+    "big (sticker number)",
+    "note (pill text)"
+   ],
+   "derived": [
+    "highlight box = text backgroundColor",
+    "sticker tilt -3 deg with back-out pop"
+   ],
+   "native": [
+    "card, skeleton bars, sticker, pill, texts, keyframes"
+   ],
+   "svg": [
+    "small icon and arrow badge"
+   ]
+  },
+  "DV-09 flow fan-out": {
+   "topic": [
+    "tag",
+    "source"
+   ],
+   "data": [
+    "rows[[label, 0]] (up to 4 rows; second value unused)"
+   ],
+   "derived": [
+    "row y positions, connector timing 0.8 s apart, check pops 1.0 s after each connector"
+   ],
+   "native": [
+    "source card, dividers, icon tiles, labels, connector grow (mask keyframes)"
+   ],
+   "svg": [
+    "4 bezier connectors, icons and check badges (one full-frame SVG)"
+   ]
+  }
+ },
+ "native_vs_svg_rule": "Use native when colour blocks + mask keyframes + text give the effect and the overlay count stays at about 30 or fewer. Use SVG only for diagonals, curves, arcs, 32+ repeated shapes and background patterns, and keep text out of the SVG (measure text widths with the texts report of add_svg).",
+ "theme_binding": "Colours always come from the tokens of theme_orange.json: bg / primary / primaryDim / secondary / secondaryDim / accent / neutral / track / surface / text / textDim / textMuted / onPrimary / badgeNeutral / grid; fonts fontDisplay / fontText / fontStrong / fontHeavy.",
+ "aspects": {
+  "16x9": {
+   "planner": "planner.py",
+   "canvas": "960x540 basis",
+   "vn_size_formula": "size = em_px / 2.53"
+  },
+  "9x16": {
+   "planner": "planner9.py",
+   "canvas": "540x960 basis; layout written in 480x854 reference px then x1.125",
+   "vn_size_formula": "size = em_ref_px * 1.125 / 1.423",
+   "content_area": "top 72% of frame"
+  }
+ },
+ "confirmation_order": [
+  "aspect",
+  "theme colours",
+  "topic",
+  "data"
+ ]
+}

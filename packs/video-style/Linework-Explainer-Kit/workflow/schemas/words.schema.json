@@ -1,0 +1,45 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Word times",
+ "type": "object",
+ "required": [
+  "source",
+  "words"
+ ],
+ "properties": {
+  "source": {
+   "enum": [
+    "cloud",
+    "estimated"
+   ]
+  },
+  "voice_start": {
+   "type": "number"
+  },
+  "voice_end": {
+   "type": "number"
+  },
+  "words": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "w",
+     "start",
+     "end"
+    ],
+    "properties": {
+     "w": {
+      "type": "string"
+     },
+     "start": {
+      "type": "number"
+     },
+     "end": {
+      "type": "number"
+     }
+    }
+   }
+  }
+ }
+}

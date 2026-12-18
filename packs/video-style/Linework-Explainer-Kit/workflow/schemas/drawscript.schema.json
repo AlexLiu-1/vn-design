@@ -1,0 +1,30 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Linework draw script",
+ "type": "object",
+ "properties": {
+  "figures": {
+   "type": "object",
+   "description": "id -> {preset, x, flip, move:{to_x}, hand, face}"
+  },
+  "notes": {
+   "type": "object",
+   "description": "id -> {text, pos:[x,y,w,h], rot}"
+  },
+  "marks": {
+   "type": "object",
+   "description": "id -> {mark, pos:[x,y,w], color}"
+  },
+  "charts": {
+   "type": "object",
+   "description": "id -> {kind, pos:[x,y,w,h], params}"
+  },
+  "texts": {
+   "type": "object",
+   "description": "id -> {text, pos:[x,y], size}"
+  },
+  "stickers": {
+   "type": "object"
+  }
+ }
+}
