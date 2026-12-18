@@ -31,6 +31,8 @@ def main() -> int:
     files, dirs = [], set()
     for f in sorted(PACK.rglob("*"), key=lambda p: p.relative_to(PACK).as_posix().lower()):
         rel = f.relative_to(PACK)
+        if f.resolve() in (target, target.with_name(target.name + ".sha256")):
+            continue
         if any(part in SKIP_NAMES or part.startswith("._") for part in rel.parts):
             continue
         if f.is_file():
