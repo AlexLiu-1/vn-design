@@ -43,18 +43,20 @@ only for what VN cannot make itself (a figure that moves, a particle cloud, a ch
 animations and audio land on the timeline of VN, not in a flat file, so every part stays yours to move, restyle or
 delete. You see the plan before anything starts, stop at each checkpoint and change anything in VN while the agent works.
 
-That way of working is open and extensible. VN-Design is Apache-2.0 and gives you an agent skill, rules for what to build with
-VN's own items and what as an SVG, bundled open-source skills, style packs to keep a look and share it, and a small command-line tool
-(`vn-design`, alias `vnd`) with local helpers that check packs, plan a production, generate the sequence of VN MCP calls
-and measure a reference video.
-VN itself is a closed-source product and is not part of this repository.
+That way of working is open and extensible. VN-Design gives you:
+
+- an **agent skill**: the rules for what to build from VN's own items and what to draw as an SVG, with a few bundled open-source skills
+- **style packs** that keep a look, so you can reuse and share it
+- a small **command-line tool** (`vn-design`, alias `vnd`) that checks packs, plans a production, writes the VN MCP calls and measures a reference video
+
+VN itself is closed-source and is not part of this repository.
 
 ## Quick start
 
 Three steps, about half a minute once VN is installed. You end up with a VN project and, when you export, an mp4.
 
-**1. Get VN and turn on its MCP server.** Install [VN](https://vlognow.me/download/), open **Auto Edit**, then
-**Config**, and turn on **MCP Server**. Keep VN open while the agent works. Details:
+**1. Get VN and turn on its MCP server.** Install [VN](https://vlognow.me/download/), then open **Auto Edit** -> **MCP Server**
+and turn it on. Keep VN open while the agent works. More in
 [Get VN](#get-vn-and-turn-on-its-mcp-server).
 
 **2. Install VN-Design.** Paste this into your agent:
@@ -74,7 +76,7 @@ The sample style packs come from a clone of the repository, see [Install VN-Desi
 **3. Ask for a video.** Say what you want in plain words: pick a row from [Five ways to make a video](#five-ways-to-make-a-video)
 and change the topic or the path.
 
-<!-- TODO(DESIGN-07): three annotated screenshots of turning on the MCP server in VN (Auto Edit, Config, copy the configuration). Put them in a <details> so they do not take the first screen. -->
+<!-- TODO(DESIGN-07): three annotated screenshots of turning on the MCP server in VN (Auto Edit -> MCP Server, copy the configuration). Put them in a <details> so they do not take the first screen. -->
 
 ## Five ways to make a video
 
@@ -340,7 +342,7 @@ Your projects are not stuck on the desktop: open them in VN's mobile apps for An
 [download page](https://vlognow.me/download/), to try them and keep editing.
 
 1. Install VN and open it.
-2. Open **Auto Edit**, then **Config**, and turn on **MCP Server**. Keep VN open while the agent works.
+2. Open **Auto Edit** -> **MCP Server** and turn it on. Keep VN open while the agent works.
 3. Copy the configuration VN shows into your agent. Claude Code and Codex have ready-made ones; any other MCP-compatible agent can be added by hand with the same details.
 
 More about the server: [vlognow.me/mcp](https://vlognow.me/mcp). Some VN resources need VN Pro and
