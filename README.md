@@ -32,22 +32,13 @@
 
 ## What is VN-Design
 
-VN-Design is an open-source skill that lets an AI agent build video in **VN**, the photo and video editor by
-[VlogNow](https://vlognow.me/download/) (macOS, Windows, Android and iOS), through [VN MCP](https://vlognow.me/mcp).
-Give it an idea, a topic or a script: the agent picks a look, shows you the plan and builds the project from VN's own
-items (colour clips, texts, shapes, captions, animations, keyframes, transitions, effects and voice). An animated SVG is
-used only for what VN cannot make itself, such as a moving figure, a particle cloud or a growing chart.
+VN-Design lets an AI agent make your video inside **[VN](https://vlognow.me/)** through [VN MCP](https://vlognow.me/mcp).
+Give it an idea, a script, a reference video or your own clips. The agent picks a look, shows you the plan, then builds
+the project from VN's own items: colour clips, texts, shapes, captions, animations, keyframes, transitions, effects and
+voice.
 
 The result is a VN project, not a flat file. Every clip, text and animation stays on the timeline for you to move,
-restyle or delete, and you can change anything in VN while the agent works.
-
-VN-Design gives you:
-
-- an **agent skill**: the rules for what to build from VN's own items and what to draw as an SVG, with a few bundled open-source skills
-- **style packs** that keep a look, so you can reuse and share it
-- a small **command-line tool** (`vn-design`, alias `vnd`) that checks packs, plans a production, writes the VN MCP calls and measures a reference video
-
-VN itself is closed-source and is not part of this repository.
+restyle or delete, and you can change anything in VN.
 
 ## Quick start
 
@@ -82,21 +73,37 @@ video is made the same way and others can use it. Click a preview to open the pa
 
 <table width="100%">
 <tr>
-<td width="25%" align="center" valign="top"><a href="packs/video-style/bust-face-expressions"><img src="docs/assets/sample-bust-face-expressions.webp" width="195" height="110" alt="A flat bust-shot character in a red sweater on a dark navy background: her head tilts and her face changes between a smile, a wink, heart eyes and surprise while headwear pops up on her head, one piece after another"></a><br><b>Bust face expressions</b><br><sub>a bust that changes face</sub></td>
-<td width="25%" align="center" valign="top"><a href="packs/video-style/body-pose-actions"><img src="docs/assets/sample-body-pose-actions.webp" width="195" height="110" alt="A flat full-body runner on a dark navy parkour course: an opening shot of the course, a speed vault over a box, a jump-up climb onto a tall block, a leap across a gap, a drop from a deck and a forward roll, cut in six shots"></a><br><b>Body pose actions</b><br><sub>35 joint-angle actions</sub></td>
-<td width="25%" align="center" valign="top"><a href="packs/video-style/splitscreen-relay-montage"><img src="docs/assets/sample-splitscreen-relay-montage.webp" width="195" height="110" alt="A 16:9 montage on a black background: slanted coloured strips, then bands, columns and a grid of cells fill the frame one after another and cut to black, ending on a full-screen colour field"></a><br><b>Splitscreen relay montage</b><br><sub>a split-screen montage</sub></td>
-<td width="25%" align="center" valign="top"><a href="packs/video-style/beat-photo-stack"><img src="docs/assets/sample-beat-photo-stack.webp" width="195" height="110" alt="A dark 16:9 frame with white words in the four corners and a bracket on each side; a tilted photo lands in the centre every 0.2 seconds, each at a different angle, so a pile of photos grows, while soft streaks sweep sideways behind it"></a><br><b>Beat photo stack</b><br><sub>a growing pile of photos</sub></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/bust-face-expressions"><img src="docs/assets/sample-bust-face-expressions.webp" width="195" height="110" alt="A flat bust-shot character in a red sweater on a dark navy background: her head tilts and her face changes between a smile, a wink, heart eyes and surprise while headwear pops up on her head, one piece after another"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/body-pose-actions"><img src="docs/assets/sample-body-pose-actions.webp" width="195" height="110" alt="A flat full-body runner on a dark navy parkour course: an opening shot of the course, a speed vault over a box, a jump-up climb onto a tall block, a leap across a gap, a drop from a deck and a forward roll, cut in six shots"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/splitscreen-relay-montage"><img src="docs/assets/sample-splitscreen-relay-montage.webp" width="195" height="110" alt="A 16:9 montage on a black background: slanted coloured strips, then bands, columns and a grid of cells fill the frame one after another and cut to black, ending on a full-screen colour field"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/beat-photo-stack"><img src="docs/assets/sample-beat-photo-stack.webp" width="195" height="110" alt="A dark 16:9 frame with white words in the four corners and a bracket on each side; a tilted photo lands in the centre every 0.2 seconds, each at a different angle, so a pile of photos grows, while soft streaks sweep sideways behind it"></a></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><a href="packs/video-style/through-the-year-recap"><img src="docs/assets/sample-through-the-year-recap.webp" width="195" height="110" alt="A 16:9 year-in-review mini-vlog built only from VN colour blocks: a year knockout rolls up to 2026 and zooms through the digits, a serif title card says And with that the 2026 season comes to an end, then a different colour block cuts in every 0.3 seconds under four white corner labels"></a><br><b>Through the year recap</b><br><sub>a year in review</sub></td>
-<td width="25%" align="center" valign="top"><a href="packs/courseware/signal-card-promo"><img src="docs/assets/sample-signal-card-promo-anim.webp" width="195" height="110" alt="A dark card with a big number, a row of names and an orange card with a large title"></a><br><b>Signal card promo</b><br><sub>cards with a huge title</sub></td>
-<td width="25%" align="center" valign="top"><a href="packs/courseware/split-panel-quotes"><img src="docs/assets/sample-split-panel-quotes-anim.webp" width="195" height="110" alt="A white panel above a blue one with a large quote across the seam"></a><br><b>Split panel quotes</b><br><sub>a quote across the seam</sub></td>
-<td width="25%" align="center" valign="top"><a href="packs/courseware/film-chapter-cards"><img src="docs/assets/sample-film-chapter-cards-anim.webp" width="195" height="110" alt="A wide film title card on a warm light-leak backdrop with a cream serif title"></a><br><b>Film chapter cards</b><br><sub>2.35:1 chapter titles</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Bust face expressions</b></sub><br><sub>a bust that changes face</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Body pose actions</b></sub><br><sub>35 joint-angle actions</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Splitscreen relay montage</b></sub><br><sub>a split-screen montage</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Beat photo stack</b></sub><br><sub>a growing pile of photos</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><a href="packs/video-style/showreel-hud-promo"><img src="docs/assets/sample-showreel-hud-promo.webp" width="110" height="195" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word"></a><br><b>Showreel HUD promo</b><br><sub>a 15 s promo on the beat</sub></td>
-<td width="25%" align="center" valign="top"><a href="packs/video-style/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="110" height="195" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a><br><b>Pendulum spotlight steps</b><br><sub>an explainer, no footage</sub></td>
-<td colspan="2" align="center" valign="middle"><b>+ 12 more packs</b><br><sub>talking heads, title cards, charts,<br>clip slicing, explainers, stickman scenes<br><a href="#all-sample-packs">See the full list</a></sub></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/through-the-year-recap"><img src="docs/assets/sample-through-the-year-recap.webp" width="195" height="110" alt="A 16:9 year-in-review mini-vlog built only from VN colour blocks: a year knockout rolls up to 2026 and zooms through the digits, a serif title card says And with that the 2026 season comes to an end, then a different colour block cuts in every 0.3 seconds under four white corner labels"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/courseware/signal-card-promo"><img src="docs/assets/sample-signal-card-promo-anim.webp" width="195" height="110" alt="A dark card with a big number, a row of names and an orange card with a large title"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/courseware/split-panel-quotes"><img src="docs/assets/sample-split-panel-quotes-anim.webp" width="195" height="110" alt="A white panel above a blue one with a large quote across the seam"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/courseware/film-chapter-cards"><img src="docs/assets/sample-film-chapter-cards-anim.webp" width="195" height="110" alt="A wide film title card on a warm light-leak backdrop with a cream serif title"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>Through the year recap</b></sub><br><sub>a year in review</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Signal card promo</b></sub><br><sub>cards with a huge title</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Split panel quotes</b></sub><br><sub>a quote across the seam</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Film chapter cards</b></sub><br><sub>2.35:1 chapter titles</sub></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/showreel-hud-promo"><img src="docs/assets/sample-showreel-hud-promo.webp" width="110" height="195" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="110" height="195" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a></td>
+<td rowspan="2" colspan="2" align="center" valign="middle"><b>+ 12 more packs</b><br><sub>talking heads, title cards, charts,<br>clip slicing, explainers, stickman scenes<br><a href="#all-sample-packs">See the full list</a></sub></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>Showreel HUD promo</b></sub><br><sub>a 15 s promo on the beat</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Pendulum spotlight steps</b></sub><br><sub>an explainer, no footage</sub></td>
 </tr>
 </table>
 
@@ -132,7 +139,6 @@ styling and before export. Every build is a normal VN project: open it in VN and
 | A hand-drawn stick-figure explainer | [`Linework-Explainer-Kit`](packs/video-style/Linework-Explainer-Kit), [`stickman-director-styles`](packs/courseware/stickman-director-styles) |
 | A character or a body-pose reference | [`bust-face-expressions`](packs/video-style/bust-face-expressions), [`body-pose-actions`](packs/video-style/body-pose-actions) |
 | The same video as one you have, in VN | [Remake a reference video](skills/vn-design/references/recreate.md) |
-| A change to a project that exists | [`refine.md`](skills/vn-design/references/refine.md), `vn-design recolor` |
 
 <details id="all-sample-packs">
 <summary><b>All 22 sample packs</b>, by what you want to make (click to expand)</summary>
@@ -264,28 +270,18 @@ What it measures stays in a work folder, never in a style pack: see [the FAQ](#f
 <details>
 <summary><b>The agents we list</b> (click to expand)</summary>
 
-| Agent | Status |
-|---|:---:|
-| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | ✅ Supported |
-| [Claude Desktop](https://claude.ai/download) | ✅ Supported |
-| [Codex CLI](https://github.com/openai/codex) | ✅ Supported |
-| [DeepSeek Reasonix](https://github.com/esengine/DeepSeek-Reasonix) | ✅ Supported |
-| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | ✅ Supported |
-| [Raven](https://github.com/EverMind-AI/Raven) | ✅ Supported |
-| [Cursor](https://www.cursor.com/cli) | ✅ Supported |
-| [VS Code + GitHub Copilot](https://github.com/features/copilot) | ✅ Supported |
-| [GitHub Copilot CLI](https://github.com/features/copilot/cli) | ✅ Supported |
-| [OpenCode](https://opencode.ai/) | ✅ Supported |
-| [OpenClaw](https://github.com/openclaw/openclaw) | ✅ Supported |
-| [Antigravity](https://antigravity.google) | ✅ Supported |
-| [Cline](https://github.com/cline/cline) | ✅ Supported |
-| [Trae](https://www.trae.ai/) | ✅ Supported |
-| [Kimi CLI](https://github.com/MoonshotAI/kimi-cli) | ✅ Supported |
-| [Kiro](https://kiro.dev) | ✅ Supported |
-| [Pi Agent](https://github.com/badlogic/pi-mono) | ✅ Supported |
-| [Mistral Vibe CLI](https://github.com/mistralai/mistral-vibe) | ✅ Supported |
-| [Hermes Agent](https://github.com/nousresearch/hermes-agent) | ✅ Supported |
-| Any other agent that supports MCP, can read a skills folder and run a command | ✅ Supported |
+| Agent | Status | Agent | Status |
+|---|:---:|---|:---:|
+| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | ✅ Supported | [Claude Desktop](https://claude.ai/download) | ✅ Supported |
+| [Codex CLI](https://github.com/openai/codex) | ✅ Supported | [DeepSeek Reasonix](https://github.com/esengine/DeepSeek-Reasonix) | ✅ Supported |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | ✅ Supported | [Raven](https://github.com/EverMind-AI/Raven) | ✅ Supported |
+| [Cursor](https://www.cursor.com/cli) | ✅ Supported | [VS Code + GitHub Copilot](https://github.com/features/copilot) | ✅ Supported |
+| [GitHub Copilot CLI](https://github.com/features/copilot/cli) | ✅ Supported | [OpenCode](https://opencode.ai/) | ✅ Supported |
+| [OpenClaw](https://github.com/openclaw/openclaw) | ✅ Supported | [Antigravity](https://antigravity.google) | ✅ Supported |
+| [Cline](https://github.com/cline/cline) | ✅ Supported | [Trae](https://www.trae.ai/) | ✅ Supported |
+| [Kimi CLI](https://github.com/MoonshotAI/kimi-cli) | ✅ Supported | [Kiro](https://kiro.dev) | ✅ Supported |
+| [Pi Agent](https://github.com/badlogic/pi-mono) | ✅ Supported | [Mistral Vibe CLI](https://github.com/mistralai/mistral-vibe) | ✅ Supported |
+| [Hermes Agent](https://github.com/nousresearch/hermes-agent) | ✅ Supported | Any other MCP agent | 🟡 Should work |
 
 </details>
 
