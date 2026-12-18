@@ -1,4 +1,4 @@
-# DataChart-Motion-Kit · Data-chart and comparison motion style pack (native VN overlays, 16:9 + 9:16)
+# datachart-motion-kit · Data-chart and comparison motion style pack (native VN overlays, 16:9 + 9:16)
 
 **In one line**: the user supplies only "aspect + colours + topic + data" (confirmed in that order). The pack produces dark-background, neon-accent data-chart motion graphics as an **editable VN project** (overlays, text, keyframes), not only an mp4 or SVG.
 
