@@ -98,11 +98,14 @@ video is made the same way and others can use it. Click a preview to open the pa
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/video-style/showreel-hud-promo"><img src="docs/assets/sample-showreel-hud-promo.webp" width="110" height="195" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/video-style/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="110" height="195" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a></td>
-<td width="50%" colspan="2" rowspan="2" align="center" valign="middle"><b>+ more packs</b><br><sub>talking heads, title cards, charts,<br>clip slicing, explainers, stickman scenes<br><a href="docs/sample-packs.md">See the full list</a></sub></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/DataChart-Motion-Kit"><img src="docs/assets/sample-datachart-motion-kit.gif" width="110" height="195" alt="A vertical 15 second data-chart reel in an orange-white theme: a ranked list of six bars with a threshold line, a rose donut with a picture in the middle and a rolling 52 percent, then a highlight card with a tilted 70 percent sticker"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/Linework-Explainer-Kit"><img src="docs/assets/sample-linework-explainer-kit.gif" width="110" height="195" alt="A vertical 27 second explainer in a hand-drawn stick-figure look on warm paper: a two-line heading, a worried stick figure beside a yellow sticky note, a red forgetting curve drawn on axes, stacked review notes and a cheering figure, with a two-line caption at the bottom"></a></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="top"><sub><b>Showreel HUD promo</b></sub><br><sub>a 15 s promo on the beat</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Pendulum spotlight steps</b></sub><br><sub>an explainer, no footage</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>charts and comparisons</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Linework Explainer Kit</b></sub><br><sub>stick-figure explainers</sub></td>
 </tr>
 </table>
 
