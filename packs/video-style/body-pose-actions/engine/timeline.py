@@ -89,6 +89,7 @@ class Resolved:
     top: dict[str, Any] | None = None             # overhead camera: {"base": px offset of the course x axis} (the plan drawn from above)
     cc: dict[str, Any] | None = None              # rear / front perspective camera on the course: {"look", "dist", "cam_h", "focal", "on_floor"}
     focus: tuple[Any, float] | None = None        # close-up: (what the camera frames: "hands" | "feet" | "head" | "hip" | "chest" | height, where on screen 0-1)
+    desk: dict[str, Any] | None = None            # front-view desk scenario: {"items": [{"type": "cup" | "phone", "pose": a pose that holds it}]} (engine/desk.py)
 
     @property
     def tilts(self) -> bool:
@@ -102,6 +103,7 @@ class Shot:
     offset: float          # seconds from the start of the whole timeline
     rs: Resolved
     title: str
+    character: str = ""    # which character of the cast plays this shot ("" = the cast's default)
 
 
 
@@ -205,7 +207,8 @@ def resolve(tl: dict[str, Any], lib: Library) -> Resolved:
                     (0.0, float(tl["pan_px"])) if "pan_px" in tl else None,
                     boxes, float(tl.get("follow_y", 0.0)), tl.get("_course"),
                     tuple(tl["_span"]) if "_span" in tl else None,
-                    tl.get("_top"), tl.get("_cc"), (tl["focus"]["on"], float(tl["focus"].get("at", 0.5))) if tl.get("focus") else None)
+                    tl.get("_top"), tl.get("_cc"), (tl["focus"]["on"], float(tl["focus"].get("at", 0.5))) if tl.get("focus") else None,
+                    next((p for p in tl.get("props", []) if p["type"] == "desk"), None))
 
 
 TURN_SPLIT = (0.3, 0.4, 0.3)   # share of a turn spent facing the old way, through the front/back, facing the new way
@@ -514,10 +517,11 @@ def apply_course(cfg: dict[str, Any], lib: Library, venue: dict[str, Any], wx: f
     return out, wx, fac, elev
 
 
-def resolve_shots(tl: dict[str, Any], lib: Library) -> tuple[Shot, ...]:
+def resolve_shots(tl: dict[str, Any], lib: Library, cast: Any = None) -> tuple[Shot, ...]:
     """A timeline is either one shot (the usual keys) or `shots`: a list of shots, each overriding the top-level
     camera settings (scale, ground_y, camera, props, perspective, ...) and holding its own `segments`.
-    With a top-level `world` all shots share one world (see apply_world)."""
+    With a top-level `world` all shots share one world (see apply_world). `character` (top level or per shot) names the
+    character of the cast (engine/cast.py) that plays it; with a `cast` each shot is solved with that character's bones."""
     base = {k: v for k, v in tl.items() if k not in ("shots", "segments")}
     cfgs = tl["shots"] if "shots" in tl else [{"segments": tl["segments"]}]
     shots, t = [], 0.0
@@ -528,15 +532,17 @@ def resolve_shots(tl: dict[str, Any], lib: Library) -> tuple[Shot, ...]:
         from .venue import load as load_venue
         venue = load_venue(lib.root / tl["venue"])
     for i, cfg in enumerate(cfgs):
+        who = str(cfg.get("character", base.get("character", "")))
+        shot_lib = cast.lib(who or None) if cast is not None else lib
         expanded, fac_after = expand_turns(list(cfg["segments"]), fac)
         if venue is not None:
             after = cfgs[i + 1]["segments"][0] if i + 1 < len(cfgs) and cfgs[i + 1].get("segments") else None
-            merged, wx, _, elev = apply_course({**base, **cfg, "segments": expanded, "_after": after}, lib, venue, wx, fac, elev, carry)
+            merged, wx, _, elev = apply_course({**base, **cfg, "segments": expanded, "_after": after}, shot_lib, venue, wx, fac, elev, carry)
         else:
-            merged, wx, _ = apply_world({**base, **cfg, "segments": expanded}, lib, wx, fac)
+            merged, wx, _ = apply_world({**base, **cfg, "segments": expanded}, shot_lib, wx, fac)
         fac = fac_after
-        rs = resolve(merged, lib)
-        shots.append(Shot(i, t, rs, str(cfg.get("title", ""))))
+        rs = resolve(merged, shot_lib)
+        shots.append(Shot(i, t, rs, str(cfg.get("title", "")), cast.resolve(who or None) if cast is not None else who))
         t += rs.total
     return tuple(shots)
 

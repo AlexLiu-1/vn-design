@@ -1,0 +1,245 @@
+{
+ "_note": "Coverage sample: the same parkour line as 10s/, but every move is shot from several cameras, cutting ON the action (`part` = which part of the action a shot shows): overhead drone overview, side medium then close-up on the vault; rear low-angle chase to the wall; side wide then extreme close-up of the hands on the ledge; rear eye-level on the platform looking at the gap; close-up of the take-off feet then side close shot of the flight; side wide then overhead for the drop; close-up of the roll; head-on low-angle run-out. Positions are computed from the obstacles (`auto` in actions.json; a run with `\"to\": \"next\"` ends at the next move's take-off) and chain through all shots (units = body heights, 1 = 1.75 m); only `start_x` is written. Close-ups: `focus` frames a body part. Angles: `view` rear / front / top, `cam_h` sets the camera height (low or high angle).",
+ "canvas": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "venue": "scenarios/parkour/venue.json",
+ "start_x": 0.9,
+ "shots": [
+  {
+   "title": "Overhead drone wide shot: the whole venue and route",
+   "view": "top",
+   "camera": "static",
+   "scale": 0.19,
+   "view_x": 10.2,
+   "segments": [
+    {
+     "action": "stand",
+     "dur": 0.4,
+     "facing": "right"
+    },
+    {
+     "action": "run",
+     "to": "next"
+    }
+   ]
+  },
+  {
+   "title": "Side tracking medium shot: speed vault (first half)",
+   "camera": "follow",
+   "follow_x": 0.4,
+   "scale": 0.9,
+   "segments": [
+    {
+     "action": "speed_vault",
+     "obstacle": "B1",
+     "part": [
+      0,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Close shot: hands on the box top, legs swinging over (second half)",
+   "camera": "follow",
+   "follow_x": 0.45,
+   "scale": 2.2,
+   "focus": {
+    "on": "chest",
+    "at": 0.55
+   },
+   "segments": [
+    {
+     "action": "speed_vault",
+     "obstacle": "B1",
+     "part": [
+      0.5,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rear chase, low camera: running towards the high wall",
+   "view": "rear",
+   "cam_h": 0.5,
+   "horizon": 0.42,
+   "segments": [
+    {
+     "action": "run",
+     "to": "next"
+    }
+   ]
+  },
+  {
+   "title": "Fixed side wide shot: jumping to grab the wall edge (first part)",
+   "camera": "static",
+   "scale": 0.55,
+   "view_x": 6.4,
+   "segments": [
+    {
+     "action": "climb_up",
+     "obstacle": "P1",
+     "part": [
+      0,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Extreme close-up: hands on the wall edge, pull-up, pushing up onto the platform",
+   "camera": "follow",
+   "follow_x": 0.45,
+   "scale": 3.0,
+   "focus": {
+    "on": "hands",
+    "at": 0.62
+   },
+   "segments": [
+    {
+     "action": "climb_up",
+     "obstacle": "P1",
+     "part": [
+      0.4,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rear camera at the runner's height: sprinting along the platform towards the gap",
+   "view": "rear",
+   "cam_h": 0.8,
+   "on_floor": true,
+   "horizon": 0.4,
+   "segments": [
+    {
+     "action": "run",
+     "to": "next"
+    }
+   ]
+  },
+  {
+   "title": "Foot close-up: pushing off the ground to take off",
+   "camera": "follow",
+   "follow_x": 0.45,
+   "scale": 2.6,
+   "focus": {
+    "on": "feet",
+    "at": 0.62
+   },
+   "segments": [
+    {
+     "action": "leap",
+     "part": [
+      0,
+      0.3
+     ],
+     "obstacle": "P2"
+    }
+   ]
+  },
+  {
+   "title": "Side tracking close shot: flying over the gap and landing",
+   "camera": "follow",
+   "follow_x": 0.4,
+   "follow_y": 1.0,
+   "scale": 1.15,
+   "ground_y": 0.9,
+   "segments": [
+    {
+     "action": "leap",
+     "part": [
+      0.3,
+      1.0
+     ],
+     "obstacle": "P2"
+    },
+    {
+     "action": "run",
+     "to": "next"
+    }
+   ]
+  },
+  {
+   "title": "Trucking wide shot: stepping off the platform edge and dropping",
+   "camera": "static",
+   "scale": 0.55,
+   "view_x": 11.0,
+   "view_x1": 12.2,
+   "segments": [
+    {
+     "action": "drop",
+     "obstacle": "P2",
+     "part": [
+      0,
+      0.62
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Overhead drone tracking shot: landing and starting the roll",
+   "view": "top",
+   "camera": "follow",
+   "follow_x": 0.4,
+   "scale": 0.55,
+   "segments": [
+    {
+     "action": "drop",
+     "obstacle": "P2",
+     "part": [
+      0.62,
+      1.0
+     ]
+    },
+    {
+     "action": "roll",
+     "part": [
+      0,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Close shot: tucked roll through and getting up",
+   "camera": "follow",
+   "follow_x": 0.45,
+   "scale": 1.6,
+   "focus": {
+    "on": "chest",
+    "at": 0.68
+   },
+   "segments": [
+    {
+     "action": "roll",
+     "part": [
+      0.45,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Head-on low camera: getting up and running towards the camera",
+   "view": "front",
+   "cam_h": 0.5,
+   "horizon": 0.42,
+   "segments": [
+    {
+     "action": "run",
+     "dur": 0.7
+    },
+    {
+     "action": "stand",
+     "dur": 0.5
+    }
+   ]
+  }
+ ]
+}

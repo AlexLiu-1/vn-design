@@ -5,10 +5,11 @@
 A timeline is one shot, or a list of `shots` (different camera set-ups played one after another, hard cuts).
 Writes (OUT_DIR):
   plan.json          resolved segments (cadence, stride, warnings) + ordered VN MCP operations (global times)
-  script.md          timed motion text (a venue block, then each shot with its camera and actions) in English, to paste into a video-generation prompt
+  script.md          timed motion text per shot in English, to paste into a video-generation prompt
   svg/               world / ground / car / runway SVGs and seg<NN>_<action>.svg flipbooks (tight canvas each)
   poses/             one still per key pose of every action used (tight, shared canvas per action)
   reference.mp4      (with --video) the whole timeline rendered locally at the timeline fps
+  post_export.md     the VN MCP calls (trim_media / extract_frame) that cut chunks, shots and first/last frames from a full-length mp4
 """
 from __future__ import annotations
 
@@ -24,11 +25,13 @@ from pathlib import Path
 from typing import Any
 
 from . import render
+from .cast import Cast, describe_spec, load_specs
 from .library import Library
 from .rig import STYLES, Placed, bounds, doc, figure_svg, load_tokens, place
-from .check import allowed_depth, grab_error, penetration
+from .check import allowed_depth, frontal_issues, grab_error, penetration
+from .post_export import build_post_export, render_md
 from .reach import target_point
-from .scene import cam_at, cam_dy, frame_ratio, frame_svg, world_ops
+from .scene import cam_at, cam_dy, cut_away, frame_ratio, frame_svg, world_ops
 from .timeline import Resolved, Seg, Shot, frame_at, resolve_shots
 
 log = logging.getLogger("build")
@@ -105,7 +108,8 @@ def shot_ops(lib: Library, tok: dict, shot: Shot, out: Path, fps: int, joints: b
     if rs.cc or rs.top:                                        # a perspective or overhead camera: the VN plan has no way to draw it, so this shot is a rendered clip
         return [], [{"shot": shot.index, "index": s.index, "action": s.action, "view": s.view, "start": round(shot.offset + s.start, 3),
                      "dur": round(s.dur, 3), "facing": "right", "x0_px": 0, "x1_px": 0, "scale0": 0, "scale1": 0, "cycles": s.cycles,
-                     "cycle_sec": round(s.cycle_sec, 3), "distinct_poses": 0, "svg_bytes": 0, "warnings": list(s.warnings),
+                     "cycle_sec": round(s.cycle_sec, 3), "distinct_poses": 0, "svg_bytes": 0,
+                     "warnings": list(s.warnings) + ([f"frontal view: {w}" for w in frontal_issues(lib, s.action)] if s.view != "side" else []),
                      "render_only": True} for s in rs.segs]
     ops = world_ops(lib, tok, rs, out, prefix)
     segs_out: list[dict[str, Any]] = []
@@ -156,6 +160,8 @@ def shot_ops(lib: Library, tok: dict, shot: Shot, out: Path, fps: int, joints: b
             if depth > allowed_depth(seg.action):
                 warns.append(f"a foot or knee goes {depth:.0f} px into {which} at {when - seg.start:.2f} s into the segment (limit {allowed_depth(seg.action):.0f} px): "
                              "move the segment's start / end or check the obstacle height")
+        if seg.view != "side":                               # a rear / head-on walk or run: the limbs must look like a real walker's from there
+            warns += [f"frontal view: {w}" for w in frontal_issues(lib, seg.action)]
         segs_out.append({"shot": shot.index, "index": seg.index, "action": seg.action, "view": seg.view,
                          "start": round(shot.offset + seg.start, 3), "dur": round(seg.dur, 3),
                          "facing": "right" if seg.sign > 0 else "left", "x0_px": round(seg.x0, 1), "x1_px": round(seg.x1, 1),
@@ -165,18 +171,19 @@ def shot_ops(lib: Library, tok: dict, shot: Shot, out: Path, fps: int, joints: b
     return [_shift(o, shot.offset, prefix) for o in ops], segs_out
 
 
-def build_plan(lib: Library, tok: dict, shots: tuple[Shot, ...], out: Path, fps: int, joints: bool) -> dict[str, Any]:
+def build_plan(lib: Library, tok: dict, shots: tuple[Shot, ...], out: Path, fps: int, joints: bool, cast: Cast | None = None) -> dict[str, Any]:
     (out / "svg").mkdir(parents=True, exist_ok=True)
     ops: list[dict[str, Any]] = []
     segs: list[dict[str, Any]] = []
     for shot in shots:
-        o, s = shot_ops(lib, tok, shot, out, fps, joints)
+        shot_lib, shot_tok = cast.pair(shot.character or None) if cast else (lib, tok)       # each shot is drawn by its own character
+        o, s = shot_ops(shot_lib, shot_tok, shot, out, fps, joints)
         ops += o
         segs += s
     rs = shots[0].rs
     total = shots[-1].offset + shots[-1].rs.total
     return {"canvas": list(rs.canvas), "fps": rs.fps, "total_sec": round(total, 3),
-            "shots": [{"index": s.index, "start": round(s.offset, 3), "dur": round(s.rs.total, 3), "title": s.title,
+            "shots": [{"index": s.index, "start": round(s.offset, 3), "dur": round(s.rs.total, 3), "title": s.title, "character": s.character,
                        "camera": "perspective" if s.rs.persp else s.rs.camera, "scale": s.rs.scale} for s in shots],
             "background": tok["colors"]["background"], "segments": segs, "operations": ops}
 
@@ -194,9 +201,11 @@ def course_camera_text(rs: Resolved) -> str:
         low, high = cc["cam_h"] < 0.55, cc["cam_h"] > 1.2
         angle = "low-angle (looking up)" if low else "high-angle (looking down)" if high else "eye-level"
         floor = ", the camera standing on the same platform as the runner" if cc["on_floor"] else ""
+        gone = sorted({i for k in range(int(rs.total * 10) + 1) for i in cut_away(rs, min(k / 10, rs.total - 1e-6))})
+        gone_en = f"; {', '.join(gone)} stands between the lens and the runner and is left out of the picture (the camera sees through it so it never hides the runner)" if gone else ""
         if cc["look"] == "rear":
-            return (f"Rear chase shot, {angle}: the camera is about {d_m:.1f} m behind the runner and {h_m:.1f} m above the floor{floor}, moving with the runner, who runs away from the lens while the structures ahead grow and approach")
-        return (f"Head-on shot, {angle}: the camera is about {d_m:.1f} m ahead of the runner and {h_m:.1f} m above the floor{floor}, backing away as the runner comes straight at it, the structures falling back behind")
+            return (f"Rear chase shot, {angle}: the camera is about {d_m:.1f} m behind the runner and {h_m:.1f} m above the floor{floor}, moving with the runner, who runs away from the lens while the structures ahead grow and approach" + gone_en)
+        return (f"Head-on shot, {angle}: the camera is about {d_m:.1f} m ahead of the runner and {h_m:.1f} m above the floor{floor}, backing away as the runner comes straight at it, the structures falling back behind" + gone_en)
     tilt = "; the camera tilts up and down gently with the runner's height" if rs.follow_y else ""
     if rs.camera == "follow":
         size = "close shot" if rs.scale >= 1.1 else "medium shot"
@@ -223,34 +232,54 @@ def course_text(shots: tuple[Shot, ...]) -> str:
     return "\n".join(block)
 
 
+def desk_camera_text(rs: Resolved) -> str:
+    """Camera line of a front-view desk shot (the desk scenario has one static camera in front of the desk; shots differ in framing)."""
+    on_desk = "a cup and a phone on the desk" if len(rs.desk.get("items", [])) > 1 else "a cup on the desk"  # type: ignore[union-attr]
+    if rs.segs[-1].s1 - rs.segs[0].s0 < -0.2:                       # a slow pull-out (the scale falls during the shot)
+        return f"Front camera pulling slowly back from a medium close-up to a medium shot: the woman sits centred behind the desk facing the camera, the desk top across the foreground, {on_desk}, no other background"
+    return _desk_camera(rs, on_desk)
+
+
+def _desk_camera(rs: Resolved, on_desk: str) -> str:
+    if rs.scale >= 3.0:
+        return "Locked-off close-up of the desk top, the cup and the hand: the desk top across the lower part of the frame, only the cup on it, no other background"
+    if rs.scale >= 2.5:
+        return f"Locked-off medium close-up (waist up): the woman sits centred behind the desk facing the camera, the desk top along the bottom edge, {on_desk}, no other background"
+    return f"Locked-off front medium shot: the woman sits centred behind the desk facing the camera, the desk top across the foreground, {on_desk}, no other background"
+
+
 def camera_text(rs: Resolved) -> str:
     if rs.course:
         return course_camera_text(rs)
+    if rs.desk:
+        return desk_camera_text(rs)
     first = rs.segs[0]
-    move = ""
+    move_en = ""
     wd = rs.world or {}
     if wd and wd["cam_x1"] != wd["cam_x"]:
-        move = "; the camera dollies slowly in" if wd["cam_x1"] < wd["cam_x"] else "; the camera dollies slowly out"
+        closer = wd["cam_x1"] < wd["cam_x"]
+        move_en = "; the camera dollies slowly in" if closer else "; the camera dollies slowly out"
     if rs.pan:
-        move = "; the camera trucks slowly along the runway with the model"
+        move_en = "; the camera trucks slowly along the runway with the model"
     if rs.persp:
         if first.view == "back":
-            return "Locked-off rear shot: the model walks away from the camera down the centre line, getting smaller as the runway converges toward the horizon" + move
+            return "Locked-off rear shot: the model walks away from the camera down the centre line, getting smaller as the runway converges toward the horizon" + move_en
         if first.s0 >= 1.6:
-            return "Front medium close-up (waist up): the model faces the camera with the car in frame" + move
-        return "Locked-off front shot: the model walks toward the camera down the centre line, getting larger as the runway converges toward the horizon" + move
+            return "Front medium close-up (waist up): the model faces the camera with the car in frame" + move_en
+        return "Locked-off front shot: the model walks toward the camera down the centre line, getting larger as the runway converges toward the horizon" + move_en
     if rs.camera == "follow":
         return "Side tracking shot: the camera moves with the model, who stays in the middle of the frame while the runway, car and background slide past"
     if rs.scale >= 1.8:
         return "Locked-off medium close-up (waist up), the model in the middle of the frame"
-    if not rs.cars:  # no car: a plain ground line (and maybe a chair)
+    if not rs.cars:                                       # no car: a plain ground line (and maybe a chair)
         return "Locked-off side wide shot: only a ground line" + (" and one chair" if rs.chairs else "") + " in frame, no other background"
-    return "Locked-off side wide shot: the whole runway and the car are in frame, the model crosses from one side to the other" + move
+    return "Locked-off side wide shot: the whole runway and the car are in frame, the model crosses from one side to the other" + move_en
 
 
-def script_text(lib: Library, shots: tuple[Shot, ...]) -> str:
-    """The timed script to paste into a video prompt: one English section (a venue block, then each shot with its camera and actions)."""
+def script_text(lib: Library, shots: tuple[Shot, ...], style: str = "flat") -> str:
+    """The timed script to paste into a video prompt: a venue block, then each shot with its camera, character and actions."""
     raw = lib._raw_actions  # noqa: SLF001
+    specs = load_specs(lib.root)[1]
     total = shots[-1].offset + shots[-1].rs.total
     w, h = shots[0].rs.canvas
     lines = [f"# Action script ({total:g} s, {int(w)}x{int(h)}, {len(shots)} shots, hard cuts between shots)", ""]
@@ -262,30 +291,37 @@ def script_text(lib: Library, shots: tuple[Shot, ...]) -> str:
     prev_sign = shots[0].rs.segs[0].sign
     for shot in shots:
         rs = shot.rs
+        cam = camera_text(rs)
         t0, t1 = shot.offset, shot.offset + rs.total
-        title = f": {shot.title}" if shot.title else ""
-        lines += [f"## Shot {shot.index + 1}{title} ({t0:g}–{t1:g} s)", f"Camera: {camera_text(rs)}", ""]
+        who = ""
+        if shot.character:                                  # the look of this shot's character, for the video prompt
+            spec = specs.get(shot.character)
+            if spec:
+                who = f"Character: {describe_spec(spec, style)}"
+        lines += [f"### Shot {shot.index + 1}{(': ' + shot.title) if shot.title else ''} ({t0:g}-{t1:g}s)", f"Camera: {cam}"] + ([who] if who else []) + [""]
         for seg in rs.segs:
             a = raw[seg.action]
             side = seg.view == "side"
             turn = side and seg.sign != prev_sign
             if side:
                 prev_sign = seg.sign
-            cadence = ""
+            cad_en = ""
             if a["kind"] in ("loop", "loop-mirror"):
                 rate = (2 if a["kind"] == "loop-mirror" else 1) * seg.cycles / seg.dur
-                cadence = f" (about {rate:.1f} {'steps' if a['kind'] == 'loop-mirror' else 'times'} per second)"
-            face = ("facing right" if seg.sign > 0 else "facing left") if side else ("facing the camera" if seg.view == "front" else "seen from behind")
-            body = a.get("prompt_en", "")
-            body = ("Turns around first, then " + body[:1].lower() + body[1:]) if turn else body
+                unit_en = "steps" if a["kind"] == "loop-mirror" else "times"
+                cad_en = f" (about {rate:.1f} {unit_en} per second)"
+            face_en = ("facing right" if seg.sign > 0 else "facing left") if side else (
+                "facing the camera" if seg.view == "front" else "seen from behind")
+            body_en = a.get("prompt_en", "")
+            body_en = ("Turns around first, then " + body_en[:1].lower() + body_en[1:]) if turn else body_en
             g0, g1 = shot.offset + seg.start, shot.offset + seg.end
-            where = ""
+            where_en = ""
             if course:
-                where = f" | Position {seg.w0 * unit:.1f}->{seg.w1 * unit:.1f} m" if abs(seg.w1 - seg.w0) > 1e-6 else f" | Position {seg.w0 * unit:.1f} m"
+                where_en = f" [at {seg.w0 * unit:.1f}->{seg.w1 * unit:.1f} m]" if abs(seg.w1 - seg.w0) > 1e-6 else f" [at {seg.w0 * unit:.1f} m]"
                 if seg.obstacle:
                     ob = obstacles_by_id[seg.obstacle]
-                    where += f" | Obstacle {ob['id']} ({ob['name']}), top {ob['h'] * unit:.2f} m high"
-            lines.append(f"- {g0:g}–{g1:g} s | {a.get('label', seg.action)} ({face}){cadence}{where}: {body}")
+                    where_en += f" [obstacle {ob['id']}, top {ob['h'] * unit:.2f} m high]"
+            lines.append(f"- {g0:g}-{g1:g}s | {seg.action.replace('_', ' ')} ({face_en}){cad_en}{where_en}: {body_en}")
         lines.append("")
     return "\n".join(lines) + "\n"
 
@@ -315,18 +351,18 @@ def pack_chunks(shots: tuple[Shot, ...], max_sec: float) -> list[tuple[Shot, ...
     return [tuple(g) for g in groups]
 
 
-def write_chunks(lib: Library, group_list: list[tuple[Shot, ...]], out: Path, reference: Path | None) -> list[dict[str, Any]]:
+def write_chunks(lib: Library, group_list: list[tuple[Shot, ...]], out: Path, reference: Path | None, style: str = "flat") -> list[dict[str, Any]]:
     """chunks/chunk_NN.md (script, times rebased to the chunk) and, when the reference video exists, chunk_NN.mp4."""
     d = out / "chunks"
     d.mkdir(exist_ok=True)
     info = []
     for i, g in enumerate(group_list, 1):
         a, b = g[0].offset, g[-1].offset + g[-1].rs.total
-        rebased = tuple(Shot(s.index, s.offset - a, s.rs, s.title) for s in g)
+        rebased = tuple(replace(s, offset=s.offset - a) for s in g)
         head = (f"# Part {i}/{len(group_list)} (whole film {a:g}–{b:g} s, this part {b - a:g} s, containing shots {g[0].index + 1}–{g[-1].index + 1})\n"
                 "> When generating this part on its own: use the same-named `chunk_NN.mp4` as the reference video; repeat the \"Venue and route\" sentences in the prompt so the runway, the car's position and heading, "
                 "and the relative position of the model and the car stay consistent with the other parts.\n\n")
-        (d / f"chunk_{i:02d}.md").write_text(head + script_text(lib, rebased), encoding="utf-8")
+        (d / f"chunk_{i:02d}.md").write_text(head + script_text(lib, rebased, style), encoding="utf-8")
         entry = {"index": i, "start": round(a, 3), "end": round(b, 3), "dur": round(b - a, 3),
                  "shots": [s.index + 1 for s in g], "script": f"chunks/chunk_{i:02d}.md"}
         if reference is not None:
@@ -367,7 +403,7 @@ def _frame_png(src: Path, dst: Path, last: bool) -> None:
     subprocess.run(cmd + [str(dst)], check=True)
 
 
-def write_shots(lib: Library, shots: tuple[Shot, ...], out: Path, reference: Path | None) -> list[dict[str, Any]]:
+def write_shots(lib: Library, shots: tuple[Shot, ...], out: Path, reference: Path | None, style: str = "flat") -> list[dict[str, Any]]:
     """shots/shot_NN.md (script of this shot alone, times from 0) and, with the reference video, shot_NN.mp4 plus
     shot_NN_first.png / shot_NN_last.png (the first and last frame: start / end frame for a video model)."""
     d = out / "shots"
@@ -376,11 +412,11 @@ def write_shots(lib: Library, shots: tuple[Shot, ...], out: Path, reference: Pat
     ranges = shot_frame_ranges(shots)
     for sh, (fa, fb) in zip(shots, ranges):
         n = sh.index + 1
-        solo = (Shot(sh.index, 0.0, sh.rs, sh.title),)
+        solo = (replace(sh, offset=0.0),)
         head = (f"# Shot {n} (whole film {sh.offset:g}–{sh.offset + sh.rs.total:g} s, this shot {sh.rs.total:g} s)\n"
                 "> To generate this shot alone: use the same-named `shot_NN.mp4` as the reference video, and `shot_NN_first.png` / `shot_NN_last.png` as the first / last frame images. "
                 "Keep the \"Venue and route\" sentences in the prompt so the venue, obstacles and figure stay consistent across shots.\n\n")
-        (d / f"shot_{n:02d}.md").write_text(head + script_text(lib, solo), encoding="utf-8")
+        (d / f"shot_{n:02d}.md").write_text(head + script_text(lib, solo, style), encoding="utf-8")
         entry: dict[str, Any] = {"shot": n, "title": sh.title, "start": round(sh.offset, 3), "end": round(sh.offset + sh.rs.total, 3),
                                  "dur": round(sh.rs.total, 3), "short": sh.rs.total < SHORT_SHOT_SEC - 1e-9, "script": f"shots/shot_{n:02d}.md"}
         if reference is not None:
@@ -405,7 +441,7 @@ def write_shots(lib: Library, shots: tuple[Shot, ...], out: Path, reference: Pat
     return info
 
 
-def render_video(lib: Library, tok: dict, shots: tuple[Shot, ...], out: Path, joints: bool, size: int, keep: bool) -> Path:
+def render_video(lib: Library, tok: dict, shots: tuple[Shot, ...], out: Path, joints: bool, size: int, keep: bool, cast: Cast | None = None) -> Path:
     frames_dir = out / "_frames"
     shutil.rmtree(frames_dir, ignore_errors=True)
     frames_dir.mkdir(parents=True)
@@ -416,7 +452,8 @@ def render_video(lib: Library, tok: dict, shots: tuple[Shot, ...], out: Path, jo
         t = k / fps
         shot = shot_of_frame(shots, k, fps)
         p = frames_dir / f"f{k:05d}.svg"
-        p.write_text(frame_svg(lib, tok, shot.rs, t - shot.offset, joints), encoding="utf-8")
+        shot_lib, shot_tok = cast.pair(shot.character or None) if cast else (lib, tok)
+        p.write_text(frame_svg(shot_lib, shot_tok, shot.rs, t - shot.offset, joints), encoding="utf-8")
         svgs.append(p)
     png_dir = out / "_png"
     shutil.rmtree(png_dir, ignore_errors=True)
@@ -435,28 +472,37 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("timeline")
     ap.add_argument("out")
-    ap.add_argument("--video", action="store_true", help="render reference.mp4 locally")
+    ap.add_argument("--video", action="store_true", help="render reference.mp4 locally (needs macOS qlmanage + ffmpeg; the VN route needs neither: see post_export.md)")
     ap.add_argument("--joints", action="store_true", help="draw white joint dots (clearer skeleton, more elements)")
+    ap.add_argument("--character", default=None, help="who plays the timeline (a key of reusable/cast.json, e.g. woman_2); overrides the timeline's top-level `character`")
     ap.add_argument("--style", choices=STYLES, default=None,
-                    help="skeleton = black background, white bones (pose reference); outline = white page, black ink outlines (cross-section illustration)")
+                    help="skeleton = black background, white bones (pose reference); outline = white page, black ink outlines (cross-section illustration); tube = dark night page, plain grey tubes with dot eyes")
     ap.add_argument("--max-seg", type=float, default=15.0, help="longest single generation in seconds (chunks cut on shot boundaries)")
     ap.add_argument("--flip-fps", type=int, default=12)
     ap.add_argument("--size", type=int, default=1280, help="video width in px")
     ap.add_argument("--keep-frames", action="store_true")
     a = ap.parse_args(argv)
     if a.style is None:
-        log.warning("no --style given: using flat. Ask the user first which style they want (flat / skeleton / outline), see README.")
-    lib, tok = Library(), load_tokens(style=a.style or "flat")
+        log.warning("no --style given: using flat. Ask the user first which style they want (flat / skeleton / outline / tube), see README.")
     tl = json.loads(Path(a.timeline).read_text(encoding="utf-8"))
-    shots = resolve_shots(tl, lib)
+    if a.character:
+        tl = {**tl, "character": a.character}
+    cast = Cast(a.style or "flat")
+    lib, tok = cast.pair()
+    shots = resolve_shots(tl, lib, cast)
     out = Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    plan = build_plan(lib, tok, shots, out, a.flip_fps, a.joints)
+    plan = build_plan(lib, tok, shots, out, a.flip_fps, a.joints, cast)
     (out / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
-    (out / "script.md").write_text(script_text(lib, shots), encoding="utf-8")
+    (out / "script.md").write_text(script_text(lib, shots, tok["render_style"]), encoding="utf-8")
     (out / "poses").mkdir(exist_ok=True)
-    for name in sorted({s.action for sh in shots for s in sh.rs.segs}):
-        for stem, svg in still_svgs(lib, tok, name, a.joints):
+    first_who: dict[str, str] = {}
+    for sh in shots:
+        for sg in sh.rs.segs:
+            first_who.setdefault(sg.action, sh.character)
+    for name in sorted(first_who):                                       # stills: drawn by the first character that plays the action
+        still_lib, still_tok = cast.pair(first_who[name] or None)
+        for stem, svg in still_svgs(still_lib, still_tok, name, a.joints):
             (out / "poses" / f"{stem}.svg").write_text(svg, encoding="utf-8")
     for s in plan["segments"]:
         for w in s["warnings"]:
@@ -467,7 +513,7 @@ def main(argv: list[str]) -> int:
         log.warning("VN plan: %s", w)
     for e in errors:
         log.error("VN plan: %s", e)
-    mp4 = render_video(lib, tok, shots, out, a.joints, a.size, a.keep_frames) if a.video else None
+    mp4 = render_video(lib, tok, shots, out, a.joints, a.size, a.keep_frames, cast) if a.video else None
     if mp4:
         log.info("video -> %s", mp4)
     groups = pack_chunks(shots, a.max_seg)
@@ -496,8 +542,13 @@ def main(argv: list[str]) -> int:
             errors, warns = lint_plan(plan)
             for e in errors:
                 log.error("VN plan: %s", e)
-    plan["chunks"] = write_chunks(lib, groups, out, mp4)
-    plan["shots_export"] = write_shots(lib, shots, out, mp4)
+    plan["chunks"] = write_chunks(lib, groups, out, mp4, tok["render_style"])
+    plan["shots_export"] = write_shots(lib, shots, out, mp4, tok["render_style"])
+    plan["post_export"] = build_post_export(shots, groups)       # what VN MCP cuts after export: no ffmpeg needed
+    (out / "post_export.md").write_text(render_md(plan["post_export"]), encoding="utf-8")
+    if plan["post_export"]["needs_local_render"] and mp4 is None:
+        log.warning("shot(s) %s need the local render (--video: macOS qlmanage + ffmpeg); the rest can be cut with VN MCP, see post_export.md",
+                    plan["post_export"]["needs_local_render"])
     short = [e["shot"] for e in plan["shots_export"] if e["short"]]
     if short:
         log.info("shot(s) %s are shorter than %.0f s: marked in shots/index.md (use the chunk for those)", short, SHORT_SHOT_SEC)

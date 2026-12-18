@@ -9,6 +9,8 @@ Angle conventions (all absolute, i.e. measured against the world, not against th
   arms, legs  : from straight down, + = swinging toward the facing direction (side) / image-right (front)
   foot        : from horizontal-forward, + = toes up (side view only)
   len_p/len_q : leg length factor 0.5-1.0 (foreshortening when a leg steps toward / away from the camera)
+  len_ap0.. : arm segment length factors (upper arm, forearm of limb p / q), 0.3-1.0: the elbow or the hand comes toward the camera
+              (front view: a cup at the lips). Written in a pose as the 3rd and 4th number of `arm_x`: [upper, fore, k_upper, k_fore].
 Views: "side", "front" (facing the camera), "back" (same geometry as front, back of the head).
 """
 from __future__ import annotations
@@ -29,6 +31,7 @@ FIELDS: tuple[str, ...] = (
     "arm_p0", "arm_p1", "arm_q0", "arm_q1",
     "leg_p0", "leg_p1", "leg_p2", "leg_q0", "leg_q1", "leg_q2",
     "len_p", "len_q", "air_r",
+    "len_ap0", "len_ap1", "len_aq0", "len_aq1",
 )
 Pose = tuple[float, ...]
 
@@ -57,21 +60,24 @@ class Body:
         return Body(**{k: float(v) for k, v in data.items() if k != "note"})
 
 
-STYLES = ("flat", "skeleton", "outline")
+STYLES = ("flat", "skeleton", "outline", "tube")
 
 
 def load_tokens(path: Path | None = None, style: str = "flat") -> dict[str, Any]:
     """Design tokens. "skeleton" swaps the palette for the pose-reference look (black, white bones, dim props); "outline" for the
-    cross-section illustration look (white page, black ink outline on every shape, flat light fills)."""
+    cross-section illustration look (white page, black ink outline on every shape, flat light fills); "tube" for the night look (dark
+    page, plain grey round tubes with dot eyes, see engine/tube.py)."""
     if style not in STYLES:
         raise ValueError(f"unknown style {style!r}; choose from {STYLES}")
     tok = json.loads((path or ROOT / "engine/tokens.json").read_text(encoding="utf-8"))
     tok["render_style"] = style
+    if style != "tube":
+        tok.pop("tube", None)                                       # the tube style's parameters belong to that style only
     if style != "flat":
         over = tok[style]
         tok["colors"] = {**tok["colors"], **over["colors"]}
         tok["stroke"] = {**tok["stroke"], **over.get("stroke", {})}
-        for extra in ("ink", "shape"):                              # drawing-only parameters of the outline style
+        for extra in ("ink", "shape", "tube"):                      # drawing-only parameters of the outline and tube styles
             if extra in over:
                 tok[extra] = over[extra]
     return tok
@@ -108,6 +114,8 @@ def resolve_pose(spec: Mapping[str, Any], view: str, library: Mapping[str, Mappi
             if val is not None:
                 for i in range(n_fields):
                     v[f"{kind}_{tag}{i}"] = float(val[i])
+                if kind == "arm" and len(val) == 4:          # optional foreshortening of the upper arm and the forearm
+                    v[f"len_a{tag}0"], v[f"len_a{tag}1"] = float(val[2]), float(val[3])
     return tuple(v[f] for f in FIELDS)
 
 
@@ -120,6 +128,8 @@ def mirror_pose(p: Pose, reflect: bool = False) -> Pose:
         for i in range(n):
             out[f"{kind}_p{i}"], out[f"{kind}_q{i}"] = v[f"{kind}_q{i}"], v[f"{kind}_p{i}"]
     out["len_p"], out["len_q"] = v["len_q"], v["len_p"]
+    for i in (0, 1):
+        out[f"len_ap{i}"], out[f"len_aq{i}"] = v[f"len_aq{i}"], v[f"len_ap{i}"]
     if reflect:
         for f in FIELDS:
             if f.startswith(("arm_", "leg_")) or f in ("torso", "head", "hx"):
@@ -161,6 +171,12 @@ class Placed:
     hold: str | None = None          # a prop held in the near hand (see engine/props.py), set by the timeline, never by `place`
 
 
+def hold_arm(hold: str | None, view: str) -> int:
+    """Index into Placed.arms of the hand that carries a prop: the near hand in side view; in front view the cup is in the image-left hand
+    (the figure's right hand), the phone in the image-right hand."""
+    return 1 if (hold == "phone" and view in FRONTAL) else 0
+
+
 def lift_px(v: Mapping[str, float], rise: float) -> float:
     """Height of the figure above its floor: `air` px plus `air_r` times the segment's `rise` (body heights). Never below the floor."""
     return max(0.0, v["air"] + v["air_r"] * rise * BODY_H)
@@ -178,8 +194,8 @@ def place(pose: Pose, view: str, body: Body, ox: float, ground: float, sign: flo
 
     def arm(tag: str, side: float) -> tuple[Pt, Pt, Pt]:
         s = (shoulder_y[0] + side * sx, shoulder_y[1])
-        du = _down(v[f"arm_{tag}0"], body.uparm)
-        df = _down(v[f"arm_{tag}1"], body.forearm)
+        du = _down(v[f"arm_{tag}0"], body.uparm * v[f"len_a{tag}0"])
+        df = _down(v[f"arm_{tag}1"], body.forearm * v[f"len_a{tag}1"])
         e = (s[0] + du[0], s[1] + du[1])
         return s, e, (e[0] + df[0], e[1] + df[1])
 
@@ -224,11 +240,16 @@ def bounds(pl: Placed, body: Body, tok: Mapping[str, Any]) -> tuple[float, float
         pts += [(p[0], p[1], st["leg"] / 2) for p in leg[:3]]
         pts.append((leg[3][0], leg[3][1], st["foot"] / 2))
     if pl.hold:                                                    # the prop sticks out around the hand
-        w = pl.arms[0][2]
+        w = pl.arms[hold_arm(pl.hold, pl.view)][2]
         pts.append((w[0], w[1], 60.0))
+    if tok.get("look") or tok.get("render_style") == "tube":       # hair, skirts, hats and backpacks that stick out of the head / hip circles
+        from .look import extent_pts
+        pts += extent_pts(pl, body, tok)
     m = 0.0
     if tok.get("render_style") == "outline":                       # the ink outline and the part shapes (thicker thigh, sleeve, fist) stick out
         m = tok["ink"]["rig"] + tok["shape"]["extra"]
+    elif tok.get("render_style") == "tube":                        # the thin ink ring round every part, and the slab's rounded corners
+        m = tok["tube"]["ink"]["width"] + 2.0
     return (min(x - r for x, _, r in pts) - m, min(y - r for _, y, r in pts) - m,
             max(x + r for x, _, r in pts) + m, max(y + r for _, y, r in pts) + m)
 
@@ -251,12 +272,22 @@ def figure_svg(pl: Placed, body: Body, tok: Mapping[str, Any], joints: bool = Fa
     return out
 
 
+def _skirt_flat(pl: Placed, body: Body, tok: Mapping[str, Any]) -> str:
+    if not tok.get("look", {}).get("skirt"):
+        return ""
+    from .look import skirt_path
+    return f'<path d="{skirt_path(pl, body, tok)}" fill="{tok["colors"]["skirt"]}" stroke="none"/>'
+
+
 def _figure_body(pl: Placed, body: Body, tok: Mapping[str, Any], joints: bool = False) -> str:
     """The figure as SVG elements (no <svg> wrapper). About a dozen elements (a bit more as a skeleton)."""
     if tok.get("render_style") == "skeleton":
         return _skeleton(pl, body, tok)
     if tok.get("render_style") == "outline":
         return _outlined(pl, body, tok)
+    if tok.get("render_style") == "tube":
+        from .tube import tube_figure
+        return tube_figure(pl, body, tok)
     c, st = tok["colors"], tok["stroke"]
     front = pl.view in FRONTAL
     out: list[str] = []
@@ -271,14 +302,31 @@ def _figure_body(pl: Placed, body: Body, tok: Mapping[str, Any], joints: bool = 
     def limb_leg(i: int, far: bool) -> list[str]:
         _, k, a, t, _ = pl.legs[i]
         h = pl.legs[i][0]
-        res = [line([h, k, a], c["pants_far"] if far else c["pants"], st["leg"])]
+        cover = float(tok.get("look", {}).get("pants_len", 1.0))
+        pc = c["pants_far"] if far else c["pants"]
+        if cover >= 1.0:
+            res = [line([h, k, a], pc, st["leg"])]
+        else:                                                  # shorts / a skirt: a bare leg with the trousers over its upper part
+            from .look import BARE_LEG, cut_polyline
+            res = [line([h, k, a], c["skin_far"] if far else c["skin"], st["leg"] * BARE_LEG)]
+            if cover > 0:
+                res.append(line(cut_polyline([h, k, a], cover), pc, st["leg"]))
         if not front:
             res.append(line([a, t], c["shoe_far"] if far else c["shoe"], st["foot"]))
         return res
 
+    skirt = _skirt_flat(pl, body, tok)
     out.append('<g fill="none" stroke-linecap="round" stroke-linejoin="round">')
-    if front:
+    if pl.view == "back":                      # seen from behind the forearms point forward: the torso hides them, only the upper arms show over it
+        out += [line([pl.arms[i][1], pl.arms[i][2]], c["skin"], st["arm"]) for i in (0, 1)]
         out += limb_leg(0, False) + limb_leg(1, False)
+        out.append(skirt)
+        out.append(line([pl.hip, pl.neck_base], c["top"], st["torso"]))
+        out.append(line([pl.neck_base, pl.head], c["skin"], st["neck"]))
+        out += [line([pl.arms[i][0], pl.arms[i][1]], c["skin"], st["arm"]) for i in (0, 1)]
+    elif front:
+        out += limb_leg(0, False) + limb_leg(1, False)
+        out.append(skirt)
         out.append(line([pl.hip, pl.neck_base], c["top"], st["torso"]))
         out.append(line([pl.neck_base, pl.head], c["skin"], st["neck"]))
         out += [limb_arm(0, False), limb_arm(1, False)]
@@ -288,6 +336,7 @@ def _figure_body(pl: Placed, body: Body, tok: Mapping[str, Any], joints: bool = 
         out.append(line([pl.hip, pl.neck_base], c["top"], st["torso"]))
         out.append(line([pl.neck_base, pl.head], c["skin"], st["neck"]))
         out += limb_leg(0, False)
+        out.append(skirt)
     out.append("</g>")
     out.append(_head(pl, body, tok))
     if joints:
@@ -347,7 +396,8 @@ def _outlined(pl: Placed, body: Body, tok: Mapping[str, Any]) -> str:
         return (f'<path d="{d}" fill="none" stroke="{ic}" stroke-width="{_f(w + o)}" stroke-linecap="round" stroke-linejoin="round"/>'
                 f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{_f(w)}" stroke-linecap="round" stroke-linejoin="round"/>')
 
-    def arm(i: int, far: bool) -> str:
+    def arm(i: int, far: bool, part: str = "all") -> str:
+        """`part` "fore" = forearm, hand and thumb, "up" = upper arm, elbow and sleeve (seen from behind the forearm is drawn under the torso)."""
         s_, e_, w_ = pl.arms[i]
         ws, we, ew, ww = sh["arm"]
         skin = c["skin_far"] if far else c["skin"]
@@ -369,6 +419,10 @@ def _outlined(pl: Placed, body: Body, tok: Mapping[str, Any]) -> str:
                  + solid(_oval(tl, tw), skin) + "</g>")
         sp = _lerp(s_, e_, sh["sleeve_len"])
         sleeve = solid(_quad(s_, sp, sh["sleeve"] - 2, sh["sleeve"]) + _disc(s_, (sh["sleeve"] - 2) / 2), c["top_far"] if far else c["top"])
+        if part == "fore":
+            return solid(_quad(e_, w_, ew, ww) + _disc(e_, we / 2), skin) + thumb + hand
+        if part == "up":
+            return solid(_quad(s_, e_, ws, we) + _disc(e_, we / 2), skin) + sleeve
         return solid(d, skin) + thumb + hand + sleeve
 
     def leg(i: int, far: bool) -> str:
@@ -378,7 +432,15 @@ def _outlined(pl: Placed, body: Body, tok: Mapping[str, Any]) -> str:
         sx, sy = a[0] - k[0], a[1] - k[1]
         sn = math.hypot(sx, sy) or 1.0
         hem = (a[0] - sx / sn * sh["hem_up"], a[1] - sy / sn * sh["hem_up"])       # the trousers stop above the ankle, over the shoe
-        pants = solid(_quad(h, k, w0, w1) + _quad(k, hem, w1, w2) + _disc(h, w0 / 2) + _disc(k, w1 / 2), col)
+        cover = float(tok.get("look", {}).get("pants_len", 1.0))
+        bare = ""
+        if cover < 1.0:                                        # shorts / a skirt: a bare leg under the trousers
+            from .look import BARE_LEG
+            bw = (w0 * BARE_LEG, w1 * BARE_LEG, w2 * BARE_LEG)
+            bare = solid(_quad(h, k, bw[0], bw[1]) + _quad(k, a, bw[1], bw[2]) + _disc(h, bw[0] / 2) + _disc(k, bw[1] / 2),
+                         c["skin_far"] if far else c["skin"])
+        from .look import trouser_path
+        pants = bare + (solid(trouser_path(h, k, hem, w0, w1, w2, cover), col) if cover > 0 else "")
         if front:
             return pants
         dx, dy = t[0] - a[0], t[1] - a[1]
@@ -395,16 +457,24 @@ def _outlined(pl: Placed, body: Body, tok: Mapping[str, Any]) -> str:
                 + f'<path d="M-12 13L{_f(ln - 22)} 13" fill="none" stroke="{ic}" stroke-width="{_f(ink["rig"] + 3)}" stroke-linecap="round"/></g>')
         return shoe + pants                                    # the hem lies over the shoe opening
 
+    def skirt() -> str:
+        from .look import skirt_path
+        d = skirt_path(pl, body, tok)
+        return solid(d, c["skirt"]) if d else ""
+
     def shoes() -> str:                                           # head-on: a sneaker seen from the front is a flat oval under each ankle
         return "".join(solid(_oval(24, 13, (pl.legs[i][2][0], pl.legs[i][2][1] + 9)), c["shoe"]) for i in (0, 1))
 
     neck = stroke([pl.neck_base, pl.head], c["skin"], st["neck"])
     mid = _lerp(pl.hip, pl.neck_base, 0.5)
     torso = stroke([pl.hip, mid], c["top"], sh["hem"]) + stroke([mid, pl.neck_base], c["top"], sh["chest"])
-    if front:
-        out = [leg(0, False) + leg(1, False), shoes(), neck + torso + arm(0, False) + arm(1, False)]
+    if pl.view == "back":
+        out = [arm(0, False, "fore") + arm(1, False, "fore"), leg(0, False) + leg(1, False), shoes() + skirt(),
+               neck + torso + arm(0, False, "up") + arm(1, False, "up")]
+    elif front:
+        out = [leg(0, False) + leg(1, False), shoes() + skirt(), neck + torso + arm(0, False) + arm(1, False)]
     else:
-        out = [arm(1, True), leg(1, True) + neck + torso + leg(0, False)]
+        out = [arm(1, True), leg(1, True) + neck + torso + leg(0, False) + skirt()]
     out.append(_head(pl, body, tok))
     if not front:                                                # the near arm sits above the head (reaching up beside the face)
         out.append(arm(0, False))
@@ -428,7 +498,10 @@ def _skeleton(pl: Placed, body: Body, tok: Mapping[str, Any]) -> str:
     out: list[str] = []
     for i, col in order:                                   # far limbs first
         s_, e_, w_ = pl.arms[i]
-        out.append(bone([s_, e_, w_], col))
+        if pl.view == "back":                              # the forearm points forward, behind the body: the far-side grey
+            out.append(bone([s_, e_], col) + bone([e_, w_], c["bone_far"]))
+        else:
+            out.append(bone([s_, e_, w_], col))
         _, k, a, t, _ = pl.legs[i]
         h = pl.legs[i][0]
         out.append(bone([h, k, a], col))
@@ -445,6 +518,9 @@ def _skeleton(pl: Placed, body: Body, tok: Mapping[str, Any]) -> str:
         out.append(bone([(pl.head[0] + pl.sign * 0, pl.head[1]), (pl.head[0] + pl.sign * 1.6 * r * math.cos(a_), pl.head[1] + 1.6 * r * math.sin(a_))], c["bone"]))
     elif pl.view == "front":
         out.append(dots([(pl.head[0] - 12, pl.head[1]), (pl.head[0] + 12, pl.head[1])], c["bone"]))
+    if tok.get("look"):
+        from .look import skeleton_marks
+        out.append(skeleton_marks(pl, body, tok))
     return "".join(out)
 
 
@@ -479,6 +555,10 @@ def _head_outline(pl: Placed, body: Body, tok: Mapping[str, Any]) -> str:
 
 
 def _head(pl: Placed, body: Body, tok: Mapping[str, Any]) -> str:
+    lk = tok.get("look")
+    if lk and lk["hair"] != "curly":                          # a character with its own hair style (engine/look.py)
+        from .look import look_head
+        return look_head(pl, body, tok)
     if tok.get("render_style") == "outline":
         return _head_outline(pl, body, tok)
     c, r = tok["colors"], body.head_r

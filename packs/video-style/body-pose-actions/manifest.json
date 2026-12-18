@@ -1,12 +1,12 @@
 {
   "pack": "body-pose-actions",
-  "version": "1.5.0",
+  "version": "1.10.1",
   "spec_version": "2.1",
   "kind": [
     "video-style"
   ],
   "created": "2026-12-10",
-  "summary": "Flat full-body figure (same palette as bust-face-expressions) driven by joint-angle tables: 35 actions (walk, runway catwalk from side/front/back, run, jump, sit, stand, ...), props limited to a chair, one car parked on the runway and the runway, a multi-shot timeline engine (side tracking, perspective approach/retreat, close-up, wide) that renders a reference video, per-segment flipbook SVGs for VN, and a timed action script for video-generation prompts. Parkour scenario (v1.1): venue data + plan/elevation maps, 5 side-view parkour actions (speed vault, climb up, leap, drop, forward roll), obstacles with heights, hands planted by IK, camera tilt, a 10 s 6-shot sample with position-reference layout. v1.2: cameras beyond the side view - close-ups and extreme close-ups (focus), rear / head-on perspective cameras at any height (low and high angle), an overhead drone shot, and cutting on the action (a move split over several cameras); 13-shot coverage sample. v1.2.1: each height-dependent parkour action stores the obstacle heights it was checked for (rise_range, from tools/sweep_heights.py) and build warns outside them. v1.3: parkour moves place themselves from their obstacle (auto) and a run can end at the next move take-off (to: next), so a timeline writes no coordinates. v1.3.1: per-shot export (shots/: shot_NN.mp4 cut by frame index, shot_NN.md, first/last frame png, index with short-shot flags). v1.3.2: climb no longer pushes a knee/foot through the wall corner (higher hips before the knee lift, folded trailing leg; penetration check sampled at 120 fps). Three render styles (v1.4): flat (default), skeleton (black, white bones), outline (white page, black ink outline, the reference character's part shapes: curly hair, short sleeves, small fist, tapered trousers, sneakers). Hand-held props (v1.5): a segment or action can set `hold: cup`; sore-throat scenario with hold_throat / drink / sit_decline and a 10 s sample. Rule for AI assistants: before using the pack, ask the user which style (flat / skeleton / outline) and continue only after they answered; skip the question if they already named one.",
+  "summary": "Flat full-body figure (same palette as H-bust-face-expressions) driven by joint-angle tables: 45 actions (walk, runway catwalk from side/front/back, run, jump, sit, stand, ...), props limited to a chair, one car parked on the runway and the runway, a multi-shot timeline engine (side tracking, perspective approach/retreat, close-up, wide) that renders a reference video, per-segment flipbook SVGs for VN, and a timed action script for video-generation prompts. Parkour scenario (v1.1): venue data + plan/elevation maps, 5 side-view parkour actions (speed vault, climb up, leap, drop, forward roll), obstacles with heights, hands planted by IK, camera tilt, a 10 s 6-shot sample with position-reference layout. v1.2: cameras beyond the side view - close-ups and extreme close-ups (focus), rear / head-on perspective cameras at any height (low and high angle), an overhead drone shot, and cutting on the action (a move split over several cameras); 13-shot coverage sample. v1.2.1: each height-dependent parkour action stores the obstacle heights it was checked for (rise_range, from tools/sweep_heights.py) and build warns outside them. v1.3: parkour moves place themselves from their obstacle (auto) and a run can end at the next move take-off (to: next), so a timeline writes no coordinates. v1.3.1: per-shot export (shots/: shot_NN.mp4 cut by frame index, shot_NN.md, first/last frame png, index with short-shot flags). v1.3.2: climb no longer pushes a knee/foot through the wall corner (higher hips before the knee lift, folded trailing leg; penetration check sampled at 120 fps). Three render styles (v1.4): flat (default), skeleton (black, white bones), outline (white page, black ink outline, the reference character's part shapes: curly hair, short sleeves, small fist, tapered trousers, sneakers). Hand-held props (v1.5): a segment or action can set `hold: cup`; sore-throat scenario with hold_throat / drink / sit_decline and a 10 s sample. Rule for AI assistants: before using the pack, ask the user which style (flat / skeleton / outline) and continue only after they answered; skip the question if they already named one. Media work goes through VN MCP, no ffmpeg/ffprobe to install: every build writes post_export.md / plan.json post_export (trim_media + extract_frame calls for chunks, shots and first/last frames, frame-exact when measured in VN); PNG rendering uses macOS qlmanage + sips; ffmpeg is needed only by the optional local --video render (perspective / overhead shots). Office-desk scenario (v1.7): front-view woman behind a desk with a cup and a phone block, arm foreshortening (4-number arms), `hold: phone`, 8 desk_* actions and an 8 s 4-shot sample. Cast (v1.8): 8 characters in assets/cast.json - men man_1 (the original figure) / man_2 (shaved head, beard, glasses) / man_3 (cap, shorts, tall), women woman_1 (long hair) / woman_2 (high ponytail) / woman_3 (bob, knee-length skirt), a boy and a girl (heights 0.62 / 0.58, bigger heads) - picked with `character` on the timeline or on a shot (or --character); bones scale with the build so strides, seat heights and reach follow; flat and outline draw hair, glasses, beard, shorts and skirts, skeleton draws build, hair outline and skirt lines; script.md carries each shot's look line. One character per shot (no two on screen yet); the parkour, car-show and desk numbers are calibrated for man_1. Ask the user the character together with the style (default man_1). Fourth drawing style `tube` (--style tube, v1.9.0): night-blue page, plain grey round tubes for arms and legs (no hands, no shoes), a thicker tube or block torso, a bare disc or white folded-corner cube head with two dot eyes, no outlines; characters carry accessories (top hat, bow, backpack, dress, tie) and one accent colour from the `tube` block of cast.json instead of hair; same bones and timing as the other styles; script.md uses each character's tube description. v1.9.1: rear / head-on perspective cameras leave out facilities standing in the lane between the lens and the runner (cut_away), so a vaulted box no longer reads as a block ahead of him. v1.9.2: parkour ground is a light concrete colour (course_floor / course_line) with a floor band in side views, so it no longer reads as the blue boxes. v1.9.3: rear and head-on run arms pump close to the body instead of waving out to the sides. v1.10.0: rear / head-on walking and running follow real-footage rules (engine/frontal.py: foreshortened forearms, fists between waist and chest, legs shortened not swung in the plane), generated by tools/gen_frontal.py, checked for every scenario by check.frontal_issues and audited by tools/audit_frontal.py; walk_front / walk_back added, run_front / run_back moved to the core. v1.10.1: seen from behind the forearms are drawn under the torso (they point forward and are hidden by the body).",
   "docs": {
     "style_card": "style-card.md",
     "prompts": "prompts.md",
@@ -66,7 +66,7 @@
       "module": "core",
       "category": "style-board",
       "source_time_sec": null,
-      "shows": "representative pose of each of the 35 actions",
+      "shows": "representative pose of each of the 45 actions",
       "use": [
         "visual reference",
         "acceptance check"
@@ -115,7 +115,7 @@
       "module": "core",
       "category": "actions",
       "source_time_sec": null,
-      "shows": "15 generic actions (the autoshow ones are in scenarios/autoshow/actions.json)",
+      "shows": "19 generic actions (the autoshow ones are in scenarios/autoshow/actions.json)",
       "use": [
         "build"
       ],
@@ -452,7 +452,7 @@
       "module": "core",
       "category": "prompts",
       "source_time_sec": null,
-      "shows": "filled-in CN/EN video prompt, expected result table and checks for the runway sample",
+      "shows": "filled-in English video prompt, expected result table and checks for the runway sample",
       "use": [
         "build"
       ],
@@ -512,7 +512,7 @@
       "module": "core",
       "category": "prompts",
       "source_time_sec": null,
-      "shows": "filled-in CN/EN multi-shot video prompt, shot table and checks for the 20 s sample",
+      "shows": "filled-in English multi-shot video prompt, shot table and checks for the 20 s sample",
       "use": [
         "build"
       ],
@@ -812,7 +812,7 @@
       "module": "core",
       "category": "prompts",
       "source_time_sec": null,
-      "shows": "filled CN/EN multi-shot prompt, venue and route in metres, shot table, checks",
+      "shows": "filled English multi-shot prompt, venue and route in metres, shot table, checks",
       "use": [
         "build"
       ],
@@ -892,11 +892,11 @@
       "for_generation": false
     },
     {
-      "path": "scenarios/parkour/coverage/timeline.json",
+      "path": "scenarios/parkour/multi-camera/timeline.json",
       "module": "core",
       "category": "timeline",
       "source_time_sec": null,
-      "shows": "13-shot multi-camera coverage of the parkour line: overhead, rear low-angle, same-height rear, head-on, close-ups and extreme close-ups, cut on the action",
+      "shows": "13-shot multi-camera of the parkour line: overhead, rear low-angle, same-height rear, head-on, close-ups and extreme close-ups, cut on the action",
       "use": [
         "build"
       ],
@@ -904,11 +904,11 @@
       "for_generation": false
     },
     {
-      "path": "scenarios/parkour/coverage/prompt.md",
+      "path": "scenarios/parkour/multi-camera/prompt.md",
       "module": "core",
       "category": "prompts",
       "source_time_sec": null,
-      "shows": "filled CN/EN prompt with the 13-shot camera table (position, shot size, angle)",
+      "shows": "filled English prompt with the 13-shot camera table (position, shot size, angle)",
       "use": [
         "build"
       ],
@@ -916,35 +916,11 @@
       "for_generation": false
     },
     {
-      "path": "scenarios/parkour/sheets/run_front.png",
-      "module": "core",
-      "category": "example-sheet",
-      "source_time_sec": null,
-      "shows": "all key poses of run_front",
-      "use": [
-        "visual reference"
-      ],
-      "rights": "reusable",
-      "for_generation": false
-    },
-    {
-      "path": "scenarios/parkour/sheets/run_back.png",
-      "module": "core",
-      "category": "example-sheet",
-      "source_time_sec": null,
-      "shows": "all key poses of run_back",
-      "use": [
-        "visual reference"
-      ],
-      "rights": "reusable",
-      "for_generation": false
-    },
-    {
-      "path": "scenarios/parkour/coverage/vn-items.json",
+      "path": "scenarios/parkour/multi-camera/vn-items.json",
       "module": "core",
       "category": "example",
       "source_time_sec": null,
-      "shows": "key -> VN item id map of the coverage sample project (65)",
+      "shows": "key -> VN item id map of the multi-camera sample project (65)",
       "use": [
         "build"
       ],
@@ -956,7 +932,7 @@
       "module": "core",
       "category": "style-board",
       "source_time_sec": null,
-      "shows": "the same 35 actions in the outline style (white page, black ink outline, cross-section illustration look)",
+      "shows": "the same 45 actions in the outline style (white page, black ink outline, cross-section illustration look)",
       "use": [
         "visual reference",
         "acceptance check"
@@ -984,6 +960,607 @@
       "shows": "17 checks of the outline style: ink shape under every part, part shapes (tapering arm and leg, hem over sneaker, hand with thumb), no flat colours in any camera, props outlined, same geometry as flat, a log reminder to ask for the style when --style is missing",
       "use": [
         "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/style-board-tube.jpg",
+      "module": "core",
+      "category": "style-board",
+      "source_time_sec": null,
+      "shows": "the same 45 actions in the tube style (a night-blue page, grey round-tube figures)",
+      "use": [
+        "visual reference",
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "00-style-board/style-board-tube.svg",
+      "module": "core",
+      "category": "style-board",
+      "source_time_sec": null,
+      "shows": "vector source of the tube style board",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "reusable/cast.json",
+      "module": "core",
+      "category": "cast",
+      "source_time_sec": null,
+      "shows": "the cast: 8 characters (3 men, 3 women, a boy, a girl) with body scale, hair, outfit, colours and tube accessories",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/cast.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "the cast: a Library and tokens for each character and each style",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/look.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "character looks: scaled bodies, hair, glasses, beard, skirt",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/tube.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "the tube drawing style: round-tube figure, accessories",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/desk.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "the desk prop with a cup and a phone",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/frontal.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "rules, numbers and generator for front / rear walks and runs",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/post_export.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "the VN MCP calls that cut chunks, shots and first / last frames from a full-length mp4",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/props.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "hand-held props (cup, phone)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/check.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "contact, penetration, grab and front / rear view checks",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/tests/test_cast.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "cast checks",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/tests/test_tube_style.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "18 checks of the tube style",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/tests/test_desk.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "desk scenario checks",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/tests/test_frontal.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "front / rear gait rules and the stored poses",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/tests/test_post_export.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "post-export cutting plan and the solid-colour PNG tool",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "engine/tests/test_render_no_ffmpeg.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "no subprocess without --video",
+      "use": [
+        "acceptance check"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "tools/gen_frontal.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "write the front / rear key poses and actions into reusable/",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "tools/audit_frontal.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "list the data and the verdict of every front / rear action",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "tools/solid_png.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "a one-colour PNG with the standard library (the background block for a VN project)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "tools/gen_roll.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "roll poses generated by rotation",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "tools/sweep_heights.py",
+      "module": "core",
+      "category": "engine",
+      "source_time_sec": null,
+      "shows": "sweep obstacle heights and write each action's valid range",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/demo/script.md",
+      "module": "core",
+      "category": "example",
+      "source_time_sec": null,
+      "shows": "the English action script of the demo timeline",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/stand_back.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of stand_back",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/turn.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of turn",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/walk_front.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of walk_front",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/walk_back.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of walk_back",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/run_front.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of run_front",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "example/sheets/run_back.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "all key poses of run_back",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/cast/README.md",
+      "module": "core",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "the cast: who is who, how to choose, the four styles, limits",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/cast/16s/timeline.json",
+      "module": "core",
+      "category": "timeline",
+      "source_time_sec": null,
+      "shows": "16 s, 8-shot cast sample, one character per shot (6 walks, 2 runs)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/cast/boards/cast-flat.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "the cast line-up in the flat style (front and side)",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/cast/boards/cast-flat.svg",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "vector source of the flat cast line-up",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/cast/boards/cast-skeleton.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "the cast line-up in the skeleton style (front and side)",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/cast/boards/cast-skeleton.svg",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "vector source of the skeleton cast line-up",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/cast/boards/cast-outline.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "the cast line-up in the outline style (front and side)",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/cast/boards/cast-outline.svg",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "vector source of the outline cast line-up",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/cast/boards/cast-tube.png",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "the cast line-up in the tube style (front and side)",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/cast/boards/cast-tube.svg",
+      "module": "core",
+      "category": "example-sheet",
+      "source_time_sec": null,
+      "shows": "vector source of the tube cast line-up",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/office-desk/README.md",
+      "module": "core",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "office desk scenario: front view, 8 actions, a desk with a cup and a phone",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/office-desk/actions.json",
+      "module": "core",
+      "category": "actions",
+      "source_time_sec": null,
+      "shows": "8 office-desk actions (front view)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/office-desk/poses.json",
+      "module": "core",
+      "category": "poses",
+      "source_time_sec": null,
+      "shows": "office-desk poses with shortened arms",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/office-desk/8.5s/timeline.json",
+      "module": "core",
+      "category": "timeline",
+      "source_time_sec": null,
+      "shows": "8.5 s, 4-shot office-desk sample: drinking water, then picking up a phone",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/run-views/timeline.json",
+      "module": "core",
+      "category": "timeline",
+      "source_time_sec": null,
+      "shows": "4.5 s rear chase then head-on run sample (render it in any of the four styles)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/parkour/venue-maps/venue.md",
+      "module": "core",
+      "category": "map",
+      "source_time_sec": null,
+      "shows": "facility table of the parkour venue",
+      "use": [
+        "visual reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/sore-throat-care/actions.json",
+      "module": "core",
+      "category": "actions",
+      "source_time_sec": null,
+      "shows": "3 sore-throat actions (hold_throat, drink, sit_decline)",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/sore-throat-care/poses.json",
+      "module": "core",
+      "category": "poses",
+      "source_time_sec": null,
+      "shows": "sore-throat key poses",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/sore-throat-care/10s/timeline.json",
+      "module": "core",
+      "category": "timeline",
+      "source_time_sec": null,
+      "shows": "10 s sore-throat sample, one fixed side camera",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/sore-throat-care/10s/timeline-cuts.json",
+      "module": "core",
+      "category": "timeline",
+      "source_time_sec": null,
+      "shows": "11 s, 9-shot sore-throat sample with cuts and focus",
+      "use": [
+        "build"
+      ],
+      "rights": "reusable",
+      "for_generation": false
+    },
+    {
+      "path": "scenarios/sore-throat-care/10s/timeline-vo.json",
+      "module": "core",
+      "category": "timeline",
+      "source_time_sec": null,
+      "shows": "sore-throat sample timed to a voice-over",
+      "use": [
+        "build"
       ],
       "rights": "reusable",
       "for_generation": false

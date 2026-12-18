@@ -2,12 +2,14 @@
 
   grab_error   how far (rig px) the hands are from the obstacle top while they should be planted
   penetration  how deep (rig px) ankles, toes and knees go into an obstacle block, and when
+  frontal_issues  a walking / running action seen from the front or back: do the arms and legs look like a real walker's (engine/frontal.py)
 """
 from __future__ import annotations
 
-from .library import Library
+from .frontal import limits_for
+from .library import Library, sample
 from .reach import grab_miss
-from .rig import BODY_H
+from .rig import BODY_H, place
 from .rig import FIELDS
 from .timeline import Resolved, Seg, _seg_pose, frame_at
 
@@ -87,3 +89,42 @@ def fall_g(lib: Library, seg: Seg, drop_rise: float, unit_m: float) -> float:
     t1 = next(t for t, r in keys if t > t0 and r <= 1e-6)                       # lands
     fall = (t1 - t0) * seg.dur / (seg.u1 - seg.u0)
     return 2 * drop_rise * unit_m / (fall * fall)
+
+
+def frontal_stats(lib: Library, name: str) -> dict[str, float]:
+    """Over the cycle of an action seen from the front / back: the farthest a hand is from the hip line, the least a hand is below the shoulder line,
+    the farthest a foot is from the hip line, the widest a thigh opens (all rig px, degrees)."""
+    act = lib.action(name)
+    reach, below, foot, abduct = 0.0, 1e9, 0.0, 0.0
+    for k in range(101):
+        pose = sample(act, k / 100)
+        pl = place(pose, act.view, lib.body, 0.0, 0.0)
+        for arm in pl.arms:
+            reach = max(reach, abs(arm[2][0] - pl.hip[0]))
+            below = min(below, arm[2][1] - pl.neck_base[1])
+        for lg in pl.legs:
+            foot = max(foot, abs(lg[3][0] - pl.hip[0]))
+        v = dict(zip(FIELDS, pose))
+        abduct = max(abduct, abs(v["leg_p0"]), abs(v["leg_q0"]))
+    return {"reach_px": reach, "below_shoulder_px": below, "foot_px": foot, "abduct_deg": abduct}
+
+
+def frontal_issues(lib: Library, name: str) -> list[str]:
+    """What is wrong with a travelling action seen from the front or back (empty for side actions, gestures and holds): arms that fly out sideways or
+    rise to the shoulders, feet far off the hip line, thighs that open wide. The lesson of the parkour run: a swing in depth must be drawn as a
+    foreshortening (`len_*`, the 4-value arm), not as a rotation in the picture plane."""
+    act = lib.action(name)
+    if act.view not in ("front", "back") or not act.travel or act.frontal_exempt:
+        return []
+    lim = limits_for(name, act.default_sec, act.alt_of)
+    st = frontal_stats(lib, name)
+    out = []
+    if st["reach_px"] > lim.reach_px:
+        out.append(f"a hand gets {st['reach_px']:.0f} px from the hip line (limit {lim.reach_px:.0f}): the arm is swinging out sideways; seen from the front or back it should be foreshortened, see engine/frontal.py")
+    if st["below_shoulder_px"] < lim.below_shoulder_px:
+        out.append(f"a hand rises to {st['below_shoulder_px']:.0f} px below the shoulder line (it must stay at least {lim.below_shoulder_px:.0f} px below): fists at the neck or face read as a guard or a gesture")
+    if st["foot_px"] > lim.foot_px:
+        out.append(f"a foot gets {st['foot_px']:.0f} px from the hip line (limit {lim.foot_px:.0f}): the feet should stay on two lines either side of it")
+    if st["abduct_deg"] > lim.abduct_deg:
+        out.append(f"a thigh opens {st['abduct_deg']:.0f} deg (limit {lim.abduct_deg:.0f}): the leg swing is in depth, shorten the leg (len_l / len_r) instead")
+    return out

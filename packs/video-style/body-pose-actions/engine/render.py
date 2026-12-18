@@ -1,7 +1,8 @@
-"""Render SVG to PNG locally (macOS QuickLook + system ffmpeg), so nothing has to be imported into VN to look.
+"""Render SVG to PNG locally (macOS QuickLook + sips, both built into macOS), so nothing has to be imported into VN to look.
 
 qlmanage only makes SQUARE thumbnails, so each SVG is first padded into a square canvas (origin kept at 0 0),
-rendered, and cropped back to its own aspect ratio.
+rendered, and cropped back to its own aspect ratio with sips. ffmpeg is needed ONLY by encode_mp4 (the optional local
+--video render); everything else that touches video goes through VN MCP, see post_export.py.
 """
 from __future__ import annotations
 
@@ -14,9 +15,12 @@ from pathlib import Path
 CHUNK = 40
 
 
-def _need_tools() -> None:
-    if not shutil.which("qlmanage") or not shutil.which("ffmpeg"):
-        raise SystemExit("needs macOS qlmanage and the system ffmpeg (brew install ffmpeg)")
+def _need_tools(*names: str) -> None:
+    missing = [n for n in names if not shutil.which(n)]
+    if missing:
+        raise SystemExit(f"missing {', '.join(missing)}: PNG rendering needs macOS qlmanage + sips; the local --video render also needs ffmpeg "
+                         "(brew install ffmpeg). Without ffmpeg: build without --video, put plan.json into VN with VN MCP, export there "
+                         "and cut with trim_media / extract_frame (see flow.md, post_export.md)")
 
 
 def square(svg: str) -> tuple[str, float]:
@@ -34,7 +38,7 @@ def square(svg: str) -> tuple[str, float]:
 
 def rasterize_square(svgs: list[Path], out_dir: Path, size: int) -> dict[Path, float]:
     """Write <stem>.png (SQUARE, padded) for every svg into out_dir. Returns aspect ratio per svg."""
-    _need_tools()
+    _need_tools("qlmanage")
     out_dir.mkdir(parents=True, exist_ok=True)
     aspects: dict[Path, float] = {}
     for i in range(0, len(svgs), CHUNK):
@@ -52,9 +56,18 @@ def rasterize_square(svgs: list[Path], out_dir: Path, size: int) -> dict[Path, f
     return aspects
 
 
+def _png_size(png: Path) -> tuple[int, int]:
+    out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(png)], check=True, capture_output=True, text=True).stdout
+    vals = {k: int(v) for k, v in re.findall(r"(pixelWidth|pixelHeight):\s*(\d+)", out)}
+    return vals["pixelWidth"], vals["pixelHeight"]
+
+
 def crop_png(src: Path, dst: Path, aspect: float) -> None:
-    crop = f"crop=iw:iw/{aspect}" if aspect >= 1 else f"crop=ih*{aspect}:ih"
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-vf", crop, str(dst)], check=True)
+    """Centre crop of the padded square back to its own aspect ratio (sips, no ffmpeg)."""
+    _need_tools("sips")
+    w, h = _png_size(src)
+    ow, oh = (w, max(1, round(w / aspect))) if aspect >= 1 else (max(1, round(h * aspect)), h)
+    subprocess.run(["sips", "-c", str(oh), str(ow), str(src), "--out", str(dst)], check=True, capture_output=True)
 
 
 def svg_to_png(svg: Path, png: Path, size: int = 1200) -> None:
@@ -64,8 +77,8 @@ def svg_to_png(svg: Path, png: Path, size: int = 1200) -> None:
 
 
 def encode_mp4(square_dir: Path, pattern: str, fps: int, aspect: float, out: Path) -> None:
-    """Image sequence of square PNGs -> cropped H.264 mp4 (even dimensions)."""
-    _need_tools()
+    """Image sequence of square PNGs -> cropped H.264 mp4 (even dimensions). The only step that needs ffmpeg."""
+    _need_tools("qlmanage", "ffmpeg")
     crop = f"crop=iw:trunc(iw/{aspect}/2)*2" if aspect >= 1 else f"crop=trunc(ih*{aspect}/2)*2:ih"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(fps), "-i", str(square_dir / pattern),
                     "-vf", f"{crop},format=yuv420p", "-c:v", "libx264", "-crf", "16", "-movflags", "+faststart",

@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from . import render
+from .cast import Cast
 from .library import Library, Action
 from .rig import STYLES, chair_svg, doc, figure_svg, ground_svg, load_tokens, place
 
@@ -77,12 +78,13 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--board", action="store_true")
     ap.add_argument("--joints", action="store_true")
-    ap.add_argument("--style", choices=STYLES, default=None, help="flat / skeleton / outline; ask the user which before using the pack")
+    ap.add_argument("--character", default=None, help="draw this character of reusable/cast.json (default man_1, the original figure)")
+    ap.add_argument("--style", choices=STYLES, default=None, help="flat / skeleton / outline / tube; ask the user which before using the pack")
     ap.add_argument("--png-width", type=int, default=1800)
     a = ap.parse_args(argv)
     if a.style is None:
-        log.warning("no --style given: using flat. Ask the user first which style they want (flat / skeleton / outline), see README.")
-    lib, tok = Library(), load_tokens(style=a.style or "flat")
+        log.warning("no --style given: using flat. Ask the user first which style they want (flat / skeleton / outline / tube), see README.")
+    lib, tok = Cast(a.style or "flat").pair(a.character)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     jobs = {"board": board(lib, tok, joints=a.joints)} if a.board else {n: action_sheet(lib, tok, n, a.joints) for n in (a.actions or lib.names)}

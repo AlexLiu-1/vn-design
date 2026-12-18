@@ -33,10 +33,11 @@ class Action:
     rise_range: tuple[float, float] | None = None   # obstacle heights (body heights) this action was checked for (tools/sweep_heights.py)
     alt_of: str | None = None     # this is the front / back view of that side-view action (a rear or front camera swaps it in)
     hold: str | None = None       # a prop the figure holds in its near hand during this action ("cup"); a segment can set its own `hold`
+    frontal_exempt: str | None = None   # why a travelling front / back action skips `check.frontal_issues` (an arm deliberately placed on a prop)
 
 
 class Library:
-    def __init__(self, root: Path | None = None) -> None:
+    def __init__(self, root: Path | None = None, body: Body | None = None) -> None:
         self.root = root or ROOT
         raw = json.loads((self.root / "reusable/poses.json").read_text(encoding="utf-8"))
         self._raw_actions: dict[str, Any] = json.loads(
@@ -50,7 +51,7 @@ class Library:
                     self.pose_specs[v].update({k: s for k, s in extra.get(v, {}).items() if not k.startswith("_")})
             if (scen / "actions.json").exists():
                 self._raw_actions.update(json.loads((scen / "actions.json").read_text(encoding="utf-8"))["actions"])
-        self.body = Body.load(self.root / "reusable/rig.json")
+        self.body = body or Body.load(self.root / "reusable/rig.json")      # a character passes its own bones (engine/cast.py)
         self._cache: dict[str, Action] = {}
 
     def pose(self, name: str, view: str) -> Pose:
@@ -117,10 +118,11 @@ class Library:
         return Action(name, view, kind, keys, sec, rng, bool(a.get("travel")), chair, a.get("stride_of"),  # type: ignore[arg-type]
                       grab=a.get("grab"), floor=a.get("floor", "keep"), elev_after=a.get("elev_after", "keep"), ref_rise=float(a.get("ref_rise", 0.0)),
                       x_prof=tuple((float(u), float(f)) for u, f in a["x_prof"]) if "x_prof" in a else None, unwrap=bool(a.get("unwrap")),
-                      dur_scale=a.get("dur_scale"), rise_range=tuple(a["rise_range"]) if "rise_range" in a else None, alt_of=a.get("alt_of"), auto=a.get("auto"), hold=a.get("hold"))
+                      dur_scale=a.get("dur_scale"), rise_range=tuple(a["rise_range"]) if "rise_range" in a else None, alt_of=a.get("alt_of"), auto=a.get("auto"), hold=a.get("hold"),
+                      frontal_exempt=a.get("frontal_exempt"))
 
 
-ANGLE_IDX = tuple(i for i, f in enumerate(FIELDS) if f not in ("hx", "air", "air_r", "len_p", "len_q"))
+ANGLE_IDX = tuple(i for i, f in enumerate(FIELDS) if f not in ("hx", "air", "air_r") and not f.startswith("len_"))
 
 
 def _wrap_to(a: float, ref: float) -> float:
@@ -143,7 +145,7 @@ def _unwrap(keys: KeyList) -> KeyList:
 
 def _with_arms(target: Pose, source: Pose) -> Pose:
     t, src = dict(zip(FIELDS, target)), dict(zip(FIELDS, source))
-    for f in ("arm_p0", "arm_p1", "arm_q0", "arm_q1"):
+    for f in ("arm_p0", "arm_p1", "arm_q0", "arm_q1", "len_ap0", "len_ap1", "len_aq0", "len_aq1"):
         t[f] = src[f]
     return tuple(t[f] for f in FIELDS)
 

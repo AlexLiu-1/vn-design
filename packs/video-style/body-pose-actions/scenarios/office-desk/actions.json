@@ -1,0 +1,154 @@
+{
+ "actions": {
+  "desk_sit": {
+   "view": "front",
+   "kind": "hold",
+   "keys": [
+    [
+     "desk_rest",
+     0
+    ]
+   ],
+   "label": "Sit behind the desk",
+   "prompt_en": "Sits behind the desk facing the camera: upright, both hands resting on the desk top, only a slight breathing movement."
+  },
+  "desk_reach_cup": {
+   "view": "front",
+   "kind": "seq",
+   "keys": [
+    [
+     "desk_rest",
+     0
+    ],
+    [
+     "desk_cup_down",
+     1
+    ]
+   ],
+   "label": "Right hand reaches for the cup",
+   "prompt_en": "The right hand (the one on the left of the frame) reaches out across the desk to the left and closes around the cup.",
+   "dur": 0.6
+  },
+  "desk_lift_cup": {
+   "view": "front",
+   "kind": "seq",
+   "keys": [
+    [
+     "desk_cup_down",
+     0
+    ],
+    [
+     "desk_cup_chest",
+     1
+    ]
+   ],
+   "label": "Grip the cup and raise it to the chest",
+   "prompt_en": "The right hand lifts the cup off the desk to chest height in one smooth movement, the elbow low and out to the side.",
+   "dur": 1.4,
+   "hold": "cup"
+  },
+  "desk_sip": {
+   "view": "front",
+   "kind": "seq",
+   "keys": [
+    [
+     "desk_cup_chest",
+     0
+    ],
+    [
+     "desk_cup_lip",
+     0.24
+    ],
+    [
+     "desk_cup_sip",
+     0.4
+    ],
+    [
+     "desk_cup_sip",
+     0.52
+    ],
+    [
+     "desk_cup_lip",
+     0.58
+    ],
+    [
+     "desk_cup_down",
+     1
+    ]
+   ],
+   "label": "Sip from the cup, then put it back",
+   "prompt_en": "The right hand raises the cup rim to the lips, tips it slightly toward the face for a sip, swallows, straightens the cup and carries it all the way back to its place on the desk; at the end the base of the cup is on the desk and the hand is still around it.",
+   "dur": 2.5,
+   "hold": "cup"
+  },
+  "desk_hold_cup": {
+   "view": "front",
+   "kind": "hold",
+   "keys": [
+    [
+     "desk_cup_down",
+     0
+    ]
+   ],
+   "label": "Hand rests on the cup",
+   "prompt_en": "The base of the cup sits flat on the desk and the right hand stays around the cup for a moment, still.",
+   "hold": "cup"
+  },
+  "desk_release_cup": {
+   "view": "front",
+   "kind": "seq",
+   "keys": [
+    [
+     "desk_cup_down",
+     0
+    ],
+    [
+     "desk_cup_release",
+     1
+    ]
+   ],
+   "label": "Let go and move the hand off the cup",
+   "prompt_en": "The fingers of the right hand open and the hand moves a little toward the right of the frame, away from the cup, which stays where it is on the desk.",
+   "dur": 0.5
+  },
+  "desk_take_phone": {
+   "view": "front",
+   "kind": "seq",
+   "keys": [
+    [
+     "desk_cup_release",
+     0
+    ],
+    [
+     "desk_phone_down",
+     1
+    ]
+   ],
+   "label": "Left hand reaches for the phone",
+   "prompt_en": "The right hand stays on the desk; the left hand (the one on the right of the frame) reaches across the desk to the right and takes the phone lying there.",
+   "dur": 0.6
+  },
+  "desk_phone_up": {
+   "view": "front",
+   "kind": "seq",
+   "keys": [
+    [
+     "desk_phone_down",
+     0
+    ],
+    [
+     "desk_phone_chest",
+     0.5
+    ],
+    [
+     "desk_phone_chest",
+     1
+    ]
+   ],
+   "label": "Grip the phone and raise it to the chest",
+   "prompt_en": "The left hand lifts the phone from the desk to chest height, the head slightly lowered, eyes on the screen; once there the grip and the gaze are held without moving.",
+   "dur": 2.4,
+   "hold": "phone"
+  }
+ }
+}

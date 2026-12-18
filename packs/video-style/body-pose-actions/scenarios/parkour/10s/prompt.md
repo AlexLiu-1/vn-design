@@ -29,7 +29,7 @@ The runner's route (position in m): start 1.6 → 4.1 run-up → take off at 4.1
 | 5 | 7.05–9.35 s | Fixed-height side **wide shot, the camera trucks slowly along the route** | Walks off the edge of the 2.19 m platform, falls for about 0.65 seconds, lands in a deep squat, and rolls forward at once to absorb the impact | The fall is free-fall acceleration; the landing has a deep knee bend; the roll goes along the diagonal of the shoulder and back, not onto the head |
 | 6 | 9.35–10.55 s | Side tracking, medium shot | Gets up from the roll, runs one step, stands still | After getting up, keeps running to the right, with the facing unchanged |
 
-Picture: plain dark-blue background; the facilities are grey-blue blocks with a light edge on the top surface (the standing surface); the raised platform is a thin deck with two columns.
+Picture: plain dark-blue background; the ground is a strip of light grey-brown (concrete-coloured) floor, and the facilities are blue blocks that stand out from it at a glance, with a light edge on the top surface (the standing surface); the raised platform is a thin deck with two columns.
 
 ## Prompt (English, reference-video version, multi-shot)
 

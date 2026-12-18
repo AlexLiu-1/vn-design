@@ -33,7 +33,7 @@ Match the reference for the start/end of each action, facing, and step rate; fee
 ```
 
 ## Comparison checks (after generation)
-1. Pull 8 frames: `ffmpeg -i generated.mp4 -vf "fps=1.6,scale=640:-1,tile=4x2" -frames:v 1 check.png`, and pull frames from the engine's `reference.mp4` the same way for comparison.
+1. Pull 8 frames: VN MCP `inspect_media` with `path` set to the generated result, `layout: "sheet"` and `count: 8`; do the same on the engine's `reference.mp4` and compare the two.
 2. Look at four points: is the facing right; does the rhythm of the 3 step cycles look right (about 1.7 steps/second); is the car still and does the model walk the full length of the car; does she freeze at the end with a hand on the hip.
 3. Common deviations and fixes:
    - She walks facing the camera → in the prompt, put in bold "side view at eye level, the model walks to the right, do not turn toward the camera".
