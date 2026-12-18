@@ -1,0 +1,118 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "talk-nametag-kit",
+  "packVersion": "0.3",
+  "flow": "marker-highlight",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#FFE14A",
+            "atSec": 0.4,
+            "durationSec": 3,
+            "opacity": 0.95,
+            "frame": {
+              "x": 0.0477,
+              "y": 0.678,
+              "width": 0.3036,
+              "height": 0.092
+            }
+          }
+        ]
+      },
+      "saveAs": "mark",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Sofia Reyes",
+        "atSec": 0.55,
+        "durationSec": 2.85,
+        "font": "Poppins-Bold",
+        "color": "#111111",
+        "x": 0.1995,
+        "y": 0.7248,
+        "fontSize": 19,
+        "alignment": "center"
+      },
+      "saveAs": "name",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Brand Strategist",
+        "atSec": 0.6,
+        "durationSec": 2.8,
+        "font": "Inter-Regular",
+        "color": "#1B1B1B",
+        "x": 0.1995,
+        "y": 0.795,
+        "fontSize": 10,
+        "alignment": "center"
+      },
+      "saveAs": "title",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1.6
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.mark",
+    "items.name",
+    "items.title",
+    "revision"
+  ],
+  "notes": [
+    "overlays: without VN's Sub-Track Extension an overlay must start inside the main track, so add the main-track clips first."
+  ]
+}

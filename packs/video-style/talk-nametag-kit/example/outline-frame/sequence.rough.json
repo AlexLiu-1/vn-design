@@ -1,0 +1,241 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "talk-nametag-kit",
+  "packVersion": "0.3",
+  "flow": "outline-frame",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#FFFFFF",
+            "atSec": 0.4,
+            "durationSec": 3,
+            "opacity": 0.35,
+            "frame": {
+              "x": 0.04,
+              "y": 0.672,
+              "width": 0.31,
+              "height": 0.158
+            }
+          }
+        ]
+      },
+      "saveAs": "frame",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#1B1B1B",
+            "atSec": 0.4,
+            "durationSec": 3,
+            "frame": {
+              "x": 0.04,
+              "y": 0.672,
+              "width": 0.31,
+              "height": 0.0042
+            }
+          }
+        ]
+      },
+      "saveAs": "top",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#1B1B1B",
+            "atSec": 0.4,
+            "durationSec": 3,
+            "frame": {
+              "x": 0.04,
+              "y": 0.8258,
+              "width": 0.31,
+              "height": 0.0042
+            }
+          }
+        ]
+      },
+      "saveAs": "bottom",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#1B1B1B",
+            "atSec": 0.4,
+            "durationSec": 3,
+            "frame": {
+              "x": 0.04,
+              "y": 0.672,
+              "width": 0.0023,
+              "height": 0.158
+            }
+          }
+        ]
+      },
+      "saveAs": "left",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#1B1B1B",
+            "atSec": 0.4,
+            "durationSec": 3,
+            "frame": {
+              "x": 0.3477,
+              "y": 0.672,
+              "width": 0.0023,
+              "height": 0.158
+            }
+          }
+        ]
+      },
+      "saveAs": "right",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Sofia Reyes",
+        "atSec": 0.55,
+        "durationSec": 2.85,
+        "font": "PlayfairDisplay-Bold",
+        "color": "#1B1B1B",
+        "x": 0.195,
+        "y": 0.727,
+        "fontSize": 19,
+        "alignment": "center"
+      },
+      "saveAs": "name",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Brand Strategist",
+        "atSec": 0.6,
+        "durationSec": 2.8,
+        "font": "JuliusSansOne-Regular",
+        "color": "#1B1B1B",
+        "x": 0.195,
+        "y": 0.7977,
+        "fontSize": 9,
+        "alignment": "center",
+        "letterSpacing": 1,
+        "textCase": "upper"
+      },
+      "saveAs": "title",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1.6
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.frame",
+    "items.top",
+    "items.bottom",
+    "items.left",
+    "items.right",
+    "items.name",
+    "items.title",
+    "revision"
+  ],
+  "notes": [
+    "overlays: without VN's Sub-Track Extension an overlay must start inside the main track, so add the main-track clips first.",
+    "title_text: VN takes whole font sizes, so a size of 8.5 is set as 9."
+  ]
+}

@@ -1,0 +1,735 @@
+{
+  "name": "neon-tech",
+  "params": {
+    "geo": {
+      "16:9": {
+        "strip_x": 0,
+        "strip_up": 0.15,
+        "strip_w": 0.33,
+        "strip_h": 0.15,
+        "edge_x": 0,
+        "edge_up": 0.15,
+        "edge_w": 0.005,
+        "edge_h": 0.15,
+        "name_x": 0.167,
+        "name_up": 0.0992,
+        "name_fs": 15,
+        "title_x": 0.167,
+        "title_up": 0.0365,
+        "title_fs": 8.5
+      },
+      "9:16": {
+        "strip_x": 0,
+        "strip_up": 0.085,
+        "strip_w": 0.53,
+        "strip_h": 0.085,
+        "edge_x": 0,
+        "edge_up": 0.085,
+        "edge_w": 0.007,
+        "edge_h": 0.085,
+        "name_x": 0.2685,
+        "name_up": 0.0529,
+        "name_fs": 22,
+        "title_x": 0.2685,
+        "title_up": 0.0257,
+        "title_fs": 12
+      }
+    },
+    "export_resolution": 720
+  },
+  "expect": {
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId",
+        "items.video"
+      ],
+      "blocks": [
+        {
+          "block": "create_project"
+        },
+        {
+          "block": "media_clips",
+          "as": "video",
+          "paths": {
+            "$input": "talk_video"
+          },
+          "scale": "fill"
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId",
+        "items.video"
+      ],
+      "record": [
+        "items.strip",
+        "items.edge",
+        "items.name",
+        "items.title"
+      ],
+      "blocks": [
+        {
+          "let": {
+            "asp": {
+              "$default": [
+                {
+                  "$fact": "card.aspect"
+                },
+                "16:9"
+              ]
+            },
+            "g": {
+              "$get": [
+                {
+                  "$param": "geo"
+                },
+                {
+                  "$var": "asp"
+                }
+              ]
+            },
+            "L": {
+              "$default": [
+                {
+                  "$fact": "card.left"
+                },
+                0.04
+              ]
+            },
+            "Bm": {
+              "$default": [
+                {
+                  "$fact": "card.bottom"
+                },
+                0.83
+              ]
+            },
+            "S": {
+              "$default": [
+                {
+                  "$fact": "card.startSec"
+                },
+                0.4
+              ]
+            },
+            "D": {
+              "$default": [
+                {
+                  "$fact": "card.durationSec"
+                },
+                3
+              ]
+            },
+            "kn": {
+              "$min": [
+                1,
+                {
+                  "$div": [
+                    9,
+                    {
+                      "$default": [
+                        {
+                          "$fact": "card.nameChars"
+                        },
+                        9
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "kt": {
+              "$min": [
+                1,
+                {
+                  "$div": [
+                    16,
+                    {
+                      "$default": [
+                        {
+                          "$fact": "card.titleChars"
+                        },
+                        16
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlays",
+          "as": "strip",
+          "color": {
+            "$token": "colors.g_panel.value"
+          },
+          "count": 1,
+          "at": {
+            "$var": "S"
+          },
+          "duration": {
+            "$var": "D"
+          },
+          "frame": {
+            "x": {
+              "$add": [
+                {
+                  "$var": "L"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "strip_x"
+                  ]
+                }
+              ]
+            },
+            "y": {
+              "$sub": [
+                {
+                  "$var": "Bm"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "strip_up"
+                  ]
+                }
+              ]
+            },
+            "width": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "strip_w"
+              ]
+            },
+            "height": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "strip_h"
+              ]
+            }
+          },
+          "opacity": 0.9
+        },
+        {
+          "block": "overlays",
+          "as": "edge",
+          "color": {
+            "$token": "colors.g_accent.value"
+          },
+          "count": 1,
+          "at": {
+            "$add": [
+              {
+                "$var": "S"
+              },
+              0.1
+            ]
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$var": "D"
+              },
+              0.1
+            ]
+          },
+          "frame": {
+            "x": {
+              "$add": [
+                {
+                  "$var": "L"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "edge_x"
+                  ]
+                }
+              ]
+            },
+            "y": {
+              "$sub": [
+                {
+                  "$var": "Bm"
+                },
+                {
+                  "$get": [
+                    {
+                      "$var": "g"
+                    },
+                    "edge_up"
+                  ]
+                }
+              ]
+            },
+            "width": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "edge_w"
+              ]
+            },
+            "height": {
+              "$get": [
+                {
+                  "$var": "g"
+                },
+                "edge_h"
+              ]
+            }
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "name",
+          "content": {
+            "$input": "name"
+          },
+          "at": {
+            "$add": [
+              {
+                "$var": "S"
+              },
+              0.2
+            ]
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$var": "D"
+              },
+              0.2
+            ]
+          },
+          "font": "ZenDots-Regular",
+          "font_size": {
+            "$mul": [
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "name_fs"
+                ]
+              },
+              {
+                "$var": "kn"
+              }
+            ]
+          },
+          "color": {
+            "$token": "colors.g_name.value"
+          },
+          "x": {
+            "$add": [
+              {
+                "$var": "L"
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "name_x"
+                ]
+              }
+            ]
+          },
+          "y": {
+            "$sub": [
+              {
+                "$var": "Bm"
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "name_up"
+                ]
+              }
+            ]
+          },
+          "alignment": "center",
+          "shadow_color": {
+            "$token": "colors.g_accent.value"
+          },
+          "shadow_blur": 40
+        },
+        {
+          "block": "title_text",
+          "as": "title",
+          "content": {
+            "$input": "title"
+          },
+          "at": {
+            "$add": [
+              {
+                "$var": "S"
+              },
+              0.4
+            ]
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$var": "D"
+              },
+              0.4
+            ]
+          },
+          "font": "Play-Regular",
+          "font_size": {
+            "$mul": [
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "title_fs"
+                ]
+              },
+              {
+                "$var": "kt"
+              }
+            ]
+          },
+          "color": {
+            "$token": "colors.g_title.value"
+          },
+          "x": {
+            "$add": [
+              {
+                "$var": "L"
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "title_x"
+                ]
+              }
+            ]
+          },
+          "y": {
+            "$sub": [
+              {
+                "$var": "Bm"
+              },
+              {
+                "$get": [
+                  {
+                    "$var": "g"
+                  },
+                  "title_up"
+                ]
+              }
+            ]
+          },
+          "alignment": "center",
+          "letter_spacing": 2,
+          "text_case": "upper"
+        },
+        {
+          "block": "preview",
+          "times": [
+            {
+              "$add": [
+                {
+                  "$var": "S"
+                },
+                1.2
+              ]
+            }
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.strip",
+        "items.edge",
+        "items.name",
+        "items.title"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "let": {
+            "asp": {
+              "$default": [
+                {
+                  "$fact": "card.aspect"
+                },
+                "16:9"
+              ]
+            },
+            "g": {
+              "$get": [
+                {
+                  "$param": "geo"
+                },
+                {
+                  "$var": "asp"
+                }
+              ]
+            },
+            "L": {
+              "$default": [
+                {
+                  "$fact": "card.left"
+                },
+                0.04
+              ]
+            },
+            "Bm": {
+              "$default": [
+                {
+                  "$fact": "card.bottom"
+                },
+                0.83
+              ]
+            },
+            "S": {
+              "$default": [
+                {
+                  "$fact": "card.startSec"
+                },
+                0.4
+              ]
+            },
+            "D": {
+              "$default": [
+                {
+                  "$fact": "card.durationSec"
+                },
+                3
+              ]
+            },
+            "kn": {
+              "$min": [
+                1,
+                {
+                  "$div": [
+                    9,
+                    {
+                      "$default": [
+                        {
+                          "$fact": "card.nameChars"
+                        },
+                        9
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "kt": {
+              "$min": [
+                1,
+                {
+                  "$div": [
+                    16,
+                    {
+                      "$default": [
+                        {
+                          "$fact": "card.titleChars"
+                        },
+                        16
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "clip_mask",
+          "ref": "strip",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 1,
+          "height": 1,
+          "corner_radius": 8
+        },
+        {
+          "block": "animate_items",
+          "ref": "strip",
+          "count": 1,
+          "animation": "reveal-from-left",
+          "duration": 0.45,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "animate_items",
+          "ref": "edge",
+          "count": 1,
+          "animation": "reveal-from-top",
+          "duration": 0.35,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "animate_items",
+          "ref": "name",
+          "count": 1,
+          "animation": "fade",
+          "duration": 0.4,
+          "out_animation": "fade",
+          "out_duration": 0.25
+        },
+        {
+          "block": "animate_items",
+          "ref": "title",
+          "count": 1,
+          "text_animation": "typewriter-cursor",
+          "text_duration": 0.9
+        },
+        {
+          "block": "keyframes",
+          "ref": "title",
+          "index": 0,
+          "frames": [
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$var": "S"
+                  },
+                  0.4
+                ]
+              },
+              "opacity": 1
+            },
+            {
+              "at": {
+                "$sub": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "S"
+                      },
+                      {
+                        "$var": "D"
+                      }
+                    ]
+                  },
+                  0.25
+                ]
+              },
+              "opacity": 1
+            },
+            {
+              "at": {
+                "$sub": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "S"
+                      },
+                      {
+                        "$var": "D"
+                      }
+                    ]
+                  },
+                  0.01
+                ]
+              },
+              "opacity": 0
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            {
+              "$add": [
+                {
+                  "$var": "S"
+                },
+                1.2
+              ]
+            },
+            {
+              "$sub": [
+                {
+                  "$add": [
+                    {
+                      "$var": "S"
+                    },
+                    {
+                      "$var": "D"
+                    }
+                  ]
+                },
+                0.4
+              ]
+            }
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            {
+              "$add": [
+                {
+                  "$default": [
+                    {
+                      "$fact": "card.startSec"
+                    },
+                    0.4
+                  ]
+                },
+                1.2
+              ]
+            }
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "talk-nametag-kit",
+  "packVersion": "0.3",
+  "flow": "hud-brackets",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#00A3FF",
+            "atSec": 0.4,
+            "durationSec": 3,
+            "frame": {
+              "x": 0.04,
+              "y": 0.68,
+              "width": 0.04,
+              "height": 0.0055
+            }
+          }
+        ]
+      },
+      "saveAs": "tlh",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#00A3FF",
+            "atSec": 0.4,
+            "durationSec": 3,
+            "frame": {
+              "x": 0.04,
+              "y": 0.68,
+              "width": 0.003,
+              "height": 0.07
+            }
+          }
+        ]
+      },
+      "saveAs": "tlv",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#00A3FF",
+            "atSec": 0.5,
+            "durationSec": 2.9,
+            "frame": {
+              "x": 0.31,
+              "y": 0.8245,
+              "width": 0.04,
+              "height": 0.0055
+            }
+          }
+        ]
+      },
+      "saveAs": "brh",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#00A3FF",
+            "atSec": 0.5,
+            "durationSec": 2.9,
+            "frame": {
+              "x": 0.347,
+              "y": 0.76,
+              "width": 0.003,
+              "height": 0.07
+            }
+          }
+        ]
+      },
+      "saveAs": "brv",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Sofia Reyes",
+        "atSec": 0.55,
+        "durationSec": 2.85,
+        "font": "Inter-Bold",
+        "color": "#FFFFFF",
+        "x": 0.195,
+        "y": 0.735,
+        "fontSize": 14,
+        "alignment": "center",
+        "letterSpacing": 2,
+        "textCase": "upper",
+        "shadowBlur": 40,
+        "shadowColor": "#000000"
+      },
+      "saveAs": "name",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Brand Strategist",
+        "atSec": 0.6,
+        "durationSec": 2.8,
+        "font": "Play-Regular",
+        "color": "#7FDBFF",
+        "x": 0.195,
+        "y": 0.79,
+        "fontSize": 9,
+        "alignment": "center",
+        "letterSpacing": 1,
+        "textCase": "upper",
+        "shadowBlur": 40,
+        "shadowColor": "#000000"
+      },
+      "saveAs": "title",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1.6
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.tlh",
+    "items.tlv",
+    "items.brh",
+    "items.brv",
+    "items.name",
+    "items.title",
+    "revision"
+  ],
+  "notes": [
+    "overlays: without VN's Sub-Track Extension an overlay must start inside the main track, so add the main-track clips first."
+  ]
+}

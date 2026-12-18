@@ -1,0 +1,136 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "Colour plates with rounded corners and circles",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay + set_mask",
+        "args": "colour overlay with frame; mask rectangle corner radius or circle"
+      },
+      "alternative": "",
+      "ref": "all styles",
+      "deviation": ""
+    },
+    {
+      "id": "E2",
+      "name": "Plate and text enter and leave in step",
+      "status": "supported",
+      "vn": {
+        "tool": "set_animation",
+        "args": "in reveal/slide/scale-up/fade 0.35-0.5 s, out fade 0.25 s; text starts 0.1-0.4 s after its plate"
+      },
+      "alternative": "",
+      "ref": "all styles",
+      "deviation": ""
+    },
+    {
+      "id": "E3",
+      "name": "Typed title that holds fully, then leaves",
+      "status": "supported",
+      "vn": {
+        "tool": "set_animation + set_keyframes",
+        "args": "typewriter-cursor 0.9 s; opacity keyframes 1, 1, 0 in the last 0.25 s (a text animation and an out animation cannot be used together)"
+      },
+      "alternative": "",
+      "ref": "neon-tech",
+      "deviation": ""
+    },
+    {
+      "id": "E4",
+      "name": "Font library fonts (Poppins, Playfair Display, Bebas Neue, Zen Dots, Play, Julius Sans One, Peace Sans, Open Sans, Inter)",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text font",
+        "args": "PostScript names; a font not on the computer is downloaded by VN on first use"
+      },
+      "alternative": "VN's default font if the download fails",
+      "ref": "all styles",
+      "deviation": ""
+    },
+    {
+      "id": "E5",
+      "name": "VN text effects (name-bar template, blue rim glow)",
+      "status": "impossible",
+      "vn": {
+        "tool": "add_text textEffectId",
+        "args": "no recipe block takes a text effect"
+      },
+      "alternative": "news-bar is made from two colour blocks; neon-tech uses a cyan text shadow for the glow. A user can add the real effect by hand in VN.",
+      "ref": "news-bar, neon-tech",
+      "deviation": "no slanted blocks, no real rim glow"
+    },
+    {
+      "id": "E6",
+      "name": "Frosted glass (blur behind the card)",
+      "status": "impossible",
+      "vn": {
+        "tool": "none",
+        "args": "a colour overlay cannot blur what is under it"
+      },
+      "alternative": "a translucent dark or white panel (dark-card, cinematic-serif)",
+      "ref": "dark-card, cinematic-serif",
+      "deviation": "not real glass"
+    },
+    {
+      "id": "E7",
+      "name": "Subject and object position check",
+      "status": "supported",
+      "vn": {
+        "tool": "inspect_media / extract_frame",
+        "args": "3-5 frames across the card time, looked at by the agent"
+      },
+      "alternative": "the user marks the free zone",
+      "ref": "flow step 1",
+      "deviation": "a judgement from pictures, not a measurement"
+    },
+    {
+      "id": "E8",
+      "name": "Avatar picture in the circle",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay + set_mask circle",
+        "args": "an accent circle with initials; a real picture would be an overlay with a circle mask"
+      },
+      "alternative": "the user adds a photo overlay by hand",
+      "ref": "avatar-card",
+      "deviation": "initials only"
+    },
+    {
+      "id": "E10",
+      "name": "Outline around a box",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "VN refuses a border on a colour block (invalid_edit); outline-frame draws the outline with four thin colour blocks and a translucent fill"
+      },
+      "alternative": "a border on a photo or video overlay",
+      "ref": "outline-frame",
+      "deviation": "four separate overlays, not one outlined box"
+    },
+    {
+      "id": "E11",
+      "name": "Highlight width that follows the name",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the recipe estimates the width from the number of characters and the font size (0.0016 of the width per character per size unit)"
+      },
+      "alternative": "adjust the overlay frame by hand",
+      "ref": "marker-highlight",
+      "deviation": "about +-10% for fonts that are not Poppins"
+    },
+    {
+      "id": "E9",
+      "name": "Colour theme for dark footage",
+      "status": "supported",
+      "vn": {
+        "tool": "tokens/themes/dark-bg.json",
+        "args": "ten colour roles change"
+      },
+      "alternative": "",
+      "ref": "all styles",
+      "deviation": ""
+    }
+  ]
+}

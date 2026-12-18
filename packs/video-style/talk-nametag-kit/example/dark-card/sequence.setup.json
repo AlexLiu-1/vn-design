@@ -1,0 +1,51 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "talk-nametag-kit",
+  "packVersion": "0.3",
+  "flow": "dark-card",
+  "stage": "setup",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "create_project",
+      "args": {
+        "title": "talk-nametag-kit"
+      },
+      "saveAs": "project",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": false
+    },
+    {
+      "id": "s02",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "path": "<pack>/example/dark-card/talking-head.mp4"
+          }
+        ],
+        "scaleMode": "fill"
+      },
+      "saveAs": "video",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    }
+  ],
+  "needsFacts": [
+    "projectId",
+    "items.video",
+    "revision"
+  ],
+  "notes": []
+}

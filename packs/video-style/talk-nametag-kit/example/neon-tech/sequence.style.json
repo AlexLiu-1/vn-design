@@ -1,0 +1,235 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "talk-nametag-kit",
+  "packVersion": "0.3",
+  "flow": "neon-tech",
+  "stage": "style",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "set_mask",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "strip",
+          "index": 0
+        },
+        "shape": "rectangle",
+        "x": 0.5,
+        "y": 0.5,
+        "width": 1,
+        "height": 1,
+        "cornerRadius": 8
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "strip",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "strip",
+          "index": 0
+        },
+        "in": {
+          "id": "reveal-from-left",
+          "durationSec": 0.45
+        },
+        "out": {
+          "id": "fade",
+          "durationSec": 0.25
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "strip",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "edge",
+          "index": 0
+        },
+        "in": {
+          "id": "reveal-from-top",
+          "durationSec": 0.35
+        },
+        "out": {
+          "id": "fade",
+          "durationSec": 0.25
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "edge",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "name",
+          "index": 0
+        },
+        "in": {
+          "id": "fade",
+          "durationSec": 0.4
+        },
+        "out": {
+          "id": "fade",
+          "durationSec": 0.25
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "name",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "title",
+          "index": 0
+        },
+        "textAnimation": {
+          "id": "typewriter-cursor",
+          "durationSec": 0.9
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "title",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "title",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0.8,
+            "opacity": 1
+          },
+          {
+            "atSec": 3.15,
+            "opacity": 1
+          },
+          {
+            "atSec": 3.39,
+            "opacity": 0
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "title",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1.6,
+          3
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "styled",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "animate_items text_animation is for texts only; only some animations take a length (typewriter-cursor, shake, zoom, line-by-line, ...): the others follow the text's length and refuse text_duration.",
+    "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur; adjust only with overwriteKeyframes once the user chose the whole clip), the volume and mute of set_clip_audio and set_mask, and with x, y or scale keyframes also set_crop; run those first."
+  ]
+}

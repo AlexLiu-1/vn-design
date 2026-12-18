@@ -1,0 +1,45 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-18",
+      "platform": "macos",
+      "vn_version": "1.9.0",
+      "inputs": "example/inputs.json with the sample 16:9 talking head and made-up name and title",
+      "checked": [
+        "subject and object check on 5 frames across the card time; left-bottom zone chosen; variant minimal-line chosen (bright footage)",
+        "setup, rough and style stages built with vn-design build and every call made in VN; VN refused no call",
+        "preview frames at rough_cut and styled; the card enters (plate first, text 0.15 s later) and leaves together",
+        "export decoded: 1280x720, 24 fps, 8.04 s, with audio; no black or frozen frames; loudness -19.2 LUFS against -19.3 at the source (sound unchanged)",
+        "pack check passes for all 14 recipes in dry run; 14 variants x 2 aspects x rough and style x light and dark theme all build"
+      ],
+      "not_checked": [
+        "the other 7 styles built and exported in VN with this recipe (the 8 styles were built by hand in sample projects before the pack; their recipes only passed the dry run)",
+        "9:16 build with this recipe; dark-bg theme on real dark footage",
+        "Windows; CJK names and titles; phone app interface over the card",
+        "the acceptance checklist was looked at by the agent only, not by the user"
+      ],
+      "result": "partial",
+      "notes": "QA found the title of minimal-line ends at x 0.35, the same place as the subject's arm in this footage: the card touches the arm for a moment. Rule R4 was rewritten to compare against the measured subject box."
+    },
+    {
+      "date": "2026-12-18",
+      "platform": "macos",
+      "vn_version": "1.9.0",
+      "inputs": "example/inputs.json (made-up name and title; social-handle used an @handle as the title)",
+      "checked": [
+        "tag-stack, outline-frame, marker-highlight, social-handle, swiss-badge and hud-brackets: rough stage built from the recipe and every call made in a 16:9 test project; VN refused no call except a border on a colour block, which led to the four-line outline in outline-frame",
+        "style stage (masks and animations) made for the six styles in the 16:9 project; preview frames at the hold time looked at for all six",
+        "rough stage of the six styles made in a native 9:16 talking-head project with the card bottom moved to 0.905 to clear the hands (the free desk strip)",
+        "fixes found by looking: the FOLLOW chip was too narrow (widened), the outline-frame title ran into the frame (letter spacing 2 to 1)"
+      ],
+      "not_checked": [
+        "style stage (masks, animations) of the six styles in 9:16: pills are still square there",
+        "export of the six new styles",
+        "dark-bg theme on the new styles on real dark footage",
+        "the user has not looked at the new styles"
+      ],
+      "result": "partial",
+      "notes": "The six new styles were built by the recipe (not by hand) in VN, one project per aspect, with the card start times spread over 24 s. Position check for the vertical footage chose the desk strip because the hands sit at 0.78-0.83."
+    }
+  ]
+}
