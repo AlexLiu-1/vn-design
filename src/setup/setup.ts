@@ -168,7 +168,7 @@ export async function runSetup(opts: SetupOptions, io: Io): Promise<SetupResult>
     notes.push("Some of it was already there and was left as it is: give --force to replace it.");
   }
   notes.push(
-    "Next: turn on the MCP server in VN (Auto Edit, Config, MCP Server) and give your agent the configuration VN shows.",
+    "Next: turn on the MCP server in VN (Auto Edit -> MCP Server) and give your agent the configuration VN shows.",
   );
   return { dryRun: flags.dryRun, skills, packs, notes };
 }
