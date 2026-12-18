@@ -1,0 +1,98 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Linework storyboard",
+ "type": "object",
+ "required": [
+  "title",
+  "shots"
+ ],
+ "properties": {
+  "title": {
+   "type": "string"
+  },
+  "aspect": {
+   "const": "16:9"
+  },
+  "music": {
+   "type": "object"
+  },
+  "shots": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "from_word",
+     "heading"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "from_word": {
+      "type": "string",
+      "description": "spoken word (or 'word@n') that starts the shot"
+     },
+     "heading": {
+      "type": "object",
+      "required": [
+       "text"
+      ],
+      "properties": {
+       "text": {
+        "type": "string",
+        "description": "1-4 words"
+       },
+       "at": {
+        "type": "string"
+       },
+       "x": {
+        "type": "number"
+       }
+      }
+     },
+     "beats": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "at",
+        "ref"
+       ],
+       "properties": {
+        "at": {
+         "type": "string"
+        },
+        "offset": {
+         "type": "number"
+        },
+        "ref": {
+         "type": "string",
+         "description": "id in drawscript"
+        },
+        "hold_until": {
+         "type": "string"
+        },
+        "sfx": {
+         "enum": [
+          "pop",
+          "whoosh",
+          "page",
+          "ding",
+          null
+         ]
+        }
+       }
+      }
+     },
+     "sfx": {
+      "type": "array"
+     },
+     "acting": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

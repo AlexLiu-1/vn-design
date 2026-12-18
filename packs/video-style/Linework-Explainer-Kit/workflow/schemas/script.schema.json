@@ -1,0 +1,65 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Linework TTS script",
+ "type": "object",
+ "required": [
+  "topic",
+  "language",
+  "voice",
+  "sentences"
+ ],
+ "properties": {
+  "topic": {
+   "type": "string"
+  },
+  "language": {
+   "type": "string",
+   "default": "en"
+  },
+  "voice": {
+   "type": "object",
+   "required": [
+    "id"
+   ],
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    }
+   }
+  },
+  "target_seconds": {
+   "type": "number"
+  },
+  "sentences": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "minItems": 3
+  },
+  "characters": {
+   "type": "integer"
+  },
+  "credit_quote": {
+   "type": "object",
+   "properties": {
+    "tts": {
+     "type": "number"
+    },
+    "balance": {
+     "type": "number"
+    },
+    "word_times": {
+     "type": [
+      "number",
+      "string",
+      "null"
+     ]
+    }
+   }
+  }
+ }
+}

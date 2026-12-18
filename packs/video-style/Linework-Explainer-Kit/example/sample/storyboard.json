@@ -1,0 +1,151 @@
+{
+ "title": "Start small (sample, 16:9, English)",
+ "canvas": "1920x1080",
+ "duration_sec": 15.2,
+ "voice": {
+  "voiceId": "2342857c-6408-4df5-af68-d85759c4bbdd",
+  "name": "Adam (Narration)",
+  "credits": 1.26,
+  "text": "Big plans feel exciting. But they never get started. The first step looks huge. So shrink it. One tiny step. Do that step today. Small starts beat big plans."
+ },
+ "measured_speech_sec": {
+  "s1": [
+   0.35,
+   2.7
+  ],
+  "s2": [
+   2.76,
+   4.05
+  ],
+  "s3": [
+   4.33,
+   6.6
+  ],
+  "s4a": [
+   6.69,
+   7.64
+  ],
+  "s4b": [
+   8.29,
+   9.5
+  ],
+  "s5": [
+   9.56,
+   11.0
+  ],
+  "s6": [
+   11.06,
+   14.03
+  ]
+ },
+ "shots": [
+  {
+   "id": 1,
+   "start": 0,
+   "end": 2.4,
+   "heading": "BIG PLAN.",
+   "figure": "celebrate",
+   "native": [
+    "note: Launch my big project (pop at 0.7)",
+    "stars"
+   ],
+   "sfx": [
+    "pop 0.75"
+   ]
+  },
+  {
+   "id": 2,
+   "start": 2.4,
+   "end": 4.35,
+   "heading": "NEVER STARTS.",
+   "figure": "worried-head",
+   "native": [
+    "notes Someday/Monday/Later pop 3.05/3.45/3.8"
+   ],
+   "sfx": [
+    "page turn 2.3",
+    "pops"
+   ]
+  },
+  {
+   "id": 3,
+   "start": 4.35,
+   "end": 6.7,
+   "heading": "TOO BIG?",
+   "figure": "overwhelmed",
+   "svg": [
+    "prop-mountain"
+   ],
+   "native": [
+    "red ? at 5.95"
+   ]
+  },
+  {
+   "id": 4,
+   "start": 6.7,
+   "end": 9.7,
+   "heading": "SHRINK IT.",
+   "figure": "give-note",
+   "native": [
+    "red underline 7.2",
+    "note Step 1 at 8.55",
+    "arrow sticker 8.9"
+   ]
+  },
+  {
+   "id": 5,
+   "start": 9.7,
+   "end": 11.35,
+   "heading": "DO IT TODAY.",
+   "figure": "step-forward",
+   "svg": [
+    "prop-stairs"
+   ],
+   "native": [
+    "tick sticker + DING at 10.8"
+   ]
+  },
+  {
+   "id": 6,
+   "start": 11.35,
+   "end": 15.2,
+   "heading": "SMALL STARTS / WIN.",
+   "figure": "cheer-laugh",
+   "native": [
+    "stars at 12.95",
+    "red underline under WIN at 13.4"
+   ]
+  }
+ ],
+ "motion_preview_shot": {
+  "added": "2026-12-17",
+  "start_sec": 15.2,
+  "duration_sec": 9.2,
+  "no_voice": true,
+  "beats": [
+   {
+    "at": 15.35,
+    "title": "WALK. RUN.",
+    "what": "walker crosses 0.145 -> 0.38 in 3.2 s (about 150 px/s), runner enters from the right edge 1.0 -> 0.58 in 2.9 s; labels WALK and RUN"
+   },
+   {
+    "at": 18.7,
+    "title": "HANDS.",
+    "what": "wave, point, thumbs up, fist pump: four figures pop in 0.3 s apart, labels under each"
+   },
+   {
+    "at": 21.9,
+    "title": "CLOSE-UP.",
+    "what": "open hand (fingers fan and flick), pointing (index bobs), thumbs up (thumb taps), typing (fingers tap)"
+   }
+  ],
+  "sfx": "whoosh at 15.8; page turn at 18.7 and 21.85; cute pop on every hand pop-in",
+  "generator": "example/sample/gen_motion_preview.py"
+ },
+ "note": "Structure reference only: rebuild the project in VN from this file; times are measured on the sample voice.",
+ "action_preview": {
+  "script": "gen_action_preview.py",
+  "what": "11 full-frame SVG scenes, 37.6 s: two scenes of faces, nine scenes with four actions side by side; titles and captions are VN text on top",
+  "how": "python3 gen_action_preview.py <out_dir>; add each file with add_svg at frame {x: 0, y: 0, width: 1, height: 1}; seconds are in scenes.json"
+ }
+}
