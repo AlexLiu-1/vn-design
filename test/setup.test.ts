@@ -59,6 +59,14 @@ describe("setup", () => {
     expect(await exists(path.join(home, "packs", "notes"))).toBe(false);
   });
 
+  it("leaves a pack's own tests behind: they run against this repository's source, not in the style packs folder", async () => {
+    await mkdir(path.join(root, "packs", "video-style", "alpha", "tests"), { recursive: true });
+    await writeFile(path.join(root, "packs", "video-style", "alpha", "tests", "alpha.test.ts"), "// test");
+    await runSetup({ root, packsRoot: path.join(home, "packs") }, io());
+    expect(await exists(path.join(home, "packs", "alpha", "manifest.json"))).toBe(true);
+    expect(await exists(path.join(home, "packs", "alpha", "tests"))).toBe(false);
+  });
+
   it("installs vn-design only: a skill bundled inside it goes with it, with no folder or zip of its own", async () => {
     await mkdir(path.join(root, "skills", "vn-design", "skills", "some-skill", "references"), { recursive: true });
     await writeFile(path.join(root, "skills", "vn-design", "skills", "some-skill", "SKILL.md"), "other skill");

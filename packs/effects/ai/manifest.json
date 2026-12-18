@@ -1,0 +1,574 @@
+{
+  "pack": "ai",
+  "version": "0.1",
+  "spec_version": "2.1",
+  "kind": [
+    "effects"
+  ],
+  "created": "2026-12-18",
+  "summary": "Seven AI interface scenes made of VN text and shapes, named after the components of the AI category of an open-source Remotion library (claude-chat, chat-gpt, v0, claude-code, opencode, agent-run) plus an arcade terminal: chat inputs that type a prompt and turn a voice button into a send button, terminal screens that type a command, and an agent run with a plan, four tool rows under a running clock and an answer that scrolls up. Not affiliated with any of these products; the Claude Code mascot and the opencode wordmark are copied from the library (MIT code), the marks belong to their owners.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.7.0.298",
+      "macos": "1.9.0"
+    },
+    "verified_on": "0.7.0.300",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "prompt",
+      "role": "what the person types, one sentence on one line; at most 70 characters (chat scenes and claude-code), 60 (terminal-arcade and agent-run): the build stops with a message when it is longer",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 70
+      }
+    },
+    {
+      "id": "greeting",
+      "role": "the greeting above the chat input, or the welcome line of the terminal scenes (at most 32 characters there); leave it out for the scene's default",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 40
+      }
+    },
+    {
+      "id": "model_name",
+      "role": "the model name shown in claude-chat and the terminal scenes; leave it out for none",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 24
+      }
+    },
+    {
+      "id": "accent",
+      "role": "the one accent colour (send button, spinners, citation chip text, terminal title); the default depends on the scene",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "logo",
+      "role": "your own logo picture (one you may use): it goes before the model name in v0 and takes the place of the mark copied from the library in claude-code (the mascot) and opencode (the wordmark); leave it out to keep those marks",
+      "type": "image",
+      "count": 1,
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "reusable/fonts/JetBrainsMono-Regular.ttf",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "monospaced face of the terminal scenes and the timer (import into VN only with the user's consent)"
+      ],
+      "shows": "JetBrains Mono Regular, unchanged",
+      "origin": "JetBrains Mono Project Authors, https://github.com/JetBrains/JetBrainsMono",
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "reusable/fonts/OFL.txt",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the licence of the font above, kept with it"
+      ],
+      "shows": "the SIL Open Font License 1.1 with the copyright line",
+      "origin": "JetBrains Mono Project Authors",
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "reusable/primitives.md",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "how each small move of the scenes is made in VN"
+      ],
+      "shows": "the tried ways to type, blink, change a button, finish a row, count and reveal",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/vn-presets.json",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the VN fonts the recipes use"
+      ],
+      "shows": "the font presets",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/inputs.json",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "example inputs"
+      ],
+      "shows": "the inputs of the example run",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/voice-button.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the wave button of the chat scenes"
+      ],
+      "shows": "a grey circle with four bars",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/send-button.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the send button of the chat scenes; its colour is replaced by the accent input"
+      ],
+      "shows": "a blue circle (#2563EB) with a white up arrow",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/idle-block.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the blinking block at the end of a typed terminal line"
+      ],
+      "shows": "a light block that blinks twice a second",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/mic-button.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the microphone button of the v0 scene"
+      ],
+      "shows": "a dark rounded square with a grey microphone",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/send-square.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the send button of the v0 scene; its white is replaced by the accent input when one is given"
+      ],
+      "shows": "a white rounded square with a black up arrow",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chevron-down.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the small down arrow after a model or project name in the chat scenes"
+      ],
+      "shows": "a grey down chevron",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/icon-monitor.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the small monitor before Local in the project row of the opencode scene"
+      ],
+      "shows": "a grey monitor outline",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/icon-branch.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the small branch before the branch name in the project row of the opencode scene"
+      ],
+      "shows": "a grey branch icon",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/claude-code-mascot.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the pixel mark of the claude-code scene, left column (hidden when a logo is given)"
+      ],
+      "shows": "the Claude Code pixel mascot, one path in the accent colour",
+      "origin": "copied from an open-source AI interface library (MIT code); the mark is a trademark of its owner",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/welcome-panel.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the welcome panel of the claude-code scene"
+      ],
+      "shows": "a 1044 x 246 rounded rectangle with a solid accent border",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/welcome-rule.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the rule between the two columns of the claude-code scene"
+      ],
+      "shows": "a 192 high solid accent line",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/opencode-wordmark.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the block wordmark above the opencode input (hidden when a logo is given)"
+      ],
+      "shows": "the opencode block wordmark in three greys",
+      "origin": "copied from an open-source AI interface library (MIT code); the mark is a trademark of its owner",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-icon-chart.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "an icon of the agent-run scene (tool rows, source chips, code copy button)"
+      ],
+      "shows": "the chart line icon in grey",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-icon-database.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "an icon of the agent-run scene (tool rows, source chips, code copy button)"
+      ],
+      "shows": "the database line icon in grey",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-icon-search.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "an icon of the agent-run scene (tool rows, source chips, code copy button)"
+      ],
+      "shows": "the search line icon in grey",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-icon-book.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "an icon of the agent-run scene (tool rows, source chips, code copy button)"
+      ],
+      "shows": "the book line icon in grey",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-icon-globe.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "an icon of the agent-run scene (tool rows, source chips, code copy button)"
+      ],
+      "shows": "the globe line icon in grey",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-icon-file.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "an icon of the agent-run scene (tool rows, source chips, code copy button)"
+      ],
+      "shows": "the file line icon in grey",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-icon-copy.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "an icon of the agent-run scene (tool rows, source chips, code copy button)"
+      ],
+      "shows": "the copy line icon in grey",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-status-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the status mark of tool row 1 of the agent run: a spinner, then a check (times inside the file)"
+      ],
+      "shows": "an accent arc turning on a grey ring, then a grey ring whose tick draws in",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-status-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the status mark of tool row 2 of the agent run: a spinner, then a check (times inside the file)"
+      ],
+      "shows": "an accent arc turning on a grey ring, then a grey ring whose tick draws in",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-status-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the status mark of tool row 3 of the agent run: a spinner, then a check (times inside the file)"
+      ],
+      "shows": "an accent arc turning on a grey ring, then a grey ring whose tick draws in",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-status-4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the status mark of tool row 4 of the agent run: a spinner, then a check (times inside the file)"
+      ],
+      "shows": "an accent arc turning on a grey ring, then a grey ring whose tick draws in",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-status-head.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the status mark of the agent-run header: a spinner for the whole run, then a check"
+      ],
+      "shows": "an accent arc turning on a grey ring, then a grey ring whose tick draws in",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-tools-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the outline of the tool box with 1 row(s)"
+      ],
+      "shows": "a rounded grey outline 736 px wide",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-tools-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the outline of the tool box with 2 row(s)"
+      ],
+      "shows": "a rounded grey outline 736 px wide",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-tools-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the outline of the tool box with 3 row(s)"
+      ],
+      "shows": "a rounded grey outline 736 px wide",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-tools-4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the outline of the tool box with 4 row(s)"
+      ],
+      "shows": "a rounded grey outline 736 px wide",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-code-box.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the code block of the answer"
+      ],
+      "shows": "a light rounded box with a header rule",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/ar-timer.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the header clock of the agent run, 0.0s to 27.7s, one value a frame"
+      ],
+      "shows": "seconds counting up in grey",
+      "origin": "drawn by the pack authors after an open-source AI interface library (MIT code); the icons are Lucide icons (ISC)",
+      "license": "MIT"
+    },
+    {
+      "path": "reusable/svg/cc-run-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the running counter of tool call 1 in the claude-code scene: Running… with the seconds counting while it runs (times inside the file)"
+      ],
+      "shows": "a muted line, ⎿  Running… (0s), (1s) …",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/cc-run-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the running counter of tool call 2 in the claude-code scene: Running… with the seconds counting while it runs (times inside the file)"
+      ],
+      "shows": "a muted line, ⎿  Running… (0s), (1s) …",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/cc-run-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the running counter of tool call 3 in the claude-code scene: Running… with the seconds counting while it runs (times inside the file)"
+      ],
+      "shows": "a muted line, ⎿  Running… (0s), (1s) …",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    }
+  ],
+  "variants": [
+    {
+      "id": "chat-gpt",
+      "use": "a plain light page with a greeting and a pill input: the prompt is typed in and the wave button turns into a send button",
+      "build": "builds/chat-gpt.json"
+    },
+    {
+      "id": "claude-chat",
+      "use": "a warm light page with a serif greeting and a rounded card input: the prompt is typed in and the wave button turns into a send button in the warm accent",
+      "build": "builds/claude-chat.json"
+    },
+    {
+      "id": "claude-code",
+      "use": "a dark window with three lights and a rounded welcome panel (greeting, pixel mascot, model and folder; Tips for getting started and Recent activity); a prompt is typed after a > sign in a monospaced face",
+      "build": "builds/claude-code.json"
+    },
+    {
+      "id": "terminal-arcade",
+      "use": "the same terminal screen in a pixel face with chunky yellow bars",
+      "build": "builds/terminal-arcade.json"
+    },
+    {
+      "id": "agent-run",
+      "use": "a light panel with a running clock: a prompt bubble, Thinking turning into Thought, a plan, four tool rows whose spinners turn into checks, then an answer with citations, bullets and a code block that scrolls up",
+      "build": "builds/agent-run.json"
+    },
+    {
+      "id": "v0",
+      "use": "a black page with a large greeting and a dark rounded prompt box: the prompt is typed in and the microphone button turns into a white send button",
+      "build": "builds/v0.json"
+    },
+    {
+      "id": "opencode",
+      "use": "a black page with the block wordmark and a dark input with an accent bar: a query is typed after the placeholder, a block blinks at its end, and the agent, model and provider line and a hints line sit below",
+      "build": "builds/opencode.json"
+    }
+  ]
+}

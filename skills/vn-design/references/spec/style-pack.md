@@ -45,6 +45,7 @@ structure in pages; in a video, a page is a shot or a segment.
 | `video-style` | talking head, tutorial, B-roll explainer, vlog, beat-synced photo edits, grids | pacing, transitions, captions, audio |
 | `courseware` | explainer videos, multi-page explanations | page types, layouts, text limits, reveal timing, narration |
 | `clip-slicing` | cutting panels, interviews and long videos into short clips | selection rules, framing rules, cover and copy |
+| `effects` | one category of effects (for example AI interface scenes), each entry a scene of its own | see the kind modules below |
 
 ## 3. Folder layout
 
@@ -71,6 +72,7 @@ structure in pages; in a video, a page is a shot or a segment.
 ├── 01-keyframes/ … 09-camera-lighting/   video-style only
 ├── pages/                 courseware only: page types and layouts
 ├── selection/             clip-slicing only: selection rules, scored samples, framing
+├── tests/                 optional, in this repository only: the pack's own tests; setup does not install them
 └── cawcut/                optional CawCut layer
 ```
 
@@ -312,6 +314,11 @@ Kind modules:
   Its commands, and what VN cannot do for it (so a pack must not promise it), are in
   [Explainer files](../formats/explain-files.md); the sample pack `science-explainer` is the model.
   The narration is the user's recording (free) or VN's voice (quoted first).
+- **effects**: one category of effects, each entry a short scene of its own. `feasibility.json` lists every entry
+  of the category the pack follows, each with its status (`supported`, `approximate`, `impossible`, `untested`) and
+  what differs; every entry that works is a variant with its own build file in `builds/` (`--variant` picks it);
+  ways of making a move that several entries share go in `reusable/`. These are conventions: `pack check` does not
+  require `builds/` or variants for this kind. The sample pack `ai` is the model.
 - **clip-slicing**: input limits (local files only, duration and language
   range), selection rules (clip length range, cut at sentence boundaries,
   scoring, number of candidates, fallback when nothing qualifies), framing rules,

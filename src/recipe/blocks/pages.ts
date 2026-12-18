@@ -270,7 +270,8 @@ const pageNavBlock: BlockSpec = {
     const width = (s: string) =>
       estimateWidth(s, {
         size: Math.round(look.font_size as number),
-        em: (em as number | undefined) ?? 0.0029,
+        em: em as number | undefined,
+        font: typeof look.font === "string" ? look.font : undefined,
         letterSpacing: look.letter_spacing as number | undefined,
         textCase: look.text_case as string | undefined,
       });

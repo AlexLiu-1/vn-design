@@ -674,7 +674,8 @@ var KIND_FOLDERS = {
     "09-camera-lighting"
   ],
   courseware: ["pages"],
-  "clip-slicing": ["selection"]
+  "clip-slicing": ["selection"],
+  effects: ["builds"]
 };
 var CAWCUT_FOLDER = "cawcut";
 var SOURCE_RIGHTS = "Third-party creator's work. Reference only: do not publish its picture, voice, text, handle or series name.";

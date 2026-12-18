@@ -1,0 +1,741 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "ai",
+  "packVersion": "0.1",
+  "flow": "terminal-arcade",
+  "stage": "style",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "set_mask",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "win_edge",
+          "index": 0
+        },
+        "shape": "rectangle",
+        "x": 0.5,
+        "y": 0.5,
+        "width": 1,
+        "height": 1,
+        "cornerRadius": 0
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "win_edge",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "set_mask",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "win_fill",
+          "index": 0
+        },
+        "shape": "rectangle",
+        "x": 0.5,
+        "y": 0.5,
+        "width": 1,
+        "height": 1,
+        "cornerRadius": 0
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "win_fill",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "set_mask",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "box_edge",
+          "index": 0
+        },
+        "shape": "rectangle",
+        "x": 0.5,
+        "y": 0.5,
+        "width": 1,
+        "height": 1,
+        "cornerRadius": 0
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "box_edge",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "set_mask",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "box_fill",
+          "index": 0
+        },
+        "shape": "rectangle",
+        "x": 0.5,
+        "y": 0.5,
+        "width": 1,
+        "height": 1,
+        "cornerRadius": 0
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "box_fill",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "prompt",
+          "index": 0
+        },
+        "textAnimation": {
+          "id": "typewriter-cursor",
+          "durationSec": 2.4
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "prompt",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "win_edge",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.6,
+            "opacity": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "win_edge",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "win_fill",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.6,
+            "opacity": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "win_fill",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "title",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.6,
+            "opacity": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "title",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s09",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "welcome",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.2,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.73,
+            "opacity": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "welcome",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s10",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "model",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.2,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.73,
+            "opacity": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "model",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s11",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "folder",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.2,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.73,
+            "opacity": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "folder",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s12",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "rule",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.2,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.93,
+            "opacity": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "rule",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s13",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "tips_head",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.4,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.93,
+            "opacity": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "tips_head",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s14",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "tip_1",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.4,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.93,
+            "opacity": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "tip_1",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s15",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "tip_2",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.4,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.93,
+            "opacity": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "tip_2",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s16",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "box_edge",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.6,
+            "opacity": 0
+          },
+          {
+            "atSec": 1.13,
+            "opacity": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "box_edge",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s17",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "box_fill",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.6,
+            "opacity": 0
+          },
+          {
+            "atSec": 1.13,
+            "opacity": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "box_fill",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s18",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "chevron",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.6,
+            "opacity": 0
+          },
+          {
+            "atSec": 1.13,
+            "opacity": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "chevron",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s19",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "placeholder",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0
+          },
+          {
+            "atSec": 0.6,
+            "opacity": 0
+          },
+          {
+            "atSec": 1.13,
+            "opacity": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "placeholder",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s20",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.3,
+          0.9,
+          1.5,
+          2.4,
+          4.5
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "styled",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "animate_items text_animation is for texts only; only some animations take a length (typewriter-cursor, shake, zoom, line-by-line, ...): the others follow the text's length and refuse text_duration.",
+    "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur; adjust only with overwriteKeyframes once the user chose the whole clip), the volume and mute of set_clip_audio and set_mask, and with x, y or scale keyframes also set_crop; run those first."
+  ]
+}

@@ -1,0 +1,869 @@
+{
+  "name": "chat-gpt",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 5.5,
+    "page_color": "#FFFFFF",
+    "ink": "#0D0D0D",
+    "muted": "#9B9B9B",
+    "border": "#E3E3E3",
+    "chip_bg": "#F3F3F3",
+    "chip_ink": "#5D5D5D",
+    "heading_size": 11,
+    "heading_y": 0.3,
+    "pill_x": 0.1797,
+    "pill_y": 0.4167,
+    "pill_w": 0.6406,
+    "pill_h": 0.0889,
+    "inset_x": 0.0016,
+    "inset_y": 0.0028,
+    "text_left": 0.2297,
+    "text_y": 0.461,
+    "text_size": 6,
+    "plus_x": 0.2016,
+    "btn_x": 0.7728,
+    "btn_y": 0.4305,
+    "btn_w": 0.0344,
+    "btn_h": 0.0611,
+    "chip_y": 0.53,
+    "chip_w": 0.105,
+    "chip_h": 0.05,
+    "chip_lefts": [
+      0.335,
+      0.4475,
+      0.56
+    ],
+    "chip_size": 4,
+    "chip_text_y": 0.555,
+    "typing_at": 1.4,
+    "typing_sec": 2,
+    "morph_sec": 0.5,
+    "chip_texts": [
+      "Cut a reel",
+      "Add captions",
+      "Pick a style"
+    ]
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "AI chat input (pill)",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.heading",
+        "items.pill_edge",
+        "items.pill_fill",
+        "items.chip_bg",
+        "items.chip_label",
+        "items.plus",
+        "items.placeholder",
+        "items.prompt",
+        "items.voice",
+        "items.send"
+      ],
+      "blocks": [
+        {
+          "assert": {
+            "$lt": [
+              {
+                "$len": [
+                  {
+                    "$input": "prompt"
+                  }
+                ]
+              },
+              71
+            ]
+          },
+          "message": "the prompt has more than 70 characters, more than the chat-gpt scene holds on one line: shorten it"
+        },
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$param": "page_color"
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "heading",
+          "content": {
+            "$default": [
+              {
+                "$input": "greeting"
+              },
+              "What's on your mind today?"
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$preset": "sans_bold"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": {
+            "$param": "heading_size"
+          },
+          "y": {
+            "$param": "heading_y"
+          },
+          "alignment": "center",
+          "x": 0.5
+        },
+        {
+          "block": "overlay_items",
+          "as": "pill_edge",
+          "items": [
+            {
+              "color": {
+                "$param": "border"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "frame": {
+                "x": {
+                  "$param": "pill_x"
+                },
+                "y": {
+                  "$param": "pill_y"
+                },
+                "width": {
+                  "$param": "pill_w"
+                },
+                "height": {
+                  "$param": "pill_h"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "pill_fill",
+          "items": [
+            {
+              "color": "#FFFFFF",
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "frame": {
+                "x": {
+                  "$add": [
+                    {
+                      "$param": "pill_x"
+                    },
+                    {
+                      "$param": "inset_x"
+                    }
+                  ]
+                },
+                "y": {
+                  "$add": [
+                    {
+                      "$param": "pill_y"
+                    },
+                    {
+                      "$param": "inset_y"
+                    }
+                  ]
+                },
+                "width": {
+                  "$sub": [
+                    {
+                      "$param": "pill_w"
+                    },
+                    {
+                      "$mul": [
+                        2,
+                        {
+                          "$param": "inset_x"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    {
+                      "$param": "pill_h"
+                    },
+                    {
+                      "$mul": [
+                        2,
+                        {
+                          "$param": "inset_y"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "chip_bg",
+          "items": {
+            "$map": [
+              {
+                "$param": "chip_lefts"
+              },
+              "l",
+              {
+                "color": {
+                  "$param": "chip_bg"
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "frame": {
+                  "x": {
+                    "$var": "l"
+                  },
+                  "y": {
+                    "$param": "chip_y"
+                  },
+                  "width": {
+                    "$param": "chip_w"
+                  },
+                  "height": {
+                    "$param": "chip_h"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "for_each": {
+            "$param": "chip_texts"
+          },
+          "item": "t",
+          "index": "i",
+          "blocks": [
+            {
+              "block": "title_text",
+              "as": "chip_label",
+              "content": {
+                "$var": "t"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "font": {
+                "$preset": "sans_font"
+              },
+              "color": {
+                "$param": "chip_ink"
+              },
+              "font_size": {
+                "$param": "chip_size"
+              },
+              "y": {
+                "$param": "chip_text_y"
+              },
+              "alignment": "center",
+              "x": {
+                "$add": [
+                  {
+                    "$at": [
+                      {
+                        "$param": "chip_lefts"
+                      },
+                      {
+                        "$var": "i"
+                      }
+                    ]
+                  },
+                  {
+                    "$div": [
+                      {
+                        "$param": "chip_w"
+                      },
+                      2
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "plus",
+          "content": "+",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$preset": "sans_font"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": 9,
+          "y": {
+            "$param": "text_y"
+          },
+          "alignment": "center",
+          "x": {
+            "$param": "plus_x"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "placeholder",
+          "content": "Ask anything",
+          "at": 0,
+          "duration": {
+            "$param": "typing_at"
+          },
+          "font": {
+            "$preset": "sans_font"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": {
+            "$param": "text_size"
+          },
+          "y": {
+            "$param": "text_y"
+          },
+          "alignment": "left",
+          "left": {
+            "$param": "text_left"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "prompt",
+          "content": {
+            "$input": "prompt"
+          },
+          "at": {
+            "$param": "typing_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "typing_at"
+              }
+            ]
+          },
+          "font": {
+            "$preset": "sans_font"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": {
+            "$param": "text_size"
+          },
+          "y": {
+            "$param": "text_y"
+          },
+          "alignment": "left",
+          "left": {
+            "$param": "text_left"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "voice",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/voice-button.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": {
+                  "$param": "btn_x"
+                },
+                "y": {
+                  "$param": "btn_y"
+                },
+                "width": {
+                  "$param": "btn_w"
+                },
+                "height": {
+                  "$param": "btn_h"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "send",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/send-button.svg"
+              },
+              "at": {
+                "$param": "typing_at"
+              },
+              "duration": {
+                "$sub": [
+                  {
+                    "$param": "total_sec"
+                  },
+                  {
+                    "$param": "typing_at"
+                  }
+                ]
+              },
+              "fit": "fit",
+              "frame": {
+                "x": {
+                  "$param": "btn_x"
+                },
+                "y": {
+                  "$param": "btn_y"
+                },
+                "width": {
+                  "$param": "btn_w"
+                },
+                "height": {
+                  "$param": "btn_h"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.5,
+            3.5
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "clip_mask",
+          "ref": "pill_edge",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 1,
+          "height": 1,
+          "corner_radius": 100
+        },
+        {
+          "block": "clip_mask",
+          "ref": "pill_fill",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 1,
+          "height": 1,
+          "corner_radius": 100
+        },
+        {
+          "block": "clip_mask",
+          "ref": "chip_bg",
+          "count": 3,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 1,
+          "height": 1,
+          "corner_radius": 100
+        },
+        {
+          "block": "animate_items",
+          "ref": "prompt",
+          "count": 1,
+          "text_animation": "typewriter-cursor",
+          "text_duration": {
+            "$param": "typing_sec"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "send",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#2563EB",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  "#0D0D0D"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "heading",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": {
+                "$add": [
+                  {
+                    "$param": "heading_y"
+                  },
+                  0.025
+                ]
+              }
+            },
+            {
+              "at": 0.67,
+              "opacity": 1,
+              "y": {
+                "$param": "heading_y"
+              },
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "pill_edge",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": 0.33,
+              "opacity": 0
+            },
+            {
+              "at": 0.87,
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "pill_fill",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": 0.33,
+              "opacity": 0
+            },
+            {
+              "at": 0.87,
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "plus",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": 0.33,
+              "opacity": 0
+            },
+            {
+              "at": 0.87,
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "placeholder",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": 0.33,
+              "opacity": 0
+            },
+            {
+              "at": 0.87,
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "voice",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": 0.33,
+              "opacity": 0
+            },
+            {
+              "at": 0.87,
+              "opacity": 1,
+              "easing": "ease-out"
+            },
+            {
+              "at": {
+                "$param": "typing_at"
+              },
+              "opacity": 1
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "typing_at"
+                  },
+                  0.4
+                ]
+              },
+              "opacity": 0,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "send",
+          "index": 0,
+          "frames": [
+            {
+              "at": {
+                "$param": "typing_at"
+              },
+              "opacity": 0,
+              "scale": 0.6
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "typing_at"
+                  },
+                  {
+                    "$param": "morph_sec"
+                  }
+                ]
+              },
+              "opacity": 1,
+              "easing": "custom",
+              "curve": {
+                "points": [
+                  {
+                    "x": 0.5,
+                    "y": 1.15
+                  },
+                  {
+                    "x": 0.8,
+                    "y": 0.98
+                  }
+                ]
+              },
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "for_each": [
+            0,
+            1,
+            2
+          ],
+          "item": "i",
+          "blocks": [
+            {
+              "block": "keyframes",
+              "ref": "chip_bg",
+              "index": {
+                "$var": "i"
+              },
+              "frames": [
+                {
+                  "at": 0,
+                  "opacity": 0
+                },
+                {
+                  "at": 0.53,
+                  "opacity": 0
+                },
+                {
+                  "at": 1.07,
+                  "opacity": 1,
+                  "easing": "ease-out"
+                },
+                {
+                  "at": {
+                    "$param": "typing_at"
+                  },
+                  "opacity": 1
+                },
+                {
+                  "at": {
+                    "$add": [
+                      {
+                        "$param": "typing_at"
+                      },
+                      0.5
+                    ]
+                  },
+                  "opacity": 0,
+                  "easing": "ease-out"
+                }
+              ]
+            },
+            {
+              "block": "keyframes",
+              "ref": "chip_label",
+              "index": {
+                "$var": "i"
+              },
+              "frames": [
+                {
+                  "at": 0,
+                  "opacity": 0
+                },
+                {
+                  "at": 0.53,
+                  "opacity": 0
+                },
+                {
+                  "at": 1.07,
+                  "opacity": 1,
+                  "easing": "ease-out"
+                },
+                {
+                  "at": {
+                    "$param": "typing_at"
+                  },
+                  "opacity": 1
+                },
+                {
+                  "at": {
+                    "$add": [
+                      {
+                        "$param": "typing_at"
+                      },
+                      0.5
+                    ]
+                  },
+                  "opacity": 0,
+                  "easing": "ease-out"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.2,
+            0.8,
+            1.6,
+            1.9,
+            4
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

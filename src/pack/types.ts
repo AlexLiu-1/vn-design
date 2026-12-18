@@ -3,7 +3,7 @@ export type Json = Record<string, unknown>;
 export const SPEC_VERSION = "2.1";
 /** Spec versions vn-design accepts: only the current one, no compatibility with older packs. */
 export const SUPPORTED_SPEC_VERSIONS = ["2.1"] as const;
-export const KNOWN_KINDS = ["video-style", "courseware", "clip-slicing"] as const;
+export const KNOWN_KINDS = ["video-style", "courseware", "clip-slicing", "effects"] as const;
 export type PackKind = (typeof KNOWN_KINDS)[number];
 /** Folders a kind needs besides the core ones. */
 export const KIND_DIRS: Partial<Record<PackKind, string>> = { courseware: "pages", "clip-slicing": "selection" };

@@ -65,16 +65,19 @@ async function samplePacks(packsDir: string): Promise<Array<{ name: string; dir:
 type Flags = { force: boolean; dryRun: boolean };
 
 /** Copy a folder to its place, replacing it only with force; says what happened. */
-async function place(from: string, to: string, flags: Flags): Promise<Action> {
+async function place(from: string, to: string, flags: Flags, skip?: (rel: string) => boolean): Promise<Action> {
   const there = await exists(to);
   if (there && !flags.force) return "skipped";
   if (!flags.dryRun) {
     if (there) await rm(to, { recursive: true, force: true });
     await mkdir(path.dirname(to), { recursive: true });
-    await cp(from, to, { recursive: true });
+    await cp(from, to, { recursive: true, filter: (src) => !skip?.(path.relative(from, src)) });
   }
   return there ? "updated" : "installed";
 }
+
+/** A pack's own tests (tests/) run against this repository's source: they stay out of the style packs folder. */
+const isPackTest = (rel: string): boolean => rel.split(path.sep)[0] === "tests";
 
 /** Write a zip of the skill, replacing an old one only with force. */
 async function placeZip(from: string, to: string, flags: Flags): Promise<Action> {
@@ -162,7 +165,7 @@ export async function runSetup(opts: SetupOptions, io: Io): Promise<SetupResult>
   const packs: SetupResult["packs"] = [];
   for (const p of chosen) {
     const dest = path.join(packsRoot, p.name);
-    packs.push({ name: p.name, from: p.dir, to: dest, action: await place(p.dir, dest, flags) });
+    packs.push({ name: p.name, from: p.dir, to: dest, action: await place(p.dir, dest, flags, isPackTest) });
   }
   if ([...skills.map((x) => x.action), ...packs.map((p) => p.action)].includes("skipped")) {
     notes.push("Some of it was already there and was left as it is: give --force to replace it.");

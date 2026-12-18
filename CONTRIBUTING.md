@@ -44,7 +44,6 @@ copies in your style packs folder, including any you changed.
 - Put it in `packs/<kind>/<name>/` and make it pass `vn-design pack check --public`.
 - Every media file names its origin and its licence. Add only media you have the right to redistribute; describing a look
   needs no licence, shipping a file does.
-- A pack may be written in any language.
 - Show it working: a few preview frames, or a short clip of a project built from it, in the pull request.
 
 ## Changing the skill

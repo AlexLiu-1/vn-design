@@ -1,0 +1,1238 @@
+{
+  "name": "terminal-arcade",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 5.5,
+    "win_x": 0.08,
+    "win_y": 0.13,
+    "win_w": 0.84,
+    "win_h": 0.74,
+    "win_pad": 0.115,
+    "title_y": 0.19,
+    "rule_x": 0.496,
+    "rule_y": 0.26,
+    "rule_w": 0.004,
+    "rule_h": 0.34,
+    "col_l": 0.27,
+    "col_r": 0.53,
+    "l1_y": 0.3,
+    "l2_y": 0.37,
+    "l3_y": 0.43,
+    "box_x": 0.115,
+    "box_y": 0.68,
+    "box_w": 0.77,
+    "box_h": 0.1,
+    "box_text_y": 0.73,
+    "chev_x": 0.13,
+    "text_left": 0.15,
+    "typing_at": 1.6,
+    "typing_sec": 2.4,
+    "idle_block": true,
+    "t_win": 0.6,
+    "t_left0": 0.2,
+    "t_left1": 0.73,
+    "t_right0": 0.4,
+    "t_right1": 0.93,
+    "t_box0": 0.6,
+    "t_box1": 1.13,
+    "page_color": "#0B0B1A",
+    "edge": "#FFD23F",
+    "panel": "#12122B",
+    "ink": "#F2F2F2",
+    "muted": "#9A9AC0",
+    "accent": "#FFD23F",
+    "mono": "PressStart2P-Regular",
+    "em": 0.00266,
+    "radius": 0,
+    "bar_x": 0.005,
+    "bar_y": 0.009,
+    "size_title": 3,
+    "size_main": 4,
+    "size_small": 3,
+    "title": "VN ARCADE",
+    "welcome_text": "PLAYER 1: VN DESIGN",
+    "folder": "~/VIDEOS",
+    "tips_head": "HOW TO PLAY",
+    "tip_1": "PICK A STYLE PACK",
+    "tip_2": "TYPE /PLAN TO START",
+    "placeholder": "TRY: MAKE A REEL",
+    "caret_y": 0.7,
+    "caret_w": 0.011,
+    "caret_h": 0.06
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "AI terminal welcome (arcade)",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.win_edge",
+        "items.win_fill",
+        "items.title",
+        "items.welcome",
+        "items.model",
+        "items.folder",
+        "items.rule",
+        "items.tips_head",
+        "items.tip_1",
+        "items.tip_2",
+        "items.box_edge",
+        "items.box_fill",
+        "items.chevron",
+        "items.placeholder",
+        "items.prompt",
+        "items.idle"
+      ],
+      "blocks": [
+        {
+          "assert": {
+            "$lt": [
+              {
+                "$len": [
+                  {
+                    "$input": "prompt"
+                  }
+                ]
+              },
+              61
+            ]
+          },
+          "message": "the prompt has more than 60 characters, more than the terminal-arcade scene holds on one line: shorten it"
+        },
+        {
+          "assert": {
+            "$lt": [
+              {
+                "$len": [
+                  {
+                    "$default": [
+                      {
+                        "$input": "greeting"
+                      },
+                      {
+                        "$param": "welcome_text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              33
+            ]
+          },
+          "message": "the greeting has more than 32 characters, wider than the left column of the terminal-arcade scene: shorten it"
+        },
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$param": "page_color"
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "win_edge",
+          "items": [
+            {
+              "color": {
+                "$param": "edge"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "frame": {
+                "x": {
+                  "$param": "win_x"
+                },
+                "y": {
+                  "$param": "win_y"
+                },
+                "width": {
+                  "$param": "win_w"
+                },
+                "height": {
+                  "$param": "win_h"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "win_fill",
+          "items": [
+            {
+              "color": {
+                "$param": "panel"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "frame": {
+                "x": {
+                  "$add": [
+                    {
+                      "$param": "win_x"
+                    },
+                    {
+                      "$param": "bar_x"
+                    }
+                  ]
+                },
+                "y": {
+                  "$add": [
+                    {
+                      "$param": "win_y"
+                    },
+                    {
+                      "$param": "bar_y"
+                    }
+                  ]
+                },
+                "width": {
+                  "$sub": [
+                    {
+                      "$param": "win_w"
+                    },
+                    {
+                      "$mul": [
+                        2,
+                        {
+                          "$param": "bar_x"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    {
+                      "$param": "win_h"
+                    },
+                    {
+                      "$mul": [
+                        2,
+                        {
+                          "$param": "bar_y"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "title",
+          "content": {
+            "$param": "title"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "accent"
+              },
+              {
+                "$param": "accent"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "size_title"
+          },
+          "y": {
+            "$param": "title_y"
+          },
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": {
+            "$param": "win_pad"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "welcome",
+          "content": {
+            "$default": [
+              {
+                "$input": "greeting"
+              },
+              {
+                "$param": "welcome_text"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": {
+            "$param": "size_main"
+          },
+          "y": {
+            "$param": "l1_y"
+          },
+          "alignment": "center",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "x": {
+            "$param": "col_l"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "model",
+          "content": {
+            "$input": "model_name"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": {
+            "$param": "size_small"
+          },
+          "y": {
+            "$param": "l2_y"
+          },
+          "alignment": "center",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "x": {
+            "$param": "col_l"
+          },
+          "when": {
+            "$input": "model_name"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "folder",
+          "content": {
+            "$param": "folder"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": {
+            "$param": "size_small"
+          },
+          "y": {
+            "$param": "l3_y"
+          },
+          "alignment": "center",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "x": {
+            "$param": "col_l"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "rule",
+          "items": [
+            {
+              "color": {
+                "$param": "edge"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "frame": {
+                "x": {
+                  "$param": "rule_x"
+                },
+                "y": {
+                  "$param": "rule_y"
+                },
+                "width": {
+                  "$param": "rule_w"
+                },
+                "height": {
+                  "$param": "rule_h"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "tips_head",
+          "content": {
+            "$param": "tips_head"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "accent"
+              },
+              {
+                "$param": "accent"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "size_small"
+          },
+          "y": {
+            "$param": "l1_y"
+          },
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": {
+            "$param": "col_r"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "tip_1",
+          "content": {
+            "$param": "tip_1"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": {
+            "$param": "size_small"
+          },
+          "y": {
+            "$param": "l2_y"
+          },
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": {
+            "$param": "col_r"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "tip_2",
+          "content": {
+            "$param": "tip_2"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": {
+            "$param": "size_small"
+          },
+          "y": {
+            "$param": "l3_y"
+          },
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": {
+            "$param": "col_r"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "box_edge",
+          "items": [
+            {
+              "color": {
+                "$param": "edge"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "frame": {
+                "x": {
+                  "$param": "box_x"
+                },
+                "y": {
+                  "$param": "box_y"
+                },
+                "width": {
+                  "$param": "box_w"
+                },
+                "height": {
+                  "$param": "box_h"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "box_fill",
+          "items": [
+            {
+              "color": {
+                "$param": "panel"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "frame": {
+                "x": {
+                  "$add": [
+                    {
+                      "$param": "box_x"
+                    },
+                    {
+                      "$param": "bar_x"
+                    }
+                  ]
+                },
+                "y": {
+                  "$add": [
+                    {
+                      "$param": "box_y"
+                    },
+                    {
+                      "$param": "bar_y"
+                    }
+                  ]
+                },
+                "width": {
+                  "$sub": [
+                    {
+                      "$param": "box_w"
+                    },
+                    {
+                      "$mul": [
+                        2,
+                        {
+                          "$param": "bar_x"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    {
+                      "$param": "box_h"
+                    },
+                    {
+                      "$mul": [
+                        2,
+                        {
+                          "$param": "bar_y"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "chevron",
+          "content": ">",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "accent"
+              },
+              {
+                "$param": "accent"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "size_main"
+          },
+          "y": {
+            "$param": "box_text_y"
+          },
+          "alignment": "center",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "x": {
+            "$param": "chev_x"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "placeholder",
+          "content": {
+            "$param": "placeholder"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "typing_at"
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": {
+            "$param": "size_main"
+          },
+          "y": {
+            "$param": "box_text_y"
+          },
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": {
+            "$param": "text_left"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "prompt",
+          "content": {
+            "$input": "prompt"
+          },
+          "at": {
+            "$param": "typing_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "typing_at"
+              }
+            ]
+          },
+          "font": {
+            "$param": "mono"
+          },
+          "color": {
+            "$param": "ink"
+          },
+          "font_size": {
+            "$param": "size_main"
+          },
+          "y": {
+            "$param": "box_text_y"
+          },
+          "alignment": "left",
+          "monospaced": true,
+          "em": {
+            "$param": "em"
+          },
+          "left": {
+            "$param": "text_left"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "idle",
+          "when": {
+            "$param": "idle_block"
+          },
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/idle-block.svg"
+              },
+              "at": {
+                "$add": [
+                  {
+                    "$param": "typing_at"
+                  },
+                  {
+                    "$param": "typing_sec"
+                  }
+                ]
+              },
+              "duration": {
+                "$sub": [
+                  {
+                    "$param": "total_sec"
+                  },
+                  {
+                    "$add": [
+                      {
+                        "$param": "typing_at"
+                      },
+                      {
+                        "$param": "typing_sec"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "fit": "fit",
+              "frame": {
+                "x": {
+                  "$add": [
+                    {
+                      "$param": "text_left"
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$len": [
+                            {
+                              "$input": "prompt"
+                            }
+                          ]
+                        },
+                        {
+                          "$param": "size_main"
+                        },
+                        {
+                          "$param": "em"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "y": {
+                  "$param": "caret_y"
+                },
+                "width": {
+                  "$param": "caret_w"
+                },
+                "height": {
+                  "$param": "caret_h"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.5,
+            3.5
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "clip_mask",
+          "ref": "win_edge",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 1,
+          "height": 1,
+          "corner_radius": {
+            "$param": "radius"
+          }
+        },
+        {
+          "block": "clip_mask",
+          "ref": "win_fill",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 1,
+          "height": 1,
+          "corner_radius": {
+            "$param": "radius"
+          }
+        },
+        {
+          "block": "clip_mask",
+          "ref": "box_edge",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 1,
+          "height": 1,
+          "corner_radius": {
+            "$param": "radius"
+          }
+        },
+        {
+          "block": "clip_mask",
+          "ref": "box_fill",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 1,
+          "height": 1,
+          "corner_radius": {
+            "$param": "radius"
+          }
+        },
+        {
+          "block": "animate_items",
+          "ref": "prompt",
+          "count": 1,
+          "text_animation": "typewriter-cursor",
+          "text_duration": {
+            "$param": "typing_sec"
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "win_edge",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_win"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "win_fill",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_win"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "title",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_win"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "welcome",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_left0"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_left1"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "model",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_left0"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_left1"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ],
+          "when": {
+            "$input": "model_name"
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "folder",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_left0"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_left1"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "rule",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_left0"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_right1"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "tips_head",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_right0"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_right1"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "tip_1",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_right0"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_right1"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "tip_2",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_right0"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_right1"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "box_edge",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_box0"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_box1"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "box_fill",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_box0"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_box1"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "chevron",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_box0"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_box1"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "placeholder",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_box0"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "t_box1"
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.3,
+            0.9,
+            1.5,
+            2.4,
+            4.5
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

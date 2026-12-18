@@ -259,16 +259,17 @@ async function samplePacks(packsDir) {
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
-async function place(from, to, flags) {
+async function place(from, to, flags, skip) {
   const there = await exists(to);
   if (there && !flags.force) return "skipped";
   if (!flags.dryRun) {
     if (there) await rm(to, { recursive: true, force: true });
     await mkdir2(path3.dirname(to), { recursive: true });
-    await cp(from, to, { recursive: true });
+    await cp(from, to, { recursive: true, filter: (src) => !skip?.(path3.relative(from, src)) });
   }
   return there ? "updated" : "installed";
 }
+var isPackTest = (rel) => rel.split(path3.sep)[0] === "tests";
 async function placeZip(from, to, flags) {
   const there = await exists(to);
   if (there && !flags.force) return "skipped";
@@ -341,7 +342,7 @@ async function runSetup(opts, io) {
   const packs = [];
   for (const p of chosen) {
     const dest = path3.join(packsRoot, p.name);
-    packs.push({ name: p.name, from: p.dir, to: dest, action: await place(p.dir, dest, flags) });
+    packs.push({ name: p.name, from: p.dir, to: dest, action: await place(p.dir, dest, flags, isPackTest) });
   }
   if ([...skills.map((x) => x.action), ...packs.map((p) => p.action)].includes("skipped")) {
     notes.push("Some of it was already there and was left as it is: give --force to replace it.");
