@@ -69,6 +69,24 @@
         "more than four speakers"
       ],
       "result": "pass"
+    },
+    {
+      "date": "2026-12-18",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "example/captions.srt, 16:9",
+      "checked": [
+        "weight, slice, drop and stamp were built in VN from the steps vn-design build generates after captions words gave each word an inkY; VN refused no call",
+        "VN centres the ink of a text on its y: five single words at one y measured with different baselines (a descender raised the word, an ascender lowered it); with inkY the landed words of drop, weight, slice and stamp sit on one baseline within 1 to 2 px",
+        "weight: one heavy word at a time over a light caption; a stray circle mask that one export showed on the last heavy word was not in the recipe and was removed",
+        "slice: VN refused x keyframes on a text with a mask (invalid_edit), so each half is uncovered by its mask instead of moved; the seam is clean when locked",
+        "exported each at 1080p 30 fps, 12.5 s"
+      ],
+      "not_checked": [
+        "macOS",
+        "a caption of two lines"
+      ],
+      "result": "pass"
     }
   ]
 }

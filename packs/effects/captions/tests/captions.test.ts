@@ -9,7 +9,19 @@ import { loadPack } from "../../../../src/pack/load.js";
 import { planProduction } from "../../../../src/plan/plan.js";
 import type { Facts } from "../../../../src/sequence/types.js";
 
-const VARIANTS = ["underline", "marker", "redact", "dim-progress", "karaoke", "stamp", "drop", "emoji", "speaker"];
+const VARIANTS = [
+  "underline",
+  "marker",
+  "redact",
+  "dim-progress",
+  "karaoke",
+  "stamp",
+  "drop",
+  "emoji",
+  "speaker",
+  "weight",
+  "slice",
+];
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const json = async (rel: string) => JSON.parse(await readFile(path.join(dir, rel), "utf8"));
 type Frame = { atSec: number; opacity?: number; mask?: { x: number; width: number } };
@@ -105,5 +117,46 @@ describe("the effects pack captions", () => {
     const frames = style.steps.filter((s) => s.tool === "set_keyframes").flatMap((s) => s.args.keyframes as Frame[]);
     expect(frames.filter((f) => (f as { scale?: number }).scale === 1.6).length).toBeGreaterThan(0);
     expect((frames.at(-1) as { scale?: number }).scale).toBe(1);
+  });
+
+  const styleFacts = async () => (await json("example/facts.style.json")) as Facts;
+  const build = async (variant: string, stage: "rough" | "style") =>
+    buildSequence({
+      pack: await loadPack(dir, variant),
+      inputs: { captions: "c.srt" },
+      facts: await styleFacts(),
+      stage,
+    });
+
+  it("the effects that draw a word as a text of its own put it on the line's baseline (inkY)", async () => {
+    const inkYs = ((await styleFacts()).timeline as { words: { inkY: number }[] }).words.map((w) => w.inkY);
+    for (const v of ["drop", "weight", "slice"]) {
+      const ys = (await build(v, "rough")).steps.filter((s) => s.tool === "add_text").map((s) => s.args.y);
+      expect(ys.length, v).toBeGreaterThan(0);
+      for (const y of ys) expect(inkYs, v).toContain(y);
+    }
+  });
+
+  it("weight lights one heavy word at a time: a heavy word is gone before the next one starts", async () => {
+    const runs = (await build("weight", "style")).steps
+      .filter((s) => s.tool === "set_keyframes")
+      .map((s) => s.args.keyframes as Frame[]);
+    const spans = runs.map((run) => ({ on: run[0]?.atSec ?? 0, off: run.at(-1)?.atSec ?? 0 }));
+    expect(spans.length).toBeGreaterThan(1);
+    for (let i = 1; i < spans.length; i++) {
+      const [before, now] = [spans[i - 1], spans[i]];
+      // a word of the next caption starts after the end of the one before it; inside a caption it must not overlap
+      if (before && now && now.on > before.on + 0.05 && now.on < before.off + 1) {
+        expect(before.off, `word ${i}`).toBeLessThanOrEqual(now.on + 1e-6);
+      }
+    }
+  });
+
+  it("slice opens the halves of a word from opposite sides: the top from the left, the bottom from the right", async () => {
+    const masks = (await build("slice", "style")).steps
+      .filter((s) => s.tool === "set_mask")
+      .map((s) => s.args as { itemId: { $ref: string }; x: number });
+    expect(masks.length).toBeGreaterThan(0);
+    for (const m of masks) expect(m.x, m.itemId.$ref).toBe(m.itemId.$ref === "top" ? 0 : 1);
   });
 });

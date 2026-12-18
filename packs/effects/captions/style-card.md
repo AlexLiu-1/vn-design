@@ -19,9 +19,13 @@ See `tokens/tokens.json`.
 - `drop`: the caption is made clear (it stays in the project, editable); a plain text a word falls 9% of the height from above, tilted up to 4 degrees, and lands with a back-out easing in 0.24 s; 0.2 s before the caption ends the words fall out and fade.
 - `emoji`: a colour emoji (a plain text at size 26) above the word, scaling up in 0.15 s; the emoji are given to captions words with `--emoji word=glyph`, or a sparkle goes over each caption's keyword. Emoji look like the system's emoji font (Windows and macOS differ).
 - `speaker`: the caption is made clear; over it a copy in the speaker's colour at 40% and a full-colour copy uncovered word by word. Speakers take #FACC15, #38BDF8, #F472B6 and #4ADE80 in the order they first speak.
+- `weight`: the caption is made clear; a light copy of each word (Inter Regular, white at 70%) stays all caption long; a heavy copy (Inter ExtraBold, white, shadow) fades in over 0.08 s when the word starts and out 0.08 s before the next word, so only one heavy word shows.
+- `slice`: the caption is made clear; each word is two plain texts, the top and the bottom one with a mask over its half; the top mask opens from the left and the bottom from the right in 0.2 s (VN does not move a text that has a mask).
 - `karaoke`: an accent copy over the white caption is uncovered across each word through its time.
 
 ## How it is built
+
+- Words as texts of their own: VN centres the ink of a text (from its tallest letter to its deepest) on its y, so a word placed at its caption's y sits off the line when it has a descender or no ascender. `captions words` gives each word an `inkY` that puts its baseline on the line's; the effects that draw a word as a text of its own (stamp, drop, weight, slice) use it.
 
 - The captions are imported with import_srt. A canvas-sized colour block carries a rounded rectangle mask; set_keyframes moves and resizes the mask from word to word (underline, marker, the redact bar).
 - VN draws texts above every overlay: a block can sit behind the words, never over them. What covers or recolours words is a plain text over the caption (the same words, place and size) whose own mask grows word by word (dim-progress, karaoke), or a mask on the caption itself (redact).

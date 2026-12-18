@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { layoutCaptionWords } from "../src/captions/words.js";
-import { estimateWidth } from "../src/text/width.js";
+import { estimateWidth, VN_EM } from "../src/text/width.js";
 
 const look = { font: "Inter-SemiBold", size: 19, y: 0.85, aspect: 16 / 9, maxWidth: 0.8 };
 const cue = (text: string, startSec = 0, endSec = 4) => ({ index: 1, startSec, endSec, text });
@@ -152,5 +152,35 @@ describe("layoutCaptionWords speakers", () => {
   it("leaves a caption without a name as it is, with speaker 0", () => {
     const { cues } = layoutCaptionWords([cue("time: 3 pm, see you")], { ...look, speakers: true });
     expect(cues[0]).toMatchObject({ text: "time: 3 pm, see you", speakerIndex: 0 });
+  });
+});
+
+describe("layoutCaptionWords baseline", () => {
+  // VN centres a text's ink (its tallest letter to its deepest) on y, so a word alone sits off the line its caption has
+  const byText = (text: string, face = look) => {
+    const { words } = layoutCaptionWords([cue(text)], face);
+    return Object.fromEntries(words.map((w) => [w.text, w]));
+  };
+
+  it("moves a word down when it has the line's descender but no ascender, and up in the opposite case", () => {
+    const w = byText("in swap on built");
+    expect(w.swap?.inkY).toBeGreaterThan(w.swap?.y ?? 0);
+    expect(w.built?.inkY).toBeLessThan(w.built?.y ?? 0);
+  });
+
+  it("gives words with the same reach the same y", () => {
+    const w = byText("in swap on built");
+    expect(w.in?.inkY).toBeCloseTo(w.built?.inkY ?? 0, 4);
+  });
+
+  it("separates an x-height word from an ascender word by half the gap between them", () => {
+    const w = byText("in swap on built");
+    const gap = ((0.76 - 0.55) / 2) * look.size * VN_EM * look.aspect;
+    expect((w.on?.inkY ?? 0) - (w.in?.inkY ?? 0)).toBeCloseTo(gap, 3);
+  });
+
+  it("leaves the words of a face without ink metrics on the caption's y", () => {
+    const w = byText("in swap on built", { ...look, font: "Playfair-Regular" });
+    expect(Object.values(w).every((x) => x.inkY === x.y)).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 # Prompts
 
-Ask which effect the user wants: `underline`, `marker`, `redact`, `dim-progress`, `karaoke`, `stamp`, `drop`, `emoji` or `speaker`. If they want an effect VN has of its own (a highlighted word, a word that pops, a typewriter), use VN's caption styles and text animations through VN MCP instead of this pack.
+Ask which effect the user wants: `underline`, `marker`, `redact`, `dim-progress`, `karaoke`, `stamp`, `drop`, `emoji`, `speaker`, `weight` or `slice`. If they want an effect VN has of its own (a highlighted word, a word that pops, a typewriter), use VN's caption styles and text animations through VN MCP instead of this pack.
 
 Ask for the captions as an SRT file with one short line a caption (about four words). A longer caption can be cut first:
 

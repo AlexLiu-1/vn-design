@@ -4,7 +4,9 @@ import {
   parseSrt
 } from "../chunks/analyze-srt.mjs";
 import {
-  estimateWidth
+  VN_EM,
+  estimateWidth,
+  faceWidths
 } from "../chunks/text-faces.mjs";
 import {
   readInputFile,
@@ -103,6 +105,35 @@ function groupCaptionWords(cues, maxWords) {
   return out;
 }
 
+// src/text/ink.ts
+var X_HEIGHT = 0.55;
+var ASCENDER = 0.76;
+var T_STEM = 0.66;
+var CAPITAL = 0.72;
+var DESCENDER = 0.2;
+function heightOf(ch) {
+  if (/[bdfhklij]/.test(ch)) return ASCENDER;
+  if (ch === "t") return T_STEM;
+  if (/[\p{Lu}\p{N}]/u.test(ch)) return CAPITAL;
+  return new RegExp("\\p{Ll}", "u").test(ch) ? X_HEIGHT : 0;
+}
+function inkMiddle(text) {
+  let top = 0;
+  for (const ch of text) top = Math.max(top, heightOf(ch));
+  const bottom = /[gjpqy]/.test(text) ? -DESCENDER : 0;
+  return { top, bottom, middle: (top + bottom) / 2 };
+}
+function inkMiddleOfLine(texts) {
+  const reaches = texts.map(inkMiddle);
+  let top = 0;
+  let bottom = 0;
+  for (const r of reaches) {
+    top = Math.max(top, r.top);
+    bottom = Math.min(bottom, r.bottom);
+  }
+  return (top + bottom) / 2;
+}
+
 // src/captions/words.ts
 var VN_LINE_PITCH = 20.7 / 1280 / 5;
 var bare = (text) => text.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
@@ -122,6 +153,8 @@ function layoutCaptionWords(cues, look) {
   const space = widthOf("a a") - 2 * widthOf("a");
   const pitch = look.size * VN_LINE_PITCH * look.aspect;
   const height = round4(pitch);
+  const em = look.size * VN_EM * look.aspect;
+  const inked = faceWidths(look.font) !== void 0;
   const wanted = new Set((look.keywords ?? []).map(bare));
   const emojiOf = new Map(Object.entries(look.emoji ?? {}).map(([w, e]) => [bare(w), e]));
   const speakerOf = /* @__PURE__ */ new Map();
@@ -150,7 +183,9 @@ function layoutCaptionWords(cues, look) {
     for (const [l, line] of lines.entries()) {
       let left = 0.5 - line.width / 2;
       const y = look.y + (l - (lines.length - 1) / 2) * pitch;
+      const lineMiddle = inked ? inkMiddleOfLine(line.words.map((w) => w.text)) : 0;
       for (const w of line.words) {
+        const wordMiddle = inked ? inkMiddle(w.text).middle : 0;
         const emoji = emojiOf.get(bare(w.text));
         words.push({
           text: w.text,
@@ -160,6 +195,7 @@ function layoutCaptionWords(cues, look) {
           endSec: round3(cue.startSec + (n + 1) * slot),
           x: round4(left + w.width / 2),
           y: round4(y),
+          inkY: round4(y + (lineMiddle - wordMiddle) * em),
           width: round4(w.width),
           height,
           first: n === 0,

@@ -1,5 +1,7 @@
 import type { Cue } from "../analyze/srt.js";
-import { estimateWidth } from "../text/width.js";
+import { faceWidths } from "../text/faces.js";
+import { inkMiddle, inkMiddleOfLine } from "../text/ink.js";
+import { estimateWidth, VN_EM } from "../text/width.js";
 import { round3, round4 } from "../util/round.js";
 
 /**
@@ -35,6 +37,8 @@ export interface CaptionWord {
   line: number;
   startSec: number;
   endSec: number;
+  /** The y to give the word as a text of its own so that its baseline is on the line's: VN centres a text's ink on y. */
+  inkY: number;
   /** The word's centre, as fractions of the picture's width and height. */
   x: number;
   y: number;
@@ -97,6 +101,9 @@ export function layoutCaptionWords(cues: Cue[], look: WordLook): { cues: Caption
   const space = widthOf("a a") - 2 * widthOf("a");
   const pitch = look.size * VN_LINE_PITCH * look.aspect;
   const height = round4(pitch);
+  const em = look.size * VN_EM * look.aspect;
+  // the ink metrics are Inter's: another face keeps its words on the caption's y
+  const inked = faceWidths(look.font) !== undefined;
   const wanted = new Set((look.keywords ?? []).map(bare));
   const emojiOf = new Map(Object.entries(look.emoji ?? {}).map(([w, e]) => [bare(w), e]));
   const speakerOf = new Map<string, number>();
@@ -126,7 +133,9 @@ export function layoutCaptionWords(cues: Cue[], look: WordLook): { cues: Caption
     for (const [l, line] of lines.entries()) {
       let left = 0.5 - line.width / 2;
       const y = look.y + (l - (lines.length - 1) / 2) * pitch;
+      const lineMiddle = inked ? inkMiddleOfLine(line.words.map((w) => w.text)) : 0;
       for (const w of line.words) {
+        const wordMiddle = inked ? inkMiddle(w.text).middle : 0;
         const emoji = emojiOf.get(bare(w.text));
         words.push({
           text: w.text,
@@ -136,6 +145,7 @@ export function layoutCaptionWords(cues: Cue[], look: WordLook): { cues: Caption
           endSec: round3(cue.startSec + (n + 1) * slot),
           x: round4(left + w.width / 2),
           y: round4(y),
+          inkY: round4(y + (lineMiddle - wordMiddle) * em),
           width: round4(w.width),
           height,
           first: n === 0,
