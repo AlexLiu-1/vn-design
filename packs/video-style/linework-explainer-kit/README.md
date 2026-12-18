@@ -15,11 +15,11 @@ A VN design style pack for short knowledge-explainer videos: warm paper with a f
 
 ## Install
 
-Unzip the archive so that the folder `Linework-Explainer-Kit` sits inside your style-pack folder. Run `vn-design doctor`: it prints the exact folder as `packs_root`
+Unzip the archive so that the folder `linework-explainer-kit` sits inside your style-pack folder. Run `vn-design doctor`: it prints the exact folder as `packs_root`
 (usually `~/Movies/StylePacks` on macOS and `%USERPROFILE%\Videos\StylePacks` on Windows). Then check the pack:
 
-    vn-design pack check Linework-Explainer-Kit --format text
-    vn-design pack brief Linework-Explainer-Kit --format text
+    vn-design pack check linework-explainer-kit --format text
+    vn-design pack brief linework-explainer-kit --format text
 
 Python commands below use `python3` on macOS; on Windows use `python` or `py -3`. Run them from the pack folder, or give full paths: no path is stored in any file.
 

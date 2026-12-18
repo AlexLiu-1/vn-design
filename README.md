@@ -96,28 +96,28 @@ video is made the same way and others can use it. Click a preview to open the pa
 <td width="25%" align="center" valign="top"><sub><b>Film chapter cards</b></sub><br><sub>2.35:1 chapter titles</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="bottom"><a href="packs/video-style/showreel-hud-promo"><img src="docs/assets/sample-showreel-hud-promo.webp" width="110" height="195" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/video-style/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="110" height="195" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/video-style/talk-nametag-kit"><img src="docs/assets/sample-talk-nametag-kit.gif" width="110" height="195" alt="A vertical 24 second talking-head sample: a woman speaks to camera while eight different name cards slide in over the lower left one after another, from a thin accent line to a news bar, a rounded pill with a step number, a neon strip and an outlined frame, each showing a name and a job title"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/video-style/Linework-Explainer-Kit"><img src="docs/assets/sample-linework-explainer-kit.gif" width="110" height="195" alt="A vertical 27 second explainer in a hand-drawn stick-figure look on warm paper: a two-line heading, a worried stick figure beside a yellow sticky note, a red forgetting curve drawn on axes, stacked review notes and a cheering figure, with a two-line caption at the bottom"></a></td>
-</tr>
-<tr>
-<td width="25%" align="center" valign="top"><sub><b>Showreel HUD promo</b></sub><br><sub>a 15 s promo on the beat</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Pendulum spotlight steps</b></sub><br><sub>an explainer, no footage</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Talk nametag kit</b></sub><br><sub>14 name cards for talking heads</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Linework Explainer Kit</b></sub><br><sub>stick-figure explainers</sub></td>
-</tr>
-<tr>
-<td width="25%" align="center" valign="bottom"><a href="packs/video-style/DataChart-Motion-Kit"><img src="docs/assets/sample-datachart-number-compare.gif" width="195" height="110" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: a big number rolls up to 4.8M, a second number and a short bar appear, and a 15x ratio rolls in"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/video-style/DataChart-Motion-Kit"><img src="docs/assets/sample-datachart-progress-rank.gif" width="195" height="110" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: six city bars grow in rank order with a 40 percent threshold line and the cities above it highlighted"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/video-style/DataChart-Motion-Kit"><img src="docs/assets/sample-datachart-line-trend.gif" width="195" height="110" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: two lines fall over three years, the focus line ends with a minus 45 percent headline and a 4M label"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/video-style/DataChart-Motion-Kit"><img src="docs/assets/sample-datachart-rose-donut.gif" width="195" height="110" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: five rose-donut sectors grow around a picture frame, with a rolling 52 percent headline bar"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/datachart-motion-kit"><img src="docs/assets/sample-datachart-number-compare.gif" width="195" height="110" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: a big number rolls up to 4.8M, a second number and a short bar appear, and a 15x ratio rolls in"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/datachart-motion-kit"><img src="docs/assets/sample-datachart-progress-rank.gif" width="195" height="110" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: six city bars grow in rank order with a 40 percent threshold line and the cities above it highlighted"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/datachart-motion-kit"><img src="docs/assets/sample-datachart-line-trend.gif" width="195" height="110" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: two lines fall over three years, the focus line ends with a minus 45 percent headline and a 4M label"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/datachart-motion-kit"><img src="docs/assets/sample-datachart-rose-donut.gif" width="195" height="110" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: five rose-donut sectors grow around a picture frame, with a rolling 52 percent headline bar"></a></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>number roll and ratio compare</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>progress bars and ranking</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>timeline line trend</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>rose donut with a picture frame</sub></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/showreel-hud-promo"><img src="docs/assets/sample-showreel-hud-promo.webp" width="110" height="195" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="110" height="195" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/talk-nametag-kit"><img src="docs/assets/sample-talk-nametag-kit.gif" width="110" height="195" alt="A vertical 24 second talking-head sample: a woman speaks to camera while eight different name cards slide in over the lower left one after another, from a thin accent line to a news bar, a rounded pill with a step number, a neon strip and an outlined frame, each showing a name and a job title"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/video-style/linework-explainer-kit"><img src="docs/assets/sample-linework-explainer-kit.gif" width="110" height="195" alt="A vertical 27 second explainer in a hand-drawn stick-figure look on warm paper: a two-line heading, a worried stick figure beside a yellow sticky note, a red forgetting curve drawn on axes, stacked review notes and a cheering figure, with a two-line caption at the bottom"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>Showreel HUD promo</b></sub><br><sub>a 15 s promo on the beat</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Pendulum spotlight steps</b></sub><br><sub>an explainer, no footage</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Talk nametag kit</b></sub><br><sub>14 name cards for talking heads</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Linework Explainer Kit</b></sub><br><sub>stick-figure explainers</sub></td>
 </tr>
 </table>
 
