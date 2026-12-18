@@ -36,9 +36,9 @@ describe("the effects pack captions", () => {
     expect((await checkPack(dir, { public: true })).problems).toEqual([]);
   });
 
-  it("lists every effect of the reference category; a supported one is a variant or one of VN's own", async () => {
+  it("lists the effects the pack covers; a supported one is a variant or one of VN's own", async () => {
     const f = (await json("feasibility.json")) as { effects: { id: string; status: string; vn: { tool: string } }[] };
-    expect(f.effects).toHaveLength(31);
+    expect(f.effects).toHaveLength(24);
     const variants = (await json("manifest.json")).variants.map((v: { id: string }) => v.id);
     for (const e of f.effects.filter((x) => x.status === "supported")) {
       expect(variants.includes(e.id) || e.vn.tool === "set_animation", e.id).toBe(true);

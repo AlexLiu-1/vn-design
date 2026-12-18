@@ -20,7 +20,7 @@ Word-timed caption effects that VN does not have as a caption animation of its o
 | `timeline` | the words sit on a strip where a second is a fixed width, so a pause shows as a gap; the strip slides left under a fixed playhead and the word under it lights |
 | `karaoke` | each word fills with the accent colour from left to right through the time it is spoken |
 
-Effects that VN has of its own (a highlighted word, a box behind the word, words that pop or type out) are VN caption styles and text animations: use them through VN MCP directly. `feasibility.json` lists every effect of the reference category and where each one stands.
+Effects that VN has of its own (a highlighted word, a box behind the word, words that pop or type out) are VN caption styles and text animations: use them through VN MCP directly. `feasibility.json` lists the effects the pack covers and where each one stands.
 
 ## Inputs
 

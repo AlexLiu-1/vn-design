@@ -111,61 +111,6 @@
       "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; the swell is a cross-fade between two weights, not a change of weight; the heavy word is a little wider than the light one"
     },
     {
-      "id": "prosody",
-      "name": "Word size follows the delivery",
-      "status": "impossible",
-      "vn": {
-        "tool": "none",
-        "args": "word size follows the delivery: it needs the real time of each word, which VN does not give through MCP (a caption's time is shared evenly over its words, so every word of a caption has the same length)"
-      },
-      "alternative": "one of VN's own caption animations",
-      "deviation": "needs word times that VN does not have"
-    },
-    {
-      "id": "scramble",
-      "name": "Each word arrives as random glyphs and decodes",
-      "status": "impossible",
-      "vn": {
-        "tool": "set_animation",
-        "args": "VN has the text animation shuffle-letters (the letters of a word appear in a scrambled order); use it through VN MCP"
-      },
-      "alternative": "one of VN's own caption animations",
-      "deviation": "random glyphs that decode into the word are not made here"
-    },
-    {
-      "id": "split-flap",
-      "name": "Each letter clatters through flap tiles before landing",
-      "status": "untested",
-      "vn": {
-        "tool": "add_text",
-        "args": "a tile and a text a letter, changing a few times before it lands"
-      },
-      "alternative": "one of VN's own caption animations",
-      "deviation": "a tile and several texts for every letter: hundreds of items for a short caption; not built"
-    },
-    {
-      "id": "label-maker",
-      "name": "Each phrase is punched into embossing tape",
-      "status": "untested",
-      "vn": {
-        "tool": "add_text",
-        "args": "a tape block and the letters typed in one by one"
-      },
-      "alternative": "one of VN's own caption animations",
-      "deviation": "needs a tape look and a letter-by-letter reveal; not built"
-    },
-    {
-      "id": "handwrite",
-      "name": "Each word is inked in by hand",
-      "status": "untested",
-      "vn": {
-        "tool": "add_text",
-        "args": "a handwriting face uncovered by a mask word by word"
-      },
-      "alternative": "one of VN's own caption animations",
-      "deviation": "VN has no handwriting face; not built"
-    },
-    {
       "id": "emoji",
       "name": "An emoji pops up above a chosen word",
       "status": "approximate",
@@ -175,17 +120,6 @@
       },
       "alternative": "one of VN's own caption animations",
       "deviation": "word times are the caption's time shared evenly over its words; captions must take one line; the emoji is the system emoji font, so it differs between Windows and macOS; a scale-up entrance instead of a spring with a turn"
-    },
-    {
-      "id": "knockout",
-      "name": "A solid plate with the words cut through it",
-      "status": "untested",
-      "vn": {
-        "tool": "add_text",
-        "args": "VN has the text style cutout (add_text textStyleId cutout): a plate over the frame with the letters cut out, the video showing through; a word animation such as word-by-word reveals the words one by one (seen in a probe on a plain backdrop, where the plate and the letters were not judged)"
-      },
-      "alternative": "one of VN's own caption animations",
-      "deviation": "needs footage behind the plate, which the pack does not ship, so it is not built; try the cutout style through VN MCP on the user's own video"
     },
     {
       "id": "speaker",
@@ -230,17 +164,6 @@
       },
       "alternative": "one of VN's own caption animations",
       "deviation": "word times are the caption's time shared evenly over its words, so only the gaps between captions show as space; a word is placed by its middle, so long words can touch"
-    },
-    {
-      "id": "cube",
-      "name": "Each phrase turns into view as the next face of a 3D cube",
-      "status": "impossible",
-      "vn": {
-        "tool": "none",
-        "args": "VN has no 3D"
-      },
-      "alternative": "line-by-line (VN)",
-      "deviation": null
     },
     {
       "id": "active-pop",
