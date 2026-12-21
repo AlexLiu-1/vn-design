@@ -180,3 +180,64 @@ describe("review fixes", () => {
     );
   });
 });
+
+describe("glow and curve of a text", () => {
+  const title = (a: Record<string, unknown>) =>
+    run({ block: "title_text", as: "t", content: "Hi", at: 0, duration: 2, ...a });
+  const args = (a: Record<string, unknown>) => title(a).steps[0]?.args;
+  const GLOW = { type: "soft", strength: 60, range: 40, color: "#FF4FA3" };
+
+  it("title_text sends the glow and the curve under VN's names", () => {
+    expect(args({ glow: GLOW, curve: { degrees: 90 } })).toMatchObject({ glow: GLOW, curve: { degrees: 90 } });
+    expect(args({ glow: { type: "radial", strength: 50, x: -10, y: 5 } })).toMatchObject({
+      glow: { type: "radial", strength: 50, x: -10, y: 5 },
+    });
+  });
+
+  it("none takes either away", () => {
+    expect(args({ glow: "none", curve: "none" })).toMatchObject({ glow: "none", curve: "none" });
+  });
+
+  it("checks the glow: its type, its ranges and a colour without alpha", () => {
+    expect(() => title({ glow: { type: "hard" } })).toThrow("title_text.glow.type: must be soft or radial");
+    expect(() => title({ glow: { type: "soft", strength: 101 } })).toThrow(
+      "title_text.glow.strength: must be a number from 0 to 100",
+    );
+    expect(() => title({ glow: { type: "soft", x: 5 } })).toThrow("title_text.glow.x: only with the radial type");
+    expect(() => title({ glow: { type: "soft", color: "#FF4FA380" } })).toThrow(
+      "title_text.glow.color: must be #RRGGBB",
+    );
+    expect(() => title({ glow: { strength: 50 } })).toThrow("title_text.glow: a new glow needs a type");
+    expect(() => title({ glow: { type: "soft", size: 3 } })).toThrow("title_text.glow.size: unknown field");
+    expect(() => title({ glow: "on" })).toThrow("title_text.glow: must be an object or none");
+  });
+
+  it("checks the curve: degrees from -360 to 360", () => {
+    expect(() => title({ curve: { degrees: 400 } })).toThrow(
+      "title_text.curve.degrees: must be a number from -360 to 360",
+    );
+    expect(() => title({ curve: { turns: 1 } })).toThrow("title_text.curve.turns: unknown field");
+    expect(args({ curve: {} })).toMatchObject({ curve: {} });
+  });
+
+  it("a template or a default style cannot have them", () => {
+    expect(() => run({ block: "title_text", as: "t", template_id: "tpl", at: 0, duration: 2, glow: GLOW })).toThrow(
+      "title_text.glow: not used with template_id",
+    );
+    expect(() =>
+      run({ block: "title_text", as: "t", text_style_id: "underline", at: 0, duration: 2, curve: { degrees: 30 } }),
+    ).toThrow("title_text.curve: not used with the underline style");
+  });
+
+  it("text_edit sends them to update_text", () => {
+    expect(
+      run({ block: "text_edit", ref: "title", glow: "none", curve: { degrees: -45 } }).steps[0]?.args,
+    ).toMatchObject({
+      glow: "none",
+      curve: { degrees: -45 },
+    });
+    expect(() => run({ block: "text_edit", ref: "title", text_index: 0, content: "x", glow: GLOW })).toThrow(
+      "text_edit.glow: a text template's look cannot be changed",
+    );
+  });
+});

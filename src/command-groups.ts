@@ -14,6 +14,7 @@ export const COMMAND_MODULES: Record<string, (() => Promise<unknown>)[]> = {
   "compare video": [() => import("./video/commands.js")],
   "dev eval-report": [() => import("./evals/commands.js")],
   "dev sequences": [() => import("./flows/commands.js")],
+  showreel: [() => import("./flows/commands.js")],
   "dev snapshot-tools": [() => import("./vn/commands.js")],
   doctor: [() => import("./verify/commands.js")],
   explain: [() => import("./explain/commands.js")],

@@ -11,6 +11,7 @@ The table shows the main flags only.
 | `pack check <pack> [--public]` | checks a pack against the spec; `--public` also checks it is safe to share |
 | `pack brief <pack> [--variant <id>]` | short, stable summary of a pack for the agent |
 | `pack merge <pack> <entries.json>` | adds or updates asset entries |
+| `pack add-variant <pack> <bundle.json>` | puts one variant's parts (its entry, assets, inputs, colours, checklist lines, feasibility entry, a verification run, its README row and its style card line) into the pack's shared files; run again it replaces what it put in, and nothing is written when a part is wrong |
 | `pack from-project <dump.json> [--tokens <tokens.json>] [--merge-static] [--out <file>]` | drafts a pack recipe from a VN project you built and checked: its colour clips, texts, stickers, overlays, keyframes, animations, transitions and music become blocks, its words one input per scene with a length limit for each word, its colours roles in `tokens` that a theme can change, its SVG overlays reusable files; what has no block yet is listed |
 | `plan <pack> --inputs <file> [--facts <file>] [--variant <id>] [--theme <id>] [--mode single-project [--clips n]]` | steps, checkpoints, credits and uploads before anything starts; `--facts` gives facts you already have (a `timeline`, `callouts`, `pages`) so the counts follow them; `--mode single-project` plans one project that holds every clip |
 | `build <pack> --stage <stage> --inputs <file> [--facts <file>] [--variant <id>] [--theme <id>] [--mode per-clip\|single-project]` | the VN calls of one stage; `--theme` builds in one of the pack's colour themes (`tokens/themes/<id>.json`) |
@@ -34,6 +35,7 @@ The table shows the main flags only.
 | `compare --reference ... --output ...` | brightness, detail, accent and region checks between frames (needs ffmpeg) |
 | `guard` | repository checks (maintainers and CI) |
 | `dev eval-report` / `dev snapshot-tools` | maintainers only: numbers of a comparison run from a Claude Code session; VN's tool list from a running server |
+| `showreel <pack> [--variants <a,b,c>] [--title <text>] [--aspect <ratio>] [--stages rough,style] [--out <file>]` | the calls that play several variants of a pack one after another in one project, each built from its own example inputs and facts, to see them side by side and to find what a pack is missing; the previews and the export are left to the agent |
 | `dev sequences <pack> [--variant <id>] [--write]` | maintainers only: checks a sample pack's example sequences against its recipe; `--write` regenerates them |
 
 Every command prints JSON, except `doctor` and `setup`, which print text by default; add `--format text` or

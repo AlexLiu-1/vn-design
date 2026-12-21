@@ -144,15 +144,60 @@ function staticRefs(value, known, depth = 0) {
 }
 var AS_NAME = /^[a-z][a-z0-9_]*$/;
 var isFileRef = (v) => isObject(v) && (Object.hasOwn(v, "$input") && Object.keys(v).every((k) => k === "$input" || k === "index") || Object.hasOwn(v, "$asset") && Object.keys(v).length === 1);
-function itemInputProblems(at, fields, list) {
+function isFileChoice(v) {
+  if (!isObject(v) || Object.keys(v).length !== 1) return false;
+  const branches = Array.isArray(v.$default) ? v.$default : Array.isArray(v.$if) ? v.$if.slice(1) : void 0;
+  return branches !== void 0 && branches.length === 2 && branches.every((b) => isFileRef(b) || isFileChoice(b));
+}
+function itemInputProblems(at, fields, list, choice = false) {
   const note = "(a pack names files only as $input or $asset)";
   if (!Array.isArray(list)) return [`${at}: must be a list written out in the recipe ${note}`];
   return list.flatMap((item, n) => {
     if (!isObject(item) || Object.keys(item).some((key) => key.startsWith("$"))) {
       return [`${at}[${n}]: must be an object written out in the recipe ${note}`];
     }
-    return fields.filter((f) => Object.hasOwn(item, f) && !isFileRef(item[f])).map((f) => `${at}[${n}].${f}: must be an $input or $asset reference ${note}`);
+    return fields.filter((f) => Object.hasOwn(item, f) && !isFileRef(item[f]) && !(choice && isFileChoice(item[f]))).map((f) => `${at}[${n}].${f}: must be an $input or $asset reference ${note}`);
   });
+}
+var HEX_COLOUR = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g;
+function hexKey(hex) {
+  const h = hex.slice(1).toUpperCase();
+  return `#${h.length === 3 ? [...h].map((c) => c + c).join("") : h.slice(0, 6)}`;
+}
+function collectSvgUses(value, stage, assets, lists, depth = 0) {
+  if (depth > MAX_DEPTH) return;
+  if (Array.isArray(value)) {
+    for (const v of value) collectSvgUses(v, stage, assets, lists, depth + 1);
+  } else if (isObject(value)) {
+    if (typeof value.$asset === "string" && value.$asset.toLowerCase().endsWith(".svg")) assets.add(value.$asset);
+    if (Array.isArray(value.svg_colors)) lists.push({ stage, list: value.svg_colors });
+    for (const v of Object.values(value)) collectSvgUses(v, stage, assets, lists, depth + 1);
+  }
+}
+function svgColourProblems(pack, recipe) {
+  const assets = /* @__PURE__ */ new Set();
+  const lists = [];
+  for (const stage of STAGES) collectSvgUses(recipe.stages[stage], stage, assets, lists);
+  if (assets.size === 0 || lists.length === 0) return [];
+  const colours = /* @__PURE__ */ new Set();
+  let read = 0;
+  for (const asset of assets) {
+    try {
+      const svg = readFileSync(path.join(pack.dir, ...asset.split("/")), "utf8");
+      read++;
+      for (const m of svg.matchAll(HEX_COLOUR)) colours.add(hexKey(m[0]));
+    } catch {
+    }
+  }
+  if (read === 0 || colours.size === 0) return [];
+  const named = [...assets].sort().join(", ");
+  return lists.flatMap(
+    ({ stage, list }) => list.flatMap((entry) => {
+      const original = isObject(entry) && typeof entry.original === "string" ? entry.original : void 0;
+      if (original === void 0 || !/^#[0-9a-fA-F]{3,8}$/.test(original)) return [];
+      return colours.has(hexKey(original)) ? [] : [`${stage} svg_colors: the original ${original} is not a colour of any svg this recipe names (${named})`];
+    })
+  );
 }
 function checkBlocks(pack, recipe) {
   const out = [];
@@ -188,7 +233,7 @@ function checkBlocks(pack, recipe) {
         } else if (arg.itemInputs) {
           out.push(...itemInputProblems(`${where} ${spec.name}.${k}`, arg.itemInputs, v));
         } else if (arg.itemFiles && !isFileExpr(v)) {
-          out.push(...itemInputProblems(`${where} ${spec.name}.${k}`, arg.itemFiles, v));
+          out.push(...itemInputProblems(`${where} ${spec.name}.${k}`, arg.itemFiles, v, true));
         }
       }
       out.push(...new Set(staticRefs(callArgs(call), known).map((m) => `${where}: ${m}`)));
@@ -338,6 +383,17 @@ function dryRun(pack, recipe, mode, base) {
     try {
       facts = { ...base.examples[stage], ...facts };
       const steps = evaluateStage({ pack, recipe, inputs, facts, mode }, stage).steps;
+      try {
+        const bare = evaluateStage({ pack, recipe, inputs: base.defaultInputs, facts, mode }, stage);
+        for (const n of bare.notes) {
+          const m = `build.stages.${stage}: default words: ${n}`;
+          const placeholder = [...Object.values(PLACEHOLDERS), "planned", "planned.png"].some(
+            (t) => n.includes(`"${t}"`)
+          );
+          if (/runs past the/.test(n) && !placeholder && !out.includes(m)) out.push(m);
+        }
+      } catch {
+      }
       const before = cloneState(state);
       out.push(...sequenceProblems(stage, steps, facts, state));
       if (steps.some((s) => s.tool === "set_mask" && s.args.shape === "custom") && !declaresPro(pack, "mask")) {
@@ -379,10 +435,15 @@ function checkRecipe(pack, raw) {
   const shape = checkShape(raw);
   if (shape.length) return shape.map(problem);
   const recipe = raw;
-  const statics = checkBlocks(pack, recipe);
+  const statics = [...checkBlocks(pack, recipe), ...svgColourProblems(pack, recipe)];
   if (statics.length) return statics.map(problem);
   const examples = Object.fromEntries(STAGES.map((st) => [st, exampleFacts(pack, st)]));
-  const base = { inputs: placeholderInputs(pack), filledPacks: placeholderPacks(pack), examples };
+  const base = {
+    inputs: placeholderInputs(pack),
+    defaultInputs: placeholderInputs(pack, { optional: false }),
+    filledPacks: placeholderPacks(pack),
+    examples
+  };
   return [...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))].map(problem);
 }
 

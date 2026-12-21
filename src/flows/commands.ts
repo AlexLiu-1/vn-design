@@ -11,6 +11,7 @@ import { isObject } from "../pack/types.js";
 import { validateFacts } from "../sequence/facts.js";
 import { type Facts, parseMode, type Sequence, STAGES, type Stage } from "../sequence/types.js";
 import { buildSequence } from "./index.js";
+import { buildShowreel, type Showreel } from "./showreel.js";
 import { snapshotProblems, writeSnapshots } from "./snapshot.js";
 
 /** Parse a JSON file the user wrote; a missing file and a broken one get different messages. */
@@ -128,6 +129,66 @@ const build: Command = async (args, io) => {
   return { exit: 0, result: summary, text: `wrote ${out}\n${sequenceText(seq)}` };
 };
 
+function showreelText(reel: Showreel): string {
+  const lines = [`showreel (${reel.steps.length} steps, ${reel.totalSec} s)`];
+  for (const s of reel.scenes) lines.push(`${s.startSec} s  ${s.variant} (${s.lengthSec} s)`);
+  for (const n of reel.notes) lines.push(`note: ${n}`);
+  return lines.join("\n");
+}
+
+/** Several variants of a pack in one project, one after another: to see them side by side and to find what a pack is missing. */
+const showreel: Command = async (args, io) => {
+  const { values, positionals } = parseCommandArgs(
+    args,
+    {
+      variants: { type: "string" },
+      title: { type: "string" },
+      aspect: { type: "string" },
+      stages: { type: "string" },
+      out: { type: "string" },
+    },
+    1,
+  );
+  const dir = positionals[0] as string;
+  const whole = await packAt(dir, io, { allVariants: true });
+  const wanted =
+    typeof values.variants === "string"
+      ? values.variants
+          .split(",")
+          .map((v) => v.trim())
+          .filter((v) => v !== "")
+      : whole.variants.map((v) => v.id);
+  if (whole.variants.length === 0)
+    throw new UsageError(`pack ${whole.name} has no variants: a showreel plays variants`);
+  const unknown = wanted.filter((v) => !whole.variants.some((x) => x.id === v));
+  if (unknown.length)
+    throw new UsageError(
+      `unknown variant ${unknown.join(", ")} (the pack has ${whole.variants.map((v) => v.id).join(", ")})`,
+    );
+  const stages = (
+    typeof values.stages === "string" ? values.stages.split(",").map((s) => s.trim()) : ["rough", "style"]
+  ) as Stage[];
+  for (const s of stages) {
+    if (!(STAGES as readonly string[]).includes(s))
+      throw new UsageError(`--stages: ${s} is not one of ${STAGES.join(", ")}`);
+  }
+  const packs = await Promise.all(wanted.map((v) => loadPack(whole.dir, v)));
+  const reel = await buildShowreel({
+    packs,
+    title: typeof values.title === "string" ? values.title : `${whole.name} showreel`,
+    aspect: typeof values.aspect === "string" ? values.aspect : undefined,
+    stages,
+  });
+  if (typeof values.out !== "string") return { exit: 0, result: reel, text: showreelText(reel) };
+  const out = path.resolve(io.cwd, values.out);
+  await writeFile(out, `${JSON.stringify(reel, null, 2)}\n`);
+  return {
+    exit: 0,
+    result: { out, scenes: reel.scenes, totalSec: reel.totalSec, steps: reel.steps.length },
+    text: `wrote ${out}\n${showreelText(reel)}`,
+  };
+};
+
 /** Maintainer command: check or rewrite a sample pack's example sequence snapshots. */
 const devSequences: Command = async (args, io) => {
   const { values, positionals } = parseCommandArgs(
@@ -146,3 +207,4 @@ const devSequences: Command = async (args, io) => {
 
 registerCommand("build", build);
 registerCommand("dev sequences", devSequences);
+registerCommand("showreel", showreel);

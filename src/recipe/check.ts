@@ -158,8 +158,23 @@ const isFileRef = (v: unknown) =>
   ((Object.hasOwn(v, "$input") && Object.keys(v).every((k) => k === "$input" || k === "index")) ||
     (Object.hasOwn(v, "$asset") && Object.keys(v).length === 1));
 
-/** A list whose entries may carry file paths: it and its entries must be written out, and each path an $input reference. */
-function itemInputProblems(at: string, fields: readonly string[], list: unknown): string[] {
+/**
+ * A file by choice: `$default` or `$if` whose branches are files themselves (the user's, the pack's own, or another choice), as in
+ * the user's logo or the pack's own mark. A literal path in a branch is not a file a pack may name.
+ */
+function isFileChoice(v: unknown): boolean {
+  if (!isObject(v) || Object.keys(v).length !== 1) return false;
+  const branches = Array.isArray(v.$default) ? v.$default : Array.isArray(v.$if) ? v.$if.slice(1) : undefined;
+  return (
+    branches !== undefined && branches.length === 2 && branches.every((b: unknown) => isFileRef(b) || isFileChoice(b))
+  );
+}
+
+/**
+ * A list whose entries may carry file paths: it and its entries must be written out, and each path an $input reference
+ * (or, with `choice`, a choice between files).
+ */
+function itemInputProblems(at: string, fields: readonly string[], list: unknown, choice = false): string[] {
   const note = "(a pack names files only as $input or $asset)";
   if (!Array.isArray(list)) return [`${at}: must be a list written out in the recipe ${note}`];
   return list.flatMap((item, n) => {
@@ -167,9 +182,68 @@ function itemInputProblems(at: string, fields: readonly string[], list: unknown)
       return [`${at}[${n}]: must be an object written out in the recipe ${note}`];
     }
     return fields
-      .filter((f) => Object.hasOwn(item, f) && !isFileRef(item[f]))
+      .filter((f) => Object.hasOwn(item, f) && !isFileRef(item[f]) && !(choice && isFileChoice(item[f])))
       .map((f) => `${at}[${n}].${f}: must be an $input or $asset reference ${note}`);
   });
+}
+
+/** The hex colours of an svg (a short form widened, an alpha dropped), upper case: how svg_colors names a colour. */
+const HEX_COLOUR = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g;
+function hexKey(hex: string): string {
+  const h = hex.slice(1).toUpperCase();
+  return `#${h.length === 3 ? [...h].map((c) => c + c).join("") : h.slice(0, 6)}`;
+}
+
+/** Every `$asset` path a value names, and every `svg_colors` list in it with the stage it is in. */
+function collectSvgUses(
+  value: unknown,
+  stage: string,
+  assets: Set<string>,
+  lists: { stage: string; list: unknown[] }[],
+  depth = 0,
+) {
+  if (depth > MAX_DEPTH) return; // a value nested too deep is reported by its own check
+  if (Array.isArray(value)) {
+    for (const v of value) collectSvgUses(v, stage, assets, lists, depth + 1);
+  } else if (isObject(value)) {
+    if (typeof value.$asset === "string" && value.$asset.toLowerCase().endsWith(".svg")) assets.add(value.$asset);
+    if (Array.isArray(value.svg_colors)) lists.push({ stage, list: value.svg_colors });
+    for (const v of Object.values(value)) collectSvgUses(v, stage, assets, lists, depth + 1);
+  }
+}
+
+/**
+ * svg_colors recolours a colour the svg has: an original that is in none of the svg files the recipe names would be refused by VN
+ * when the stage runs (invalid_argument), so it is found here. Only when the recipe names svg files of its own and they can be read.
+ */
+function svgColourProblems(pack: LoadedPack, recipe: BuildRecipe): string[] {
+  const assets = new Set<string>();
+  const lists: { stage: string; list: unknown[] }[] = [];
+  for (const stage of STAGES) collectSvgUses(recipe.stages[stage], stage, assets, lists);
+  if (assets.size === 0 || lists.length === 0) return [];
+  const colours = new Set<string>();
+  let read = 0;
+  for (const asset of assets) {
+    try {
+      const svg = readFileSync(path.join(pack.dir, ...asset.split("/")), "utf8");
+      read++;
+      for (const m of svg.matchAll(HEX_COLOUR)) colours.add(hexKey(m[0]));
+    } catch {
+      // a missing file is another check's problem
+    }
+  }
+  // an svg that names its colours another way (rgb(), a name) gives none to compare with: nothing to say about it
+  if (read === 0 || colours.size === 0) return [];
+  const named = [...assets].sort().join(", ");
+  return lists.flatMap(({ stage, list }) =>
+    list.flatMap((entry) => {
+      const original = isObject(entry) && typeof entry.original === "string" ? entry.original : undefined;
+      if (original === undefined || !/^#[0-9a-fA-F]{3,8}$/.test(original)) return [];
+      return colours.has(hexKey(original))
+        ? []
+        : [`${stage} svg_colors: the original ${original} is not a colour of any svg this recipe names (${named})`];
+    }),
+  );
 }
 
 function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
@@ -208,7 +282,7 @@ function checkBlocks(pack: LoadedPack, recipe: BuildRecipe): string[] {
           out.push(...itemInputProblems(`${where} ${spec.name}.${k}`, arg.itemInputs, v));
         } else if (arg.itemFiles && !isFileExpr(v)) {
           // a list written out: each file is an $input or $asset; one built by an expression is checked when it is built
-          out.push(...itemInputProblems(`${where} ${spec.name}.${k}`, arg.itemFiles, v));
+          out.push(...itemInputProblems(`${where} ${spec.name}.${k}`, arg.itemFiles, v, true));
         }
       }
       out.push(...new Set(staticRefs(callArgs(call), known).map((m) => `${where}: ${m}`)));
@@ -390,6 +464,8 @@ export function exampleFacts(pack: LoadedPack, stage: Stage): Partial<Facts> {
 /** What a dry run needs that does not depend on the mode, made once for all the modes. */
 interface DryRunBase {
   inputs: Inputs;
+  /** The inputs the user must give and none of the optional ones: what a stage shows by default. */
+  defaultInputs: Inputs;
   filledPacks: LoadedPack[];
   /** The example's facts of each stage (see exampleFacts). */
   examples: Partial<Record<Stage, Partial<Facts>>>;
@@ -412,6 +488,20 @@ function dryRun(pack: LoadedPack, recipe: BuildRecipe, mode: Mode, base: DryRunB
     try {
       facts = { ...base.examples[stage], ...facts };
       const steps = evaluateStage({ pack, recipe, inputs, facts, mode }, stage).steps;
+      // The words a stage shows when the user gives none of the optional inputs must fit the picture.
+      try {
+        const bare = evaluateStage({ pack, recipe, inputs: base.defaultInputs, facts, mode }, stage);
+        for (const n of bare.notes) {
+          const m = `build.stages.${stage}: default words: ${n}`;
+          // a required input stands for the user's own words here (a placeholder): only the pack's own words are its to fit
+          const placeholder = [...Object.values(PLACEHOLDERS), "planned", "planned.png"].some((t) =>
+            n.includes(`"${t}"`),
+          );
+          if (/runs past the/.test(n) && !placeholder && !out.includes(m)) out.push(m);
+        }
+      } catch {
+        // another check's problem
+      }
       const before = cloneState(state);
       out.push(...sequenceProblems(stage, steps, facts, state));
       // A Pro-only feature must be declared with its free fallback, so the user knows before the stage runs.
@@ -464,11 +554,16 @@ export function checkRecipe(pack: LoadedPack, raw: unknown): Problem[] {
   const shape = checkShape(raw);
   if (shape.length) return shape.map(problem);
   const recipe = raw as BuildRecipe;
-  const statics = checkBlocks(pack, recipe);
+  const statics = [...checkBlocks(pack, recipe), ...svgColourProblems(pack, recipe)];
   if (statics.length) return statics.map(problem);
   // Dry-run in both modes, so a block that only runs in one is checked too; a recipe without modes gives the same
   // problems twice, which the set keeps once.
   const examples = Object.fromEntries(STAGES.map((st) => [st, exampleFacts(pack, st)]));
-  const base: DryRunBase = { inputs: placeholderInputs(pack), filledPacks: placeholderPacks(pack), examples };
+  const base: DryRunBase = {
+    inputs: placeholderInputs(pack),
+    defaultInputs: placeholderInputs(pack, { optional: false }),
+    filledPacks: placeholderPacks(pack),
+    examples,
+  };
   return [...new Set(MODES.flatMap((m) => dryRun(pack, recipe, m, base)))].map(problem);
 }

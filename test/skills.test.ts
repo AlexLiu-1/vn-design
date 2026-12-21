@@ -125,6 +125,7 @@ describe("checkSkill", () => {
     expect(names).toEqual([
       "craft.md",
       "create.md",
+      "effects-packs.md",
       "explain.md",
       "make-pack.md",
       "produce.md",

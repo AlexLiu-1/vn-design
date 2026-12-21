@@ -4,6 +4,7 @@ import { UsageError } from "../cli/errors.js";
 import { folderArg, readJsonInput, writeOut } from "../cli/files.js";
 import { type Command, registerCommand } from "../cli/main.js";
 import { findingLines } from "../cli/output.js";
+import { addVariant } from "./add-variant.js";
 import { packBrief } from "./brief.js";
 import { checkPack } from "./check/index.js";
 import { readJson, writeFileEnsured } from "./files.js";
@@ -70,6 +71,14 @@ const packMerge: Command = async (args, io) => {
   return { exit: 0, result: { pack: dir, assets: count }, text: `assets: ${count}` };
 };
 
+const packAddVariant: Command = async (args, io) => {
+  const { positionals } = parse(args, {}, 2);
+  const dir = await folderArg(io, positionals[0] as string);
+  const file = path.resolve(io.cwd, positionals[1] as string);
+  const r = await addVariant(dir, await readJson(file));
+  return { exit: 0, result: r, text: `added ${r.variant}: ${r.files.join(", ")}` };
+};
+
 const packBriefCommand: Command = async (args, io) => {
   const { values, positionals } = parse(args, { variant: { type: "string" } }, 1);
   const variant = typeof values.variant === "string" ? values.variant : undefined;
@@ -122,3 +131,4 @@ registerCommand("pack from-project", packFromProject);
 registerCommand("pack check", packCheck);
 registerCommand("pack init", packInit);
 registerCommand("pack merge", packMerge);
+registerCommand("pack add-variant", packAddVariant);

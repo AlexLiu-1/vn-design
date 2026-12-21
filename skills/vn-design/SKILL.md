@@ -85,6 +85,7 @@ an SVG only with a reason (`references/vn-svg.md` before you draw one).
 | An explainer video: an outline or a script, a narration (their recording, or VN's voice), pages with titles and captions | `references/explain.md` | Their own recording is free; VN's voice spends credits and sends the text to VN's server (quoted first, one per project); a cloud transcript spends credits and uploads audio |
 | The same video as a reference video, made in VN one to one (a remake, not a style to reuse) | `references/recreate.md` (also read `references/vn-native.md`) | Free by default; a transition VN has no preset for can use VN's AI transition, which spends credits (quoted first). Needs ffmpeg for its measurements (`vn-design doctor --path make`) |
 | A new style pack from a reference video ("a style like this video, saved for reuse") | `references/make-pack.md` (also read `references/craft.md` and `references/vn-native.md`) | Transcribing speech may upload audio or spend credits: ask first. Needs ffmpeg for pixel, motion and contact-sheet measurements (`vn-design doctor --path make`) |
+| A new effects pack, or a variant for one (a category of effects such as logo stings or caption effects, each variant one effect) | `references/effects-packs.md` (also read `references/make-pack.md` and `references/vn-native.md`) | Free; replaying a variant spends no credits and uploads nothing |
 
 Asking which packs exist, or checking the setup, needs no mode file: use "Finding
 packs" and "First time in a session" above. If the request is about a video or a

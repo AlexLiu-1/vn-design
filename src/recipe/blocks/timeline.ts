@@ -10,7 +10,9 @@ import {
   itemRefs,
   needAtLeastOne,
   oneItem,
+  TEXT_EFFECT_ARGS,
   TEXT_LOOK_ARGS,
+  textEffects,
   textLook,
 } from "./shared.js";
 
@@ -116,6 +118,8 @@ const TEXT_EDIT_FIELDS = [
   "shadow_color",
   "shadow_blur",
   "background_color",
+  "glow",
+  "curve",
 ];
 
 /** Change a text item saved earlier: its words, time, opacity and look. */
@@ -134,11 +138,12 @@ const textEditBlock: BlockSpec = {
     // The colour of the current word of a text animation that paints one (see set_animation).
     active_word_color: { type: "string" },
     ...TEXT_LOOK_ARGS,
+    ...TEXT_EFFECT_ARGS,
   },
   run(a, ctx) {
     if (a.text_index !== undefined) {
       // One text of a text template: VN changes its words, never its look.
-      for (const k of ["active_word_color", ...Object.keys(TEXT_LOOK_ARGS)]) {
+      for (const k of ["active_word_color", ...Object.keys(TEXT_LOOK_ARGS), ...Object.keys(TEXT_EFFECT_ARGS)]) {
         if (a[k] !== undefined && a[k] !== null) {
           throw new UsageError(
             `${ctx.where} text_edit.${k}: a text template's look cannot be changed; give content with text_index`,
@@ -156,7 +161,7 @@ const textEditBlock: BlockSpec = {
     needAtLeastOne(
       ctx,
       "text_edit",
-      { ...a, font: a.font ?? undefined, color: a.color ?? undefined },
+      { ...a, font: a.font ?? undefined, color: a.color ?? undefined, glow: a.glow ?? undefined, curve: a.curve ?? undefined },
       TEXT_EDIT_FIELDS,
     );
     const { ref, index } = oneItem(ctx, a);
@@ -173,6 +178,7 @@ const textEditBlock: BlockSpec = {
         text_index: "textIndex",
       }),
       ...textLook(a, ctx.where, "text_edit", { existingText: true }),
+      ...textEffects(a, ctx.where, "text_edit", { existingText: true }),
     });
   },
 };

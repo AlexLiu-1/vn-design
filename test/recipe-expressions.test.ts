@@ -299,3 +299,42 @@ describe("$map, $flat and overlay_items", () => {
     );
   });
 });
+
+describe("$chars", () => {
+  it("splits text into its characters, a whole character each", () => {
+    expect(value({ $chars: ["VN Design"] })).toEqual(["V", "N", " ", "D", "e", "s", "i", "g", "n"]);
+    expect(value({ $chars: "ab" })).toEqual(["a", "b"]);
+    // an accent, an emoji with a joiner and a flag are one character each
+    expect(value({ $chars: ["e\u0301👩\u200d💻🇨🇳"] })).toEqual(["e\u0301", "👩\u200d💻", "🇨🇳"]);
+    expect(value({ $chars: [""] })).toEqual([]);
+  });
+
+  it("takes the text a reference gives, and is an error on anything but text", () => {
+    expect(value({ $chars: [{ $var: "word" }] }, { word: "go" })).toEqual(["g", "o"]);
+    expect(() => value({ $chars: [5] })).toThrow("$chars needs text");
+  });
+
+  it("gives one title_text per letter with for_each", () => {
+    const letters = { $chars: "VN" };
+    const out = run([
+      {
+        for_each: letters,
+        item: "c",
+        index: "i",
+        blocks: [
+          {
+            block: "title_text",
+            as: "letters",
+            content: { $var: "c" },
+            at: { $mul: [{ $var: "i" }, 0.1] },
+            duration: 1,
+            font_size: 20,
+            x: 0.5,
+            y: 0.5,
+          },
+        ],
+      },
+    ]);
+    expect(out.steps.filter((s) => s.tool === "add_text").map((s) => s.args.content)).toEqual(["V", "N"]);
+  });
+});

@@ -185,6 +185,74 @@ export const TEXT_LOOK_ARGS = {
   background_color: { type: "string" },
 } as const satisfies Record<string, ArgSpec>;
 
+/**
+ * VN's text effects, for a plain text (not a caption, a text template or a default text style): a glow, soft or radial, and a
+ * curve that arches the letters. Either is an object, or the text none to take it off (the object is checked by textEffects).
+ */
+export const TEXT_EFFECT_ARGS = {
+  glow: { type: "any" },
+  curve: { type: "any" },
+} as const satisfies Record<string, ArgSpec>;
+
+const GLOW_FIELDS = ["type", "strength", "range", "color", "x", "y"];
+
+/** A number inside a range, or a usage error naming the field. */
+function numberIn(v: unknown, min: number, max: number, at: string): number {
+  if (typeof v !== "number" || !Number.isFinite(v) || v < min || v > max) {
+    throw new UsageError(`${at}: must be a number from ${min} to ${max}`);
+  }
+  return v;
+}
+
+/**
+ * The glow and the curve the block was given, as add_text and update_text take them. A text that already has a glow may be given
+ * only the fields that change (no type); a new glow needs its type.
+ */
+export function textEffects(
+  a: Record<string, unknown>,
+  where: string,
+  block: string,
+  opts: { existingText?: boolean } = {},
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (a.glow !== undefined && a.glow !== null) {
+    const at = `${where} ${block}.glow`;
+    if (a.glow === "none") out.glow = "none";
+    else if (!isObject(a.glow)) throw new UsageError(`${at}: must be an object or none`);
+    else {
+      for (const k of Object.keys(a.glow)) {
+        if (!GLOW_FIELDS.includes(k)) throw new UsageError(`${at}.${k}: unknown field`);
+      }
+      const g = a.glow;
+      if (g.type !== undefined && g.type !== "soft" && g.type !== "radial") {
+        throw new UsageError(`${at}.type: must be soft or radial`);
+      }
+      if (g.type === undefined && !opts.existingText) throw new UsageError(`${at}: a new glow needs a type`);
+      for (const k of ["strength", "range"]) if (g[k] !== undefined) numberIn(g[k], 0, 100, `${at}.${k}`);
+      for (const k of ["x", "y"]) {
+        if (g[k] === undefined) continue;
+        if (g.type === "soft") throw new UsageError(`${at}.${k}: only with the radial type`);
+        numberIn(g[k], -50, 50, `${at}.${k}`);
+      }
+      if (g.color !== undefined && !(typeof g.color === "string" && /^#[0-9a-fA-F]{6}$/.test(g.color))) {
+        throw new UsageError(`${at}.color: must be #RRGGBB`);
+      }
+      out.glow = g;
+    }
+  }
+  if (a.curve !== undefined && a.curve !== null) {
+    const at = `${where} ${block}.curve`;
+    if (a.curve === "none") out.curve = "none";
+    else if (!isObject(a.curve)) throw new UsageError(`${at}: must be an object or none`);
+    else {
+      for (const k of Object.keys(a.curve)) if (k !== "degrees") throw new UsageError(`${at}.${k}: unknown field`);
+      if (a.curve.degrees !== undefined) numberIn(a.curve.degrees, -360, 360, `${at}.degrees`);
+      out.curve = a.curve;
+    }
+  }
+  return out;
+}
+
 /** The text look arguments the block was given, as VN's field names. */
 export function textLook(
   a: Record<string, unknown>,
