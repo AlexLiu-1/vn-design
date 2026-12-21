@@ -104,7 +104,7 @@ describe("scanContent", () => {
 
   it("only our code must be in English: docs, packs and bundled skills may be in any language", () => {
     const zh = String.fromCodePoint(0x4e2d, 0x6587);
-    for (const file of ["docs/a.md", "README.zh-CN.md", "packs/demo/README.md", "skills/vn-design/skills/x/SKILL.md"]) {
+    for (const file of ["docs/a.md", "README.zh-CN.md", "packs/demo/README.md", "skills/vn-design/vendor/x/SKILL.md"]) {
       expect(rules(scanContent(file, zh, cfg)), file).toEqual([]);
     }
   });

@@ -105,15 +105,19 @@ describe("checkSkill", () => {
     expect(checkSkill("vn-design-produce", skill, [{ name: "produce.md", text: "No tools here." }])).toEqual([]);
   });
 
-  it("the repository has one skill, with a reference file for each mode and other people's skills bundled inside it", async () => {
+  it("the repository has one skill, with a reference file for each mode and other people's work vendored inside it", async () => {
     expect((await readdir(path.join(root, "skills"))).sort()).toEqual(["vn-design"]);
     const dir = path.join(root, "skills", "vn-design");
-    // a bundled skill is kept as it is, with its licence and a note of where it comes from
-    const bundled = (await readdir(path.join(dir, "skills"))).sort();
-    expect(bundled).toEqual(["huashu-art-motion"]);
-    for (const name of bundled) {
-      const files = await readdir(path.join(dir, "skills", name));
-      expect(files, name).toContain("SKILL.md");
+    // a vendored source is kept as it is, with its licence and a note of where it comes from
+    const vendored = (await readdir(path.join(dir, "vendor"), { withFileTypes: true }))
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name)
+      .sort();
+    expect(vendored).toEqual(["huashu-art-motion"]);
+    for (const name of vendored) {
+      const files = await readdir(path.join(dir, "vendor", name));
+      // only the files we chose: no SKILL.md of its own, so no agent can take it for a skill
+      expect(files, name).not.toContain("SKILL.md");
       expect(files, name).toContain("SOURCE.md");
       expect(
         files.some((f) => LICENSE_FILE.test(f)),
@@ -132,6 +136,7 @@ describe("checkSkill", () => {
       "recreate.md",
       "refine.md",
       "slice.md",
+      "vendor.md",
       "vn-constraints.md",
       "vn-native.md",
       "vn-svg.md",

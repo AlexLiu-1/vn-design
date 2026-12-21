@@ -1,14 +1,8 @@
-# 艺术风格配方
+# Art styles 2: cards 20 to 36
 
-> 上游工艺参考。原作者的样片耗时、质量指标与实验结论不是 Open Design 的验收结果。文中的上游工程路径和渲染命令用于解释原实现，不是本包可执行入口；实际工具、品牌和交付约定以 SKILL.md 为准。无需复现作者的画面、角色、字体或独立制作流程。
+Cards are copied from upstream as they are, in Chinese; the line `<!-- upstream: ... -->` before each one names its source file. Code, commands and file paths inside a card belong to upstream's own tools and are not here.
 
-
----
-
-<a id="20_dunhuang"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/20_dunhuang.md
-
+<!-- upstream: references/风格配方/20_dunhuang.md -->
 # 20_dunhuang · 敦煌壁画（莫高窟·盛唐）
 
 > 来源：迁移测试 A（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/20_dunhuang.js`。
@@ -61,10 +55,7 @@
 
 ---
 
-<a id="21_kusama"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/21_kusama.md
-
+<!-- upstream: references/风格配方/21_kusama.md -->
 # 21_kusama · 草间弥生无限波点
 
 > 来源：迁移测试 A（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/21_kusama.js`。
@@ -100,10 +91,7 @@
 
 ---
 
-<a id="22_constructivism"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/22_constructivism.md
-
+<!-- upstream: references/风格配方/22_constructivism.md -->
 # 22_constructivism · 1924 俄罗斯构成主义海报（罗德琴科 / 李西茨基）
 
 > 来源：迁移测试 B（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/22_constructivism.js`。
@@ -142,10 +130,7 @@
 
 ---
 
-<a id="23_dali"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/23_dali.md
-
+<!-- upstream: references/风格配方/23_dali.md -->
 # 23_dali · 1931 达利超现实主义（《记忆的永恒》）
 
 > 来源：迁移测试 B（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/23_dali.js`。
@@ -178,10 +163,7 @@
 
 ---
 
-<a id="24_hopper"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/24_hopper.md
-
+<!-- upstream: references/风格配方/24_hopper.md -->
 # 24_hopper · 1942 霍珀美国现实主义（硬光块面）
 
 > 来源：迁移测试 B（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/24_hopper.js`。
@@ -215,10 +197,7 @@
 
 ---
 
-<a id="25_ghibli"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/25_ghibli.md
-
+<!-- upstream: references/风格配方/25_ghibli.md -->
 # 25_ghibli · 1988 吉卜力式手绘水彩背景美术
 
 > 来源：迁移测试 B（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/25_ghibli.js`。
@@ -253,10 +232,7 @@
 
 ---
 
-<a id="26_vaporwave"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/26_vaporwave.md
-
+<!-- upstream: references/风格配方/26_vaporwave.md -->
 # 26_vaporwave · 2011 蒸汽波 / 赛博霓虹
 
 > 来源：迁移测试 B（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/26_vaporwave.js`。
@@ -287,10 +263,7 @@
 
 ---
 
-<a id="27_kirby"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/27_kirby.md
-
+<!-- upstream: references/风格配方/27_kirby.md -->
 # 27_kirby · 1966 漫威银河时代（Jack Kirby ＋ 四色胶印）
 
 > 来源：迁移测试 C（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/27_kirby.js`。
@@ -324,10 +297,7 @@
 
 ---
 
-<a id="28_monet"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/28_monet.md
-
+<!-- upstream: references/风格配方/28_monet.md -->
 # 28_monet · 1899 莫奈《睡莲》＋《日本桥》
 
 > 来源：迁移测试 C（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/28_monet.js`。
@@ -370,10 +340,7 @@
 
 ---
 
-<a id="29_seurat"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/29_seurat.md
-
+<!-- upstream: references/风格配方/29_seurat.md -->
 # 29_seurat · 1884 修拉《大碗岛的星期天下午》（点彩：视觉混色渲染器）
 
 > 来源：迁移测试 C（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/29_seurat.js`。
@@ -408,10 +375,7 @@
 
 ---
 
-<a id="30_matisse"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/30_matisse.md
-
+<!-- upstream: references/风格配方/30_matisse.md -->
 # 30_matisse · 1947 马蒂斯《爵士》剪纸
 
 > 来源：迁移测试 C（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/30_matisse.js`。
@@ -441,10 +405,7 @@
 
 ---
 
-<a id="31_haring"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/31_haring.md
-
+<!-- upstream: references/风格配方/31_haring.md -->
 # 31_haring · 1982 凯斯·哈林
 
 > 来源：迁移测试 C（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/31_haring.js`。
@@ -470,10 +431,7 @@
 
 ---
 
-<a id="32_rembrandt"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/32_rembrandt.md
-
+<!-- upstream: references/风格配方/32_rembrandt.md -->
 # 32_rembrandt · 1642 伦勃朗明暗法
 
 > 来源：迁移测试 D（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/32_rembrandt.js`。
@@ -506,10 +464,7 @@
 
 ---
 
-<a id="33_rubberhose"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/33_rubberhose.md
-
+<!-- upstream: references/风格配方/33_rubberhose.md -->
 # 33_rubberhose · 1930 橡皮管卡通
 
 > 来源：迁移测试 D（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/33_rubberhose.js`。
@@ -544,10 +499,7 @@
 
 ---
 
-<a id="34_shadowpuppet"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/34_shadowpuppet.md
-
+<!-- upstream: references/风格配方/34_shadowpuppet.md -->
 # 34_shadowpuppet · 中国皮影戏
 
 > 来源：迁移测试 D（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/34_shadowpuppet.js`。
@@ -591,10 +543,7 @@
 
 ---
 
-<a id="35_shinkai"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/35_shinkai.md
-
+<!-- upstream: references/风格配方/35_shinkai.md -->
 # 35_shinkai · 2016 新海诚光影
 
 > 来源：迁移测试 D（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/35_shinkai.js`。
@@ -632,10 +581,7 @@
 
 ---
 
-<a id="36_picasso_blue"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/36_picasso_blue.md
-
+<!-- upstream: references/风格配方/36_picasso_blue.md -->
 # 36_picasso_blue · 1903 毕加索蓝色时期
 
 > 来源：迁移测试 D（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/36_picasso_blue.js`。
@@ -661,3 +607,4 @@
 - cell16、len40、w14 满墙竖刷读成"下雨/毛毯"，是印象派，不是蓝色时期。要宽、长、低对比，再糊一层。
 - 宽笔的圆头密排成"人头阵"（见 ② 第 11 条）。用糊 7px 压住了，根治要给 strokes 加 cap 参数。
 - 桌子区域如果用矩形 mask 排除在大笔触之外，地面上会留下一块平涂矩形补丁。桌子要单独成层画在笔触之后，不要在笔触里挖洞。
+

@@ -33,21 +33,21 @@ Before you draw, write the brief in the chat (or a file in the work folder) and 
 One style for the whole video. Say what you chose and why, in a sentence.
 
 For a look from art or a known visual language (ink wash, Bauhaus, pop art, 8-bit, rubber hose, ...), read the index of
-the bundled skill `huashu-art-motion` (`skills/huashu-art-motion/references/index.md` in this skill's folder), and then
-only the one card you need. It is huashu-art-motion (MIT), kept as it is and mostly in Chinese:
-take its palette, materials, composition and motion; its Canvas code and its notes on its own host's workflow do not
-apply here.
+the vendored source `huashu-art-motion` (`vendor/huashu-art-motion/references/index.md` in this skill's folder; how to
+use a source: `vendor.md`), and then only the one card it points to, under its own heading in the bundle the index names.
+It is huashu-art-motion (MIT), copied from upstream and in Chinese: take its palette, materials, composition and
+motion; its code, its commands and the `scripts/` and `assets/` it names are not here and do not apply.
 
 ## 3. Scenes
 
 Write the script as pages (`# Scene title`, then what is said). Each scene is a card (a colour clip of the paper) with
 its elements on it: VN texts, shapes and stickers, with animations and keyframes, and VN captions. Write the element list
 of each scene (`vn-native.md`, rule 4): an element is an SVG only with a reason, and then only that element, not the
-scene. For an explainer, the nine explainer grammars of the same library
-(`skills/huashu-art-motion/references/explainer-grammars.md`) and its storyboard table
-(`skills/huashu-art-motion/references/craft-workflow.md`) help decide what object explains each sentence and what
-moves: let a concrete object carry the idea rather than a title card. With a voice, make the voice first and cut the
-pages from its timing (`explain.md` sections 2 and 3); without one,
+scene. For an explainer, the explainer grammars of the same source
+(`vendor/huashu-art-motion/references/craft-workflow.md`, its overview of the grammars, picks one; then the one card in
+`explainer-grammars.md`) and its shot-table template (also in `craft-workflow.md`) help decide what object explains each
+sentence and what moves: let a concrete object carry the idea rather than a title card. With a voice, make the voice
+first and cut the pages from its timing (`explain.md` sections 2 and 3); without one,
 `vn-design explain pages --script <file> --each-sec <n>`.
 
 Show every scene once it is in (a preview frame) and change it until the user likes it. Check each SVG with

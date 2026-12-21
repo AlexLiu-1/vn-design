@@ -98,9 +98,9 @@ video, an explainer video, a change to a project that exists, or a new style pac
 `references/formats/` the files the commands read and write (pack data files, project dumps, facts, analysis results,
 slices, explainer pages, evals). The mode files point to the part you need: read only that part.
 
-## Bundled open-source skills
+## Third-party sources
 
-`skills/` in this folder holds other people's skills, kept as they are, each with its licence and a `SOURCE.md`:
-`huashu-art-motion` (MIT) gives art-style recipes, explainer grammars and a storyboard
-workflow. Read them as craft reference, only the part you need; they were written for other hosts, so where they
-disagree with this skill or `references/vn-constraints.md`, this skill wins, and their code is not run.
+`vendor/` in this folder holds other people's work, its text copied as it is, each source with its licence and a
+`SOURCE.md`, and listed in `vendor/index.json`. `huashu-art-motion` (MIT) gives art-style recipes, explainer grammars and a storyboard
+workflow. A mode reference points to the source it uses; read `references/vendor.md` for how to use one (only the part
+you need; they were written for other hosts, so this skill wins where they disagree, and their code is not run).

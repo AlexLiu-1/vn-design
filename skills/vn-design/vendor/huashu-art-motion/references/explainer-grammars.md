@@ -1,14 +1,8 @@
-# 九种解说动画语法
+# Explainer grammars: nine cards
 
-> 上游工艺参考。原作者的样片耗时、质量指标与实验结论不是 Open Design 的验收结果。文中的上游工程路径和渲染命令用于解释原实现，不是本包可执行入口；实际工具、品牌和交付约定以 SKILL.md 为准。无需复现作者的画面、角色、字体或独立制作流程。
+Cards are copied from upstream as they are, in Chinese; the line `<!-- upstream: ... -->` before each one names its source file. Code, commands and file paths inside a card belong to upstream's own tools and are not here.
 
-
----
-
-<a id="t1_3b1b"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/动画语法/t1_3b1b.md
-
+<!-- upstream: references/动画语法/t1_3b1b.md -->
 # t1_3b1b · 3Blue1Brown 式数学／概念可视化
 
 > 一句话语法：**黑底上只放「正在讲的那一个东西」，用平滑形变（Transform）把上一个概念直接变成下一个，颜色＝概念的名字，全片几乎不切。**
@@ -134,10 +128,7 @@ t1_s3 的 8 个「跳变」在 lt 1.06–1.23s（像素图整体滑到权重图�
 
 ---
 
-<a id="t2_keynote_ui"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/动画语法/t2_keynote_ui.md
-
+<!-- upstream: references/动画语法/t2_keynote_ui.md -->
 # t2_keynote_ui · 发布会式界面与渐变动效
 
 > 一句话语法：**一屏一件事，产品本身（截图、录屏、实物）当主角，名词和数字在口播说到时落定；字收紧，弹簧无回弹或轻回弹。** 光斑渐变底、毛玻璃卡、渐变字、居中模糊浮现、装饰漂浮都是可选包装，慎用（见「起手必查」）。
@@ -258,10 +249,7 @@ t1_s3 的 8 个「跳变」在 lt 1.06–1.23s（像素图整体滑到权重图�
 
 ---
 
-<a id="t3_finance_chart"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/动画语法/t3_finance_chart.md
-
+<!-- upstream: references/动画语法/t3_finance_chart.md -->
 # t3_finance_chart · 财经数据图表动画
 
 > 一句话语法：**先搭坐标系、再让数据「长」出来、最后只标一件事；一个颜色讲主角、其余变灰；数值永远诚实（柱从 0 起、单位和来源写在图上），动画只决定「怎么出现」，不改变「是多少」。**
@@ -381,10 +369,7 @@ t1_s3 的 8 个「跳变」在 lt 1.06–1.23s（像素图整体滑到权重图�
 
 ---
 
-<a id="y1_kurzgesagt"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/动画语法/y1_kurzgesagt.md
-
+<!-- upstream: references/动画语法/y1_kurzgesagt.md -->
 # Y1 · Kurzgesagt 扁平科普：视频动画语法卡
 
 一句话：把一个抽象概念画成一个具体的物，放进能无限缩放的发光世界里，相机在尺度之间穿行；环境层（星、粒子）可以一直轻轻动，主体和信息在口播节点上发生变化，落定后停住。
@@ -581,10 +566,7 @@ t1_s3 的 8 个「跳变」在 lt 1.06–1.23s（像素图整体滑到权重图�
 
 ---
 
-<a id="y2_vox"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/动画语法/y2_vox.md
-
+<!-- upstream: references/动画语法/y2_vox.md -->
 # Y2 · Vox 式拼贴解说：视频动画语法卡
 
 一句话：把论证摆在一张有真实材料的桌面上——剪报、照片、文件，相机像调查记者的眼睛在桌上移动；线和笔一顿一顿地画上去，证据感来自「这些东西是真的被放在这里的」。
@@ -783,10 +765,7 @@ t1_s3 的 8 个「跳变」在 lt 1.06–1.23s（像素图整体滑到权重图�
 
 ---
 
-<a id="y3_whiteboard"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/动画语法/y3_whiteboard.md
-
+<!-- upstream: references/动画语法/y3_whiteboard.md -->
 # Y3 · 白板手绘解说（RSA Animate 型）：视频动画语法卡
 
 一句话：讲者说一句，手就在一张大白板上写一句、画一个图；相机跟着论证在板上移动，最后拉远，观众看到整场论证是一张图。
@@ -980,10 +959,7 @@ t1_s3 的 8 个「跳变」在 lt 1.06–1.23s（像素图整体滑到权重图�
 
 ---
 
-<a id="y4_storytime"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/动画语法/y4_storytime.md
-
+<!-- upstream: references/动画语法/y4_storytime.md -->
 # y4 · 故事型简笔角色动画（YouTube storytime animation）
 
 > 一句话语法：**口播是主角，画面是给口播配的「表情包」——角色在几个姿势之间快切（0.1 秒）然后定住，笑点靠切到反应大特写、并在那一下里闭嘴。**
@@ -1153,10 +1129,7 @@ t1_s3 的 8 个「跳变」在 lt 1.06–1.23s（像素图整体滑到权重图�
 
 ---
 
-<a id="y5_kinetic_type"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/动画语法/y5_kinetic_type.md
-
+<!-- upstream: references/动画语法/y5_kinetic_type.md -->
 # y5 · 动态文字排版 / 信息图动效（kinetic typography）
 
 > 一句话语法：**字就是演员——每个关键词踩一个重音砸进来，主词大到一眼读完，其余的字从「槽」里升起给耳朵对位；画面里永远只有一个焦点，镜头和底纹一直在动，字落定后不动。**
@@ -1318,10 +1291,7 @@ t1_s3 的 8 个「跳变」在 lt 1.06–1.23s（像素图整体滑到权重图�
 
 ---
 
-<a id="y6_presenter_explainer"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/动画语法/y6_presenter_explainer.md
-
+<!-- upstream: references/动画语法/y6_presenter_explainer.md -->
 # Y6 · 讲解员式财经科普
 
 一个卡通讲解员在纸面、图表和关键词之间串联信息。适合商业史、产品机制和带情绪反应的知识讲解。参考代码在`scripts/engine/reference_films/spacex/spacex_lin/`；这是第9种语法卡，目前没有独立参数化片段，也不附角色sprite。
@@ -1346,3 +1316,4 @@ t1_s3 的 8 个「跳变」在 lt 1.06–1.23s（像素图整体滑到权重图�
 `common.js`提供`presenterFrame`、`drawFigure`、`hud`、`yearAt`、`popK`和`L.cast`。`prep_presenter.py`演示切帧及脚底锚点。转场`transitions/lin_page.js`只翻页面，讲解员和顶栏可跨页连续。
 
 已知限制：人物遮字、角色被推镜裁掉仍需肉眼审片；参考代码中的整帧位图推近容易裁切，新片应优先使用场景相机。素材和口播需自行提供，不能直接把本卡当作完整成片模板。
+

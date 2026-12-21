@@ -13,7 +13,7 @@ The project is pre-alpha and interfaces still change. For anything beyond a pack
 |---|---|---|
 | A style pack | `packs/<kind>/<name>/` | one folder |
 | A fix or a new mode for the skill | `skills/vn-design/SKILL.md`, `skills/vn-design/references/` | one or two files |
-| Someone else's open-source skill | `skills/vn-design/skills/<name>/` | one folder, kept as it is |
+| Someone else's open-source skill | `skills/vn-design/vendor/<name>/` and a row in `vendor/index.json` | one folder of reference text, copied as it is |
 | A coding agent for `setup` | `src/setup/agents.ts`, `test/setup.test.ts` | one entry and a test |
 | A command, a check or a fix in the CLI | `src/`, `test/` | a focused pull request |
 | A correction to the docs | `README.md`, `docs/` | one file |
@@ -56,14 +56,26 @@ copies in your style packs folder, including any you changed.
 
 ## Bundling an open-source skill
 
-VN-Design can ship other people's skills as they are:
+VN-Design can ship other people's skills as reference material: the text is copied as it is, regrouped into a few files.
+They live in `skills/vn-design/vendor/`: read as reference by the `vn-design` skill, installed with it, never a skill
+of their own. `references/vendor.md` says how the agent uses them.
 
-- Copy the whole folder, unchanged and in its own language, into `skills/vn-design/skills/<name>/`. It is part of the
-  `vn-design` skill and installed with it, not as a skill of its own.
-- Keep its own licence file, and add a `SOURCE.md` with three lines: `Source:` (the URL), `License:` and `Commit:` (the
-  commit or tag you copied). `npm run guard` fails without them.
-- Its licence must let us redistribute it as it is; name the licence in the pull request so a maintainer can check it.
-- Point to it from the reference that uses it. Where it disagrees with VN-Design's own rules, VN-Design's rules win.
+1. Check that its licence lets us redistribute it as it is; name the licence in the pull request so a maintainer can
+   check it. If it does not, add a `link` row (step 4) and no folder.
+2. Take only what the agent reads (text and reference material; no code, assets, fonts or media) from the upstream
+   repository at one commit, not from someone else's adaptation of it. Regroup it into a few bundle files in
+   `skills/vn-design/vendor/<name>/references/` with ASCII names, and write `references/index.md`, which says where each
+   card is. Copy the card text as it is, in its own language, with a line `<!-- upstream: <path> -->` before each part.
+   Keep its own licence file next to them. Do not add a `SKILL.md`: the folder is reference material, not a skill.
+3. Add a `SOURCE.md` inside it with `Source:` (the upstream URL), `License:`, `Commit:` (the commit or tag you copied)
+   and `Changes:` (one line on how you regrouped it), then list which upstream file went where and what you left out.
+4. Add a row to `skills/vn-design/vendor/index.json`: `name`, `tier` (`vendored`, or `link` with a `source` URL and no
+   folder), `license`, `commit`, `entry` (the index file, `references/index.md`), `usedBy` (the reference files that use it),
+   `take` and `skip` (what to use, and what is written for another host).
+5. In each reference named in `usedBy`, point to `vendor/<name>/...` and say what to take from it. Where the source
+   disagrees with VN-Design's own rules, VN-Design's rules win.
+6. Run `npm run guard`: it fails on a missing licence or `SOURCE.md`, a folder without a row, a row without a folder, an
+   `entry` or `usedBy` file that does not exist, and a licence or commit that differs from `SOURCE.md`.
 
 ## Adding a coding agent
 

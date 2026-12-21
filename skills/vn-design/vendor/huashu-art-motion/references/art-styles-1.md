@@ -1,14 +1,8 @@
-# 艺术风格配方
+# Art styles 1: cards 01 to 19
 
-> 上游工艺参考。原作者的样片耗时、质量指标与实验结论不是 Open Design 的验收结果。文中的上游工程路径和渲染命令用于解释原实现，不是本包可执行入口；实际工具、品牌和交付约定以 SKILL.md 为准。无需复现作者的画面、角色、字体或独立制作流程。
+Cards are copied from upstream as they are, in Chinese; the line `<!-- upstream: ... -->` before each one names its source file. Code, commands and file paths inside a card belong to upstream's own tools and are not here.
 
-
----
-
-<a id="01_cave"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/01_cave.md
-
+<!-- upstream: references/风格配方/01_cave.md -->
 # 01_cave · 40,000 BC 洞穴岩画（纯代码）
 
 文件：`scenes/01_cave.js`（约 330 行）。最终性能：warm max 22ms / mean 21.1ms，cold（建缓存）在引擎 boot 时完成；确定性通过；0.2↔0.7s 运动差分 3.9% 像素。
@@ -58,10 +52,7 @@
 
 ---
 
-<a id="02_egypt"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/02_egypt.md
-
+<!-- upstream: references/风格配方/02_egypt.md -->
 # 02_egypt · 公元前1350年埃及墓室壁画（纯代码）
 
 文件：`scenes/02_egypt.js`（约 460 行）。性能：warm max 20.7ms / mean 10.5ms（1920×1080），boot 时 `init()` 预热缓存，第一帧不再卡 170ms。确定性检查通过。
@@ -129,10 +120,7 @@
 
 ---
 
-<a id="03_greek"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/03_greek.md
-
+<!-- upstream: references/风格配方/03_greek.md -->
 # 03_greek · 公元前530 阿提卡黑绘陶器 —— 代码画法笔记
 
 文件：`scenes/03_greek.js`（纯 Canvas 2D，无图片）。最终自检：warm max 15.9ms / mean 7.6ms / cold 80ms，确定性通过，0.2↔0.7s 运动差分 22% 像素在动。
@@ -186,10 +174,7 @@
 
 ---
 
-<a id="04_roman"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/04_roman.md
-
+<!-- upstream: references/风格配方/04_roman.md -->
 # 04_roman · 公元79年 庞贝马赛克 —— 手法笔记
 
 文件：`scenes/04_roman.js`（约 330 行）。最终自检：warm max 17ms / mean 13ms（1920×1080），init 206ms（boot 时一次），17,871 块石头，其中 13,067 块在动态区每帧重新取色。确定性通过。
@@ -292,10 +277,7 @@
 
 ---
 
-<a id="05_gothic"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/05_gothic.md
-
+<!-- upstream: references/风格配方/05_gothic.md -->
 # 05_gothic · 1290 哥特泥金手抄本
 
 每帧 11–22ms（中位 12ms）。静态层＋金箔掩膜在 `init()` 里一次性建好。
@@ -331,10 +313,7 @@
 
 ---
 
-<a id="06_renaissance"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/06_renaissance.md
-
+<!-- upstream: references/风格配方/06_renaissance.md -->
 # 06_renaissance · 1503 文艺复兴盛期（达芬奇式）
 
 每帧 16–37ms（中位 16ms）。
@@ -379,10 +358,7 @@
 
 ---
 
-<a id="08_impressionism"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/08_impressionism.md
-
+<!-- upstream: references/风格配方/08_impressionism.md -->
 # 08_impressionism · 1874 印象派（莫奈）
 
 每帧 65–76ms（中位 69ms）。主要开销是两遍全屏 P.strokes 加一遍角色笔触。
@@ -420,10 +396,7 @@
 
 ---
 
-<a id="09_postimp"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/09_postimp.md
-
+<!-- upstream: references/风格配方/09_postimp.md -->
 # 09_postimp · 1889 梵高（标杆实现）
 
 文件：`scripts/engine/scenes/09_postimp.js`，每帧约 110ms（全幅三遍笔触）。其他时代照它的结构写。
@@ -444,10 +417,7 @@
 
 ---
 
-<a id="10_nouveau"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/10_nouveau.md
-
+<!-- upstream: references/风格配方/10_nouveau.md -->
 # 10_nouveau · 1896 新艺术运动（慕夏海报）
 
 文件：`scenes/10_nouveau.js`（约 300 行）。性能：warm 平均 29ms、最大 37ms，首帧（建缓存）≈80ms；确定性通过（同一 lt 两次逐像素相同）；lt 0.35→0.65 运动差分 13.1% 像素。片中停留 0.70s（T09 有机波浪转场 0.24s，从 (1330,320) = 少女光环长出来）。
@@ -482,10 +452,7 @@
 
 ---
 
-<a id="11_cubism"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/11_cubism.md
-
+<!-- upstream: references/风格配方/11_cubism.md -->
 # 11_cubism · 1912 分析立体主义（毕加索／布拉克）
 
 文件：`scenes/11_cubism.js`（约 280 行）。性能：warm 平均 13ms、最大 19ms，首帧（建缓存）≈100ms；确定性通过；lt 0.34→0.46 运动差分 6.9% 像素。片中停留 0.47s（T10 碎片转场 0.24s）。
@@ -519,10 +486,7 @@
 
 ---
 
-<a id="12_bauhaus"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/12_bauhaus.md
-
+<!-- upstream: references/风格配方/12_bauhaus.md -->
 # 12_bauhaus · 1923 包豪斯海报
 
 文件：`scenes/12_bauhaus.js`（约 210 行）。性能：warm 平均 5ms、最大 9.5ms，首帧≈85ms；确定性通过；lt 0.34→0.46 运动差分 4.9% 像素（黑杆、格窗、同心弧、猫、球、人偶都在动）。片中停留 0.47s（T11 蓝方块/红圆/黄三角/圆孔转场 0.20s，原点 (1330,590) ≈ 红圆圆心）。
@@ -556,10 +520,7 @@
 
 ---
 
-<a id="13_pop"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/13_pop.md
-
+<!-- upstream: references/风格配方/13_pop.md -->
 # 13_pop · 1962 波普（利希滕斯坦漫画格＋沃霍尔四宫格）
 
 文件：`scenes/13_pop.js`（约 230 行）。性能：warm 平均 6ms、最大 9ms，首帧≈45ms；确定性通过；lt 0.34→0.46 运动差分 11.6% 像素。片中停留 0.47s（T12 黄闪电网点化转场 0.16s）。
@@ -592,10 +553,7 @@
 
 ---
 
-<a id="14_8bit"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/14_8bit.md
-
+<!-- upstream: references/风格配方/14_8bit.md -->
 # 14_8bit · 1985 8-bit 像素游戏
 
 ## 管线
@@ -626,10 +584,7 @@ RIG.girl 是长裙，8-bit 版用两段 `RIG.taper`（髋 `G.hipSeat`→膝 (122
 
 ---
 
-<a id="15_raytrace"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/15_raytrace.md
-
+<!-- upstream: references/风格配方/15_raytrace.md -->
 # 15_raytrace · 1993 早期光线追踪 CGI
 
 不用 3D 引擎，靠 2D Canvas 的「着色约定」假装是渲染器出图。
@@ -665,10 +620,7 @@ RIG 的猫身是折线，塑料感会露出棱角：先 `RIG.smooth(K.bodyPts)` 
 
 ---
 
-<a id="16_2026"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/16_2026.md
-
+<!-- upstream: references/风格配方/16_2026.md -->
 # 16_2026 · 2026 扁平矢量插画 ＋ 全片笑点收尾
 
 所有表演用**全片帧号 `F = t*60`** 写，关键数字逐条照抄 `../拆解/分镜表.md` §4，方便和原片逐帧对表。
@@ -727,10 +679,7 @@ RIG 的猫身是折线，塑料感会露出棱角：先 `RIG.smooth(K.bodyPts)` 
 
 ---
 
-<a id="17_ink"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/17_ink.md
-
+<!-- upstream: references/风格配方/17_ink.md -->
 # 17_ink · 中国水墨写意（八大山人／齐白石）
 
 > 来源：迁移测试 A（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/17_ink.js`。
@@ -784,10 +733,7 @@ RIG 的猫身是折线，塑料感会露出棱角：先 `RIG.smooth(K.bodyPts)` 
 
 ---
 
-<a id="18_klimt"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/18_klimt.md
-
+<!-- upstream: references/风格配方/18_klimt.md -->
 # 18_klimt · 克里姆特金色时期（1907）
 
 > 来源：迁移测试 A（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/18_klimt.js`。
@@ -828,10 +774,7 @@ RIG 的猫身是折线，塑料感会露出棱角：先 `RIG.smooth(K.bodyPts)` 
 
 ---
 
-<a id="19_munch"></a>
-
-来源：https://github.com/alchaincyf/huashu-art-motion/blob/d861767d180008d27675819932070a670a3ae43f/references/风格配方/19_munch.md
-
+<!-- upstream: references/风格配方/19_munch.md -->
 # 19_munch · 蒙克《呐喊》式表现主义（1893）
 
 > 来源：迁移测试 A（只读 skill 的独立 agent 实做，2026-10-04）。场景代码由整合后移植到 `scripts/engine/scenes/19_munch.js`。
@@ -874,3 +817,4 @@ RIG 的猫身是折线，塑料感会露出棱角：先 `RIG.smooth(K.bodyPts)` 
 **坑**
 - 整幅行列位移以后，左右边缘会露出暗色缺口。`KIT.warpRows/warpCols` 加了 margin 参数：每行多拉伸 2×margin 像素，margin 要大于等于最大位移。
 - 线稿模式下举杯的手臂会被躯干线穿过，用 `KIT.nearArm` 重盖（见 ②-16）。
+
