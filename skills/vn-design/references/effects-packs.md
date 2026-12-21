@@ -36,7 +36,9 @@ Write these down in the pack's brief (the private work folder, not the pack) bef
 - A picture overlay scales uniformly: width and height keyframes do not squash a png. Multiply blends darken a dark logo.
 - VN draws a logo overlay larger than its `frame` by a fixed ratio that depends on the picture: look at the first replay and set the frame so that the logo is the size you meant.
 - A thin colour bar (a frame height of about 0.004 of the picture, 4 px at 1080p) is drawn a few percent short at its ends; below 0.002 and from 0.01 it is right. Use a height of at least 0.01, or draw a hairline in an SVG.
-- Keyframes of one item must be more than 0.05 s apart. `update_text` is refused on a text that has keyframes: set the look first.
+- Keyframes of one item must be more than 0.05 s apart (1/15 s is the finest grid), one call takes at most 50, and a second call refuses mask values. `update_text` is refused on a text that has keyframes: set the look first.
+- Never move or scale a heavy per-frame SVG overlay with keyframes: VN rasters it again at the scaled size on every frame and the preview judders (measured with `logo-construct`; sampling the keyframes at 1/15 s did not cure it). Put the motion inside the svg instead: a camera group moved by `animateTransform` (translate, then scale with `additive="sum"`) with one value for every video frame (SMIL has no 0.05 s limit), and keep the overlay at scale 1. Pictures and texts still need keyframes.
+- When a heavy animated svg has to slide or shrink with the logo (a dotted frame, a liquid tint), leave it where it is and let a second, still svg (no animation, a few KB) take over on one frame at the hand-over and be the one that moves. For a multiplied colour, hide the first inside its own svg with a `set` and show the second with a `set` at the same time, so no frame is covered twice. The hand-over time lives in the svgs and in the recipe: keep the two equal.
 - `preview_frames` can fail with more than about 8 frames in one call, and takes no task id.
 - An SVG overlay's SMIL starts when the overlay starts; a filter cannot be animated; text inside an SVG is not drawn with a font VN lacks.
 
