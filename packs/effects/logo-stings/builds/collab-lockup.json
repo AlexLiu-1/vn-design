@@ -1,0 +1,868 @@
+{
+  "name": "collab-lockup",
+  "params": {
+    "one": [
+      1
+    ],
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 3.4,
+    "page_color": "#0B0A1F",
+    "ink": "#FFF6E9",
+    "accent": "#FFD23F",
+    "word_font": "Inter-ExtraBold",
+    "tag_font": "Inter-SemiBold",
+    "cross_size": 34,
+    "word_size": 14,
+    "tag_size": 8,
+    "wordmark": "VN Design",
+    "tagline": "AI-made video that stays editable in VN",
+    "logo_a_frame": {
+      "x": 0.245,
+      "y": 0.25,
+      "width": 0.17,
+      "height": 0.3
+    },
+    "logo_b_frame": {
+      "x": 0.585,
+      "y": 0.25,
+      "width": 0.17,
+      "height": 0.3
+    },
+    "arc_frame": {
+      "x": 0,
+      "y": 0.7,
+      "width": 1,
+      "height": 0.3
+    },
+    "full_frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    },
+    "rule_frame": {
+      "x": 0.245,
+      "y": 0.594,
+      "width": 0.51,
+      "height": 0.0035
+    }
+  },
+  "expect": {
+    "duration_sec": {
+      "$param": "total_sec"
+    },
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Collab lockup",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.arc",
+        "items.streaks",
+        "items.logo_a",
+        "items.logo_b",
+        "items.rule",
+        "items.cross",
+        "items.wordmark",
+        "items.tagline"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "arc",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/collab-lockup-arc.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "arc_frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "streaks",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/collab-lockup-streaks.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full_frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo_a",
+          "items": {
+            "$map": [
+              {
+                "$param": "one"
+              },
+              "n",
+              {
+                "path": {
+                  "$default": [
+                    {
+                      "$input": "logo"
+                    },
+                    {
+                      "$asset": "reusable/images/vn-logo.png"
+                    }
+                  ]
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "fit": "fit",
+                "frame": {
+                  "$param": "logo_a_frame"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo_b",
+          "items": {
+            "$map": [
+              {
+                "$param": "one"
+              },
+              "n",
+              {
+                "path": {
+                  "$default": [
+                    {
+                      "$input": "logo_b"
+                    },
+                    {
+                      "$asset": "reusable/svg/vn-mark-b.svg"
+                    }
+                  ]
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "fit": "fit",
+                "frame": {
+                  "$param": "logo_b_frame"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "rule",
+          "items": [
+            {
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "frame": {
+                "$param": "rule_frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "cross",
+          "content": "×",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "word_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "accent"
+              },
+              {
+                "$param": "accent"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "cross_size"
+          },
+          "x": 0.5,
+          "y": 0.4,
+          "alignment": "center"
+        },
+        {
+          "block": "title_text",
+          "as": "wordmark",
+          "content": {
+            "$default": [
+              {
+                "$input": "wordmark"
+              },
+              {
+                "$param": "wordmark"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "word_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "word_size"
+          },
+          "x": 0.5,
+          "y": 0.665,
+          "alignment": "center"
+        },
+        {
+          "block": "title_text",
+          "as": "tagline",
+          "content": {
+            "$default": [
+              {
+                "$input": "tagline"
+              },
+              {
+                "$param": "tagline"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "tag_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "tag_size"
+          },
+          "x": 0.5,
+          "y": 0.745,
+          "alignment": "center"
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.1,
+            0.3,
+            0.5,
+            0.7,
+            0.85,
+            1.1,
+            1.6,
+            2,
+            2.4,
+            3.3
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.arc",
+        "items.streaks",
+        "items.logo_a",
+        "items.logo_b",
+        "items.rule",
+        "items.cross",
+        "items.wordmark",
+        "items.tagline"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "overlay_edit",
+          "ref": "arc",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FFD23F",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "arc",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "y": 0.9,
+              "opacity": 0.25
+            },
+            {
+              "at": 0.27,
+              "y": 0.9,
+              "opacity": 0.25,
+              "easing": "linear"
+            },
+            {
+              "at": 2.33,
+              "y": 0.85,
+              "opacity": 1,
+              "easing": "ease"
+            },
+            {
+              "at": 3.39,
+              "y": 0.85,
+              "opacity": 1,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo_a",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "x": -0.03,
+              "y": 0.4,
+              "opacity": 0,
+              "scale": 1
+            },
+            {
+              "at": 0.1,
+              "x": 0.133,
+              "y": 0.4,
+              "opacity": 0.333,
+              "scale": 1.001,
+              "easing": "linear"
+            },
+            {
+              "at": 0.2,
+              "x": 0.234,
+              "y": 0.4,
+              "opacity": 0.667,
+              "scale": 1.001,
+              "easing": "linear"
+            },
+            {
+              "at": 0.3,
+              "x": 0.286,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.002,
+              "easing": "linear"
+            },
+            {
+              "at": 0.4,
+              "x": 0.311,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.002,
+              "easing": "linear"
+            },
+            {
+              "at": 0.5,
+              "x": 0.323,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.003,
+              "easing": "linear"
+            },
+            {
+              "at": 0.6,
+              "x": 0.328,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.004,
+              "easing": "linear"
+            },
+            {
+              "at": 0.7,
+              "x": 0.33,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.004,
+              "easing": "linear"
+            },
+            {
+              "at": 0.8,
+              "x": 0.33,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.005,
+              "easing": "linear"
+            },
+            {
+              "at": 0.86,
+              "x": 0.326,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.005,
+              "easing": "linear"
+            },
+            {
+              "at": 0.92,
+              "x": 0.325,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.006,
+              "easing": "linear"
+            },
+            {
+              "at": 0.98,
+              "x": 0.33,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.006,
+              "easing": "linear"
+            },
+            {
+              "at": 3.39,
+              "x": 0.33,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.02,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo_b",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "x": 1.03,
+              "y": 0.4,
+              "opacity": 0,
+              "scale": 1
+            },
+            {
+              "at": 0.1,
+              "x": 0.97,
+              "y": 0.4,
+              "opacity": 0.11,
+              "scale": 1.001,
+              "easing": "linear"
+            },
+            {
+              "at": 0.2,
+              "x": 0.827,
+              "y": 0.4,
+              "opacity": 0.443,
+              "scale": 1.001,
+              "easing": "linear"
+            },
+            {
+              "at": 0.3,
+              "x": 0.745,
+              "y": 0.4,
+              "opacity": 0.777,
+              "scale": 1.002,
+              "easing": "linear"
+            },
+            {
+              "at": 0.4,
+              "x": 0.703,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.002,
+              "easing": "linear"
+            },
+            {
+              "at": 0.5,
+              "x": 0.684,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.003,
+              "easing": "linear"
+            },
+            {
+              "at": 0.6,
+              "x": 0.675,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.004,
+              "easing": "linear"
+            },
+            {
+              "at": 0.7,
+              "x": 0.671,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.004,
+              "easing": "linear"
+            },
+            {
+              "at": 0.8,
+              "x": 0.67,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.005,
+              "easing": "linear"
+            },
+            {
+              "at": 0.86,
+              "x": 0.674,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.005,
+              "easing": "linear"
+            },
+            {
+              "at": 0.92,
+              "x": 0.675,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.006,
+              "easing": "linear"
+            },
+            {
+              "at": 0.98,
+              "x": 0.67,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.006,
+              "easing": "linear"
+            },
+            {
+              "at": 3.39,
+              "x": 0.67,
+              "y": 0.4,
+              "opacity": 1,
+              "scale": 1.02,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "cross",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "y": -0.15,
+              "rotation": -45,
+              "opacity": 0
+            },
+            {
+              "at": 0.53,
+              "y": -0.15,
+              "rotation": -45,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 0.59,
+              "y": 0.221,
+              "rotation": -14.671,
+              "opacity": 0.3,
+              "easing": "linear"
+            },
+            {
+              "at": 0.65,
+              "y": 0.354,
+              "rotation": -3.728,
+              "opacity": 0.6,
+              "easing": "linear"
+            },
+            {
+              "at": 0.71,
+              "y": 0.391,
+              "rotation": -0.735,
+              "opacity": 0.9,
+              "easing": "linear"
+            },
+            {
+              "at": 0.77,
+              "y": 0.399,
+              "rotation": -0.066,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.83,
+              "y": 0.4,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.89,
+              "y": 0.4,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 3.39,
+              "y": 0.4,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "clip_mask",
+          "ref": "rule",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 0.001,
+          "height": 1
+        },
+        {
+          "block": "keyframes",
+          "ref": "rule",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0.3,
+              "mask": {
+                "x": 0.5,
+                "y": 0.5,
+                "width": 0.001,
+                "height": 1
+              }
+            },
+            {
+              "at": 1.13,
+              "opacity": 0.3,
+              "mask": {
+                "x": 0.5,
+                "y": 0.5,
+                "width": 0.001,
+                "height": 1
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.07,
+              "opacity": 0.3,
+              "mask": {
+                "x": 0.5,
+                "y": 0.5,
+                "width": 1,
+                "height": 1
+              },
+              "easing": "ease"
+            },
+            {
+              "at": 3.39,
+              "opacity": 0.3,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "wordmark",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "y": 0.676,
+              "opacity": 0
+            },
+            {
+              "at": 1.5,
+              "y": 0.676,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 2.1,
+              "y": 0.665,
+              "opacity": 1,
+              "easing": "ease-out"
+            },
+            {
+              "at": 3.39,
+              "y": 0.665,
+              "opacity": 1,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "tagline",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "y": 0.756,
+              "opacity": 0
+            },
+            {
+              "at": 1.8,
+              "y": 0.756,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 2.6,
+              "y": 0.745,
+              "opacity": 0.72,
+              "easing": "ease-out"
+            },
+            {
+              "at": 3.39,
+              "y": 0.745,
+              "opacity": 0.72,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.1,
+            0.3,
+            0.5,
+            0.7,
+            0.85,
+            1.1,
+            1.6,
+            2,
+            2.4,
+            3.3
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            3
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

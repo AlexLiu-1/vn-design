@@ -38,6 +38,7 @@ var COMMAND_MODULES = {
   "compare video": [() => import("../groups/video.mjs")],
   "dev eval-report": [() => import("../groups/evals.mjs")],
   "dev sequences": [() => import("../groups/flows.mjs")],
+  showreel: [() => import("../groups/flows.mjs")],
   "dev snapshot-tools": [() => import("../groups/vn.mjs")],
   doctor: [() => import("../groups/verify.mjs")],
   explain: [() => import("../groups/explain.mjs")],

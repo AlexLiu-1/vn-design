@@ -255,4 +255,6 @@ Apache-2.0. See [LICENSE](LICENSE). VN and CawCut are closed-source products and
 VN-Design does not include, modify or redistribute them. "VN" and "CawCut" are trademarks of their respective owners,
 used here only to name the products VN-Design works with, and do not imply endorsement. The background of the hero
 image was generated with CawCut; the VN logo in it belongs to VN (VlogNow) and is used only to show what VN-Design works
-with. The sample previews were exported from VN videos made with VN-Design.
+with. The VN logo in `packs/effects/logo-stings/reusable/images/` also belongs to VN (VlogNow); it is included with VN's
+permission as the default logo of that pack and is not covered by this license. The sample previews were exported from VN
+videos made with VN-Design.

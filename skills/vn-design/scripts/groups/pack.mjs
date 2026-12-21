@@ -52,6 +52,8 @@ import {
 import {
   exists,
   readJson,
+  readText,
+  stripBom,
   writeFileEnsured
 } from "../chunks/pack-files.mjs";
 import {
@@ -67,7 +69,180 @@ import {
 } from "../chunks/cli-main.mjs";
 
 // src/pack/commands.ts
-import path4 from "node:path";
+import path5 from "node:path";
+
+// src/pack/add-variant.ts
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+var ID = /^[a-z0-9][a-z0-9-]*$/;
+var INSIDE = /^(?![a-zA-Z]:|[/\\])[^\\\n]+$/;
+var oneLine = (v) => typeof v === "string" && !/[\r\n]/.test(v);
+var list = (v, at) => {
+  if (v === void 0) return [];
+  if (!Array.isArray(v)) throw new UsageError(`${at}: must be a list`);
+  return v;
+};
+function checked(raw) {
+  if (!isObject(raw)) throw new UsageError("the bundle must be a JSON object");
+  const v = raw.variant;
+  if (!isObject(v) || typeof v.id !== "string" || !ID.test(v.id)) {
+    throw new UsageError("variant.id: must be lower case letters, digits and dashes");
+  }
+  for (const k of ["use", "build"]) {
+    if (typeof v[k] !== "string" || v[k] === "") throw new UsageError(`variant.${k}: must be text`);
+  }
+  for (const [i, a] of list(raw.assets, "assets").entries()) {
+    if (!isObject(a) || typeof a.path !== "string" || !INSIDE.test(a.path) || a.path.split("/").includes("..")) {
+      throw new UsageError(`assets[${i}].path: must be a path inside the pack, such as reusable/svg/a.svg`);
+    }
+  }
+  for (const [i, a] of list(raw.inputs, "inputs").entries()) {
+    if (!isObject(a) || typeof a.id !== "string" || typeof a.type !== "string") {
+      throw new UsageError(`inputs[${i}]: needs an id and a type`);
+    }
+  }
+  if (raw.checklist !== void 0 && !(Array.isArray(raw.checklist) && raw.checklist.every(oneLine))) {
+    throw new UsageError("checklist: must be a list of lines (text, one line each)");
+  }
+  if (raw.feasibility !== void 0) {
+    const f = raw.feasibility;
+    if (!isObject(f) || f.id !== v.id) throw new UsageError(`feasibility.id: must be ${v.id}`);
+    for (const k of ["name", "status"]) {
+      if (typeof f[k] !== "string" || f[k] === "") throw new UsageError(`feasibility.${k}: must be text`);
+    }
+  }
+  if (raw.verification !== void 0) {
+    const r = raw.verification;
+    if (!isObject(r) || typeof r.inputs !== "string" || r.inputs === "" || !Array.isArray(r.checked)) {
+      throw new UsageError("verification: needs inputs (text, what was built) and checked (a list)");
+    }
+  }
+  if (raw.readme_row !== void 0 && !(oneLine(raw.readme_row) && raw.readme_row.startsWith(`| \`${v.id}\` |`))) {
+    throw new UsageError(`readme_row: must be one table row that starts with | \`${v.id}\` |`);
+  }
+  if (raw.style_card_line !== void 0 && !(oneLine(raw.style_card_line) && raw.style_card_line.startsWith(`- \`${v.id}\`:`))) {
+    throw new UsageError(`style_card_line: must be one line that starts with - \`${v.id}\`:`);
+  }
+  return raw;
+}
+function replaceBy(entries, entry, key) {
+  const at = entries.findIndex((e) => e[key] === entry[key]);
+  return at < 0 ? [...entries, entry] : entries.map((e, i) => i === at ? entry : e);
+}
+async function readJsonFile(file, fallback) {
+  const text = await readText(file);
+  if (text === void 0) return fallback;
+  let data;
+  try {
+    data = JSON.parse(stripBom(text));
+  } catch {
+    throw new UsageError(`${path.basename(file)} is not valid JSON`);
+  }
+  if (!isObject(data)) throw new UsageError(`${path.basename(file)} must hold a JSON object`);
+  return data;
+}
+var sameLineEnds = (before, after) => before.includes("\r\n") ? after.replace(/\n/g, "\r\n") : after;
+function withRow(text, start, line) {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const at = lines.findIndex((l) => l.startsWith(start));
+  if (at >= 0) {
+    lines[at] = line;
+    return lines.join("\n");
+  }
+  const first = lines.findIndex((l) => l.startsWith("|"));
+  if (first < 0) return `${text.trimEnd()}
+
+${line}
+`;
+  let last = first;
+  while (lines[last + 1]?.startsWith("|")) last++;
+  lines.splice(last + 1, 0, line);
+  return lines.join("\n");
+}
+function withLine(text, start, line) {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const at = lines.findIndex((l) => l.startsWith(start));
+  if (at >= 0) {
+    lines[at] = line;
+    return lines.join("\n");
+  }
+  return `${text.replace(/\r\n/g, "\n").trimEnd()}
+
+${line}
+`;
+}
+async function addVariant(packDir, raw) {
+  const b = checked(raw);
+  const id = b.variant.id;
+  const { manifest: manifest2, problems } = await readManifest(packDir);
+  if (!manifest2) throw new UsageError(problems[0]?.message ?? "manifest.json is not usable");
+  const writes = [];
+  const asJson = (data) => `${JSON.stringify(data, null, 2)}
+`;
+  const variants = Array.isArray(manifest2.variants) ? manifest2.variants.filter(isObject) : [];
+  manifest2.variants = replaceBy(variants, b.variant, "id");
+  let assets = Array.isArray(manifest2.assets) ? manifest2.assets.filter(isObject) : [];
+  for (const a of b.assets ?? []) assets = replaceBy(assets, a, "path");
+  manifest2.assets = assets;
+  let inputs = Array.isArray(manifest2.inputs) ? manifest2.inputs.filter(isObject) : [];
+  for (const i of b.inputs ?? []) inputs = replaceBy(inputs, i, "id");
+  manifest2.inputs = inputs;
+  writes.push({ file: "manifest.json", text: asJson(manifest2) });
+  if (b.tokens) {
+    const tokens = await readJsonFile(path.join(packDir, "tokens", "tokens.json"), { colors: {}, fonts: {} });
+    for (const group of ["colors", "fonts"]) {
+      const given2 = b.tokens[group];
+      if (given2 === void 0) continue;
+      if (!isObject(given2)) throw new UsageError(`tokens.${group}: must be an object`);
+      tokens[group] = { ...isObject(tokens[group]) ? tokens[group] : {}, ...given2 };
+    }
+    writes.push({ file: path.join("tokens", "tokens.json"), text: asJson(tokens) });
+  }
+  if (b.checklist) {
+    const file = await readJsonFile(path.join(packDir, "checklist.json"), { items: [] });
+    const kept = (Array.isArray(file.items) ? file.items.filter(isObject) : []).filter((i) => i.variant !== id);
+    const items = [...kept, ...b.checklist.map((text) => ({ id: "", text, variant: id }))].map((item, n) => ({
+      ...item,
+      id: `C${n + 1}`
+    }));
+    writes.push({ file: "checklist.json", text: asJson({ ...file, items }) });
+  }
+  if (b.feasibility) {
+    const file = await readJsonFile(path.join(packDir, "feasibility.json"), { effects: [] });
+    const effects = Array.isArray(file.effects) ? file.effects.filter(isObject) : [];
+    writes.push({
+      file: "feasibility.json",
+      text: asJson({ ...file, effects: replaceBy(effects, b.feasibility, "id") })
+    });
+  }
+  if (b.verification) {
+    const file = await readJsonFile(path.join(packDir, "verification.json"), { runs: [] });
+    const runs = Array.isArray(file.runs) ? file.runs.filter(isObject) : [];
+    writes.push({
+      file: "verification.json",
+      text: asJson({ ...file, runs: replaceBy(runs, b.verification, "inputs") })
+    });
+  }
+  if (b.readme_row) {
+    const text = await readText(path.join(packDir, "README.md")) ?? "";
+    writes.push({
+      file: "README.md",
+      text: sameLineEnds(text, withRow(stripBom(text), `| \`${id}\` |`, b.readme_row))
+    });
+  }
+  if (b.style_card_line) {
+    const text = await readText(path.join(packDir, "style-card.md")) ?? "";
+    writes.push({
+      file: "style-card.md",
+      text: sameLineEnds(text, withLine(stripBom(text), `- \`${id}\`:`, b.style_card_line))
+    });
+  }
+  for (const w of writes) {
+    await mkdir(path.dirname(path.join(packDir, w.file)), { recursive: true });
+    await writeFile(path.join(packDir, w.file), w.text);
+  }
+  return { variant: id, files: writes.map((w) => w.file) };
+}
 
 // src/pack/brief.ts
 var TOKEN_GROUPS = ["colors", "fonts", "type_scale", "spacing"];
@@ -96,7 +271,7 @@ function packBrief(pack) {
   const out = [`# Pack ${pack.name} ${pack.version} (${pack.kinds.join(", ")})`, DATA_LABEL];
   if (pack.summary) out.push(pack.summary);
   out.push("", "## Tokens", ...tokenLines(pack.tokens));
-  const items = (list) => list.filter((i) => !pack.variant || !i.variant || i.variant === pack.variant).map((i) => `- ${i.id}: ${!pack.variant && i.variant ? `[${i.variant}] ` : ""}${i.text}`);
+  const items = (list2) => list2.filter((i) => !pack.variant || !i.variant || i.variant === pack.variant).map((i) => `- ${i.id}: ${!pack.variant && i.variant ? `[${i.variant}] ` : ""}${i.text}`);
   if (pack.rules.length) out.push("", "## Rules", ...items(pack.rules));
   out.push("", "## Inputs");
   for (const i of pack.inputs) {
@@ -150,7 +325,7 @@ function packBrief(pack) {
 }
 
 // src/pack/from-project.ts
-import path from "node:path";
+import path2 from "node:path";
 
 // src/pack/colour-roles.ts
 var COLOUR_KEYS = /* @__PURE__ */ new Set([
@@ -232,17 +407,17 @@ function colourRoles(build, tokens = {}) {
 var total = (count) => [...count.values()].reduce((a, b) => a + b, 0);
 
 // src/pack/from-project.ts
-function keyframesBlock(ref, list, base = {}) {
-  if (!list?.length) return [];
+function keyframesBlock(ref, list2, base = {}) {
+  if (!list2?.length) return [];
   const drop = new Set(
-    [...new Set(list.flatMap((f) => Object.keys(f)))].filter((k) => {
+    [...new Set(list2.flatMap((f) => Object.keys(f)))].filter((k) => {
       if (UNKEYED.has(k)) return true;
-      const first = JSON.stringify(list[0]?.[k]);
+      const first = JSON.stringify(list2[0]?.[k]);
       if (first !== JSON.stringify(k in base ? base[k] : KEYFRAME_DEFAULTS[k])) return false;
-      return list.every((f) => JSON.stringify(f[k]) === first);
+      return list2.every((f) => JSON.stringify(f[k]) === first);
     })
   );
-  const frames = list.map(({ atSec, ...rest }) => ({
+  const frames = list2.map(({ atSec, ...rest }) => ({
     at: round3(atSec),
     ...Object.fromEntries(
       Object.entries(rest).filter(([k]) => !drop.has(k)).map(([k, v]) => [snake(k), k === "mask" && isObject(v) ? snakeKeys(v) : v])
@@ -504,7 +679,7 @@ function fromProject(raw, opts = {}) {
       block = { block: "overlays", as: ref, color: o.color, count: 1, ...timing, ...place };
     else if (o.type === "svg" && file) {
       const taken = copy.find((c) => c.from === file)?.to;
-      const plain = `reusable/${path.basename(file)}`;
+      const plain = `reusable/${path2.basename(file)}`;
       const to = taken ?? (copy.some((c) => c.to === plain) ? plain.replace(/(\.[^./]+)?$/, `-${i}$1`) : plain);
       if (!taken) copy.push({ from: file, to });
       block = {
@@ -660,8 +835,8 @@ function fromProject(raw, opts = {}) {
 
 // src/pack/init.ts
 import { constants } from "node:fs";
-import { copyFile, mkdir, writeFile } from "node:fs/promises";
-import path2 from "node:path";
+import { copyFile, mkdir as mkdir2, writeFile as writeFile2 } from "node:fs/promises";
+import path3 from "node:path";
 var CORE_FOLDERS = ["00-style-board", "source", "tokens", "reusable", "example"];
 var KIND_FOLDERS = {
   "video-style": [
@@ -749,7 +924,7 @@ function validName(name) {
   return name.trim() !== "" && name !== "." && name !== ".." && !/[\\/]/.test(name);
 }
 async function writeJson(file, data) {
-  await writeFile(file, `${JSON.stringify(data, null, 2)}
+  await writeFile2(file, `${JSON.stringify(data, null, 2)}
 `);
 }
 async function initPack(opts, io) {
@@ -760,18 +935,18 @@ async function initPack(opts, io) {
       throw new UsageError(`unknown kind: ${k} (known: ${KNOWN_KINDS.join(", ")})`);
   }
   const platform = platformInfo(io);
-  const pack = path2.join(platform.packsRoot, opts.name);
-  if (await exists(path2.join(pack, "manifest.json"))) {
+  const pack = path3.join(platform.packsRoot, opts.name);
+  if (await exists(path3.join(pack, "manifest.json"))) {
     throw new UsageError(`pack already exists: ${pack} (pick another name or edit it)`);
   }
-  const src = opts.source ? path2.resolve(io.cwd, opts.source) : null;
+  const src = opts.source ? path3.resolve(io.cwd, opts.source) : null;
   if (src && !await exists(src)) throw new UsageError(`reference not found: ${src}`);
   const folders = [...CORE_FOLDERS, ...kinds.flatMap((k) => KIND_FOLDERS[k]), ...opts.cawcut ? [CAWCUT_FOLDER] : []];
-  for (const f of folders) await mkdir(path2.join(pack, ...f.split("/")), { recursive: true });
+  for (const f of folders) await mkdir2(path3.join(pack, ...f.split("/")), { recursive: true });
   let inboxCopy = null;
   if (src && platform.vnInboxDir && !opts.noCopy) {
-    inboxCopy = path2.join(platform.vnInboxDir, `${opts.name}${path2.extname(src).toLowerCase()}`);
-    await mkdir(platform.vnInboxDir, { recursive: true });
+    inboxCopy = path3.join(platform.vnInboxDir, `${opts.name}${path3.extname(src).toLowerCase()}`);
+    await mkdir2(platform.vnInboxDir, { recursive: true });
     if (!await exists(inboxCopy)) await copyFile(src, inboxCopy, constants.COPYFILE_FICLONE);
   }
   const warnings = [];
@@ -782,28 +957,28 @@ async function initPack(opts, io) {
       warnings.push(`ffprobe not found, reference specs not recorded. Install it: ${platform.ffmpegInstallHint}`);
   }
   const date = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-  await writeJson(path2.join(pack, "source", "source.json"), {
+  await writeJson(path3.join(pack, "source", "source.json"), {
     // The record names the reference by file name; its folder is nobody else's business.
-    original_file: src ? path2.basename(src) : null,
+    original_file: src ? path3.basename(src) : null,
     vn_inbox_copy: inboxCopy,
     ...specs ?? {},
     language: opts.language,
     rights: SOURCE_RIGHTS
   });
-  await writeJson(path2.join(pack, "manifest.json"), manifest(opts.name, kinds, opts.cawcut, date));
-  await writeFile(path2.join(pack, "README.md"), readme(opts.name, kinds, date));
-  await writeJson(path2.join(pack, "tokens", "tokens.json"), {});
-  await writeJson(path2.join(pack, "checklist.json"), { items: [] });
-  await writeJson(path2.join(pack, "feasibility.json"), { effects: [] });
-  await writeJson(path2.join(pack, "unrecovered.json"), { items: [] });
-  await writeJson(path2.join(pack, "coverage.json"), { unit: "scene", items: [] });
-  await writeJson(path2.join(pack, "example", "inputs.json"), {});
+  await writeJson(path3.join(pack, "manifest.json"), manifest(opts.name, kinds, opts.cawcut, date));
+  await writeFile2(path3.join(pack, "README.md"), readme(opts.name, kinds, date));
+  await writeJson(path3.join(pack, "tokens", "tokens.json"), {});
+  await writeJson(path3.join(pack, "checklist.json"), { items: [] });
+  await writeJson(path3.join(pack, "feasibility.json"), { effects: [] });
+  await writeJson(path3.join(pack, "unrecovered.json"), { items: [] });
+  await writeJson(path3.join(pack, "coverage.json"), { unit: "scene", items: [] });
+  await writeJson(path3.join(pack, "example", "inputs.json"), {});
   return { pack, kind: kinds, cawcut: opts.cawcut, vnInboxCopy: inboxCopy, specs, warnings };
 }
 
 // src/pack/merge.ts
-import { writeFile as writeFile2 } from "node:fs/promises";
-import path3 from "node:path";
+import { writeFile as writeFile3 } from "node:fs/promises";
+import path4 from "node:path";
 async function mergeAssets(packDir, entries) {
   const { manifest: manifest2, problems } = await readManifest(packDir);
   if (!manifest2) throw new UsageError(problems[0]?.message ?? "manifest.json is not usable");
@@ -822,7 +997,7 @@ async function mergeAssets(packDir, entries) {
     byPath.set(entry.path, merged);
   }
   manifest2.assets = [...byPath.values()];
-  await writeFile2(path3.join(packDir, "manifest.json"), `${JSON.stringify(manifest2, null, 2)}
+  await writeFile3(path4.join(packDir, "manifest.json"), `${JSON.stringify(manifest2, null, 2)}
 `);
   return byPath.size;
 }
@@ -873,11 +1048,18 @@ var packInit = async (args, io) => {
 var packMerge = async (args, io) => {
   const { positionals } = parseCommandArgs(args, {}, 2);
   const dir = await folderArg(io, positionals[0]);
-  const file = path4.resolve(io.cwd, positionals[1]);
+  const file = path5.resolve(io.cwd, positionals[1]);
   const entries = await readJson(file);
   if (!Array.isArray(entries)) throw new UsageError(`entries file must contain a JSON list: ${file}`);
   const count = await mergeAssets(dir, entries);
   return { exit: 0, result: { pack: dir, assets: count }, text: `assets: ${count}` };
+};
+var packAddVariant = async (args, io) => {
+  const { positionals } = parseCommandArgs(args, {}, 2);
+  const dir = await folderArg(io, positionals[0]);
+  const file = path5.resolve(io.cwd, positionals[1]);
+  const r = await addVariant(dir, await readJson(file));
+  return { exit: 0, result: r, text: `added ${r.variant}: ${r.files.join(", ")}` };
 };
 var packBriefCommand = async (args, io) => {
   const { values, positionals } = parseCommandArgs(args, { variant: { type: "string" } }, 1);
@@ -908,7 +1090,7 @@ var packFromProject = async (args, io) => {
     `${JSON.stringify(r, null, 2)}
 `
   );
-  await Promise.all(r.write.map((w) => writeFileEnsured(path4.join(path4.dirname(file), ...w.to.split("/")), w.content)));
+  await Promise.all(r.write.map((w) => writeFileEnsured(path5.join(path5.dirname(file), ...w.to.split("/")), w.content)));
   const note = `${r.unconverted.length} item(s) not converted, ${r.copy.length} file(s) to copy into the pack` + (r.write.length ? `, ${r.write.length} SVG file(s) drawn beside it` : "");
   return {
     exit: 0,
@@ -921,3 +1103,4 @@ registerCommand("pack from-project", packFromProject);
 registerCommand("pack check", packCheck);
 registerCommand("pack init", packInit);
 registerCommand("pack merge", packMerge);
+registerCommand("pack add-variant", packAddVariant);

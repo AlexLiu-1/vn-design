@@ -1,0 +1,1507 @@
+{
+  "name": "signal-resolve",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 8.9,
+    "page_color": "#0B0A1F",
+    "ink": "#FFF6E9",
+    "accent": "#29C7E6",
+    "wordmark": "VN Design",
+    "tagline": "AI-made video that stays editable in VN",
+    "name_font": "Inter-SemiBold",
+    "tag_font": "Inter-Regular",
+    "tag_size": 10,
+    "max_px": 186,
+    "fit_w": 1700,
+    "char_em": 0.58,
+    "muted_opacity": 0.6,
+    "lock_y": 0.43,
+    "tag_y": 0.593,
+    "big_px": 520,
+    "mask_feather": 6,
+    "name_at": 6.3,
+    "tag_at": 6.9,
+    "tag_in_sec": 0.9,
+    "svg_sec": 5.6,
+    "full": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    },
+    "logo_frame": {
+      "x": 0.3645833333333333,
+      "y": 0.25925925925925924,
+      "width": 0.2708333333333333,
+      "height": 0.48148148148148145
+    }
+  },
+  "expect": {
+    "duration_sec": {
+      "$param": "total_sec"
+    },
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Signal resolve",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.scope",
+        "items.logo",
+        "items.name",
+        "items.tagline"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "let": {
+            "wm": {
+              "$default": [
+                {
+                  "$input": "wordmark"
+                },
+                {
+                  "$param": "wordmark"
+                }
+              ]
+            },
+            "px": {
+              "$min": [
+                {
+                  "$param": "max_px"
+                },
+                {
+                  "$div": [
+                    {
+                      "$param": "fit_w"
+                    },
+                    {
+                      "$add": [
+                        1.04,
+                        {
+                          "$mul": [
+                            {
+                              "$len": [
+                                {
+                                  "$var": "wm"
+                                }
+                              ]
+                            },
+                            {
+                              "$param": "char_em"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "size": {
+              "$div": [
+                {
+                  "$var": "px"
+                },
+                5
+              ]
+            },
+            "textw": {
+              "$mul": [
+                {
+                  "$mul": [
+                    {
+                      "$len": [
+                        {
+                          "$var": "wm"
+                        }
+                      ]
+                    },
+                    {
+                      "$param": "char_em"
+                    }
+                  ]
+                },
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "logo_px": {
+              "$mul": [
+                0.84,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "gap_px": {
+              "$mul": [
+                0.2,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$var": "logo_px"
+                },
+                {
+                  "$var": "gap_px"
+                },
+                {
+                  "$var": "textw"
+                }
+              ]
+            },
+            "left": {
+              "$div": [
+                {
+                  "$sub": [
+                    1920,
+                    {
+                      "$var": "total"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "text_x": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "left"
+                    },
+                    {
+                      "$var": "logo_px"
+                    },
+                    {
+                      "$var": "gap_px"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "textw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "scope",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/signal-resolve-scope.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "svg_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo",
+          "items": {
+            "$map": [
+              [
+                1
+              ],
+              "e",
+              {
+                "path": {
+                  "$default": [
+                    {
+                      "$input": "logo"
+                    },
+                    {
+                      "$asset": "reusable/images/vn-logo.png"
+                    }
+                  ]
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "fit": "fit",
+                "opacity": 0,
+                "frame": {
+                  "$param": "logo_frame"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "name",
+          "content": {
+            "$var": "wm"
+          },
+          "at": {
+            "$param": "name_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "name_at"
+              }
+            ]
+          },
+          "font": {
+            "$param": "name_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$var": "size"
+          },
+          "x": {
+            "$var": "text_x"
+          },
+          "y": {
+            "$param": "lock_y"
+          },
+          "alignment": "center"
+        },
+        {
+          "block": "title_text",
+          "as": "tagline",
+          "content": {
+            "$default": [
+              {
+                "$input": "tagline"
+              },
+              {
+                "$param": "tagline"
+              }
+            ]
+          },
+          "at": {
+            "$param": "tag_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "tag_at"
+              }
+            ]
+          },
+          "font": {
+            "$param": "tag_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "tag_size"
+          },
+          "x": 0.5,
+          "y": {
+            "$param": "tag_y"
+          },
+          "alignment": "center"
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.3,
+            1,
+            1.8,
+            2.6,
+            3.4,
+            4,
+            4.5,
+            4.9,
+            5.6,
+            6.1,
+            6.7,
+            8.6
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.scope",
+        "items.logo",
+        "items.name",
+        "items.tagline"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "let": {
+            "wm": {
+              "$default": [
+                {
+                  "$input": "wordmark"
+                },
+                {
+                  "$param": "wordmark"
+                }
+              ]
+            },
+            "px": {
+              "$min": [
+                {
+                  "$param": "max_px"
+                },
+                {
+                  "$div": [
+                    {
+                      "$param": "fit_w"
+                    },
+                    {
+                      "$add": [
+                        1.04,
+                        {
+                          "$mul": [
+                            {
+                              "$len": [
+                                {
+                                  "$var": "wm"
+                                }
+                              ]
+                            },
+                            {
+                              "$param": "char_em"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "textw": {
+              "$mul": [
+                {
+                  "$mul": [
+                    {
+                      "$len": [
+                        {
+                          "$var": "wm"
+                        }
+                      ]
+                    },
+                    {
+                      "$param": "char_em"
+                    }
+                  ]
+                },
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "logo_px": {
+              "$mul": [
+                0.84,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "gap_px": {
+              "$mul": [
+                0.2,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$var": "logo_px"
+                },
+                {
+                  "$var": "gap_px"
+                },
+                {
+                  "$var": "textw"
+                }
+              ]
+            },
+            "left": {
+              "$div": [
+                {
+                  "$sub": [
+                    1920,
+                    {
+                      "$var": "total"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "logo_cx": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "left"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "logo_px"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "s_end": {
+              "$div": [
+                {
+                  "$var": "logo_px"
+                },
+                {
+                  "$param": "big_px"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "scope",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#29C7E6",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "scope",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FFF6E9",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "ink"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "scope",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#0B0A1F",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "page_color"
+                  },
+                  {
+                    "$param": "page_color"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "page_color"
+          }
+        },
+        {
+          "block": "clip_mask",
+          "ref": "logo",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 0.01,
+          "height": 1.6,
+          "feather": {
+            "$param": "mask_feather"
+          }
+        },
+        {
+          "block": "clip_mask",
+          "ref": "name",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 0.01,
+          "height": 1.6,
+          "feather": 10
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1,
+              "mask": {
+                "x": -0.3,
+                "width": 0.1
+              }
+            },
+            {
+              "at": 4.2,
+              "opacity": 0,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1,
+              "mask": {
+                "x": -0.3,
+                "width": 0.1
+              }
+            },
+            {
+              "at": 4.3,
+              "opacity": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1,
+              "mask": {
+                "x": -0.16,
+                "width": 0.28
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 4.4,
+              "opacity": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1,
+              "mask": {
+                "x": -0.1523,
+                "width": 0.2953
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 4.5,
+              "opacity": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1,
+              "mask": {
+                "x": -0.1225,
+                "width": 0.355
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 4.6,
+              "opacity": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1,
+              "mask": {
+                "x": -0.0497,
+                "width": 0.5006
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 4.7,
+              "opacity": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1,
+              "mask": {
+                "x": 0.105,
+                "width": 0.81
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 4.8,
+              "opacity": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1,
+              "mask": {
+                "x": 0.2597,
+                "width": 1.1194
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 4.9,
+              "opacity": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1,
+              "mask": {
+                "x": 0.3325,
+                "width": 1.265
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5,
+              "opacity": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1,
+              "mask": {
+                "x": 0.3623,
+                "width": 1.3247
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.1,
+              "opacity": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1,
+              "mask": {
+                "x": 0.37,
+                "width": 1.34
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.2,
+              "opacity": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1,
+              "mask": {
+                "x": 0.6,
+                "width": 1.8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.33,
+              "opacity": 1,
+              "x": {
+                "$add": [
+                  0.5,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "logo_cx"
+                          },
+                          0.5
+                        ]
+                      },
+                      0
+                    ]
+                  }
+                ]
+              },
+              "y": 0.5,
+              "scale": {
+                "$add": [
+                  1,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "s_end"
+                          },
+                          1
+                        ]
+                      },
+                      0
+                    ]
+                  }
+                ]
+              },
+              "mask": {
+                "x": 0.6,
+                "width": 1.8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.43,
+              "opacity": 1,
+              "x": {
+                "$add": [
+                  0.5,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "logo_cx"
+                          },
+                          0.5
+                        ]
+                      },
+                      0
+                    ]
+                  }
+                ]
+              },
+              "y": 0.4993,
+              "scale": {
+                "$add": [
+                  1,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "s_end"
+                          },
+                          1
+                        ]
+                      },
+                      0.0102
+                    ]
+                  }
+                ]
+              },
+              "mask": {
+                "x": 0.6,
+                "width": 1.8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.53,
+              "opacity": 1,
+              "x": {
+                "$add": [
+                  0.5,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "logo_cx"
+                          },
+                          0.5
+                        ]
+                      },
+                      0
+                    ]
+                  }
+                ]
+              },
+              "y": 0.4966,
+              "scale": {
+                "$add": [
+                  1,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "s_end"
+                          },
+                          1
+                        ]
+                      },
+                      0.048
+                    ]
+                  }
+                ]
+              },
+              "mask": {
+                "x": 0.6,
+                "width": 1.8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.63,
+              "opacity": 1,
+              "x": {
+                "$add": [
+                  0.5,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "logo_cx"
+                          },
+                          0.5
+                        ]
+                      },
+                      0
+                    ]
+                  }
+                ]
+              },
+              "y": 0.4907,
+              "scale": {
+                "$add": [
+                  1,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "s_end"
+                          },
+                          1
+                        ]
+                      },
+                      0.1325
+                    ]
+                  }
+                ]
+              },
+              "mask": {
+                "x": 0.6,
+                "width": 1.8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.73,
+              "opacity": 1,
+              "x": {
+                "$add": [
+                  0.5,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "logo_cx"
+                          },
+                          0.5
+                        ]
+                      },
+                      0
+                    ]
+                  }
+                ]
+              },
+              "y": 0.4787,
+              "scale": {
+                "$add": [
+                  1,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "s_end"
+                          },
+                          1
+                        ]
+                      },
+                      0.3048
+                    ]
+                  }
+                ]
+              },
+              "mask": {
+                "x": 0.6,
+                "width": 1.8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.83,
+              "opacity": 1,
+              "x": {
+                "$add": [
+                  0.5,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "logo_cx"
+                          },
+                          0.5
+                        ]
+                      },
+                      0
+                    ]
+                  }
+                ]
+              },
+              "y": 0.4587,
+              "scale": {
+                "$add": [
+                  1,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "s_end"
+                          },
+                          1
+                        ]
+                      },
+                      0.5896
+                    ]
+                  }
+                ]
+              },
+              "mask": {
+                "x": 0.6,
+                "width": 1.8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.93,
+              "opacity": 1,
+              "x": {
+                "$add": [
+                  0.5,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "logo_cx"
+                          },
+                          0.5
+                        ]
+                      },
+                      0.0081
+                    ]
+                  }
+                ]
+              },
+              "y": 0.4431,
+              "scale": {
+                "$add": [
+                  1,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "s_end"
+                          },
+                          1
+                        ]
+                      },
+                      0.8125
+                    ]
+                  }
+                ]
+              },
+              "mask": {
+                "x": 0.6,
+                "width": 1.8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 6.03,
+              "opacity": 1,
+              "x": {
+                "$add": [
+                  0.5,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "logo_cx"
+                          },
+                          0.5
+                        ]
+                      },
+                      0.0736
+                    ]
+                  }
+                ]
+              },
+              "y": 0.4352,
+              "scale": {
+                "$add": [
+                  1,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "s_end"
+                          },
+                          1
+                        ]
+                      },
+                      0.9254
+                    ]
+                  }
+                ]
+              },
+              "mask": {
+                "x": 0.6,
+                "width": 1.8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 6.13,
+              "opacity": 1,
+              "x": {
+                "$add": [
+                  0.5,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "logo_cx"
+                          },
+                          0.5
+                        ]
+                      },
+                      0.2773
+                    ]
+                  }
+                ]
+              },
+              "y": 0.4315,
+              "scale": {
+                "$add": [
+                  1,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "s_end"
+                          },
+                          1
+                        ]
+                      },
+                      0.9787
+                    ]
+                  }
+                ]
+              },
+              "mask": {
+                "x": 0.6,
+                "width": 1.8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 6.23,
+              "opacity": 1,
+              "x": {
+                "$add": [
+                  0.5,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "logo_cx"
+                          },
+                          0.5
+                        ]
+                      },
+                      0.6884
+                    ]
+                  }
+                ]
+              },
+              "y": 0.4301,
+              "scale": {
+                "$add": [
+                  1,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "s_end"
+                          },
+                          1
+                        ]
+                      },
+                      0.9985
+                    ]
+                  }
+                ]
+              },
+              "mask": {
+                "x": 0.6,
+                "width": 1.8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 6.33,
+              "opacity": 1,
+              "x": {
+                "$add": [
+                  0.5,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "logo_cx"
+                          },
+                          0.5
+                        ]
+                      },
+                      0.9144
+                    ]
+                  }
+                ]
+              },
+              "y": 0.43,
+              "scale": {
+                "$add": [
+                  1,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "s_end"
+                          },
+                          1
+                        ]
+                      },
+                      1
+                    ]
+                  }
+                ]
+              },
+              "mask": {
+                "x": 0.6,
+                "width": 1.8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 6.43,
+              "opacity": 1,
+              "x": {
+                "$add": [
+                  0.5,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "logo_cx"
+                          },
+                          0.5
+                        ]
+                      },
+                      0.9888
+                    ]
+                  }
+                ]
+              },
+              "y": 0.43,
+              "scale": {
+                "$add": [
+                  1,
+                  {
+                    "$mul": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "s_end"
+                          },
+                          1
+                        ]
+                      },
+                      1
+                    ]
+                  }
+                ]
+              },
+              "mask": {
+                "x": 0.6,
+                "width": 1.8
+              },
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "name",
+          "index": 0,
+          "frames": [
+            {
+              "at": 6.3,
+              "opacity": 0,
+              "mask": {
+                "x": -0.21,
+                "width": 0.18
+              }
+            },
+            {
+              "at": 6.4,
+              "opacity": 0.5,
+              "mask": {
+                "x": 0.1907,
+                "width": 0.9814
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 6.5,
+              "opacity": 1,
+              "mask": {
+                "x": 0.4013,
+                "width": 1.4025
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 6.6,
+              "opacity": 1,
+              "mask": {
+                "x": 0.4897,
+                "width": 1.5794
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 6.7,
+              "opacity": 1,
+              "mask": {
+                "x": 0.5242,
+                "width": 1.6483
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 6.8,
+              "opacity": 1,
+              "mask": {
+                "x": 0.5363,
+                "width": 1.6726
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 6.9,
+              "opacity": 1,
+              "mask": {
+                "x": 0.5397,
+                "width": 1.6793
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 7,
+              "opacity": 1,
+              "mask": {
+                "x": 0.54,
+                "width": 1.68
+              },
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "tagline",
+          "index": 0,
+          "frames": [
+            {
+              "at": {
+                "$param": "tag_at"
+              },
+              "opacity": 0,
+              "y": {
+                "$sub": [
+                  {
+                    "$param": "tag_y"
+                  },
+                  0.02
+                ]
+              }
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "tag_at"
+                  },
+                  {
+                    "$param": "tag_in_sec"
+                  }
+                ]
+              },
+              "opacity": {
+                "$param": "muted_opacity"
+              },
+              "y": {
+                "$param": "tag_y"
+              },
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.3,
+            1,
+            1.8,
+            2.6,
+            3.4,
+            4,
+            4.5,
+            4.9,
+            5.6,
+            6.1,
+            6.7,
+            8.6
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            8.4
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

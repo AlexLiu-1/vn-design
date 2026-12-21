@@ -27,6 +27,21 @@ async function repo(files: Record<string, string>): Promise<string> {
   return root;
 }
 
+/** A vendored row for the some-skill folder the vendor tests build. */
+function row(extra: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    name: "some-skill",
+    tier: "vendored",
+    license: "MIT",
+    commit: "abc1234",
+    entry: "references/a.md",
+    usedBy: ["references/use.md"],
+    take: "the recipes",
+    skip: "all code",
+    ...extra,
+  };
+}
+
 describe("runGuard", () => {
   it("clean repository passes", async () => {
     const r = await runGuard(await repo({ "README.md": "# hello\n", "src/a.ts": "export const a = 1;\n" }), memoryIo());
@@ -65,42 +80,48 @@ describe("runGuard", () => {
     expect(r.findings).toContainEqual(expect.objectContaining({ rule: "pack.public.local_json", file: "packs/demo" }));
   });
 
-  it("a skill bundled in skills/vn-design/skills/<name> is kept as it is: it needs its licence and a SOURCE.md", async () => {
-    const dir = "skills/vn-design/skills/some-skill";
+  it("a source vendored in skills/vn-design/vendor/<name> is kept as it is: it needs its licence and a SOURCE.md", async () => {
+    const dir = "skills/vn-design/vendor/some-skill";
     const nl = String.fromCharCode(10);
     const zh = String.fromCodePoint(0x4e2d, 0x6587);
-    const source = ["Source: https://example.com/x", "License: MIT", "Commit: abc1234", ""].join(nl);
+    const source = ["Source: https://example.com/x", "License: MIT", "Commit: abc1234", "Changes: none", ""].join(nl);
+    // the index is checked in its own test below: these cases look at provenance only
+    const provenance = (r: { findings: Array<{ rule: string; file: string; message: string }> }) =>
+      r.findings.filter((f) => f.rule === "thirdparty.provenance");
     const noLicence = await runGuard(
-      await repo({ [`${dir}/SKILL.md`]: `# a skill${nl}`, [`${dir}/SOURCE.md`]: source }),
+      await repo({ [`${dir}/notes.md`]: `# a skill${nl}`, [`${dir}/SOURCE.md`]: source }),
       memoryIo(),
     );
-    expect(noLicence.findings.map((f) => [f.rule, f.file, f.message])).toEqual([
-      ["thirdparty.provenance", dir, "no licence file (LICENSE, LICENCE or COPYING): a bundled skill keeps its own"],
+    expect(provenance(noLicence).map((f) => [f.rule, f.file, f.message])).toEqual([
+      ["thirdparty.provenance", dir, "no licence file (LICENSE, LICENCE or COPYING): a vendored source keeps its own"],
     ]);
     const without = await runGuard(
-      await repo({ [`${dir}/SKILL.md`]: `# a skill${nl}`, [`${dir}/LICENSE`]: `MIT${nl}` }),
+      await repo({ [`${dir}/notes.md`]: `# a skill${nl}`, [`${dir}/LICENSE`]: `MIT${nl}` }),
       memoryIo(),
     );
-    expect(without.findings.map((f) => [f.rule, f.file])).toEqual([["thirdparty.provenance", dir]]);
+    expect(provenance(without).map((f) => [f.rule, f.file])).toEqual([["thirdparty.provenance", dir]]);
     const thin = await runGuard(
       await repo({
-        [`${dir}/SKILL.md`]: `# a skill${nl}`,
+        [`${dir}/notes.md`]: `# a skill${nl}`,
         [`${dir}/LICENSE`]: `MIT${nl}`,
         // an empty value does not borrow the next line
         [`${dir}/SOURCE.md`]: ["Source: x", "Commit:", "License:   ", ""].join(nl),
       }),
       memoryIo(),
     );
-    expect(thin.findings.map((f) => f.message)).toEqual([
+    expect(provenance(thin).map((f) => f.message)).toEqual([
       "SOURCE.md has no License: line",
       "SOURCE.md has no Commit: line",
+      "SOURCE.md has no Changes: line",
     ]);
     const full = await runGuard(
       await repo({
-        [`${dir}/SKILL.md`]: ["---", "name: other", "---", `# ${zh}`, ""].join(nl),
+        [`${dir}/notes.md`]: ["---", "name: other", "---", `# ${zh}`, ""].join(nl),
         [`${dir}/references/a.md`]: `${zh}${nl}`,
         [`${dir}/LICENSE`]: `MIT${nl}`,
         [`${dir}/SOURCE.md`]: source,
+        "skills/vn-design/vendor/index.json": JSON.stringify({ sources: [row()] }),
+        "skills/vn-design/references/use.md": "read vendor/some-skill/references/a.md\n",
       }),
       memoryIo(),
     );
@@ -108,9 +129,126 @@ describe("runGuard", () => {
     expect(full).toEqual({ ok: true, findings: [] });
   });
 
+  describe("vendor/index.json routes the third-party sources", () => {
+    const nl = String.fromCharCode(10);
+    const base = "skills/vn-design/vendor";
+    const vendored = {
+      [`${base}/some-skill/notes.md`]: `# a skill${nl}`,
+      [`${base}/some-skill/LICENSE`]: `MIT${nl}`,
+      [`${base}/some-skill/SOURCE.md`]: [
+        "Source: https://example.com/x",
+        "License: MIT",
+        "Commit: abc1234",
+        "Changes: none",
+        "",
+      ].join(nl),
+      [`${base}/some-skill/references/a.md`]: `a${nl}`,
+      "skills/vn-design/references/use.md": `read vendor/some-skill/references/a.md${nl}`,
+    };
+    const messages = async (files: Record<string, string>, index?: unknown) => {
+      const r = await runGuard(
+        await repo({
+          ...vendored,
+          ...files,
+          ...(index === undefined ? {} : { [`${base}/index.json`]: JSON.stringify(index) }),
+        }),
+        memoryIo(),
+      );
+      return r.findings.filter((f) => f.rule === "vendor.index").map((f) => `${f.file}: ${f.message}`);
+    };
+
+    it("a vendored folder needs an index.json with a row for it", async () => {
+      expect(await messages({})).toEqual([
+        `${base}: no index.json: list each source kept in vendor/ (see references/vendor.md)`,
+      ]);
+      expect(await messages({}, { sources: [] })).toEqual([
+        `${base}/some-skill: vendor/some-skill/ has no row in index.json`,
+      ]);
+      expect(await messages({ [`${base}/index.json`]: "{" })).toEqual([`${base}/index.json: not valid JSON`]);
+      expect(await messages({}, { rows: [] })).toEqual([`${base}/index.json: needs a "sources" list`]);
+    });
+
+    it("a row is checked against its folder, its SOURCE.md and the reference that uses it", async () => {
+      expect(await messages({}, { sources: [row()] })).toEqual([]);
+      expect(await messages({}, { sources: [row({ license: "GPL-3.0" })] })).toEqual([
+        `${base}/index.json: some-skill.license: GPL-3.0 is not in the license line of its SOURCE.md`,
+      ]);
+      expect(await messages({}, { sources: [row({ commit: "ffff" })] })).toEqual([
+        `${base}/index.json: some-skill.commit: ffff is not in the commit line of its SOURCE.md`,
+      ]);
+      expect(await messages({}, { sources: [row({ entry: "references/none.md" })] })).toEqual([
+        `${base}/index.json: some-skill.entry: references/none.md is not a file in ${base}/some-skill`,
+      ]);
+      expect(await messages({}, { sources: [row({ usedBy: ["references/none.md"] })] })).toEqual([
+        `${base}/index.json: some-skill.usedBy: references/none.md is not a file of the skill`,
+      ]);
+      expect(await messages({ "skills/vn-design/references/use.md": `nothing${nl}` }, { sources: [row()] })).toEqual([
+        `${base}/index.json: some-skill.usedBy: references/use.md does not mention vendor/some-skill/`,
+      ]);
+      expect(await messages({}, { sources: [row({ usedBy: [] })] })).toEqual([
+        `${base}/index.json: some-skill.usedBy: name the reference files that use it`,
+      ]);
+      expect(await messages({}, { sources: [row({ take: "", skip: " " })] })).toEqual([
+        `${base}/index.json: some-skill.take: missing`,
+        `${base}/index.json: some-skill.skip: missing`,
+      ]);
+    });
+
+    it("rows are named once, with a known tier, and a vendored row needs its folder", async () => {
+      expect(await messages({}, { sources: [row(), row()] })).toEqual([`${base}/index.json: some-skill: listed twice`]);
+      expect(await messages({}, { sources: [row({ tier: "copied" }), row({ name: "Bad Name" })] })).toEqual([
+        `${base}/index.json: some-skill.tier: vendored or link`,
+        `${base}/index.json: sources[1].name: lower-case letters, digits and hyphens`,
+      ]);
+      expect(await messages({}, { sources: [row(), row({ name: "gone", commit: "x" })] })).toEqual([
+        `${base}/index.json: gone: tier is vendored, but vendor/gone/ is missing`,
+      ]);
+    });
+
+    it("the licence and the commit are compared as whole words, not as part of the line", async () => {
+      expect(await messages({}, { sources: [row({ commit: "abc123" })] })).toEqual([
+        `${base}/index.json: some-skill.commit: abc123 is not in the commit line of its SOURCE.md`,
+      ]);
+      expect(await messages({}, { sources: [row({ license: "MI" })] })).toEqual([
+        `${base}/index.json: some-skill.license: MI is not in the license line of its SOURCE.md`,
+      ]);
+    });
+
+    it("a duplicate row is reported once and not checked again", async () => {
+      expect(await messages({}, { sources: [row(), row({ entry: "references/none.md" })] })).toEqual([
+        `${base}/index.json: some-skill: listed twice`,
+      ]);
+    });
+
+    it("a vendored folder has no SKILL.md: it is reference material, not a skill", async () => {
+      expect(await messages({ [`${base}/some-skill/SKILL.md`]: `# a skill${nl}` }, { sources: [row()] })).toEqual([
+        `${base}/some-skill/SKILL.md: some-skill: vendor/some-skill/ has a SKILL.md: it is reference material, not a skill`,
+      ]);
+    });
+
+    it("a link row has no files, only an https source", async () => {
+      const link = (extra: Record<string, unknown> = {}) => ({
+        name: "elsewhere",
+        tier: "link",
+        license: "unclear",
+        source: "https://example.com/elsewhere",
+        take: "the recipes",
+        skip: "all code",
+        ...extra,
+      });
+      expect(await messages({}, { sources: [row(), link()] })).toEqual([]);
+      expect(await messages({}, { sources: [row(), link({ source: "ftp://x" })] })).toEqual([
+        `${base}/index.json: elsewhere.source: a link source needs an https URL`,
+      ]);
+      expect(
+        await messages({}, { sources: [row({ name: "some-skill", tier: "link", source: "https://x.io/a" })] }),
+      ).toEqual([`${base}/index.json: some-skill: tier is link, but vendor/some-skill/ has files`]);
+    });
+  });
+
   it("a licence file anywhere else does not make a folder somebody else's work", async () => {
     const nl = String.fromCharCode(10);
-    const source = ["Source: https://example.com/x", "License: MIT", "Commit: abc1234", ""].join(nl);
+    const source = ["Source: https://example.com/x", "License: MIT", "Commit: abc1234", "Changes: none", ""].join(nl);
     const r = await runGuard(
       await repo({
         "src/foo/LICENSE": `MIT${nl}`,
@@ -124,18 +262,18 @@ describe("runGuard", () => {
     expect(r.findings.map((f) => [f.rule, f.file])).toEqual([["content.cjk", "src/foo/a.md"]]);
   });
 
-  it("the bundled skill folders are the folders under skills/<skill>/skills/", () => {
+  it("the vendored source folders are the folders under skills/<skill>/vendor/", () => {
     expect(
       keptAsIsFolders([
         "LICENSE",
         "skills/vn-design/SKILL.md",
-        "skills/vn-design/skills/a/LICENSE",
-        "skills/vn-design/skills/a/references/license.md",
-        "skills/vn-design/skills/b/SKILL.md",
-        "skills/vn-design/skills/loose.md",
+        "skills/vn-design/vendor/a/LICENSE",
+        "skills/vn-design/vendor/a/references/license.md",
+        "skills/vn-design/vendor/b/SKILL.md",
+        "skills/vn-design/vendor/loose.md",
         "c/LICENSE.txt",
       ]),
-    ).toEqual(["skills/vn-design/skills/a", "skills/vn-design/skills/b"]);
+    ).toEqual(["skills/vn-design/vendor/a", "skills/vn-design/vendor/b"]);
   });
 
   it("finds sample packs in a folder for their kind, packs/<kind>/<pack>", async () => {

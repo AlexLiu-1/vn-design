@@ -24,6 +24,8 @@ def _placed(action: str, key: str, hold: str | None = "cup", sign: float = 1.0):
 
 @pytest.mark.parametrize("style", STYLES)
 def test_a_held_cup_is_drawn_in_every_style_and_only_when_held(style: str) -> None:
+    if style == "pillar":
+        pytest.skip("a pillar has no hands: it draws no prop")
     tok = load_tokens(style=style)
     held = figure_svg(_placed("drink", "sip"), LIB.body, tok)
     free = figure_svg(_placed("drink", "sip", None), LIB.body, tok)

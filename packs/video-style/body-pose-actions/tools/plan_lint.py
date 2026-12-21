@@ -107,7 +107,7 @@ def lint(plan: dict[str, Any]) -> tuple[list[str], list[str]]:
 
 
 def lint_svg(where: str, path: Any, errors: list[str], warns: list[str]) -> None:
-    if not isinstance(path, str) or not path.startswith("/") or not path.endswith(".svg"):
+    if not isinstance(path, str) or not Path(path).is_absolute() or not path.endswith(".svg"):
         errors.append(f"{where}: path must be an absolute .svg path (VN cannot read relative paths)")
         return
     p = Path(path)

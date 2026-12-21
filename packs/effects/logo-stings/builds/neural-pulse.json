@@ -1,0 +1,680 @@
+{
+  "name": "neural-pulse",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 7.6,
+    "page_color": "#0B0A1F",
+    "ink": "#FFF6E9",
+    "accent": "#29C7E6",
+    "wordmark_default": "VN Design",
+    "tagline_default": "AI-made video that stays editable in VN",
+    "prompt_default": "Make a 20 second launch video for VN Design",
+    "prompt_font": "Inter-SemiBold",
+    "prompt_size": 9,
+    "word_font": "Inter-ExtraBold",
+    "word_size": 26,
+    "tag_font": "Inter-SemiBold",
+    "tag_size": 12,
+    "logo_w": 0.1771,
+    "logo_h": 0.3148,
+    "logo_y": 0.37,
+    "word_y": 0.66,
+    "tag_y": 0.78,
+    "tag_y_from": 0.795,
+    "prompt_at": 0.15,
+    "type_sec": 1.1,
+    "prompt_end": 4.8,
+    "prompt_top": 0.1,
+    "preview_times": [
+      0.3,
+      0.9,
+      1.6,
+      2.05,
+      2.6,
+      3.4,
+      4.2,
+      4.6,
+      5,
+      5.5,
+      5.9,
+      6.4,
+      7.2
+    ]
+  },
+  "expect": {
+    "duration_sec": {
+      "$param": "total_sec"
+    },
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Neural pulse",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.network",
+        "items.finale",
+        "items.logo",
+        "items.prompt",
+        "items.wordmark",
+        "items.tagline"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "network",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/neural-pulse-network.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "finale",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/neural-pulse-finale.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo",
+          "items": {
+            "$map": [
+              [
+                0
+              ],
+              "i",
+              {
+                "path": {
+                  "$default": [
+                    {
+                      "$input": "logo"
+                    },
+                    {
+                      "$asset": "reusable/images/vn-logo.png"
+                    }
+                  ]
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "fit": "fit",
+                "frame": {
+                  "x": {
+                    "$sub": [
+                      0.5,
+                      {
+                        "$div": [
+                          {
+                            "$param": "logo_w"
+                          },
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  "y": {
+                    "$sub": [
+                      {
+                        "$param": "logo_y"
+                      },
+                      {
+                        "$div": [
+                          {
+                            "$param": "logo_h"
+                          },
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  "width": {
+                    "$param": "logo_w"
+                  },
+                  "height": {
+                    "$param": "logo_h"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "prompt",
+          "content": {
+            "$default": [
+              {
+                "$input": "prompt"
+              },
+              {
+                "$param": "prompt_default"
+              }
+            ]
+          },
+          "at": {
+            "$param": "prompt_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "prompt_end"
+              },
+              {
+                "$param": "prompt_at"
+              }
+            ]
+          },
+          "font": {
+            "$param": "prompt_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "prompt_size"
+          },
+          "x": 0.5,
+          "y": 0.5,
+          "alignment": "center"
+        },
+        {
+          "block": "title_text",
+          "as": "wordmark",
+          "content": {
+            "$default": [
+              {
+                "$input": "wordmark"
+              },
+              {
+                "$param": "wordmark_default"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "word_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "word_size"
+          },
+          "x": 0.5,
+          "y": {
+            "$param": "word_y"
+          },
+          "alignment": "center"
+        },
+        {
+          "block": "title_text",
+          "as": "tagline",
+          "content": {
+            "$default": [
+              {
+                "$input": "tagline"
+              },
+              {
+                "$param": "tagline_default"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "tag_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "tag_size"
+          },
+          "x": 0.5,
+          "y": {
+            "$param": "tag_y"
+          },
+          "alignment": "center",
+          "opacity": 1
+        },
+        {
+          "block": "preview",
+          "times": {
+            "$param": "preview_times"
+          },
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.network",
+        "items.finale",
+        "items.logo",
+        "items.prompt",
+        "items.wordmark",
+        "items.tagline"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "overlay_edit",
+          "ref": "network",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#29C7E6",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "network",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FFF6E9",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "ink"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "finale",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#29C7E6",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "finale",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FFF6E9",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "ink"
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "network",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 1
+            },
+            {
+              "at": 4.3,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 5.3,
+              "opacity": 0.35,
+              "easing": "cubic"
+            },
+            {
+              "at": 6.1,
+              "opacity": 0,
+              "easing": "ease-in"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "x": 0.5,
+              "y": 0.37,
+              "scale": 0.9,
+              "opacity": 0
+            },
+            {
+              "at": 5.85,
+              "x": 0.5,
+              "y": 0.37,
+              "scale": 0.9,
+              "opacity": 0
+            },
+            {
+              "at": 6.2,
+              "x": 0.5,
+              "y": 0.37,
+              "scale": 1.03,
+              "opacity": 1,
+              "easing": "ease-out"
+            },
+            {
+              "at": 6.6,
+              "x": 0.5,
+              "y": 0.37,
+              "scale": 1,
+              "opacity": 1,
+              "easing": "cubic"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "prompt",
+          "index": 0,
+          "frames": [
+            {
+              "at": {
+                "$param": "prompt_at"
+              },
+              "y": 0.5,
+              "scale": 1,
+              "letter_spacing": 0,
+              "opacity": 1
+            },
+            {
+              "at": 1.15,
+              "y": 0.5,
+              "scale": 1,
+              "letter_spacing": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.5,
+              "y": 0.5,
+              "scale": 1,
+              "letter_spacing": 1,
+              "opacity": 1,
+              "easing": "ease-out"
+            },
+            {
+              "at": 2.1,
+              "y": {
+                "$param": "prompt_top"
+              },
+              "scale": 0.72,
+              "letter_spacing": 1,
+              "opacity": 1,
+              "easing": "cubic"
+            },
+            {
+              "at": 3,
+              "y": {
+                "$param": "prompt_top"
+              },
+              "scale": 0.72,
+              "letter_spacing": 1,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 4.3,
+              "y": {
+                "$param": "prompt_top"
+              },
+              "scale": 0.72,
+              "letter_spacing": 1,
+              "opacity": 0.8,
+              "easing": "linear"
+            },
+            {
+              "at": 4.75,
+              "y": {
+                "$param": "prompt_top"
+              },
+              "scale": 0.72,
+              "letter_spacing": 1,
+              "opacity": 0,
+              "easing": "ease-in"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "wordmark",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "x": 0.488,
+              "opacity": 0,
+              "letter_spacing": 2
+            },
+            {
+              "at": 5.95,
+              "x": 0.488,
+              "opacity": 0,
+              "letter_spacing": 2
+            },
+            {
+              "at": 6.7,
+              "x": 0.5,
+              "opacity": 1,
+              "letter_spacing": 0,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "tagline",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": {
+                "$param": "tag_y_from"
+              }
+            },
+            {
+              "at": 6.25,
+              "opacity": 0,
+              "y": {
+                "$param": "tag_y_from"
+              }
+            },
+            {
+              "at": 6.85,
+              "opacity": 0.75,
+              "y": {
+                "$param": "tag_y"
+              },
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "animate_items",
+          "ref": "prompt",
+          "count": 1,
+          "text_animation": "typewriter-cursor",
+          "text_duration": {
+            "$param": "type_sec"
+          }
+        },
+        {
+          "block": "preview",
+          "times": {
+            "$param": "preview_times"
+          },
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            7
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

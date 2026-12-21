@@ -1,4 +1,5 @@
 """Render SVG to PNG locally (macOS QuickLook + sips, both built into macOS), so nothing has to be imported into VN to look.
+On Windows (or any system without them) the PNG preview is skipped with a warning: the SVGs are still written, and VN shows them.
 
 qlmanage only makes SQUARE thumbnails, so each SVG is first padded into a square canvas (origin kept at 0 0),
 rendered, and cropped back to its own aspect ratio with sips. ffmpeg is needed ONLY by encode_mp4 (the optional local
@@ -6,21 +7,28 @@ rendered, and cropped back to its own aspect ratio with sips. ffmpeg is needed O
 """
 from __future__ import annotations
 
+import logging
 import re
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
+log = logging.getLogger("render")
 CHUNK = 40
+PNG_TOOLS = ("qlmanage", "sips")          # what the PNG preview needs (macOS)
+
+
+def _missing(*names: str) -> list[str]:
+    return [n for n in names if not shutil.which(n)]
 
 
 def _need_tools(*names: str) -> None:
-    missing = [n for n in names if not shutil.which(n)]
+    missing = _missing(*names)
     if missing:
         raise SystemExit(f"missing {', '.join(missing)}: PNG rendering needs macOS qlmanage + sips; the local --video render also needs ffmpeg "
-                         "(brew install ffmpeg). Without ffmpeg: build without --video, put plan.json into VN with VN MCP, export there "
-                         "and cut with trim_media / extract_frame (see flow.md, post_export.md)")
+                         "(macOS: brew install ffmpeg). On Windows, or without ffmpeg: build without --video, put plan.json into VN with VN MCP, "
+                         "export there and cut with trim_media / extract_frame (see flow.md, post_export.md)")
 
 
 def square(svg: str) -> tuple[str, float]:
@@ -70,7 +78,21 @@ def crop_png(src: Path, dst: Path, aspect: float) -> None:
     subprocess.run(["sips", "-c", str(oh), str(ow), str(src), "--out", str(dst)], check=True, capture_output=True)
 
 
+def png_available() -> bool:
+    """Whether this system has the macOS tools that turn an SVG into a PNG."""
+    return not _missing(*PNG_TOOLS)
+
+
+def require_video_tools() -> None:
+    """Stop before any frame is drawn when the local --video render cannot finish (it needs the PNG tools and ffmpeg)."""
+    _need_tools(*PNG_TOOLS, "ffmpeg")
+
+
 def svg_to_png(svg: Path, png: Path, size: int = 1200) -> None:
+    """Write the PNG preview of an SVG; where there is no macOS qlmanage + sips, warn and leave the SVG alone as the result."""
+    if not png_available():
+        log.warning("no PNG for %s: it needs macOS qlmanage + sips (the SVG is written; open it in VN or a browser)", svg.name)
+        return
     with tempfile.TemporaryDirectory() as tmp:
         aspects = rasterize_square([svg], Path(tmp), size)
         crop_png(Path(tmp) / f"{svg.stem}.png", png, aspects[svg])

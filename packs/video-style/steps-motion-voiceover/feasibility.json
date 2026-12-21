@@ -1,0 +1,148 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "暖色纸感背景",
+      "status": "untested",
+      "vn": {
+        "tool": "set_background",
+        "args": "背景色 #F0EAE5，再叠一张全屏淡桃色径向渐变图"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": ""
+    },
+    {
+      "id": "E2",
+      "name": "衬线标题 + 斜体陶土色关键词",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "Playfair Display；斜体需字体含 Italic，否则把末词拆成单独一段文字"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": "斜体是否可用未确认"
+    },
+    {
+      "id": "E3",
+      "name": "步骤进度条（N 段）",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "N 个圆角矩形，当前段陶土色，其余灰"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": ""
+    },
+    {
+      "id": "E4",
+      "name": "逐词旁白字幕",
+      "status": "approximate",
+      "vn": {
+        "tool": "import_srt",
+        "args": "逐词写入 SRT 后导入，再用 update_text 一次统一样式"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": ""
+    },
+    {
+      "id": "E5",
+      "name": "字幕里“预告”的浅灰下一个词",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "重点词用强调色，不做预告词",
+      "ref": "整片",
+      "deviation": "没有对应的 VN 做法"
+    },
+    {
+      "id": "E6",
+      "name": "步骤之间的溶解转场",
+      "status": "supported",
+      "vn": {
+        "tool": "set_transition",
+        "args": "预设 Dissolve（id 1003），0.5–0.8 秒"
+      },
+      "alternative": "",
+      "ref": "步骤转场",
+      "deviation": "预设已找到，没有在 VN 项目里试过"
+    },
+    {
+      "id": "E7",
+      "name": "标题上滑模糊淡出",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "位移 + 透明度关键帧；模糊做不到"
+      },
+      "alternative": "",
+      "ref": "步骤转场",
+      "deviation": "没有模糊"
+    },
+    {
+      "id": "E8",
+      "name": "UI 卡片逐行打字",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "逐行出现的文字片段 + 光标"
+      },
+      "alternative": "",
+      "ref": "Step 3",
+      "deviation": ""
+    },
+    {
+      "id": "E9",
+      "name": "星花粒子爆裂",
+      "status": "untested",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "搜索没有预设；用用户提供的叠加素材"
+      },
+      "alternative": "",
+      "ref": "Save / Comment 页",
+      "deviation": "当前 VN MCP 找不到，需要用户在 VN 里确认"
+    },
+    {
+      "id": "E10",
+      "name": "“So easy” 数字 1→N 滚动",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "N 个文字项，各约 0.05 秒，y 从下方进入再向上离开；遮罩限定窗口"
+      },
+      "alternative": "",
+      "ref": "2.6–5.2 s",
+      "deviation": "没有纵向运动模糊，未测"
+    },
+    {
+      "id": "E11",
+      "name": "书签描边绘制 + 填充 + 粒子",
+      "status": "untested",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "用 reusable/animations/bookmark-draw-fill.webp 作叠加层"
+      },
+      "alternative": "",
+      "ref": "63–65 s",
+      "deviation": "动画 WebP 在 VN 里的播放没有留记录"
+    },
+    {
+      "id": "E12",
+      "name": "Comment 色块 + 评论条打字 + Posted + 卡片",
+      "status": "untested",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "用 reusable/animations/comment-pill-typing-posted.webp 作叠加层；画面里的样例文字换主题时要重新渲染"
+      },
+      "alternative": "",
+      "ref": "65–73 s",
+      "deviation": "同上"
+    }
+  ]
+}

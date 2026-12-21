@@ -1,0 +1,182 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "logo-stings",
+  "packVersion": "0.1",
+  "flow": "orbit-lock",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "#0B0A1F",
+            "durationSec": 2.7
+          }
+        ]
+      },
+      "saveAs": "page",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/orbit-lock-orbits.svg",
+            "atSec": 0,
+            "durationSec": 2.7,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "orbit",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/images/vn-logo.png",
+            "atSec": 0,
+            "durationSec": 2.7,
+            "frame": {
+              "x": 0.4271,
+              "y": 0.22035,
+              "width": 0.1458,
+              "height": 0.2593
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "logo",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "VN Design",
+        "atSec": 0,
+        "durationSec": 2.7,
+        "font": "Inter-ExtraBold",
+        "color": "#FFF6E9",
+        "x": 0.5,
+        "y": 0.605,
+        "fontSize": 26,
+        "alignment": "center"
+      },
+      "saveAs": "wordmark",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "AI-made video that stays editable in VN",
+        "atSec": 0,
+        "durationSec": 2.7,
+        "opacity": 1,
+        "font": "Inter-SemiBold",
+        "color": "#FFF6E9",
+        "x": 0.5,
+        "y": 0.715,
+        "fontSize": 12,
+        "alignment": "center"
+      },
+      "saveAs": "tagline",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.15,
+          0.5,
+          0.8,
+          0.95,
+          1.03,
+          1.1,
+          1.2,
+          1.35,
+          1.6,
+          2.2
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.page",
+    "items.orbit",
+    "items.logo",
+    "items.wordmark",
+    "items.tagline",
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+  ]
+}

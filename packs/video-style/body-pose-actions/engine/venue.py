@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from .library import Library
-from .rig import BODY_H, doc, figure_svg, inkify, load_tokens, place
+from .rig import BAND_STYLES, BODY_H, doc, figure_svg, inkify, load_tokens, place
 
 PX = 90.0                     # map px per body height (plan and elevation share it, so x lines up)
 MARGIN = 60.0
@@ -239,7 +239,7 @@ def elevation_svg(venue: dict[str, Any], lib: Library, tok: dict[str, Any]) -> s
         for s in venue.get("stations", []))
     floor_c = tok["colors"].get("course_floor")
     strip = (f'<rect x="0" y="{base:.1f}" width="{W:.1f}" height="34" fill="{floor_c}"/>'
-             if floor_c and tok.get("render_style", "flat") in ("flat", "skeleton") else "")   # the ground under the line, the colour the cameras show
+             if floor_c and tok.get("render_style", "flat") in BAND_STYLES else "")   # the ground under the line, the colour the cameras show
     return doc(W, H, far + near + strip + ground + ruler + fig + stations, None)
 
 

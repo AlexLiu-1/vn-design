@@ -20,6 +20,11 @@ element with `data-vn-reason`, while a chart of the user's real data stays the u
    how) and show it to the user. **The user confirms the script before you time anything**: every later step
    follows it. A script is pages: a line `# Title` starts a page and the text below it is what the narration says;
    `explain sentences` reports a script it cannot read (no heading, text before the first heading, an empty page).
+   To decide what each page shows and what moves (a concrete object that carries the idea, not a title card), you can
+   read the explainer grammars of the vendored source `huashu-art-motion`: its overview in
+   `vendor/huashu-art-motion/references/craft-workflow.md` picks a grammar for a line of narration, and the one card in
+   `explainer-grammars.md` says how it is drawn (how to use a source: `vendor.md`). They are ideas for the script and
+   the page contents only: the look stays the pack's, and every element follows `vn-native.md`.
 3. Ask which narration: the user's own recording (free, nothing uploaded), or VN's voice reading the text (it
    sends the text to VN's server and spends credits). Ask for a picture only for a page that needs one.
 4. `vn-design explain sentences --script script.md --out narration.json` lists the sentences of the script in

@@ -6,7 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 L = str(HERE.parent / "layers") + "/"
-T = {s["id"]: s for s in json.loads((HERE / "shot_times.json").read_text())}
+T = {s["id"]: s for s in json.loads((HERE / "shot_times.json").read_text(encoding="utf-8"))}
 FULL = {"x": 0, "y": 0, "width": 1, "height": 1}
 CLOCK = {"x": 0.666667, "y": 0.148148, "width": 0.104167, "height": 0.185185}
 TIMER = {"x": 0.65625, "y": 0.166667, "width": 0.125, "height": 0.222222}
@@ -68,7 +68,7 @@ clips = [{"path": L + n, "durationSec": T[i]["dur"]} for i, n in [
  ("2.1","s2_1_phone_drain_base.svg"),("2.2","s2_2_hold_back_base.svg"),("2.3","s2_3_carry_phone_base.svg"),("2.4","s2_4_door_shut_base.svg"),("2.5","s2_5_clean_desk_base.svg"),
  ("3.1","s3_1_timer_writing_base.svg"),("3.2","s3_2_break_base.svg"),("3.3","s3_3_barbell_base.svg"),("3.4","s3_4_clean_calm_base.svg"),
  ("4.1","s4_1_wipe_desk_base.svg"),("4.2","s4_2_hand_over_base.svg")]]
-(HERE / "retime_payload.json").write_text(json.dumps({"clips": clips, "overlays": overlays, "keyframes": kfs}, ensure_ascii=False))
+(HERE / "retime_payload.json").write_text(json.dumps({"clips": clips, "overlays": overlays, "keyframes": kfs}, ensure_ascii=False), encoding="utf-8")
 print(len(clips), "clips,", len(overlays), "overlays; max keyframes per overlay:", max(len(x) for x in kfs))
 # sanity: spacing >= 0.05 and inside the overlay
 bad = []

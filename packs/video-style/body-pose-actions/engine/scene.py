@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .library import Library
-from .rig import CAR_FRONT_BODY, CAR_FRONT_W, CAR_H, CAR_LEN, car_front_svg, car_svg, chair_svg, doc, figure_svg, ground_svg, inkify, place
+from .rig import BAND_STYLES, GREY_STYLES, CAR_FRONT_BODY, CAR_FRONT_W, CAR_H, CAR_LEN, car_front_svg, car_svg, chair_svg, doc, figure_svg, ground_svg, inkify, place
 from .timeline import BODY_H, CAR_LEN_H, Box, Resolved, cam_x_at, chair_group, frame_at
 
 TICK = 200.0   # world px between ground marks (follow camera), scaled with the figure
@@ -22,6 +22,10 @@ def tick_elements(xs: list[float], y: float, tok: dict, style: str) -> str:
     c, gw = tok["colors"], tok["stroke"]["ground"]
     if style == "runway":
         return "".join(f'<circle cx="{x:.1f}" cy="{y + tok["stroke"]["deck"] / 2:g}" r="5" fill="{c["light"]}"/>' for x in xs)
+    if tok.get("render_style") in GREY_STYLES:             # tile lines across the whole floor band (they scroll with the world)
+        gb = tok["greybox"]
+        d = "".join(f"M{x:.1f} {y:g}L{x:.1f} {y + float(gb['grid_depth']):g}" for x in xs)
+        return f'<path d="{d}" stroke="{gb["grid"]}" stroke-width="{gb["grid_w"]}" fill="none"/>'
     d = "".join(f"M{x:.1f} {y + 14:g}L{x:.1f} {y + 34:g}" for x in xs)
     return f'<path d="{d}" stroke="{c["ground"]}" stroke-width="{gw}" stroke-linecap="round"/>'
 
@@ -42,19 +46,35 @@ def cam_at(rs: Resolved, x: float, t: float = 0.0) -> float:
     return 0.0
 
 
+def box_extrusion(tok: dict, b: Box, scale: float) -> tuple[float, float]:
+    """(dx, dy) of the back face of a side-view obstacle in the greybox style (up and to the right, like the figure's boxes); (0, 0) in the other styles."""
+    if tok.get("render_style") not in GREY_STYLES:
+        return 0.0, 0.0
+    gb = tok["greybox"]
+    h = b.h * BODY_H * scale
+    dx = min(max(float(gb["depth_k"]) * 0.8 * min(b.w, h), 10 * scale), 70 * scale)
+    return dx, -float(gb["depth_up"]) * dx
+
+
 def box_inner(tok: dict, b: Box, scale: float) -> str:
     """A parkour obstacle in side view, left edge at x=0, floor at y=0 (canvas px at the shot scale): a flat block with a light top
     edge (so the standing surface reads), or a deck: a thin slab on two columns."""
     c = tok["colors"]
     h = b.h * BODY_H * scale
     col = c["box_low"] if b.h < 0.6 else c["box_mid"] if b.h < 1.0 else c["box_high"]
+    t = 0.12 * BODY_H * scale if b.type == "deck" else h             # the deck's slab, or the block's whole height (its side face)
     if b.type == "deck":
-        t = 0.12 * BODY_H * scale
         cols = "".join(f'<rect x="{x:.1f}" y="{-h:.1f}" width="{14 * scale:.1f}" height="{h:.1f}" fill="{c["box_leg"]}"/>'
                        for x in (10 * scale, b.w - 24 * scale))
         body = f'{cols}<rect x="0" y="{-h:.1f}" width="{b.w:.1f}" height="{t:.1f}" fill="{col}"/>'
     else:
         body = f'<rect x="0" y="{-h:.1f}" width="{b.w:.1f}" height="{h:.1f}" fill="{col}"/>'
+    if tok.get("render_style") in GREY_STYLES:             # a block with a darker side face and a lighter top face
+        dx, dy = box_extrusion(tok, b, scale)
+        w = b.w
+        side = f'<path d="M{w:.1f} {-h:.1f}L{w + dx:.1f} {-h + dy:.1f}L{w + dx:.1f} {-h + dy + t:.1f}L{w:.1f} {-h + t:.1f}Z" fill="{c["box_leg"]}"/>'
+        topf = f'<path d="M0 {-h:.1f}L{w:.1f} {-h:.1f}L{w + dx:.1f} {-h + dy:.1f}L{dx:.1f} {-h + dy:.1f}Z" fill="{c["box_top"]}"/>'
+        return side + topf + body
     top = f'<path d="M0 {-h:.1f}L{b.w:.1f} {-h:.1f}" stroke="{c["box_top"]}" stroke-width="{6 * scale:.1f}" stroke-linecap="round"/>'
     return inkify(body, tok, tok.get("ink", {}).get("rig", 0) * scale) + top
 
@@ -148,7 +168,6 @@ def runner_wx(rs: Resolved, t: float) -> tuple[float, Any]:
 
 
 _SOLID = ("box", "block", "deck", "slab", "lowwall", "cylinder", "ramp")
-BAND_STYLES = ("flat", "skeleton")      # styles whose side-view course shots show a floor band under the ground line
 
 
 def course_ground(tok: dict) -> tuple[str, str]:
@@ -159,7 +178,7 @@ def course_ground(tok: dict) -> tuple[str, str]:
 
 def course_look(tok: dict, rs: "Resolved") -> tuple[dict, str | None]:
     """(tokens with the course's ground line colour, floor-band colour or None): what a side-view course shot draws under the runner."""
-    if not rs.course:
+    if not rs.course and tok.get("render_style") not in GREY_STYLES:
         return tok, None
     floor_c, line_c = course_ground(tok)
     gtok = {**tok, "colors": {**tok["colors"], "ground": line_c}}
@@ -303,15 +322,22 @@ def top_frame(lib: Library, rs: Resolved, tok: dict, t: float) -> str:
     stride = 0.22 * b * math.sin(2 * math.pi * phase) if lib.action(seg.action).kind in ("loop", "loop-mirror") else 0.0
     sw, sd, hr = 0.40 * b * k_z, 0.16 * b * k_z, 0.095 * b * k_z
     skel = tok.get("render_style") == "skeleton"                 # the pose-reference look: white outlines, grey legs, no colours
+    grey = tok.get("render_style") in GREY_STYLES                # blockout: a lit box for the shoulders, a lighter cube for the head
+    pillar = tok.get("render_style") == "pillar"                 # a pillar seen from above is just its top face
     shadow = (f'<ellipse cx="{sx_ + sh:.1f}" cy="{sy_ + sh:.1f}" rx="{sw / 2 + 0.03 * b:.1f}" ry="{sd / 2 + 0.05 * b:.1f}" '
               f'fill="{c["plan_marker"]}"/>')
-    leg_col = c["bone_far"] if skel else c["pants"]
+    leg_col = c["bone_far"] if skel else c["body_side"] if grey else c["pants"]
     legs = "".join(f'<ellipse cx="{sx_ + s * stride - 0.02 * b:.1f}" cy="{sy_ + o * 0.09 * b:.1f}" rx="{0.11 * b * k_z:.1f}" ry="{0.05 * b * k_z:.1f}" '
                    f'fill="{leg_col}"/>' for s, o in ((1, -1), (-1, 1)))
     if skel:
         body = (f'<rect x="{sx_ - sw / 2:.1f}" y="{sy_ - sd / 2:.1f}" width="{sw:.1f}" height="{sd:.1f}" rx="{sd / 2:.1f}" fill="none" '
                 f'stroke="{c["bone"]}" stroke-width="{tok["stroke"]["head"]}"/>'
                 f'<circle cx="{sx_ + 0.02 * b:.1f}" cy="{sy_:.1f}" r="{hr:.1f}" fill="none" stroke="{c["bone"]}" stroke-width="{tok["stroke"]["head"]}"/>')
+    elif pillar:
+        body = f'<rect x="{sx_ - sw / 2:.1f}" y="{sy_ - sw / 2:.1f}" width="{sw:.1f}" height="{sw:.1f}" fill="{c["body_top"]}"/>'
+    elif grey:
+        body = (f'<rect x="{sx_ - sw / 2:.1f}" y="{sy_ - sd / 2:.1f}" width="{sw:.1f}" height="{sd:.1f}" fill="{c["body"]}"/>'
+                f'<rect x="{sx_ + 0.02 * b - hr:.1f}" y="{sy_ - hr:.1f}" width="{2 * hr:.1f}" height="{2 * hr:.1f}" fill="{c["body_top"]}"/>')
     else:
         body = (f'<rect x="{sx_ - sw / 2:.1f}" y="{sy_ - sd / 2:.1f}" width="{sw:.1f}" height="{sd:.1f}" rx="{sd / 2:.1f}" fill="{c["top"]}"/>'
                 f'<circle cx="{sx_ + 0.02 * b:.1f}" cy="{sy_:.1f}" r="{hr:.1f}" fill="{c["hair"]}"/>')
@@ -460,11 +486,13 @@ def _world_items(lib: Library, tok: dict, rs: Resolved, out: Path, prefix: str, 
                                      (bx1 - bx0) * s, (by1 - by0) * s)}, "check_layer": "below the figure"})
         for bi, bx in enumerate(rs.boxes):
             bh = bx.h * BODY_H * s
-            svg = doc(bx.w, bh + 8, box_inner(tok, bx, s), None, (0, -bh, bx.w, bh + 8))
+            edx, edy = box_extrusion(tok, bx, s)                      # greybox: the side and top faces stick out to the upper right
+            vw, vh = bx.w + edx, bh + 8 - edy
+            svg = doc(vw, vh, box_inner(tok, bx, s), None, (0, -bh + edy, vw, vh))
             (svg_dir / f"{prefix}box{bi}.svg").write_text(svg, encoding="utf-8")
             static.append({"tool": "add_svg", "key": f"box{bi}", "args": {
                 "path": str(svg_dir / f"{prefix}box{bi}.svg"), "atSec": 0, "durationSec": dur,
-                "frame": frame_ratio(rs, bx.x + bx.w / 2, rs.ground + (-bh + 8) / 2, bx.w, bh + 8)}, "check_layer": "below the figure"})
+                "frame": frame_ratio(rs, bx.x + vw / 2, rs.ground + (-bh + edy + 8) / 2, vw, vh)}, "check_layer": "below the figure"})
         for ci, ch in enumerate(rs.chairs):
             bx0, by0, bx1, by1, seat_y = _chair_box(lib, tok, ch.sign)
             svg = doc((bx1 - bx0) * s, (by1 - by0) * s, chair_svg(seat_y, 0.0, 0.0, tok, ch.sign), None,

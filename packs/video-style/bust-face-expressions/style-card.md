@@ -26,7 +26,7 @@ If there are fewer than ten effects, keep each between 1.0 and 2.0 s and let the
 
 ## 1. Design tokens
 
-See `tokens/tokens.json`. Background #1B2644 (a deep navy), hair #6B4226, skin #F2C4A3 with #E8B38F for the ears, sweater #C7322F, eye and brow ink #2E1A0F, mouth #8E2F3B and tongue #E9737F [chosen]. The themes `snow` (#DCE7F5) and `forest` (#173A2B) change only the background: the character's colours are inside its SVG files. Style: flat fills, no gradients, and no outlines except the stroked features (eyes, brows, mouth lines: 7 px for features, 8 px for brows).
+See `tokens/tokens.json`. Background #1B2644 (a deep navy), hair #6B4226, skin #F2C4A3 with #E8B38F for the ears, sweater #C7322F, eye and brow ink #2E1A0F, mouth #8E2F3B and tongue #E9737F [chosen]. Accent colours of the faces and the head-wear: blush #F28B9C, heart eyes #E84A6F, star eyes #FFD86B, Santa red #C7322F, white #FFFFFF [chosen]. The themes `snow` (#DCE7F5) and `forest` (#173A2B) change only the background: the character's colours are inside its SVG files. Style: flat fills, no gradients, and no outlines except the stroked features (eyes, brows, mouth lines: 7 px for features, 8 px for brows).
 
 ## 2. Media and inputs
 

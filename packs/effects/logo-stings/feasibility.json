@@ -1,0 +1,356 @@
+{
+  "effects": [
+    {
+      "id": "spotlight",
+      "name": "Spotlight",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "an animated SVG beam overlay under the logo overlay; opacity keyframes on the logo and the text"
+      },
+      "alternative": "a gradient sticker moved with keyframes (cannot reshape the cone)",
+      "deviation": "our own beam (lamp glow, paper core, floor ring, dust), colours, numbers and words; brightness() of the reference is opacity over the dark page, so the logo dims toward the page colour; no tagline"
+    },
+    {
+      "id": "anamorphic-flare",
+      "name": "Anamorphic flare",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the logo with set_mask rectangle plus mask keyframes; one animated SVG overlay for the light; texts with set_animation"
+      },
+      "alternative": "none for the glint, streak and ghosts (gradients, blur); the logo wipe could use gradient-mask-from-left with less exact timing",
+      "deviation": "Our own shapes (four-point glint, tapered streak, side lines, hexagon/ring/dot ghosts), sky/violet/pink on night instead of the reference colours, our words, five ghosts with our seed; the lockup is stacked (logo over wordmark) with a tagline in the trail phase; the light layer is not screen-blended because VN overlays are drawn normally; the wordmark and tagline use VN text animations rather than the same mask."
+    },
+    {
+      "id": "neon-sign",
+      "name": "Neon sign",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "name as VN text (transparent copy with accent shadow = halo; text with stroke = tube) with colour, stroke and opacity keyframes; logo overlay plus blurred screen copy; svg for the wall glow and the underline tube"
+      },
+      "alternative": "Draw the whole sign as one SVG path (needs a monoline logo and loses the editable words)",
+      "deviation": "Same structure and order as the reference (unlit glass, tubes stutter on in turn, one buzz, wall glow settles) with our own shapes, colours and words: the tubes are the logo picture, the name, an underline and a tagline instead of a handwritten path. VN keyframes must be more than 0.05 s apart, so the per-frame flicker is four two-frame steps and the buzz is 0.27 s instead of 4 frames; VN text shadow has a fixed offset, so the halo is a soft shadow beside the letters rather than an even glow."
+    },
+    {
+      "id": "inflate",
+      "name": "Inflate",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the logo picture with set_keyframes scale, opacity and x; a gloss svg on the same box with the same keyframes; a pop svg; the wordmark as a text with opacity and x keyframes"
+      },
+      "alternative": "a drawn rounded mark whose width and height are animated (only for a drawn mark, not the user's picture)",
+      "deviation": "Our colours, a pink star with sparks instead of the dot, and our words. VN scales a picture or an unmarked svg uniformly (width and height keep the smaller axis), so the puff rings out as a uniform pulse and the squash is shown only by the highlight's wobble; the sliver start is a small scale fade; the wordmark slides and fades instead of a wipe because texts on the text track cannot be clipped by the logo."
+    },
+    {
+      "id": "snap-click",
+      "name": "Logo halves slam together, spark, typed tagline",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the logo overlay twice (frame x 0.36, y 0.10, width 0.28, height 0.48, fit fit), set_mask rectangle on each (x 0.252 / 0.748, width 0.504), set_keyframes x and y, add_overlay of the spark svg, add_text for the wordmark and the tagline, set_animation textAnimation typewriter-cursor"
+      },
+      "alternative": "a single SVG lockup with the halves drawn inside it, which would not take the user's own logo picture",
+      "deviation": "same order and rhythm as the reference (slam, click with a small overshoot and shake, label typed after a short pause) but the lockup is the user's logo picture cut in two by masks instead of a drawn mark plus letters, the flash is a spark burst instead of a white bar, the shake is vertical, the wordmark pops in at the click instead of being part of the halves, and the colours, words and the typed font are ours; VN cannot keyframe a text's mask, so the wordmark is not split"
+    },
+    {
+      "id": "bounce-logo",
+      "name": "Bounce logo",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "x, y, scale, color keyframes on a text and x, y, scale keyframes on an overlay, computed from a list of bounce points in the recipe; an svg overlay for the corner bloom"
+      },
+      "alternative": "none needed; a corner hit is plain straight keyframes",
+      "deviation": "Same order as the reference (bounce with colour flips, corner hit, bloom, glide to a lockup, line rises) but our own paths, hit counts, colours, words and bloom shapes; the logo also bounces and lands in the opposite corner, so there are two blooms. Colour changes blend over 0.07 s (keyframes must be more than 0.05 s apart), the reference snaps."
+    },
+    {
+      "id": "collab-lockup",
+      "name": "Collab lockup",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "two logo overlays with x, opacity and scale keyframes, an x text with y, rotation and opacity keyframes, a colour overlay with a rectangle mask whose width is keyframed, two texts, and two animated SVG overlays (arc, streaks)"
+      },
+      "alternative": "none needed",
+      "deviation": "Same order and rhythm as the reference; our shapes, palette and words. The reference's names beside the logos become the wordmark under the rule; the arc, trails and x are our own; the spring drop is an eased curve; the 3% camera push is a 2% scale on the logos only; no film grain."
+    },
+    {
+      "id": "introducing",
+      "name": "Introducing sting",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the logo and two SVGs (dawn arc, light blade) as overlays, the eyebrow, the name in two copies and the tagline as overlay-track texts, set_mask on the lit name, set_keyframes for every move, set_animation word-slide-up for the tagline"
+      },
+      "alternative": "one text with a gradient fill that follows the light, which VN texts cannot do",
+      "deviation": "Our own shapes, colours and words. The lit name is a second text revealed by a keyframed mask that follows the blade, because a VN text has one colour; the name's letter spacing closes in 0.5 s, not over the whole sweep; the eyebrow and tagline have no blur; the tagline is split into an animated text and a static copy because the word animation spreads over the text's length."
+    },
+    {
+      "id": "spell-out",
+      "name": "Spell out sting",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "one text for each letter and one for each hyphen, set_keyframes for every drop, bounce and close-up, the logo as an overlay with scale keyframes, the tagline as a text with opacity and y keyframes"
+      },
+      "alternative": "one text with a letter-by-letter text animation, which cannot space the letters with hyphens or close them up",
+      "deviation": "Our own colours (night page, tangerine hyphens, sky tagline), Inter-Bold and our own timing. The hyphens are VN texts that grow in place, not rounded bars; a letter drops with a small bounce but VN cannot squash a text, so there is no stretch; VN centres each text by its ink, so the recipe lifts every letter by a per-letter table of Inter metrics to keep one baseline; the recipe cannot split a text into letters, so the letters are an input (default V N D e s i g n) that goes with the wordmark; the logo, absent from the reference, springs in above the word."
+    },
+    {
+      "id": "title-converge",
+      "name": "Title converge sting",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "one title text per letter with set_keyframes every 0.1 s (x, y, scale for the camera and the drift, color and strokeColor for the hollow-to-filled change), four colour overlays with x keyframes for the rules, the logo overlay with y/scale/opacity keyframes, update_overlay frame to correct thin bars"
+      },
+      "alternative": "a single text with a gradient fill and a real camera push, which VN texts cannot do",
+      "deviation": "Our own colours (sky, lemon and pink rules, a paper-to-sky tint), rule blocks, drift directions and a logo that lands above the word. The camera is faked by scaling every letter about the middle of the word; the fill changes colour instead of flooding upward; there is no grain or final creep; the tagline is not shown because the reference has no words besides the name. A recipe cannot cut a text into letters, so other wordmarks need facts title.letters."
+    },
+    {
+      "id": "first-light",
+      "name": "First light sting",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the baseline and the light band as SVG overlays, the logo twice and the name twice (dim and lit copies), the lit copies under rectangle masks keyframed with set_keyframes, the tagline as an overlay-track text"
+      },
+      "alternative": "the name itself rising through a fixed line, which VN cannot do for a masked text",
+      "deviation": "Our own shapes, colours and words. In the reference the name climbs through a fixed line and is solid above it; here the name stays and a band of light climbs through it, lit behind the band, because VN refuses position keyframes on a masked text. The dim name is a faint solid copy, not an outline; the baseline opens from the centre; the tagline is centred."
+    },
+    {
+      "id": "giant-mark-backdrop",
+      "name": "Logo balloons into a backdrop behind a typing prompt box",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "flood svg, the logo overlay with x, y, scale, opacity keyframes, the card svg with y and opacity keyframes, add_text for wordmark, placeholder, two chip labels and the prompt, set_animation expanding-lines and typewriter-cursor"
+      },
+      "alternative": "a single SVG with the card and text drawn in it, which would not take the user's logo picture or a retypeable prompt",
+      "deviation": "same order and rhythm as the reference (small lockup, flood rising from below, balloon, card springing up, typed prompt, lit send button) with our own scalloped tide with a violet leading edge, card layout, chips, icons, palette and words; VN forced a wipe (expanding-lines) instead of a per-letter fade, no film grain, no card push-in, and only the logo (not the word) balloons"
+    },
+    {
+      "id": "liquid-fill",
+      "name": "Drop falls, liquid fills the logo, name wipes in",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the logo overlay (frame x 0.40625 y 0.3333 w 0.1875 h 0.3333, fit fit), an svg overlay of the liquid with blend multiply that stays where it is and hands over at 1.2 s to a still colour square (second svg overlay, multiply) that slides with the logo and fades (set_keyframes x and opacity), an svg overlay of the veil/drop, add_text with set_animation gradient-mask-from-left"
+      },
+      "alternative": "the logo twice with a rising rectangle mask (a straight edge that would not match the wavy surface)",
+      "deviation": "same order and rhythm as the reference (drop, fill with slosh and bubbles, slide, wordmark wipe) but the vessel is the user's logo picture instead of a drawn path: the empty vessel is a page-colour veil over it and the liquid is a multiplied svg clipped to the logo box, so it tints a white or light logo and leaves black parts black; the liquid then drains back to the logo's own colours instead of the outline turning liquid colour; sky-blue liquid on night instead of red on near-black, our drop, splash, ripple and bubble shapes, no wordmark slide"
+    },
+    {
+      "id": "accordion-unfold",
+      "name": "Accordion unfold",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "an animated SVG card (per-frame pleat geometry), the logo overlay and two texts, each with a rectangle mask whose width is keyframed in step with the unfolding"
+      },
+      "alternative": "A flat card colour block with the logo revealed by a mask wipe only, without the pleats.",
+      "deviation": "Ours has eight pleats instead of six, an 80 degree start, a lemon rule and a tangerine band, a taller card and an added tagline. The reference folds the print with the paper; VN cannot squash a picture, so the logo and words keep their size and are revealed by a mask that follows the open width. The lift is not applied to the logo and words."
+    },
+    {
+      "id": "orbit-lock",
+      "name": "Orbit lock",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "one full-frame svg overlay (orbits, bead-trail moons sampled every frame, core, rings, rays, halo) plus scale and opacity keyframes on the logo overlay and y and opacity keyframes on the texts"
+      },
+      "alternative": "moons as separate overlays with x, y keyframes (too many items for one sting)",
+      "deviation": "Same order as the reference (core and moons fade in, orbits shrink while moons speed up, core swells, flashes and bursts at 1.0 s, ring flash, logo springs in) but our own shapes: five dashed orbits of different tilt, bead trails instead of ribbons, a lemon-centred core, two rings, fourteen rays and a halo; moons keep the warm white, the ground stays dark, the core is tangerine instead of red; all words ours. The orbit centre is the logo's centre (35% down) rather than the frame centre, so a name and a line fit below. Moon positions are sampled every frame, trail beads are not depth-sorted against the core."
+    },
+    {
+      "id": "puzzle-snap",
+      "name": "Logo tiles spin in and snap together with sparks",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the logo nine times with crop (one ninth each) and frame (fit fit), set_keyframes x, y, rotation, scale, opacity on each, add_overlay of the spark svg, add_text for the wordmark and the tagline with x and opacity keyframes"
+      },
+      "alternative": "a drawn tangram mark in svg, which would not use the user's logo",
+      "deviation": "same order and rhythm as the reference (pieces launch in turn, drift, snap with a spark, punch, slide left, words slide out) but the pieces are nine crops of the user's own logo instead of four drawn shapes, the sparks are kites, dots and a ring, the wordmark slides and fades instead of being wiped by a clip, and the tagline is added; the page stays dark as the reference"
+    },
+    {
+      "id": "light-signature",
+      "name": "Light signature",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "an SVG line overlay plus masked lit copies of the logo and the wordmark whose rectangle mask grows with the light (mask x and width keyframes)"
+      },
+      "alternative": "none for the light itself; the lockup settle and the warm letter gradient are left out",
+      "deviation": "same order of motion (ignite at the centre, chase out lighting the letters, return merging the line, eyebrow and tagline fade in); our slanted dashes, comets, sky node, palette and words. VN forced: no scale settle of the lockup, no letter gradient or flash, a plain dim copy instead of outlined letters."
+    },
+    {
+      "id": "bracket-index",
+      "name": "Bracket index sting",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "two bracket SVG overlays and a glow SVG overlay, the prefix, the step words, the index counters and the name as texts, the logo as a picture overlay, all moved by set_keyframes (x, y, scale, opacity)"
+      },
+      "alternative": "words rolling through a clipped slit like an odometer, which VN cannot clip for a text",
+      "deviation": "Our own shapes, colours and words. The reference clips the rolling words in a slit; VN cannot clip a text, so each word fades in 0.045 below and the old one fades out above. The brackets are two gradient SVGs with a lemon diamond that move and scale by keyframes instead of being redrawn; the prefix is Inter, not a serif italic; the product is the user's logo plus the name; the reference has no tagline and neither do we."
+    },
+    {
+      "id": "sequel-numeral",
+      "name": "Sequel numeral sting",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "the name and the numeral (and an echo copy) as texts with x, y and scale keyframes sampled from two springs every two frames, the logo as an overlay with the same keyframes, a colour bar and one SVG burst as overlays"
+      },
+      "alternative": "a real spring and a clipped rise, which VN keyframes sample only in steps and VN texts cannot clip",
+      "deviation": "Our own colours (tangerine numeral and violet echo in place of red), our own details (outline echo, rule, burst of ticks) and words. The numeral is one text scaled from 0.088 to 1 by keyframes; the springs are sampled every two frames; the name and tagline fade and rise instead of rising out of a clip; the name's width is estimated at 0.58 em a letter and the numeral's at 0.6 em a character."
+    },
+    {
+      "id": "ripple-mark",
+      "name": "Dot field ripple reveals the logo",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the dot-field svg with frame full, the logo with frame, set_mask circle then set_keyframes (opacity, x, mask size), the 1.04 to 1 zoom made inside the svg (animateTransform every video frame), add_text for the wordmark with x and opacity keyframes"
+      },
+      "alternative": "light the dots that fall inside the logo's own outline, which needs the logo as path data",
+      "deviation": "same order as the reference (centre pulse, ripple through a dot field, mark lit, mark pans aside, name appears) but a picture logo cannot be tested dot by dot, so a rounded-square dotted footprint lights and the picture is revealed through a growing circle mask; hex-grid coarse dots, our colours, the name slides in as a whole instead of letter by letter, the zoom applies to the dots only, no tagline (the reference has none)"
+    },
+    {
+      "id": "transit-lines",
+      "name": "Transit lines",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "one full-frame svg overlay (lines drawn with stroke-dashoffset, station dots, glows, a hub that grows from a circle to a rounded square) plus scale and opacity keyframes on the logo overlay and y and opacity keyframes on the texts"
+      },
+      "alternative": "each line as its own overlay (too many items for one sting)",
+      "deviation": "Same structure and order as the reference (lines draw in from their ends toward a hub with stations popping and labels fading in, the hub pops then grows, the name rises in beside it) but our own map: three lines in sky, warm white and tangerine with different bends instead of four, a vertical line, station names Plan, Rough cut and Style, a hub that becomes a rounded square holding the user's logo instead of the library's own mark, a sky-to-violet hub glow, a kicker that says Made with, and a tagline under the name. The dark ground and the off-white line stay as in the reference; no grain or vignette; the title and labels are VN texts so they fade and rise without the reference's blur."
+    },
+    {
+      "id": "flood-sting",
+      "name": "Flood sting",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "a full-frame svg for the tile row (pop-in, glyph rolls, hopping ring), two colour-block overlays with a circle mask whose size is keyframed for the flood, a full-frame svg for the dots and glow, scale keyframes on the logo overlay and y and opacity keyframes on the texts"
+      },
+      "alternative": "tiles as separate rounded colour overlays with x keyframes (too many items for one sting)",
+      "deviation": "Same order as the reference (row pops in, box and corner dots, ring hops five times and tints to the flood colour, two glyph rolls, press, circular flood from the picked tile, logo lands between two dots, dots tuck away) but our own shapes: a ring instead of a filled highlight, colour tiles with video glyphs instead of bare glyphs, a four-sided hairline box, a warm-white rim before the violet flood, glow blobs instead of the animated shader. The logo is itself the picked tile and grows from it instead of a separate wordmark landing; the logo tile does not roll; the ground and flood keep the reference's dark-and-blue family. VN cannot run a shader, the slow camera push and the picked glyph's blur are left out. All words ours."
+    },
+    {
+      "id": "ink-bloom",
+      "name": "Ink drop blooms into a cloud, the logo condenses out of it",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "an svg overlay of the drop, rings and cloud (blurred blob groups with a soft alpha threshold), the logo overlay and add_text, set_keyframes opacity and scale"
+      },
+      "alternative": "a few static blurred shapes faded in",
+      "deviation": "same order and rhythm as the reference (drop 0-0.43 s, bloom to about 3 s, cloud thins to 40 % from 3.07 s, lockup condenses from 3.33 s to 5.0 s) but the cloud is 78 animated soft blobs (own tendrils, cores and thread, no vortex ring) drawn with a blur filter, because VN draws no turbulence or displacement filter: no fine filaments, no warp; the lockup fades and scales in without the warp and blur of the reference; Inter instead of a serif, violet on warm paper, no grain or vignette"
+    },
+    {
+      "id": "bass-drop",
+      "name": "Bass drop",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "one full-frame svg overlay (glow, shafts, hairline, flash frame, halo, rings, streaks), three colour clips for the page and the silence, the logo overlay with scale keyframes, a build text with opacity, scale and letterSpacing keyframes, and three copies of the name under rectangle masks"
+      },
+      "alternative": "a gradient text fill (VN has none)",
+      "deviation": "Same beat sheet as the reference (a tracked line breathes in while its spacing opens, hard cut to silence, one flash frame, the hit, a line cut in under it) but our own shapes, colours and words: a rising glow with shafts and a hairline, the name lit by three stacked copies under masks instead of a gradient fill, the user's logo above the name instead of an outlined logo, shock rings and streaks added. VN forced: letter spacing is whole steps (3 to 6), the masked name copies cannot punch or push, so only the logo does."
+    },
+    {
+      "id": "split-match",
+      "name": "Split match sting",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "two board-half SVG overlays and a glow SVG overlay, two colour overlays with circle masks for the flood, the words as texts on the overlay track with rectangle masks swept by set_keyframes, the logo as a picture overlay"
+      },
+      "alternative": "the reference's reels that roll vertically in opposite directions with a vertical seam, which needs a text that is clipped and moved at once",
+      "deviation": "Our own shapes, colours and words. The reference cuts each word with a vertical seam and rolls the two halves in opposite directions; VN refuses x, y and scale keyframes on a masked text, so ours is a horizontal split-flap: each word is two texts (top half, bottom half) whose masks sweep. The board is two gradient half cards slamming together; the last word merges through a ring and flood (a circle mask on colour overlays) instead of a closing seam; the reference's grain, key light and neighbour words are left out and the push is on the logo and name only."
+    },
+    {
+      "id": "glyph-matrix",
+      "name": "LED dot matrix countdown that hops into the logo",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the dot-matrix svg with frame full that stays where it is (its hopped dots hand over at 3.6 s to a still dotted-frame svg that shrinks and slides with the logo through keyframes x, scale and opacity), the logo with frame, keyframes opacity, scale and x, add_text for the wordmark with set_animation text typewriter-cursor"
+      },
+      "alternative": "hop the dots into the logo's own outline, which needs the logo as path data",
+      "deviation": "same order as the reference (countdown 3-2-1, a progress arc on the rim, the rim dots hop, the matrix shrinks left, the name types in); our own 22 x 22 matrix, 5 x 7 pixel numerals and a rounded-square dotted frame instead of a pixel R, because a picture logo cannot be sampled by dots; the logo pops in inside the frame; tangerine head instead of blue; lit dots and word in one colour, not a gradient; VN's own typewriter cursor instead of the accent caret"
+    },
+    {
+      "id": "logo-construct",
+      "name": "Logo construct sting",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "one full-frame SVG overlay for the grid, guides, circles, ruler, handles, numbers, outline and baseline guides; the logo overlay with a round mask (clip_mask, then keyframes of x, y, scale, opacity and mask); one VN text per letter of the name, risen with eased keyframes after the camera has settled; the camera is a group moved by animateTransform inside the svg"
+      },
+      "alternative": "a still blueprint with no camera move",
+      "deviation": "Our own geometry for any logo frame instead of the reference's constructed letter R: a 160 px frame with circles, diagonals, a ruler and corner-radius handles; the numbers are drawn as strokes, not text, and carry no words. The reference's mesh-filled R and its grain are not made: the logo inks in through a growing round mask. The camera move is made inside the lines svg (a group moved by animateTransform every video frame, since scaling that per-frame overlay made the preview judder) and by keyframes on the logo; the letters start after it has settled and do not follow it; the slow push of the reference is left out; hairlines are kept at one pixel by an animated stroke width. The letters rise from below the baseline with a fade because VN cannot clip a text; the reference clips them at the baseline. The name is one text per letter (up to 12 letters share the stagger), set for the default word's size, so a very long name runs off the frame."
+    },
+    {
+      "id": "paper-plane",
+      "name": "Paper plane",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "one full-frame svg overlay for the panning world (dotted path, sheet, chips, rings), one small svg overlay for the plane moved with x, y, rotation and scale keyframes every 3 frames, the logo overlay with a rise, and VN texts whose x keyframes follow the pan"
+      },
+      "alternative": "a fixed frame with the stops laid out across it and no camera pan (simpler, but the plane then has no room to travel)",
+      "deviation": "Same order as the reference (first stop fades in, the plane flies a dotted path while a lagging camera follows, stop 2 reacts to the camera, stop 3 and the lockup come into view, the plane loops, skims the word, hooks back and flattens into the full stop, the dot pops, the line rises) but our own shapes: a flat two-tone dart instead of a lit 3D plane, a plan sheet with ticking boxes and four colour chips instead of a writing card and a film strip, rings on the route, our own path and a clockwise loop; accent violet (the reference's blue family), paper page, Inter instead of serif and sans, our words (Plan, Style, Export). VN forced: no 3D facets, plane shadow, grain or zoom; the lockup (logo, name, tagline, stop 3 label) stays fixed on the frame because a text anchored by its right edge cannot take x keyframes, so it fades in while the world slides past; the full stop sits at a fixed spot, built for a name about as long as \"VN Design\"."
+    },
+    {
+      "id": "gravity-grid",
+      "name": "Gravity grid",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "one animated svg overlay (floor grid with the well area drawn as path keyframes about every 0.1 s, light gradient that follows the ball, glow ring, pool and fog) the camera tilt made inside the svg (a group moved by animateTransform every video frame; the overlay is screen sized and never moved, because moving a big per-frame svg overlay made the preview judder), a colour overlay with a circle mask and x, y, scale, opacity keyframes for the ball, scale and opacity keyframes on the logo overlay and y and opacity keyframes on the texts"
+      },
+      "alternative": "a 3D renderer (not available); the grid as many native lines (too many items)",
+      "deviation": "Same order as the reference (a mass appears and falls into a grid that bends into a well, the camera tilts down after it, impact with an overshoot and one ripple, the lockup rises at the bottom of the well, then the caption) but our own look: a sparse low-poly floor grid of warm-white hairlines with a funnel-shaped well, a tangerine ball instead of a blue one, a violet glow ring and a night pool, the logo springing in beside the name. VN has no 3D, so the grid is a precomputed perspective drawing: the sag is drawn as path keyframes about every 0.1 s that VN interpolates, only the area around the well is animated (the rest of the grid is static and the right half is a mirror of the left), the camera tilt is the picture moving up inside the svg, and the ripple and the sag are limited to a radius of 6 cells. No film grain, vignette or bloom, and the lockup does not bob with the well."
+    },
+    {
+      "id": "neural-pulse",
+      "name": "Neural pulse",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "two svg overlays (a 25-node network with sampled pulses and beams, a finale with glow and a traced frame), the network's drift and pan to the logo made inside its svg (a group moved by animateTransform every video frame, since moving or scaling that per-frame overlay made the preview judder) with keyframes only for its fade, keyframes on the logo (fade, small overshoot) and on the prompt, wordmark and tagline texts, plus the typewriter-cursor text animation on the prompt"
+      },
+      "alternative": "nodes as overlays (too many items for one sting)",
+      "deviation": "Same order as the reference (prompt types in, network fades in, prompt splits and flies to the inputs and fires, a pulse hops layer by layer, the camera resolves onto the output node, the output node traces the mark, the name reveals) but our own shapes: a 25-node network flowing downward (rows 5-6-7-6-1) instead of left to right, sky pulses with bead trails, beams from the prompt, a dot tracing the logo's rounded frame (the logo is any picture, so its outline cannot be traced) and a violet glow. The ground stays dark and the nodes warm white; the accent is sky instead of blue. VN forced: the prompt is one VN text (a recipe cannot split a text into word tokens), so it tracks out and flies up as one line; no 3D camera yaw (a flat drift and dolly instead); no depth-of-field blur or film grain; the logo never changes its colours."
+    },
+    {
+      "id": "signal-resolve",
+      "name": "Noisy traces resolve into the logo",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "the scope svg with frame full (per-frame d states), the logo with frame, set_mask rectangle then set_keyframes (opacity, x, y, scale, mask x/width), add_text for the wordmark with set_mask and mask keyframes, add_text for the tagline with opacity and y keyframes"
+      },
+      "alternative": "trace the outline of the user's logo with the line, which needs the logo as path data",
+      "deviation": "same order as the reference (noisy traces, sweep resolves them to a sine, flatten and settle, the line becomes the logo, logo shrinks into the lockup, name comes out, caption fades up) but a picture logo cannot be outlined by a pen, so a second scan marker eats the line and reveals the picture through a rectangle mask; six traces and a 12 x 6 graticule with corner brackets, 2-cycle sine, sky line on a night page instead of the blue beam, a frame pulse in place of the R fill, the name wipes in as one text and the tagline fades up as one line (no word-by-word blur, no serif sentence); no grain, no phosphor trails"
+    },
+    {
+      "id": "dynamic-letter",
+      "name": "Dynamic letter sting",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "the first letter as one text for each look (stroke, glow, a shadow copy, band and slice copies under rectangle masks, a circle mask over a colour disc), a halftone SVG panel, the whole name as one text under a rectangle mask that hides its first letter, keyframes for the giant letter"
+      },
+      "alternative": "the letter drawn as an SVG path with every look inside the SVG, which only fits one letter of one face",
+      "deviation": "Our own looks, colours and words. The reference keeps the whole name still and changes one glyph in place through a gradient fill, outline, stripes, slice, stencil, dots and counter, then overflows it behind the name. Here the name is one VN text with a mask over its first letter and the first letter is a separate text; the looks are solid, outline, stripes, slice, glow, halftone, badge and shadow, with flat colours because a VN text has no gradient fill. VN's text curve shows nothing on one letter, so it is not used; VN draws texts above overlays, so the stripes are masked copies of the letter and the halftone sits behind it instead of cutting holes in it. There is no film grain, no tagline (the reference has none) and no background glow."
+    }
+  ]
+}

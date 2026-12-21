@@ -1,0 +1,3644 @@
+{
+  "name": "bracket-index",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 6.6,
+    "page_color": "#0B0A1F",
+    "ink": "#FFF6E9",
+    "accent": "#6D4AFF",
+    "muted": "#918C8E",
+    "prefix": "AI-made video:",
+    "wordmark": "VN Design",
+    "steps": [
+      "Plan",
+      "Rough cut",
+      "Style",
+      "Export"
+    ],
+    "counters": [
+      "[01]",
+      "[02]",
+      "[03]",
+      "[04]",
+      "[05]"
+    ],
+    "word_font": "Inter-SemiBold",
+    "pre_font": "Inter-Regular",
+    "name_font": "Inter-Bold",
+    "cnt_font": "Inter-SemiBold",
+    "word_px": 110,
+    "cnt_size": 6,
+    "name_max_px": 185,
+    "name_fit_w": 1540,
+    "word_cem": 0.62,
+    "pre_cem": 0.565,
+    "name_cem": 0.58,
+    "sA": 0.72,
+    "sB": 1,
+    "svg_w": 40,
+    "svg_h": 300,
+    "bar": 8,
+    "pad_a": 30,
+    "pad_f": 48,
+    "gap": 48,
+    "y_c": 0.5,
+    "cnt_dx": 44,
+    "t0": 0.333,
+    "open": 0.533,
+    "pitch": 1.233,
+    "roll": 0.267,
+    "resize": 0.267,
+    "roll_wait": 0.2,
+    "resize_wait": 0.233,
+    "swap_final": 0.667,
+    "cnt_at": 0.067,
+    "cnt_in": 0.333,
+    "cnt_out": 0.267,
+    "rise": 0.045,
+    "intro": 0.333,
+    "full": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    },
+    "preview_times": [
+      0.15,
+      0.5,
+      0.9,
+      1.9,
+      3.1,
+      4.4,
+      5.3,
+      5.5,
+      5.75,
+      6.3
+    ]
+  },
+  "expect": {
+    "duration_sec": {
+      "$param": "total_sec"
+    },
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Bracket index",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.bloom",
+        "items.prefix",
+        "items.word",
+        "items.count",
+        "items.bl",
+        "items.br",
+        "items.logo",
+        "items.name"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "let": {
+            "ST": {
+              "$default": [
+                {
+                  "$input": "steps"
+                },
+                {
+                  "$param": "steps"
+                }
+              ]
+            },
+            "n": {
+              "$len": [
+                {
+                  "$var": "ST"
+                }
+              ]
+            },
+            "IDX": {
+              "$map": [
+                {
+                  "$var": "ST"
+                },
+                [
+                  "e",
+                  "i"
+                ],
+                {
+                  "$var": "i"
+                }
+              ]
+            },
+            "IDXC": {
+              "$flat": [
+                {
+                  "$var": "IDX"
+                },
+                [
+                  {
+                    "$var": "n"
+                  }
+                ]
+              ]
+            },
+            "CT": {
+              "$param": "counters"
+            },
+            "W": {
+              "$map": [
+                {
+                  "$var": "ST"
+                },
+                "e",
+                {
+                  "$mul": [
+                    {
+                      "$len": [
+                        {
+                          "$var": "e"
+                        }
+                      ]
+                    },
+                    {
+                      "$param": "word_cem"
+                    },
+                    {
+                      "$param": "word_px"
+                    }
+                  ]
+                }
+              ]
+            },
+            "WP": {
+              "$map": [
+                {
+                  "$var": "IDX"
+                },
+                "k",
+                {
+                  "$if": [
+                    {
+                      "$eq": [
+                        {
+                          "$var": "k"
+                        },
+                        0
+                      ]
+                    },
+                    0,
+                    {
+                      "$at": [
+                        {
+                          "$var": "W"
+                        },
+                        {
+                          "$sub": [
+                            {
+                              "$var": "k"
+                            },
+                            1
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "WID": {
+              "$map": [
+                {
+                  "$var": "IDX"
+                },
+                "k",
+                {
+                  "$gt": [
+                    {
+                      "$at": [
+                        {
+                          "$var": "W"
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    },
+                    {
+                      "$at": [
+                        {
+                          "$var": "WP"
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "S": {
+              "$map": [
+                {
+                  "$var": "IDX"
+                },
+                "k",
+                {
+                  "$add": [
+                    {
+                      "$param": "t0"
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$var": "k"
+                        },
+                        {
+                          "$param": "pitch"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "RS": {
+              "$map": [
+                {
+                  "$var": "IDX"
+                },
+                "k",
+                {
+                  "$if": [
+                    {
+                      "$eq": [
+                        {
+                          "$var": "k"
+                        },
+                        0
+                      ]
+                    },
+                    {
+                      "$at": [
+                        {
+                          "$var": "S"
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    },
+                    {
+                      "$if": [
+                        {
+                          "$at": [
+                            {
+                              "$var": "WID"
+                            },
+                            {
+                              "$var": "k"
+                            }
+                          ]
+                        },
+                        {
+                          "$add": [
+                            {
+                              "$at": [
+                                {
+                                  "$var": "S"
+                                },
+                                {
+                                  "$var": "k"
+                                }
+                              ]
+                            },
+                            {
+                              "$param": "roll_wait"
+                            }
+                          ]
+                        },
+                        {
+                          "$at": [
+                            {
+                              "$var": "S"
+                            },
+                            {
+                              "$var": "k"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "sn": {
+              "$add": [
+                {
+                  "$param": "t0"
+                },
+                {
+                  "$mul": [
+                    {
+                      "$var": "n"
+                    },
+                    {
+                      "$param": "pitch"
+                    }
+                  ]
+                }
+              ]
+            },
+            "pre": {
+              "$default": [
+                {
+                  "$input": "prefix"
+                },
+                {
+                  "$param": "prefix"
+                }
+              ]
+            },
+            "pw": {
+              "$mul": [
+                {
+                  "$len": [
+                    {
+                      "$var": "pre"
+                    }
+                  ]
+                },
+                {
+                  "$param": "pre_cem"
+                },
+                {
+                  "$param": "word_px"
+                }
+              ]
+            },
+            "barA": {
+              "$mul": [
+                {
+                  "$param": "bar"
+                },
+                {
+                  "$param": "sA"
+                }
+              ]
+            },
+            "boxA": {
+              "$add": [
+                {
+                  "$mul": [
+                    2,
+                    {
+                      "$add": [
+                        {
+                          "$var": "barA"
+                        },
+                        {
+                          "$param": "pad_a"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "maxw": {
+              "$max": {
+                "$var": "W"
+              }
+            },
+            "gx0": {
+              "$div": [
+                {
+                  "$sub": [
+                    1920,
+                    {
+                      "$add": [
+                        {
+                          "$var": "pw"
+                        },
+                        {
+                          "$param": "gap"
+                        },
+                        {
+                          "$var": "maxw"
+                        },
+                        {
+                          "$var": "boxA"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "xl": {
+              "$add": [
+                {
+                  "$var": "gx0"
+                },
+                {
+                  "$var": "pw"
+                },
+                {
+                  "$param": "gap"
+                }
+              ]
+            },
+            "prex": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "gx0"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "pw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "hA": {
+              "$div": [
+                {
+                  "$mul": [
+                    {
+                      "$param": "svg_h"
+                    },
+                    {
+                      "$param": "sA"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "hw": {
+              "$div": [
+                {
+                  "$param": "svg_w"
+                },
+                2
+              ]
+            },
+            "sc0": {
+              "$mul": [
+                0.8,
+                {
+                  "$param": "sA"
+                }
+              ]
+            },
+            "cxL0": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "xl"
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$var": "hw"
+                        },
+                        {
+                          "$var": "sc0"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "XR00": {
+              "$div": [
+                {
+                  "$sub": [
+                    {
+                      "$add": [
+                        {
+                          "$var": "xl"
+                        },
+                        {
+                          "$var": "boxA"
+                        }
+                      ]
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$var": "hw"
+                        },
+                        {
+                          "$var": "sc0"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "wm": {
+              "$default": [
+                {
+                  "$input": "wordmark"
+                },
+                {
+                  "$param": "wordmark"
+                }
+              ]
+            },
+            "px": {
+              "$min": [
+                {
+                  "$param": "name_max_px"
+                },
+                {
+                  "$div": [
+                    {
+                      "$param": "name_fit_w"
+                    },
+                    {
+                      "$add": [
+                        1.1,
+                        {
+                          "$mul": [
+                            {
+                              "$len": [
+                                {
+                                  "$var": "wm"
+                                }
+                              ]
+                            },
+                            {
+                              "$param": "name_cem"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "lpx": {
+              "$mul": [
+                0.9,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "lgap": {
+              "$mul": [
+                0.2,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "tw": {
+              "$mul": [
+                {
+                  "$len": [
+                    {
+                      "$var": "wm"
+                    }
+                  ]
+                },
+                {
+                  "$param": "name_cem"
+                },
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "boxf": {
+              "$add": [
+                {
+                  "$var": "lpx"
+                },
+                {
+                  "$var": "lgap"
+                },
+                {
+                  "$var": "tw"
+                },
+                {
+                  "$mul": [
+                    2,
+                    {
+                      "$add": [
+                        {
+                          "$param": "pad_f"
+                        },
+                        {
+                          "$param": "bar"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "xlf": {
+              "$div": [
+                {
+                  "$sub": [
+                    1920,
+                    {
+                      "$var": "boxf"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "logo_cx": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "xlf"
+                    },
+                    {
+                      "$param": "bar"
+                    },
+                    {
+                      "$param": "pad_f"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "lpx"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "name_cx": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "xlf"
+                    },
+                    {
+                      "$param": "bar"
+                    },
+                    {
+                      "$param": "pad_f"
+                    },
+                    {
+                      "$var": "lpx"
+                    },
+                    {
+                      "$var": "lgap"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "tw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "name_size": {
+              "$div": [
+                {
+                  "$var": "px"
+                },
+                5
+              ]
+            },
+            "yA": {
+              "$sub": [
+                {
+                  "$param": "y_c"
+                },
+                {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$var": "hA"
+                        },
+                        26
+                      ]
+                    },
+                    1080
+                  ]
+                }
+              ]
+            },
+            "yB": {
+              "$sub": [
+                {
+                  "$param": "y_c"
+                },
+                {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$mul": [
+                                {
+                                  "$param": "svg_h"
+                                },
+                                {
+                                  "$param": "sB"
+                                }
+                              ]
+                            },
+                            2
+                          ]
+                        },
+                        26
+                      ]
+                    },
+                    1080
+                  ]
+                }
+              ]
+            },
+            "cxA": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "xl"
+                    },
+                    {
+                      "$param": "cnt_dx"
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "cxB": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "xlf"
+                    },
+                    {
+                      "$param": "cnt_dx"
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "t_end": {
+              "$add": [
+                {
+                  "$var": "sn"
+                },
+                {
+                  "$param": "swap_final"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "bloom",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/bracket-index-bloom.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "opacity": 0,
+              "frame": {
+                "$param": "full"
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "prefix",
+          "content": {
+            "$var": "pre"
+          },
+          "at": 0,
+          "duration": {
+            "$add": [
+              {
+                "$var": "sn"
+              },
+              0.35
+            ]
+          },
+          "font": {
+            "$param": "pre_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$div": [
+              {
+                "$param": "word_px"
+              },
+              5
+            ]
+          },
+          "x": {
+            "$var": "prex"
+          },
+          "y": {
+            "$param": "y_c"
+          },
+          "alignment": "center"
+        },
+        {
+          "for_each": {
+            "$var": "IDX"
+          },
+          "item": "k",
+          "blocks": [
+            {
+              "let": {
+                "cx": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$var": "xl"
+                        },
+                        {
+                          "$var": "barA"
+                        },
+                        {
+                          "$param": "pad_a"
+                        },
+                        {
+                          "$div": [
+                            {
+                              "$at": [
+                                {
+                                  "$var": "W"
+                                },
+                                {
+                                  "$var": "k"
+                                }
+                              ]
+                            },
+                            2
+                          ]
+                        }
+                      ]
+                    },
+                    1920
+                  ]
+                },
+                "tin": {
+                  "$if": [
+                    {
+                      "$eq": [
+                        {
+                          "$var": "k"
+                        },
+                        0
+                      ]
+                    },
+                    {
+                      "$add": [
+                        {
+                          "$at": [
+                            {
+                              "$var": "S"
+                            },
+                            {
+                              "$var": "k"
+                            }
+                          ]
+                        },
+                        0.13
+                      ]
+                    },
+                    {
+                      "$at": [
+                        {
+                          "$var": "RS"
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "tout": {
+                  "$if": [
+                    {
+                      "$eq": [
+                        {
+                          "$var": "k"
+                        },
+                        {
+                          "$sub": [
+                            {
+                              "$var": "n"
+                            },
+                            1
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$var": "sn"
+                    },
+                    {
+                      "$at": [
+                        {
+                          "$var": "RS"
+                        },
+                        {
+                          "$add": [
+                            {
+                              "$var": "k"
+                            },
+                            1
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "tout_end": {
+                  "$add": [
+                    {
+                      "$var": "tout"
+                    },
+                    {
+                      "$param": "roll"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "block": "title_text",
+              "as": "word",
+              "content": {
+                "$at": [
+                  {
+                    "$var": "ST"
+                  },
+                  {
+                    "$var": "k"
+                  }
+                ]
+              },
+              "at": {
+                "$round": [
+                  {
+                    "$var": "tin"
+                  },
+                  4
+                ]
+              },
+              "duration": {
+                "$round": [
+                  {
+                    "$add": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "tout_end"
+                          },
+                          {
+                            "$var": "tin"
+                          }
+                        ]
+                      },
+                      0.05
+                    ]
+                  },
+                  4
+                ]
+              },
+              "font": {
+                "$param": "word_font"
+              },
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              },
+              "font_size": {
+                "$div": [
+                  {
+                    "$param": "word_px"
+                  },
+                  5
+                ]
+              },
+              "x": {
+                "$var": "cx"
+              },
+              "y": {
+                "$param": "y_c"
+              },
+              "alignment": "center"
+            }
+          ]
+        },
+        {
+          "for_each": {
+            "$var": "IDXC"
+          },
+          "item": "k",
+          "blocks": [
+            {
+              "let": {
+                "cin": {
+                  "$if": [
+                    {
+                      "$eq": [
+                        {
+                          "$var": "k"
+                        },
+                        {
+                          "$var": "n"
+                        }
+                      ]
+                    },
+                    {
+                      "$add": [
+                        {
+                          "$var": "sn"
+                        },
+                        0.3
+                      ]
+                    },
+                    {
+                      "$if": [
+                        {
+                          "$eq": [
+                            {
+                              "$var": "k"
+                            },
+                            0
+                          ]
+                        },
+                        {
+                          "$add": [
+                            {
+                              "$at": [
+                                {
+                                  "$var": "S"
+                                },
+                                0
+                              ]
+                            },
+                            0.267
+                          ]
+                        },
+                        {
+                          "$add": [
+                            {
+                              "$at": [
+                                {
+                                  "$var": "S"
+                                },
+                                {
+                                  "$var": "k"
+                                }
+                              ]
+                            },
+                            {
+                              "$param": "cnt_at"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "cout": {
+                  "$if": [
+                    {
+                      "$eq": [
+                        {
+                          "$var": "k"
+                        },
+                        {
+                          "$var": "n"
+                        }
+                      ]
+                    },
+                    {
+                      "$var": "t_end"
+                    },
+                    {
+                      "$if": [
+                        {
+                          "$eq": [
+                            {
+                              "$var": "k"
+                            },
+                            {
+                              "$sub": [
+                                {
+                                  "$var": "n"
+                                },
+                                1
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "sn"
+                        },
+                        {
+                          "$at": [
+                            {
+                              "$var": "S"
+                            },
+                            {
+                              "$add": [
+                                {
+                                  "$var": "k"
+                                },
+                                1
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "cout_end": {
+                  "$add": [
+                    {
+                      "$var": "cout"
+                    },
+                    {
+                      "$param": "cnt_out"
+                    }
+                  ]
+                },
+                "last": {
+                  "$eq": [
+                    {
+                      "$var": "k"
+                    },
+                    {
+                      "$var": "n"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "block": "title_text",
+              "as": "count",
+              "content": {
+                "$at": [
+                  {
+                    "$var": "CT"
+                  },
+                  {
+                    "$var": "k"
+                  }
+                ]
+              },
+              "at": {
+                "$round": [
+                  {
+                    "$var": "cin"
+                  },
+                  4
+                ]
+              },
+              "duration": {
+                "$round": [
+                  {
+                    "$add": [
+                      {
+                        "$sub": [
+                          {
+                            "$var": "cout_end"
+                          },
+                          {
+                            "$var": "cin"
+                          }
+                        ]
+                      },
+                      0.05
+                    ]
+                  },
+                  4
+                ]
+              },
+              "font": {
+                "$param": "cnt_font"
+              },
+              "color": {
+                "$param": "muted"
+              },
+              "font_size": {
+                "$param": "cnt_size"
+              },
+              "x": {
+                "$if": [
+                  {
+                    "$var": "last"
+                  },
+                  {
+                    "$var": "cxB"
+                  },
+                  {
+                    "$var": "cxA"
+                  }
+                ]
+              },
+              "y": {
+                "$if": [
+                  {
+                    "$var": "last"
+                  },
+                  {
+                    "$var": "yB"
+                  },
+                  {
+                    "$var": "yA"
+                  }
+                ]
+              },
+              "alignment": "center"
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "bl",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/bracket-index-left.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "opacity": 0,
+              "frame": {
+                "x": {
+                  "$sub": [
+                    {
+                      "$var": "cxL0"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$div": [
+                            {
+                              "$param": "svg_w"
+                            },
+                            2
+                          ]
+                        },
+                        1920
+                      ]
+                    }
+                  ]
+                },
+                "y": {
+                  "$sub": [
+                    {
+                      "$param": "y_c"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$div": [
+                            {
+                              "$param": "svg_h"
+                            },
+                            2
+                          ]
+                        },
+                        1080
+                      ]
+                    }
+                  ]
+                },
+                "width": {
+                  "$div": [
+                    {
+                      "$param": "svg_w"
+                    },
+                    1920
+                  ]
+                },
+                "height": {
+                  "$div": [
+                    {
+                      "$param": "svg_h"
+                    },
+                    1080
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "br",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/bracket-index-right.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "opacity": 0,
+              "frame": {
+                "x": {
+                  "$sub": [
+                    {
+                      "$var": "XR00"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$div": [
+                            {
+                              "$param": "svg_w"
+                            },
+                            2
+                          ]
+                        },
+                        1920
+                      ]
+                    }
+                  ]
+                },
+                "y": {
+                  "$sub": [
+                    {
+                      "$param": "y_c"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$div": [
+                            {
+                              "$param": "svg_h"
+                            },
+                            2
+                          ]
+                        },
+                        1080
+                      ]
+                    }
+                  ]
+                },
+                "width": {
+                  "$div": [
+                    {
+                      "$param": "svg_w"
+                    },
+                    1920
+                  ]
+                },
+                "height": {
+                  "$div": [
+                    {
+                      "$param": "svg_h"
+                    },
+                    1080
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo",
+          "items": {
+            "$map": [
+              [
+                1
+              ],
+              "e",
+              {
+                "path": {
+                  "$default": [
+                    {
+                      "$input": "logo"
+                    },
+                    {
+                      "$asset": "reusable/images/vn-logo.png"
+                    }
+                  ]
+                },
+                "at": {
+                  "$round": [
+                    {
+                      "$add": [
+                        {
+                          "$var": "sn"
+                        },
+                        0.28
+                      ]
+                    },
+                    4
+                  ]
+                },
+                "duration": {
+                  "$round": [
+                    {
+                      "$sub": [
+                        {
+                          "$param": "total_sec"
+                        },
+                        {
+                          "$add": [
+                            {
+                              "$var": "sn"
+                            },
+                            0.28
+                          ]
+                        }
+                      ]
+                    },
+                    4
+                  ]
+                },
+                "fit": "fit",
+                "opacity": 0,
+                "frame": {
+                  "x": {
+                    "$sub": [
+                      {
+                        "$var": "logo_cx"
+                      },
+                      {
+                        "$div": [
+                          {
+                            "$div": [
+                              {
+                                "$var": "lpx"
+                              },
+                              2
+                            ]
+                          },
+                          1920
+                        ]
+                      }
+                    ]
+                  },
+                  "y": {
+                    "$sub": [
+                      {
+                        "$param": "y_c"
+                      },
+                      {
+                        "$div": [
+                          {
+                            "$div": [
+                              {
+                                "$var": "lpx"
+                              },
+                              2
+                            ]
+                          },
+                          1080
+                        ]
+                      }
+                    ]
+                  },
+                  "width": {
+                    "$div": [
+                      {
+                        "$var": "lpx"
+                      },
+                      1920
+                    ]
+                  },
+                  "height": {
+                    "$div": [
+                      {
+                        "$var": "lpx"
+                      },
+                      1080
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "name",
+          "content": {
+            "$var": "wm"
+          },
+          "at": {
+            "$round": [
+              {
+                "$add": [
+                  {
+                    "$var": "sn"
+                  },
+                  0.28
+                ]
+              },
+              4
+            ]
+          },
+          "duration": {
+            "$round": [
+              {
+                "$sub": [
+                  {
+                    "$param": "total_sec"
+                  },
+                  {
+                    "$add": [
+                      {
+                        "$var": "sn"
+                      },
+                      0.28
+                    ]
+                  }
+                ]
+              },
+              4
+            ]
+          },
+          "font": {
+            "$param": "name_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$var": "name_size"
+          },
+          "x": {
+            "$var": "name_cx"
+          },
+          "y": {
+            "$param": "y_c"
+          },
+          "alignment": "center"
+        },
+        {
+          "block": "preview",
+          "times": {
+            "$param": "preview_times"
+          },
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.bloom",
+        "items.prefix",
+        "items.word",
+        "items.count",
+        "items.bl",
+        "items.br",
+        "items.logo",
+        "items.name"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "let": {
+            "ST": {
+              "$default": [
+                {
+                  "$input": "steps"
+                },
+                {
+                  "$param": "steps"
+                }
+              ]
+            },
+            "n": {
+              "$len": [
+                {
+                  "$var": "ST"
+                }
+              ]
+            },
+            "IDX": {
+              "$map": [
+                {
+                  "$var": "ST"
+                },
+                [
+                  "e",
+                  "i"
+                ],
+                {
+                  "$var": "i"
+                }
+              ]
+            },
+            "IDXC": {
+              "$flat": [
+                {
+                  "$var": "IDX"
+                },
+                [
+                  {
+                    "$var": "n"
+                  }
+                ]
+              ]
+            },
+            "W": {
+              "$map": [
+                {
+                  "$var": "ST"
+                },
+                "e",
+                {
+                  "$mul": [
+                    {
+                      "$len": [
+                        {
+                          "$var": "e"
+                        }
+                      ]
+                    },
+                    {
+                      "$param": "word_cem"
+                    },
+                    {
+                      "$param": "word_px"
+                    }
+                  ]
+                }
+              ]
+            },
+            "WP": {
+              "$map": [
+                {
+                  "$var": "IDX"
+                },
+                "k",
+                {
+                  "$if": [
+                    {
+                      "$eq": [
+                        {
+                          "$var": "k"
+                        },
+                        0
+                      ]
+                    },
+                    0,
+                    {
+                      "$at": [
+                        {
+                          "$var": "W"
+                        },
+                        {
+                          "$sub": [
+                            {
+                              "$var": "k"
+                            },
+                            1
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "WID": {
+              "$map": [
+                {
+                  "$var": "IDX"
+                },
+                "k",
+                {
+                  "$gt": [
+                    {
+                      "$at": [
+                        {
+                          "$var": "W"
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    },
+                    {
+                      "$at": [
+                        {
+                          "$var": "WP"
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "S": {
+              "$map": [
+                {
+                  "$var": "IDX"
+                },
+                "k",
+                {
+                  "$add": [
+                    {
+                      "$param": "t0"
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$var": "k"
+                        },
+                        {
+                          "$param": "pitch"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "RS": {
+              "$map": [
+                {
+                  "$var": "IDX"
+                },
+                "k",
+                {
+                  "$if": [
+                    {
+                      "$eq": [
+                        {
+                          "$var": "k"
+                        },
+                        0
+                      ]
+                    },
+                    {
+                      "$at": [
+                        {
+                          "$var": "S"
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    },
+                    {
+                      "$if": [
+                        {
+                          "$at": [
+                            {
+                              "$var": "WID"
+                            },
+                            {
+                              "$var": "k"
+                            }
+                          ]
+                        },
+                        {
+                          "$add": [
+                            {
+                              "$at": [
+                                {
+                                  "$var": "S"
+                                },
+                                {
+                                  "$var": "k"
+                                }
+                              ]
+                            },
+                            {
+                              "$param": "roll_wait"
+                            }
+                          ]
+                        },
+                        {
+                          "$at": [
+                            {
+                              "$var": "S"
+                            },
+                            {
+                              "$var": "k"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "ZS": {
+              "$map": [
+                {
+                  "$var": "IDX"
+                },
+                "k",
+                {
+                  "$if": [
+                    {
+                      "$at": [
+                        {
+                          "$var": "WID"
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    },
+                    {
+                      "$at": [
+                        {
+                          "$var": "S"
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    },
+                    {
+                      "$add": [
+                        {
+                          "$at": [
+                            {
+                              "$var": "S"
+                            },
+                            {
+                              "$var": "k"
+                            }
+                          ]
+                        },
+                        {
+                          "$param": "resize_wait"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "sn": {
+              "$add": [
+                {
+                  "$param": "t0"
+                },
+                {
+                  "$mul": [
+                    {
+                      "$var": "n"
+                    },
+                    {
+                      "$param": "pitch"
+                    }
+                  ]
+                }
+              ]
+            },
+            "pre": {
+              "$default": [
+                {
+                  "$input": "prefix"
+                },
+                {
+                  "$param": "prefix"
+                }
+              ]
+            },
+            "pw": {
+              "$mul": [
+                {
+                  "$len": [
+                    {
+                      "$var": "pre"
+                    }
+                  ]
+                },
+                {
+                  "$param": "pre_cem"
+                },
+                {
+                  "$param": "word_px"
+                }
+              ]
+            },
+            "barA": {
+              "$mul": [
+                {
+                  "$param": "bar"
+                },
+                {
+                  "$param": "sA"
+                }
+              ]
+            },
+            "boxA": {
+              "$add": [
+                {
+                  "$mul": [
+                    2,
+                    {
+                      "$add": [
+                        {
+                          "$var": "barA"
+                        },
+                        {
+                          "$param": "pad_a"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "maxw": {
+              "$max": {
+                "$var": "W"
+              }
+            },
+            "gx0": {
+              "$div": [
+                {
+                  "$sub": [
+                    1920,
+                    {
+                      "$add": [
+                        {
+                          "$var": "pw"
+                        },
+                        {
+                          "$param": "gap"
+                        },
+                        {
+                          "$var": "maxw"
+                        },
+                        {
+                          "$var": "boxA"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "xl": {
+              "$add": [
+                {
+                  "$var": "gx0"
+                },
+                {
+                  "$var": "pw"
+                },
+                {
+                  "$param": "gap"
+                }
+              ]
+            },
+            "prex": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "gx0"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "pw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "hA": {
+              "$div": [
+                {
+                  "$mul": [
+                    {
+                      "$param": "svg_h"
+                    },
+                    {
+                      "$param": "sA"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "hw": {
+              "$div": [
+                {
+                  "$param": "svg_w"
+                },
+                2
+              ]
+            },
+            "sc0": {
+              "$mul": [
+                0.8,
+                {
+                  "$param": "sA"
+                }
+              ]
+            },
+            "cxL": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "xl"
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$var": "hw"
+                        },
+                        {
+                          "$param": "sA"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "cxL0": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "xl"
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$var": "hw"
+                        },
+                        {
+                          "$var": "sc0"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "XR": {
+              "$map": [
+                {
+                  "$var": "W"
+                },
+                "w",
+                {
+                  "$div": [
+                    {
+                      "$sub": [
+                        {
+                          "$add": [
+                            {
+                              "$var": "xl"
+                            },
+                            {
+                              "$var": "boxA"
+                            },
+                            {
+                              "$var": "w"
+                            }
+                          ]
+                        },
+                        {
+                          "$mul": [
+                            {
+                              "$var": "hw"
+                            },
+                            {
+                              "$param": "sA"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    1920
+                  ]
+                }
+              ]
+            },
+            "XR0": {
+              "$div": [
+                {
+                  "$sub": [
+                    {
+                      "$add": [
+                        {
+                          "$var": "xl"
+                        },
+                        {
+                          "$var": "boxA"
+                        }
+                      ]
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$var": "hw"
+                        },
+                        {
+                          "$param": "sA"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "XR00": {
+              "$div": [
+                {
+                  "$sub": [
+                    {
+                      "$add": [
+                        {
+                          "$var": "xl"
+                        },
+                        {
+                          "$var": "boxA"
+                        }
+                      ]
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$var": "hw"
+                        },
+                        {
+                          "$var": "sc0"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "wm": {
+              "$default": [
+                {
+                  "$input": "wordmark"
+                },
+                {
+                  "$param": "wordmark"
+                }
+              ]
+            },
+            "px": {
+              "$min": [
+                {
+                  "$param": "name_max_px"
+                },
+                {
+                  "$div": [
+                    {
+                      "$param": "name_fit_w"
+                    },
+                    {
+                      "$add": [
+                        1.1,
+                        {
+                          "$mul": [
+                            {
+                              "$len": [
+                                {
+                                  "$var": "wm"
+                                }
+                              ]
+                            },
+                            {
+                              "$param": "name_cem"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "lpx": {
+              "$mul": [
+                0.9,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "lgap": {
+              "$mul": [
+                0.2,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "tw": {
+              "$mul": [
+                {
+                  "$len": [
+                    {
+                      "$var": "wm"
+                    }
+                  ]
+                },
+                {
+                  "$param": "name_cem"
+                },
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "boxf": {
+              "$add": [
+                {
+                  "$var": "lpx"
+                },
+                {
+                  "$var": "lgap"
+                },
+                {
+                  "$var": "tw"
+                },
+                {
+                  "$mul": [
+                    2,
+                    {
+                      "$add": [
+                        {
+                          "$param": "pad_f"
+                        },
+                        {
+                          "$param": "bar"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "xlf": {
+              "$div": [
+                {
+                  "$sub": [
+                    1920,
+                    {
+                      "$var": "boxf"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "xrf": {
+              "$add": [
+                {
+                  "$var": "xlf"
+                },
+                {
+                  "$var": "boxf"
+                }
+              ]
+            },
+            "cxLf": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "xlf"
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$var": "hw"
+                        },
+                        {
+                          "$param": "sB"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "cxRf": {
+              "$div": [
+                {
+                  "$sub": [
+                    {
+                      "$var": "xrf"
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$var": "hw"
+                        },
+                        {
+                          "$param": "sB"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "yA": {
+              "$sub": [
+                {
+                  "$param": "y_c"
+                },
+                {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$var": "hA"
+                        },
+                        26
+                      ]
+                    },
+                    1080
+                  ]
+                }
+              ]
+            },
+            "yB": {
+              "$sub": [
+                {
+                  "$param": "y_c"
+                },
+                {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$mul": [
+                                {
+                                  "$param": "svg_h"
+                                },
+                                {
+                                  "$param": "sB"
+                                }
+                              ]
+                            },
+                            2
+                          ]
+                        },
+                        26
+                      ]
+                    },
+                    1080
+                  ]
+                }
+              ]
+            },
+            "t_end": {
+              "$add": [
+                {
+                  "$var": "sn"
+                },
+                {
+                  "$param": "swap_final"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "bl",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "bl",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FFF6E9",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "ink"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "br",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "br",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FFF6E9",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "ink"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "bloom",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "bl",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "scale": {
+                "$var": "sc0"
+              },
+              "x": {
+                "$var": "cxL0"
+              }
+            },
+            {
+              "at": {
+                "$param": "t0"
+              },
+              "opacity": 1,
+              "scale": {
+                "$param": "sA"
+              },
+              "x": {
+                "$var": "cxL"
+              },
+              "easing": "ease-out"
+            },
+            {
+              "at": {
+                "$round": [
+                  {
+                    "$var": "sn"
+                  },
+                  4
+                ]
+              },
+              "x": {
+                "$var": "cxL"
+              }
+            },
+            {
+              "at": {
+                "$round": [
+                  {
+                    "$var": "t_end"
+                  },
+                  4
+                ]
+              },
+              "scale": {
+                "$param": "sB"
+              },
+              "x": {
+                "$var": "cxLf"
+              },
+              "easing": "ease"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "br",
+          "index": 0,
+          "frames": {
+            "$flat": [
+              [
+                {
+                  "at": 0,
+                  "opacity": 0,
+                  "scale": {
+                    "$var": "sc0"
+                  },
+                  "x": {
+                    "$var": "XR00"
+                  }
+                },
+                {
+                  "at": {
+                    "$param": "t0"
+                  },
+                  "opacity": 1,
+                  "scale": {
+                    "$param": "sA"
+                  },
+                  "x": {
+                    "$var": "XR0"
+                  },
+                  "easing": "ease-out"
+                },
+                {
+                  "at": {
+                    "$round": [
+                      {
+                        "$add": [
+                          {
+                            "$at": [
+                              {
+                                "$var": "S"
+                              },
+                              0
+                            ]
+                          },
+                          {
+                            "$param": "open"
+                          }
+                        ]
+                      },
+                      4
+                    ]
+                  },
+                  "x": {
+                    "$at": [
+                      {
+                        "$var": "XR"
+                      },
+                      0
+                    ]
+                  },
+                  "easing": "back-out"
+                }
+              ],
+              {
+                "$flat": {
+                  "$map": [
+                    {
+                      "$var": "IDX"
+                    },
+                    "k",
+                    {
+                      "$if": [
+                        {
+                          "$eq": [
+                            {
+                              "$var": "k"
+                            },
+                            0
+                          ]
+                        },
+                        [],
+                        [
+                          {
+                            "at": {
+                              "$round": [
+                                {
+                                  "$at": [
+                                    {
+                                      "$var": "ZS"
+                                    },
+                                    {
+                                      "$var": "k"
+                                    }
+                                  ]
+                                },
+                                4
+                              ]
+                            },
+                            "x": {
+                              "$at": [
+                                {
+                                  "$var": "XR"
+                                },
+                                {
+                                  "$sub": [
+                                    {
+                                      "$var": "k"
+                                    },
+                                    1
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "at": {
+                              "$round": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$at": [
+                                        {
+                                          "$var": "ZS"
+                                        },
+                                        {
+                                          "$var": "k"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$param": "resize"
+                                    }
+                                  ]
+                                },
+                                4
+                              ]
+                            },
+                            "x": {
+                              "$at": [
+                                {
+                                  "$var": "XR"
+                                },
+                                {
+                                  "$var": "k"
+                                }
+                              ]
+                            },
+                            "easing": "ease"
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              },
+              [
+                {
+                  "at": {
+                    "$round": [
+                      {
+                        "$var": "sn"
+                      },
+                      4
+                    ]
+                  },
+                  "x": {
+                    "$at": [
+                      {
+                        "$var": "XR"
+                      },
+                      {
+                        "$sub": [
+                          {
+                            "$var": "n"
+                          },
+                          1
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "at": {
+                    "$round": [
+                      {
+                        "$var": "t_end"
+                      },
+                      4
+                    ]
+                  },
+                  "scale": {
+                    "$param": "sB"
+                  },
+                  "x": {
+                    "$var": "cxRf"
+                  },
+                  "easing": "ease"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "bloom",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$round": [
+                  {
+                    "$var": "sn"
+                  },
+                  4
+                ]
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$round": [
+                  {
+                    "$var": "t_end"
+                  },
+                  4
+                ]
+              },
+              "opacity": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "prefix",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0.15,
+              "y": {
+                "$add": [
+                  {
+                    "$param": "y_c"
+                  },
+                  0.02
+                ]
+              },
+              "x": {
+                "$var": "prex"
+              }
+            },
+            {
+              "at": {
+                "$param": "intro"
+              },
+              "opacity": 1,
+              "y": {
+                "$param": "y_c"
+              },
+              "x": {
+                "$var": "prex"
+              },
+              "easing": "ease-out"
+            },
+            {
+              "at": {
+                "$round": [
+                  {
+                    "$var": "sn"
+                  },
+                  4
+                ]
+              },
+              "opacity": 1,
+              "x": {
+                "$var": "prex"
+              }
+            },
+            {
+              "at": {
+                "$round": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "sn"
+                      },
+                      0.3
+                    ]
+                  },
+                  4
+                ]
+              },
+              "opacity": 0,
+              "x": {
+                "$round": [
+                  {
+                    "$sub": [
+                      {
+                        "$var": "prex"
+                      },
+                      0.03
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "ease-in"
+            }
+          ]
+        },
+        {
+          "for_each": {
+            "$var": "IDX"
+          },
+          "item": "k",
+          "blocks": [
+            {
+              "let": {
+                "tin": {
+                  "$if": [
+                    {
+                      "$eq": [
+                        {
+                          "$var": "k"
+                        },
+                        0
+                      ]
+                    },
+                    {
+                      "$add": [
+                        {
+                          "$at": [
+                            {
+                              "$var": "S"
+                            },
+                            {
+                              "$var": "k"
+                            }
+                          ]
+                        },
+                        0.13
+                      ]
+                    },
+                    {
+                      "$at": [
+                        {
+                          "$var": "RS"
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "tin_end": {
+                  "$add": [
+                    {
+                      "$at": [
+                        {
+                          "$var": "RS"
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    },
+                    {
+                      "$if": [
+                        {
+                          "$eq": [
+                            {
+                              "$var": "k"
+                            },
+                            0
+                          ]
+                        },
+                        {
+                          "$param": "open"
+                        },
+                        {
+                          "$param": "roll"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "tout": {
+                  "$if": [
+                    {
+                      "$eq": [
+                        {
+                          "$var": "k"
+                        },
+                        {
+                          "$sub": [
+                            {
+                              "$var": "n"
+                            },
+                            1
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$var": "sn"
+                    },
+                    {
+                      "$at": [
+                        {
+                          "$var": "RS"
+                        },
+                        {
+                          "$add": [
+                            {
+                              "$var": "k"
+                            },
+                            1
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "tout_end": {
+                  "$add": [
+                    {
+                      "$var": "tout"
+                    },
+                    {
+                      "$param": "roll"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "block": "keyframes",
+              "ref": "word",
+              "index": {
+                "$var": "k"
+              },
+              "frames": [
+                {
+                  "at": {
+                    "$round": [
+                      {
+                        "$var": "tin"
+                      },
+                      4
+                    ]
+                  },
+                  "opacity": 0,
+                  "y": {
+                    "$add": [
+                      {
+                        "$param": "y_c"
+                      },
+                      {
+                        "$param": "rise"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "at": {
+                    "$round": [
+                      {
+                        "$var": "tin_end"
+                      },
+                      4
+                    ]
+                  },
+                  "opacity": 1,
+                  "y": {
+                    "$param": "y_c"
+                  },
+                  "easing": "ease-out"
+                },
+                {
+                  "at": {
+                    "$round": [
+                      {
+                        "$var": "tout"
+                      },
+                      4
+                    ]
+                  },
+                  "opacity": 1,
+                  "y": {
+                    "$param": "y_c"
+                  }
+                },
+                {
+                  "at": {
+                    "$round": [
+                      {
+                        "$var": "tout_end"
+                      },
+                      4
+                    ]
+                  },
+                  "opacity": 0,
+                  "y": {
+                    "$sub": [
+                      {
+                        "$param": "y_c"
+                      },
+                      {
+                        "$param": "rise"
+                      }
+                    ]
+                  },
+                  "easing": "ease-in"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "for_each": {
+            "$var": "IDXC"
+          },
+          "item": "k",
+          "blocks": [
+            {
+              "let": {
+                "cin": {
+                  "$if": [
+                    {
+                      "$eq": [
+                        {
+                          "$var": "k"
+                        },
+                        {
+                          "$var": "n"
+                        }
+                      ]
+                    },
+                    {
+                      "$add": [
+                        {
+                          "$var": "sn"
+                        },
+                        0.3
+                      ]
+                    },
+                    {
+                      "$if": [
+                        {
+                          "$eq": [
+                            {
+                              "$var": "k"
+                            },
+                            0
+                          ]
+                        },
+                        {
+                          "$add": [
+                            {
+                              "$at": [
+                                {
+                                  "$var": "S"
+                                },
+                                0
+                              ]
+                            },
+                            0.267
+                          ]
+                        },
+                        {
+                          "$add": [
+                            {
+                              "$at": [
+                                {
+                                  "$var": "S"
+                                },
+                                {
+                                  "$var": "k"
+                                }
+                              ]
+                            },
+                            {
+                              "$param": "cnt_at"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "cin_end": {
+                  "$add": [
+                    {
+                      "$var": "cin"
+                    },
+                    {
+                      "$param": "cnt_in"
+                    }
+                  ]
+                },
+                "cout": {
+                  "$if": [
+                    {
+                      "$eq": [
+                        {
+                          "$var": "k"
+                        },
+                        {
+                          "$var": "n"
+                        }
+                      ]
+                    },
+                    {
+                      "$var": "t_end"
+                    },
+                    {
+                      "$if": [
+                        {
+                          "$eq": [
+                            {
+                              "$var": "k"
+                            },
+                            {
+                              "$sub": [
+                                {
+                                  "$var": "n"
+                                },
+                                1
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "sn"
+                        },
+                        {
+                          "$at": [
+                            {
+                              "$var": "S"
+                            },
+                            {
+                              "$add": [
+                                {
+                                  "$var": "k"
+                                },
+                                1
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "cout_end": {
+                  "$add": [
+                    {
+                      "$var": "cout"
+                    },
+                    {
+                      "$param": "cnt_out"
+                    }
+                  ]
+                },
+                "last": {
+                  "$eq": [
+                    {
+                      "$var": "k"
+                    },
+                    {
+                      "$var": "n"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "block": "keyframes",
+              "ref": "count",
+              "index": {
+                "$var": "k"
+              },
+              "frames": {
+                "$flat": [
+                  [
+                    {
+                      "at": {
+                        "$round": [
+                          {
+                            "$var": "cin"
+                          },
+                          4
+                        ]
+                      },
+                      "opacity": 0,
+                      "y": {
+                        "$add": [
+                          {
+                            "$if": [
+                              {
+                                "$var": "last"
+                              },
+                              {
+                                "$var": "yB"
+                              },
+                              {
+                                "$var": "yA"
+                              }
+                            ]
+                          },
+                          0.025
+                        ]
+                      }
+                    },
+                    {
+                      "at": {
+                        "$round": [
+                          {
+                            "$var": "cin_end"
+                          },
+                          4
+                        ]
+                      },
+                      "opacity": 1,
+                      "y": {
+                        "$if": [
+                          {
+                            "$var": "last"
+                          },
+                          {
+                            "$var": "yB"
+                          },
+                          {
+                            "$var": "yA"
+                          }
+                        ]
+                      },
+                      "easing": "ease-out"
+                    }
+                  ],
+                  {
+                    "$if": [
+                      {
+                        "$lt": [
+                          {
+                            "$var": "k"
+                          },
+                          {
+                            "$var": "n"
+                          }
+                        ]
+                      },
+                      [
+                        {
+                          "at": {
+                            "$round": [
+                              {
+                                "$var": "cout"
+                              },
+                              4
+                            ]
+                          },
+                          "opacity": 1,
+                          "y": {
+                            "$var": "yA"
+                          }
+                        },
+                        {
+                          "at": {
+                            "$round": [
+                              {
+                                "$var": "cout_end"
+                              },
+                              4
+                            ]
+                          },
+                          "opacity": 0,
+                          "y": {
+                            "$sub": [
+                              {
+                                "$var": "yA"
+                              },
+                              0.025
+                            ]
+                          },
+                          "easing": "ease-in"
+                        }
+                      ],
+                      []
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo",
+          "index": 0,
+          "frames": [
+            {
+              "at": {
+                "$round": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "sn"
+                      },
+                      0.28
+                    ]
+                  },
+                  4
+                ]
+              },
+              "opacity": 0,
+              "scale": 0.6
+            },
+            {
+              "at": {
+                "$round": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "sn"
+                      },
+                      0.66
+                    ]
+                  },
+                  4
+                ]
+              },
+              "opacity": 1,
+              "scale": 1,
+              "easing": "back-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "name",
+          "index": 0,
+          "frames": [
+            {
+              "at": {
+                "$round": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "sn"
+                      },
+                      0.28
+                    ]
+                  },
+                  4
+                ]
+              },
+              "opacity": 0,
+              "y": {
+                "$add": [
+                  {
+                    "$param": "y_c"
+                  },
+                  0.045
+                ]
+              }
+            },
+            {
+              "at": {
+                "$round": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "sn"
+                      },
+                      0.66
+                    ]
+                  },
+                  4
+                ]
+              },
+              "opacity": 1,
+              "y": {
+                "$param": "y_c"
+              },
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": {
+            "$param": "preview_times"
+          },
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            6
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

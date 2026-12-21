@@ -1,0 +1,92 @@
+{
+  "effects": [
+    {
+      "id": "line-boil",
+      "name": "A hand-drawn spark draws itself, boils on threes and fills with colour",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "one SMIL SVG overlay at full frame: three drawings by discrete opacity every 0.1 s, 160 pen segments each with stepped stroke-width, a fill scaled with sampled back easing"
+      },
+      "alternative": "none in VN",
+      "deviation": "the shape and colours are our own; the wobble uses our own random numbers; pen width is stepped once per frame and the fill scale is sampled once per frame"
+    },
+    {
+      "id": "riso-print",
+      "name": "Two-ink risograph poster",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "three SVG overlays (blue plate, pink plate, paper tooth) with set_clip_appearance blendMode multiply; set_keyframes on opacity and scale for the blue plate and on x, y, rotation and opacity for the pink plate (37 keyframes sampled from the spring and the jitter)"
+      },
+      "alternative": "Drawing each shape as a colour overlay with a circle mask also works, but the plate rotation about the frame centre and the marks would then need keyframes on every item.",
+      "deviation": "Our own shapes and colours: triangle, arch, diamond and pills in blue and pink instead of the reference subject. The reference thins the ink with per-pixel fractal noise; VN draws no turbulence, so the grain is a few thousand discrete cream specks per plate and a faint speck layer for the paper. The spring and the jitter are sampled keyframes every 2 frames with linear steps between, so the jitter steps are slightly softened."
+    },
+    {
+      "id": "blueprint",
+      "name": "Blueprint",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "camera svg, navy colour overlay and drawing svg with rectangle mask keyframes for the wipe, edge svg moved by keyframes, texts on the text track"
+      },
+      "alternative": "none",
+      "deviation": "The subject, the colours and the grid tint are our own. Words are VN texts in JetBrains Mono (VN cannot use the system monospace stack of the reference); the rotated (none) is drawn as stroked glyph paths inside the SVG because VN renders a rotated text squashed and an SVG text is not allowed, so it is not a typeable VN text. The scan-edge glow is a blurred strip instead of a CSS box shadow. The grid is drawn as plain lines instead of a repeating pattern, and the camera is an SVG with a blurred shadow."
+    },
+    {
+      "id": "comic-panels",
+      "name": "Comic panels with slanted gutters and a full-frame sound-effect burst",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "a cream colour clip, two full-frame SVG overlays written per frame (speed lines and logo under the hero text, panels, gutters, border and starburst above it), the hero text on overlay layer 1, two texts for the word on the text track; set_keyframes for the hero text and the word"
+      },
+      "alternative": "slanted panels as free-form masks (VN Pro)",
+      "deviation": "slanted panels, gutters, speed lines, halftone, starburst, shake and timings are written per frame in SVG, because VN has no free-form mask without VN Pro; our own gutter angles, 44 wedges, 13 and 11 spike bursts and 16 px dot pitch; the hero text is two lines and fades out at 1.0 to 1.07 s because VN draws overlay texts above overlays; the word is a VN text keyframed every 2 frames (VN needs more than 0.05 s between keyframes), so its shake and pulse are smoothed; the word is not clipped while the right panel slides in; Inter-ExtraBold and Inter-Black fonts; 2.2 s"
+    },
+    {
+      "id": "long-shadow",
+      "name": "Long Shadow",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "one full-frame animated SVG (frame 0,0,1,1): a sampled swept-hull polygon for the shadow, a scaled group for the badge, a value per frame"
+      },
+      "alternative": "VN has no extrude or long-shadow effect; a still long shadow could be a shape, but the swing needs an animated path, so the SVG stays",
+      "deviation": "Our own subject and colours (rounded-square play badge, violet page and shadow) instead of the reference's. The reference stacks many offset copies of any child in an SVG filter; ours draws the shadow as the exact swept hull of the rounded square (convex), one polygon per frame, so it works for this badge only. The reference's slight edge blur and fade option are not reproduced. Timing, pop and swing springs, shadow angles and 1.6 s are kept."
+    },
+    {
+      "id": "synthwave",
+      "name": "Synthwave",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "three animated SVG overlays (sky and sun, mountains, grid) on a colour clip"
+      },
+      "alternative": "none: a scrolling perspective grid and a masked striped sun need animated SVG",
+      "deviation": "The grid rows, star twinkle and sun stripes are sampled SMIL curves instead of per-frame code; each loops on its own period (0.5 s, 1.4 s, 1.2 s), so the 5 s clip does not wrap on one common period; glows are VN's blur and drop-shadow filters (the grid glow is a sky-coloured drop shadow, a single pass). Palette, stripe count (6), mountain shapes and seeds, star seed and column count (21) are ours."
+    },
+    {
+      "id": "brick-mosaic",
+      "name": "Brick mosaic",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "a full-frame SVG with the rounded baseplate, baseplate studs and 282 bricks (shared brick shapes, groups of two bricks, each with a fade and a fall-and-hop SMIL), frame 0/0/1/1, fit fit, over a #0B0A1F colour clip"
+      },
+      "alternative": "one VN shape item per brick with keyframes, which needs about 336 overlays and is refused by VN",
+      "deviation": "bricks of a row start in groups of two columns, not one by one; the fall and hop curves are sampled in a few straight pieces; the baseplate is part of the SVG; only the frame colour (tangerine) can be recoloured by an input"
+    },
+    {
+      "id": "x-ray-scan",
+      "name": "X-Ray Scan",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "two SVG overlays (frame 0,0,1,1, fit) with animated clipPaths on a colour clip, plus add_text for the label with opacity keyframes"
+      },
+      "alternative": "a colour clip with VN masks (set_mask) moving over two stacked picture overlays, one of the shell and one of the internals",
+      "deviation": "the camera is our own drawing, not the reference's phone back, and the colours are our palette; the bar's glow is a sampled gradient strip instead of a blur; the glow of the freshly exposed band is a static feGaussianBlur in a moving clip; the label is a VN text in JetBrains Mono and does not take part in the glow band, revealed by an opacity keyframe where the bar crosses it; the vertical direction and custom layers of the reference are not built."
+    }
+  ]
+}

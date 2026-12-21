@@ -1,0 +1,159 @@
+{
+  "pack": "steps-motion-voiceover",
+  "version": "0.1",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-11-19",
+  "summary": "步骤式动态图形 + 旁白教程（无真人）：暖白纸感背景、衬线标题 + 陶土色斜体词、拟真 UI 卡片、底部 1–3 词逐词字幕、无配乐、评论关键词 CTA",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md",
+    "readme": "README.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.6.4.282",
+      "macos": "1.7.0 (917)"
+    },
+    "verified_on": null,
+    "pro_required": [],
+    "credit_steps": [
+      "generate_tts: spends credits when the narration uses a VN voice (quoted per call; nothing is spent with the user's own recording)"
+    ],
+    "uploads_user_media": [
+      "generate_tts sends the narration text to VN's cloud (not needed with the user's own recording)"
+    ]
+  },
+  "inputs": [
+    {
+      "id": "script",
+      "role": "the step-by-step narration script",
+      "type": "text"
+    },
+    {
+      "id": "narration",
+      "role": "the user's own narration recording; null to use a VN voice",
+      "type": "audio",
+      "optional": true
+    },
+    {
+      "id": "accent",
+      "role": "accent colour, default #D46848",
+      "type": "colour",
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from a third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "04-captions/caption-spec.json",
+      "module": "video-style",
+      "category": "captions",
+      "source_time_sec": null,
+      "shows": "measured caption position, font size, colours and word timing",
+      "use": [
+        "captions"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Numbers measured by the pack authors from a reference video; no picture, sound or text of that video is in this pack.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "06-transitions-fx/count-roll/count-roll-spec.json",
+      "module": "video-style",
+      "category": "transitions-fx",
+      "source_time_sec": null,
+      "shows": "parameters of the 1 to N number roll in the So easy segment",
+      "use": [
+        "keyframes for the number roll"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Numbers measured by the pack authors from a reference video; no picture, sound or text of that video is in this pack.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "07-audio/loudness.txt",
+      "module": "video-style",
+      "category": "audio",
+      "source_time_sec": null,
+      "shows": "loudness record of the reference (numbers only, no audio)",
+      "use": [
+        "loudness target"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Numbers measured by the pack authors from a reference video; no picture, sound or text of that video is in this pack.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "reusable/vn-presets.json",
+      "module": "core",
+      "category": "presets",
+      "source_time_sec": null,
+      "shows": "VN fonts and the transition found for this style, and what the user must supply",
+      "use": [
+        "fonts",
+        "transition"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Found in VN's own preset catalogue by the pack authors.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "reusable/animations/bookmark-draw-fill.webp",
+      "module": "video-style",
+      "category": "animation",
+      "source_time_sec": null,
+      "shows": "an animated bookmark icon: outline drawn, filled, particle dots (sample text must be re-rendered for a new topic)",
+      "use": [
+        "overlay on the Save page"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its author: rendered by the pack's own script, no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "reusable/animations/comment-pill-typing-posted.webp",
+      "module": "video-style",
+      "category": "animation",
+      "source_time_sec": null,
+      "shows": "an animated comment page: keyword block, comment box typing, Posted, three cards (sample text must be re-rendered for a new topic)",
+      "use": [
+        "overlay on the closing page"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its author: rendered by the pack's own script, no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "reusable/animations/render_end.py",
+      "module": "video-style",
+      "category": "animation-script",
+      "source_time_sec": null,
+      "shows": "the script that renders the two animations; edit the text and the output path before running",
+      "use": [
+        "re-render with new text"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its author: rendered by the pack's own script, no third-party artwork.",
+      "license": "Apache-2.0"
+    }
+  ]
+}

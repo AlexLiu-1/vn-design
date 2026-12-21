@@ -227,6 +227,7 @@ async function writeSnapshots(pack) {
 export {
   validateFacts,
   buildSequence,
+  exampleSequences,
   snapshotProblems,
   writeSnapshots
 };

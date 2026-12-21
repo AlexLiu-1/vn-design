@@ -1,0 +1,1037 @@
+{
+  "name": "bounce-logo",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 5.8,
+    "page_color": "#FFF6E9",
+    "ink": "#141226",
+    "accent": "#FF6B35",
+    "wordmark_default": "VN Design",
+    "tagline_default": "AI-made video that stays editable in VN",
+    "word_font": "Inter-Bold",
+    "word_size": 22,
+    "tag_font": "Inter-SemiBold",
+    "tag_size": 12,
+    "char_w": 0.0333,
+    "word_h": 0.125,
+    "logo_h": 0.17,
+    "logo_w": 0.096,
+    "glide_at": 3.83,
+    "glide_end": 4.56,
+    "line_at": 4.45,
+    "line_end": 5,
+    "word_final_scale": 1.7,
+    "word_final_max_w": 0.5,
+    "logo_final_scale": 2,
+    "word_final": {
+      "x": 0.5,
+      "y": 0.585
+    },
+    "logo_final": {
+      "x": 0.5,
+      "y": 0.31
+    },
+    "tag_y_from": 0.725,
+    "tag_y_to": 0.7,
+    "palette": {
+      "violet": "#6D4AFF",
+      "mint": "#2EC4A6",
+      "pink": "#FF4FA3",
+      "sky": "#29C7E6"
+    },
+    "word_path": [
+      {
+        "at": 0,
+        "u": 0.2993,
+        "v": 0.7544,
+        "c": "ink"
+      },
+      {
+        "at": 0.28,
+        "u": 0.5036,
+        "v": 1,
+        "c": "ink"
+      },
+      {
+        "at": 0.35,
+        "u": 0.5547,
+        "v": 0.9386,
+        "c": "violet"
+      },
+      {
+        "at": 0.96,
+        "u": 1,
+        "v": 0.4035,
+        "c": "violet"
+      },
+      {
+        "at": 1.03,
+        "u": 0.9489,
+        "v": 0.3421,
+        "c": "accent"
+      },
+      {
+        "at": 1.42,
+        "u": 0.6642,
+        "v": 0,
+        "c": "accent"
+      },
+      {
+        "at": 1.49,
+        "u": 0.6131,
+        "v": 0.0614,
+        "c": "mint"
+      },
+      {
+        "at": 2.33,
+        "u": 0,
+        "v": 0.7982,
+        "c": "mint"
+      },
+      {
+        "at": 2.4,
+        "u": 0.0511,
+        "v": 0.8596,
+        "c": "pink"
+      },
+      {
+        "at": 2.56,
+        "u": 0.1679,
+        "v": 1,
+        "c": "pink"
+      },
+      {
+        "at": 2.63,
+        "u": 0.219,
+        "v": 0.9386,
+        "c": "sky"
+      },
+      {
+        "at": 3.7,
+        "u": 1,
+        "v": 0,
+        "c": "sky"
+      }
+    ],
+    "logo_path": [
+      {
+        "at": 0,
+        "u": 0.284,
+        "v": 0.2174
+      },
+      {
+        "at": 0.25,
+        "u": 0.1296,
+        "v": 0
+      },
+      {
+        "at": 0.46,
+        "u": 0,
+        "v": 0.1826
+      },
+      {
+        "at": 1.4,
+        "u": 0.5802,
+        "v": 1
+      },
+      {
+        "at": 2.08,
+        "u": 1,
+        "v": 0.4087
+      },
+      {
+        "at": 2.55,
+        "u": 0.7099,
+        "v": 0
+      },
+      {
+        "at": 3.7,
+        "u": 0,
+        "v": 1
+      }
+    ],
+    "preview_times": [
+      0.3,
+      0.9,
+      1.5,
+      2.2,
+      2.9,
+      3.55,
+      3.75,
+      3.95,
+      4.3,
+      4.7,
+      5.1,
+      5.7
+    ]
+  },
+  "expect": {
+    "duration_sec": {
+      "$param": "total_sec"
+    },
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Bounce logo",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.glow",
+        "items.logo",
+        "items.wordmark",
+        "items.tagline"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "glow",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/bounce-logo-bloom.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo",
+          "items": {
+            "$map": [
+              [
+                0
+              ],
+              "i",
+              {
+                "path": {
+                  "$default": [
+                    {
+                      "$input": "logo"
+                    },
+                    {
+                      "$asset": "reusable/images/vn-logo.png"
+                    }
+                  ]
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "fit": "fit",
+                "frame": {
+                  "x": {
+                    "$sub": [
+                      0.5,
+                      {
+                        "$div": [
+                          {
+                            "$param": "logo_w"
+                          },
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  "y": {
+                    "$sub": [
+                      0.5,
+                      {
+                        "$div": [
+                          {
+                            "$param": "logo_h"
+                          },
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  "width": {
+                    "$param": "logo_w"
+                  },
+                  "height": {
+                    "$param": "logo_h"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "wordmark",
+          "content": {
+            "$default": [
+              {
+                "$input": "wordmark"
+              },
+              {
+                "$param": "wordmark_default"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "word_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "word_size"
+          },
+          "x": 0.5,
+          "y": 0.5,
+          "alignment": "center"
+        },
+        {
+          "block": "title_text",
+          "as": "tagline",
+          "content": {
+            "$default": [
+              {
+                "$input": "tagline"
+              },
+              {
+                "$param": "tagline_default"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "tag_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "tag_size"
+          },
+          "x": 0.5,
+          "y": {
+            "$param": "tag_y_from"
+          },
+          "alignment": "center",
+          "opacity": 1
+        },
+        {
+          "block": "preview",
+          "times": {
+            "$param": "preview_times"
+          },
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.glow",
+        "items.logo",
+        "items.wordmark",
+        "items.tagline"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "let": {
+            "wx0": {
+              "$div": [
+                {
+                  "$mul": [
+                    {
+                      "$len": [
+                        {
+                          "$default": [
+                            {
+                              "$input": "wordmark"
+                            },
+                            {
+                              "$param": "wordmark_default"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "$param": "char_w"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "wy0": {
+              "$div": [
+                {
+                  "$param": "word_h"
+                },
+                2
+              ]
+            },
+            "lx0": {
+              "$div": [
+                {
+                  "$param": "logo_w"
+                },
+                2
+              ]
+            },
+            "ly0": {
+              "$div": [
+                {
+                  "$param": "logo_h"
+                },
+                2
+              ]
+            },
+            "wscale": {
+              "$min": [
+                {
+                  "$param": "word_final_scale"
+                },
+                {
+                  "$div": [
+                    {
+                      "$param": "word_final_max_w"
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$len": [
+                            {
+                              "$default": [
+                                {
+                                  "$input": "wordmark"
+                                },
+                                {
+                                  "$param": "wordmark_default"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$param": "char_w"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "glow",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FF6B35",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "wordmark",
+          "index": 0,
+          "frames": {
+            "$flat": [
+              {
+                "$map": [
+                  {
+                    "$param": "word_path"
+                  },
+                  "e",
+                  {
+                    "at": {
+                      "$var": "e.at"
+                    },
+                    "x": {
+                      "$round": [
+                        {
+                          "$add": [
+                            {
+                              "$var": "wx0"
+                            },
+                            {
+                              "$mul": [
+                                {
+                                  "$var": "e.u"
+                                },
+                                {
+                                  "$sub": [
+                                    1,
+                                    {
+                                      "$mul": [
+                                        2,
+                                        {
+                                          "$var": "wx0"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        4
+                      ]
+                    },
+                    "y": {
+                      "$round": [
+                        {
+                          "$add": [
+                            {
+                              "$var": "wy0"
+                            },
+                            {
+                              "$mul": [
+                                {
+                                  "$var": "e.v"
+                                },
+                                {
+                                  "$sub": [
+                                    1,
+                                    {
+                                      "$mul": [
+                                        2,
+                                        {
+                                          "$var": "wy0"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        4
+                      ]
+                    },
+                    "color": {
+                      "$if": [
+                        {
+                          "$eq": [
+                            {
+                              "$var": "e.c"
+                            },
+                            "ink"
+                          ]
+                        },
+                        {
+                          "$default": [
+                            {
+                              "$input": "ink"
+                            },
+                            {
+                              "$param": "ink"
+                            }
+                          ]
+                        },
+                        {
+                          "$if": [
+                            {
+                              "$eq": [
+                                {
+                                  "$var": "e.c"
+                                },
+                                "accent"
+                              ]
+                            },
+                            {
+                              "$default": [
+                                {
+                                  "$input": "accent"
+                                },
+                                {
+                                  "$param": "accent"
+                                }
+                              ]
+                            },
+                            {
+                              "$get": [
+                                {
+                                  "$param": "palette"
+                                },
+                                {
+                                  "$var": "e.c"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "easing": "linear"
+                  }
+                ]
+              },
+              [
+                {
+                  "at": {
+                    "$param": "glide_at"
+                  },
+                  "x": {
+                    "$sub": [
+                      1,
+                      {
+                        "$var": "wx0"
+                      }
+                    ]
+                  },
+                  "y": {
+                    "$var": "wy0"
+                  },
+                  "color": {
+                    "$if": [
+                      {
+                        "$eq": [
+                          {
+                            "$at": [
+                              {
+                                "$map": [
+                                  {
+                                    "$param": "word_path"
+                                  },
+                                  "e",
+                                  {
+                                    "$var": "e.c"
+                                  }
+                                ]
+                              },
+                              {
+                                "$sub": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$param": "word_path"
+                                      }
+                                    ]
+                                  },
+                                  1
+                                ]
+                              }
+                            ]
+                          },
+                          "ink"
+                        ]
+                      },
+                      {
+                        "$default": [
+                          {
+                            "$input": "ink"
+                          },
+                          {
+                            "$param": "ink"
+                          }
+                        ]
+                      },
+                      {
+                        "$if": [
+                          {
+                            "$eq": [
+                              {
+                                "$at": [
+                                  {
+                                    "$map": [
+                                      {
+                                        "$param": "word_path"
+                                      },
+                                      "e",
+                                      {
+                                        "$var": "e.c"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$sub": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$param": "word_path"
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  }
+                                ]
+                              },
+                              "accent"
+                            ]
+                          },
+                          {
+                            "$default": [
+                              {
+                                "$input": "accent"
+                              },
+                              {
+                                "$param": "accent"
+                              }
+                            ]
+                          },
+                          {
+                            "$get": [
+                              {
+                                "$param": "palette"
+                              },
+                              {
+                                "$at": [
+                                  {
+                                    "$map": [
+                                      {
+                                        "$param": "word_path"
+                                      },
+                                      "e",
+                                      {
+                                        "$var": "e.c"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$sub": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$param": "word_path"
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "scale": 1,
+                  "easing": "linear"
+                },
+                {
+                  "at": {
+                    "$param": "glide_end"
+                  },
+                  "x": {
+                    "$get": [
+                      {
+                        "$param": "word_final"
+                      },
+                      "x"
+                    ]
+                  },
+                  "y": {
+                    "$get": [
+                      {
+                        "$param": "word_final"
+                      },
+                      "y"
+                    ]
+                  },
+                  "color": {
+                    "$default": [
+                      {
+                        "$input": "ink"
+                      },
+                      {
+                        "$param": "ink"
+                      }
+                    ]
+                  },
+                  "scale": {
+                    "$var": "wscale"
+                  },
+                  "easing": "ease"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo",
+          "index": 0,
+          "frames": {
+            "$flat": [
+              {
+                "$map": [
+                  {
+                    "$param": "logo_path"
+                  },
+                  "e",
+                  {
+                    "at": {
+                      "$var": "e.at"
+                    },
+                    "x": {
+                      "$round": [
+                        {
+                          "$add": [
+                            {
+                              "$var": "lx0"
+                            },
+                            {
+                              "$mul": [
+                                {
+                                  "$var": "e.u"
+                                },
+                                {
+                                  "$sub": [
+                                    1,
+                                    {
+                                      "$mul": [
+                                        2,
+                                        {
+                                          "$var": "lx0"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        4
+                      ]
+                    },
+                    "y": {
+                      "$round": [
+                        {
+                          "$add": [
+                            {
+                              "$var": "ly0"
+                            },
+                            {
+                              "$mul": [
+                                {
+                                  "$var": "e.v"
+                                },
+                                {
+                                  "$sub": [
+                                    1,
+                                    {
+                                      "$mul": [
+                                        2,
+                                        {
+                                          "$var": "ly0"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        4
+                      ]
+                    },
+                    "scale": 1,
+                    "easing": "linear"
+                  }
+                ]
+              },
+              [
+                {
+                  "at": {
+                    "$param": "glide_at"
+                  },
+                  "x": {
+                    "$var": "lx0"
+                  },
+                  "y": {
+                    "$sub": [
+                      1,
+                      {
+                        "$var": "ly0"
+                      }
+                    ]
+                  },
+                  "scale": 1,
+                  "easing": "linear"
+                },
+                {
+                  "at": {
+                    "$param": "glide_end"
+                  },
+                  "x": {
+                    "$get": [
+                      {
+                        "$param": "logo_final"
+                      },
+                      "x"
+                    ]
+                  },
+                  "y": {
+                    "$get": [
+                      {
+                        "$param": "logo_final"
+                      },
+                      "y"
+                    ]
+                  },
+                  "scale": {
+                    "$param": "logo_final_scale"
+                  },
+                  "easing": "ease"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "tagline",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": {
+                "$param": "tag_y_from"
+              }
+            },
+            {
+              "at": {
+                "$param": "line_at"
+              },
+              "opacity": 0,
+              "y": {
+                "$param": "tag_y_from"
+              }
+            },
+            {
+              "at": {
+                "$param": "line_end"
+              },
+              "opacity": 1,
+              "y": {
+                "$param": "tag_y_to"
+              },
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": {
+            "$param": "preview_times"
+          },
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            5.2
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

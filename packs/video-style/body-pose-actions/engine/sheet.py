@@ -14,7 +14,7 @@ from pathlib import Path
 from . import render
 from .cast import Cast
 from .library import Library, Action
-from .rig import STYLES, chair_svg, doc, figure_svg, ground_svg, load_tokens, place
+from .rig import GREY_STYLES, STYLES, chair_svg, doc, figure_svg, ground_svg, load_tokens, place
 
 log = logging.getLogger("sheet")
 CELL_W, CELL_H, SCALE, GROUND = 300.0, 460.0, 0.52, 410.0
@@ -32,7 +32,11 @@ def cell(lib: Library, tok: dict, action: Action, pose: tuple[float, ...], x0: f
         pl = place(pose, action.view, body, 0.0, 0.0, rise=action.ref_rise)
     if action.hold:
         pl = replace(pl, hold=action.hold)
-    inner += f'<path d="M-400 0L400 0" stroke="{tok["colors"]["ground"]}" stroke-width="5"/>' + figure_svg(pl, body, tok, joints)
+    floor = ""
+    if tok.get("render_style") in GREY_STYLES:                      # a dark tiled floor under the ground line
+        from .greybox import ground_band
+        floor = ground_band(-400, 400, 0, 260, tok, step=120)
+    inner += floor + f'<path d="M-400 0L400 0" stroke="{tok["colors"]["ground"]}" stroke-width="5"/>' + figure_svg(pl, body, tok, joints)
     cx = x0 + CELL_W / 2
     return (f'<g transform="translate({cx:g} {y0 + GROUND:g}) scale({SCALE})">{inner}</g>'
             f'<text x="{x0 + 10:g}" y="{y0 + 24:g}" {LABEL}>{label}</text>')
@@ -79,20 +83,24 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--board", action="store_true")
     ap.add_argument("--joints", action="store_true")
     ap.add_argument("--character", default=None, help="draw this character of reusable/cast.json (default man_1, the original figure)")
-    ap.add_argument("--style", choices=STYLES, default=None, help="flat / skeleton / outline / tube; ask the user which before using the pack")
+    ap.add_argument("--style", choices=STYLES, default=None, help="flat / skeleton / outline / tube / greybox / pillar; ask the user which before using the pack")
     ap.add_argument("--png-width", type=int, default=1800)
     a = ap.parse_args(argv)
     if a.style is None:
-        log.warning("no --style given: using flat. Ask the user first which style they want (flat / skeleton / outline / tube), see README.")
+        log.warning("no --style given: using flat. Ask the user first which style they want (flat / skeleton / outline / tube / greybox / pillar), see README.")
     lib, tok = Cast(a.style or "flat").pair(a.character)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     jobs = {"board": board(lib, tok, joints=a.joints)} if a.board else {n: action_sheet(lib, tok, n, a.joints) for n in (a.actions or lib.names)}
+    png_ok = render.png_available()
+    if not png_ok:
+        log.warning("no PNG sheets: they need macOS qlmanage + sips (the SVGs are written; open them in VN or a browser)")
     for name, svg in jobs.items():
         p = out / f"{name}.svg"
         p.write_text(svg, encoding="utf-8")
-        render.svg_to_png(p, out / f"{name}.png", a.png_width)
-        log.info("wrote %s (+png)", p)
+        if png_ok:
+            render.svg_to_png(p, out / f"{name}.png", a.png_width)
+        log.info("wrote %s", p)
     return 0
 
 

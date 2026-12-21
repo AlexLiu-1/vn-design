@@ -373,7 +373,7 @@ var LICENSE_FILE = /^(LICENSE|LICENCE|COPYING)(\.[A-Za-z]+)?$/i;
 function keptAsIsFolders(files) {
   const dirs = /* @__PURE__ */ new Set();
   for (const f of files) {
-    const m = /^skills\/[^/]+\/skills\/[^/]+(?=\/)/.exec(f);
+    const m = /^skills\/[^/]+\/vendor\/[^/]+(?=\/)/.exec(f);
     if (m) dirs.add(m[0]);
   }
   return [...dirs].sort();
@@ -383,16 +383,110 @@ async function scanKeptAsIs(root, files, dirs) {
   const problem = (file, message) => findings.push({ rule: "thirdparty.provenance", file, message });
   for (const dir of dirs) {
     if (!files.some((f) => f.startsWith(`${dir}/`) && LICENSE_FILE.test(f.slice(dir.length + 1)))) {
-      problem(dir, "no licence file (LICENSE, LICENCE or COPYING): a bundled skill keeps its own");
+      problem(dir, "no licence file (LICENSE, LICENCE or COPYING): a vendored source keeps its own");
     }
     if (!files.includes(`${dir}/SOURCE.md`)) {
-      problem(dir, "no SOURCE.md: say where this comes from (Source:, License:, Commit:)");
+      problem(dir, "no SOURCE.md: say where this comes from (Source:, License:, Commit:, Changes:)");
       continue;
     }
     const text = await readFile(path2.join(root, ...dir.split("/"), "SOURCE.md"), "utf8").catch(() => "");
-    for (const key of ["Source", "License", "Commit"]) {
+    for (const key of ["Source", "License", "Commit", "Changes"]) {
       if (!new RegExp(`^${key}:[ \\t]*\\S`, "m").test(text)) problem(dir, `SOURCE.md has no ${key}: line`);
     }
+  }
+  return findings;
+}
+var VENDOR_NAME = /^[a-z0-9][a-z0-9-]*$/;
+async function scanVendor(root, files) {
+  const findings = [];
+  const skills = /* @__PURE__ */ new Set();
+  for (const f of files) {
+    const m = /^skills\/([^/]+)\/vendor\//.exec(f);
+    if (m) skills.add(m[1]);
+  }
+  const kept = keptAsIsFolders(files);
+  for (const skill of [...skills].sort()) {
+    const skillDir = `skills/${skill}`;
+    const base = `${skillDir}/vendor`;
+    const file = `${base}/index.json`;
+    const problem = (message, at = file) => findings.push({ rule: "vendor.index", file: at, message });
+    const folders = kept.filter((d) => d.startsWith(`${base}/`)).map((d) => d.slice(base.length + 1));
+    const text = files.includes(file) ? await readFile(path2.join(root, ...file.split("/")), "utf8").catch(() => void 0) : void 0;
+    if (text === void 0) {
+      problem("no index.json: list each source kept in vendor/ (see references/vendor.md)", base);
+      continue;
+    }
+    let json;
+    try {
+      json = JSON.parse(stripBom(text));
+    } catch {
+      problem("not valid JSON");
+      continue;
+    }
+    const rows = isObject(json) && Array.isArray(json.sources) ? json.sources : void 0;
+    if (!rows) {
+      problem('needs a "sources" list');
+      continue;
+    }
+    const named = /* @__PURE__ */ new Set();
+    for (const [i, row] of rows.entries()) {
+      const at = `sources[${i}]`;
+      if (!isObject(row)) {
+        problem(`${at}: not an object`);
+        continue;
+      }
+      const str = (k) => typeof row[k] === "string" ? row[k].trim() : "";
+      const name = str("name");
+      if (!VENDOR_NAME.test(name)) {
+        problem(`${at}.name: lower-case letters, digits and hyphens`);
+        continue;
+      }
+      if (named.has(name)) {
+        problem(`${name}: listed twice`);
+        continue;
+      }
+      named.add(name);
+      for (const k of ["license", "take", "skip"]) if (!str(k)) problem(`${name}.${k}: missing`);
+      const tier = str("tier");
+      if (tier === "link") {
+        if (!/^https:\/\/\S+$/.test(str("source"))) problem(`${name}.source: a link source needs an https URL`);
+        if (folders.includes(name)) problem(`${name}: tier is link, but vendor/${name}/ has files`);
+        continue;
+      }
+      if (tier !== "vendored") {
+        problem(`${name}.tier: vendored or link`);
+        continue;
+      }
+      if (!folders.includes(name)) {
+        problem(`${name}: tier is vendored, but vendor/${name}/ is missing`);
+        continue;
+      }
+      const dir = `${base}/${name}`;
+      const sourceText = await readFile(path2.join(root, ...dir.split("/"), "SOURCE.md"), "utf8").catch(() => "");
+      for (const k of ["license", "commit"]) {
+        const value = str(k);
+        const word = new RegExp(`^${k === "license" ? "License" : "Commit"}:[ \\t]*([^\\s,;]+)`, "m").exec(
+          sourceText
+        )?.[1];
+        if (!value) problem(`${name}.${k}: missing`);
+        else if (word !== value) problem(`${name}.${k}: ${value} is not in the ${k} line of its SOURCE.md`);
+      }
+      if (files.includes(`${dir}/SKILL.md`)) {
+        problem(`${name}: vendor/${name}/ has a SKILL.md: it is reference material, not a skill`, `${dir}/SKILL.md`);
+      }
+      const entry = str("entry");
+      if (!entry || !files.includes(`${dir}/${entry}`))
+        problem(`${name}.entry: ${entry || "missing"} is not a file in ${dir}`);
+      const usedBy = Array.isArray(row.usedBy) ? row.usedBy.filter((u) => typeof u === "string") : [];
+      if (!usedBy.length) problem(`${name}.usedBy: name the reference files that use it`);
+      for (const u of usedBy) {
+        const target = `${skillDir}/${u}`;
+        const body = files.includes(target) ? await readFile(path2.join(root, ...target.split("/")), "utf8").catch(() => "") : void 0;
+        if (body === void 0) problem(`${name}.usedBy: ${u} is not a file of the skill`);
+        else if (!body.includes(`vendor/${name}/`)) problem(`${name}.usedBy: ${u} does not mention vendor/${name}/`);
+      }
+    }
+    for (const f of folders) if (!named.has(f)) problem(`vendor/${f}/ has no row in index.json`, `${base}/${f}`);
   }
   return findings;
 }
@@ -462,6 +556,7 @@ async function runGuard(root, _io, listFiles = gitFiles) {
   findings.push(
     ...await scanSkills(root, files),
     ...await scanKeptAsIs(root, files, keptAsIs),
+    ...await scanVendor(root, files),
     ...await scanEvals(root),
     ...await scanPacks(root)
   );

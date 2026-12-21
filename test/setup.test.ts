@@ -68,15 +68,15 @@ describe("setup", () => {
   });
 
   it("installs vn-design only: a skill bundled inside it goes with it, with no folder or zip of its own", async () => {
-    await mkdir(path.join(root, "skills", "vn-design", "skills", "some-skill", "references"), { recursive: true });
-    await writeFile(path.join(root, "skills", "vn-design", "skills", "some-skill", "SKILL.md"), "other skill");
-    await writeFile(path.join(root, "skills", "vn-design", "skills", "some-skill", "references", "a.md"), "a");
+    await mkdir(path.join(root, "skills", "vn-design", "vendor", "some-skill", "references"), { recursive: true });
+    await writeFile(path.join(root, "skills", "vn-design", "vendor", "some-skill", "SKILL.md"), "other skill");
+    await writeFile(path.join(root, "skills", "vn-design", "vendor", "some-skill", "references", "a.md"), "a");
     // a skill folder next to vn-design in the repository is not installed either
     await mkdir(path.join(root, "skills", "loose-skill"), { recursive: true });
     await writeFile(path.join(root, "skills", "loose-skill", "SKILL.md"), "loose");
     const r = await runSetup({ root, packs: "none" }, io());
     expect(r.skills.map((s) => s.to)).toEqual([path.join(home, ".claude", "skills", "vn-design")]);
-    const inside = path.join(home, ".claude", "skills", "vn-design", "skills", "some-skill", "references", "a.md");
+    const inside = path.join(home, ".claude", "skills", "vn-design", "vendor", "some-skill", "references", "a.md");
     expect(await readFile(inside, "utf8")).toBe("a");
     expect(await exists(path.join(home, ".claude", "skills", "some-skill"))).toBe(false);
     expect(await exists(path.join(home, ".claude", "skills", "loose-skill"))).toBe(false);
@@ -85,7 +85,7 @@ describe("setup", () => {
     expect(await exists(path.join(home, "some-skill.zip"))).toBe(false);
     // file names are stored as they are in a zip, so the nested path shows in its bytes
     expect((await readFile(path.join(home, "vn-design.zip"))).toString("latin1")).toContain(
-      "vn-design/skills/some-skill/references/a.md",
+      "vn-design/vendor/some-skill/references/a.md",
     );
   });
 

@@ -1,0 +1,227 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "logo-stings",
+  "packVersion": "0.1",
+  "flow": "liquid-fill",
+  "stage": "style",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "set_clip_appearance",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "liquid",
+          "index": 0
+        },
+        "blendMode": "multiply"
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "liquid",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "set_clip_appearance",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "tint",
+          "index": 0
+        },
+        "blendMode": "multiply"
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "tint",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "logo",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0,
+            "x": 0.5
+          },
+          {
+            "atSec": 0.1667,
+            "opacity": 1,
+            "x": 0.5,
+            "easing": "ease-out"
+          },
+          {
+            "atSec": 1.2,
+            "x": 0.5,
+            "easing": "ease"
+          },
+          {
+            "atSec": 1.5667,
+            "x": 0.307813,
+            "easing": "ease"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "logo",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "tint",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 1,
+            "x": 0.5
+          },
+          {
+            "atSec": 1.2,
+            "opacity": 1,
+            "x": 0.5,
+            "easing": "ease"
+          },
+          {
+            "atSec": 1.5667,
+            "opacity": 1,
+            "x": 0.307813,
+            "easing": "ease"
+          },
+          {
+            "atSec": 1.8,
+            "opacity": 1,
+            "x": 0.307813,
+            "easing": "linear"
+          },
+          {
+            "atSec": 2.4,
+            "opacity": 0,
+            "x": 0.307813,
+            "easing": "ease"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "tint",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "set_animation",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "wordmark",
+          "index": 0
+        },
+        "in": {
+          "id": "gradient-mask-from-left",
+          "durationSec": 0.37
+        }
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "wordmark",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.12,
+          0.3,
+          0.5,
+          0.8,
+          1.1,
+          1.4,
+          1.65,
+          2.6
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "styled",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur; adjust only with overwriteKeyframes once the user chose the whole clip), the volume and mute of set_clip_audio and set_mask, and with x, y or scale keyframes also set_crop; run those first."
+  ]
+}

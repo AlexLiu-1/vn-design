@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 324" width="1920" height="324" data-vn-reason="undrawable">
+<defs>
+<linearGradient id="fadeX" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="1860" y2="0">
+<stop offset="0" stop-color="#000"/><stop offset="0.2" stop-color="#fff"/><stop offset="0.8" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
+</linearGradient>
+<mask id="ends" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="324"><rect x="0" y="0" width="1920" height="324" fill="url(#fadeX)"/></mask>
+<linearGradient id="haze" gradientUnits="userSpaceOnUse" x1="0" y1="160" x2="0" y2="324">
+<stop offset="0" stop-color="#FF4FA3" stop-opacity="0.30"/><stop offset="0.5" stop-color="#6D4AFF" stop-opacity="0.16"/><stop offset="1" stop-color="#6D4AFF" stop-opacity="0"/>
+</linearGradient>
+<filter id="bigGlow" x="-10%" y="-80%" width="120%" height="260%"><feGaussianBlur stdDeviation="34"/></filter>
+<filter id="midGlow" x="-10%" y="-80%" width="120%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id="dot" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<g mask="url(#ends)">
+<path d="M 101 324 A 1250 600 0 0 1 1819 324 Z" fill="url(#haze)"/>
+<path d="M 101 324 A 1250 600 0 0 1 1819 324" fill="none" stroke="#6D4AFF" stroke-width="64" stroke-linecap="round" opacity="0.6" filter="url(#bigGlow)"/>
+<path d="M 101 324 A 1250 600 0 0 1 1819 324" fill="none" stroke="#FF4FA3" stroke-width="16" stroke-linecap="round" opacity="0.8" filter="url(#midGlow)"/>
+<path d="M 101 324 A 1250 600 0 0 1 1819 324" fill="none" stroke="#FFD23F" stroke-width="4" stroke-linecap="round"/>
+</g>
+<circle id="glint" cx="0" cy="0" r="9" fill="#FFD23F" opacity="0" filter="url(#dot)">
+<animateMotion begin="1.3s" dur="1.2s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.4 0 0.2 1" path="M 101 324 A 1250 600 0 0 1 1819 324"/>
+<animate attributeName="opacity" begin="1.3s" dur="1.2s" fill="freeze" values="0;1;1;0" keyTimes="0;0.15;0.8;1"/>
+</circle>
+</svg>

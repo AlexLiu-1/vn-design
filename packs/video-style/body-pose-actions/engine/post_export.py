@@ -94,5 +94,5 @@ def render_md(pe: dict[str, Any]) -> str:
             "3. `extract_frame` takes all the `timesSec` at once and writes `<name>_frames/frame_001_....png` ...; they match `shot_frames.rename_to` in order "
             "(shot 1 first, shot 1 last, shot 2 first, ...).\n"
             "4. Check every `trim_media` result with `inspect_media`: the frame count must equal \"Expected frames\" (length x fps).\n"
-            "5. VN writes only to Movies, Pictures and its workspace: when the pack is not in one of those folders, copy the full-length mp4 into one first, then cut.\n\n"
+            "5. VN writes only to its own folders (on macOS Movies, Pictures and its workspace; ask `get_workspace`): when the pack is not in one of them, copy the full-length mp4 into one first, then cut.\n\n"
             + "\n".join(rows) + "\n" + note)

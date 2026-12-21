@@ -3,6 +3,7 @@ import type { Cell } from "../../flows/geometry.js";
 import { PROJECT } from "../../flows/steps.js";
 import { PREVIEW_MAX_SIZE } from "../../sequence/invariants.js";
 import type { PageFact } from "../../sequence/types.js";
+import { estimateWidth } from "../../text/width.js";
 import { wrapTitle } from "../../text/wrap.js";
 import { spanOf, startsOf } from "../../util/spans.js";
 import type { BlockContext, BlockSpec } from "../types.js";
@@ -30,7 +31,9 @@ import {
   pathList,
   requireItems,
   round3,
+  TEXT_EFFECT_ARGS,
   TEXT_LOOK_ARGS,
+  textEffects,
   textLook,
 } from "./shared.js";
 
@@ -365,6 +368,20 @@ const animateItemsBlock: BlockSpec = {
   },
 };
 
+/** Which edge of the picture a text set by its middle runs past by its estimated width (more than 1% of the width), if any. */
+function textRoom(content: string, a: Record<string, unknown>): "left" | "right" | undefined {
+  const width = estimateWidth(content, {
+    size: a.font_size as number,
+    em: a.em as number | undefined,
+    font: typeof a.font === "string" ? a.font : undefined,
+    letterSpacing: a.letter_spacing as number | undefined,
+    monospaced: a.monospaced === true,
+    textCase: a.text_case as string | undefined,
+  });
+  const middle = typeof a.x === "number" ? a.x : 0.5;
+  return middle - width / 2 < -0.01 ? "left" : middle + width / 2 > 1.01 ? "right" : undefined;
+}
+
 /** A title on VN's text track (never a caption type: captions go through import_srt). */
 export const titleTextBlock: BlockSpec = {
   name: "title_text",
@@ -389,6 +406,8 @@ export const titleTextBlock: BlockSpec = {
     layer: { type: "integer", min: 0, max: 1000 },
     // VN's defaults put a title small at the bottom: give y and font_size.
     ...TEXT_LOOK_ARGS,
+    // A glow and a curve of the letters (a plain text only).
+    ...TEXT_EFFECT_ARGS,
     // Hold the left or right edge of the text at a place instead of its middle (see edge.ts).
     ...EDGE_ARGS,
   },
@@ -412,7 +431,10 @@ export const titleTextBlock: BlockSpec = {
     // no wrapping or edge, which depend on the words.
     const wordless = style !== undefined && textStyleTakesNoContent(style);
     const banned = template
-      ? { keys: ["content", "wrap", ...Object.keys(TEXT_LOOK_ARGS), ...EDGE_KEYS], why: "template_id" }
+      ? {
+          keys: ["content", "wrap", ...Object.keys(TEXT_LOOK_ARGS), ...Object.keys(TEXT_EFFECT_ARGS), ...EDGE_KEYS],
+          why: "template_id",
+        }
       : wordless
         ? { keys: ["content", "wrap", ...EDGE_KEYS], why: `the ${style} style, which takes no content` }
         : undefined;
@@ -435,13 +457,25 @@ export const titleTextBlock: BlockSpec = {
     const content = typeof a.content === "string" ? wrapTitle(a.content, a.wrap as number | undefined) : a.content;
     checkTextLength(content, `${ctx.where} title_text.content`);
     const look = template ? {} : textLook(a, ctx.where, "title_text");
+    for (const k of Object.keys(TEXT_EFFECT_ARGS)) {
+      if (style && a[k] !== undefined && a[k] !== null) {
+        throw new UsageError(`${ctx.where} title_text.${k}: not used with the ${style} style`);
+      }
+    }
+    const effects = template || style ? {} : textEffects(a, ctx.where, "title_text");
     const edge = template ? undefined : edgeOf(a, `${ctx.where} title_text`);
     if (edge !== undefined && content === undefined) {
       throw new UsageError(
         `${ctx.where} title_text.${edge}: holding an edge needs content (its width is estimated from the words)`,
       );
     }
-    const { past, ...place } = edge === undefined ? {} : placeByEdge(a, edge, content as string);
+    // A text placed by its middle runs past the picture when its estimated width is wider than the room on either side (a little
+    // over is the estimate's error, not a text cut off).
+    const room =
+      edge === undefined && !template && !style && a.duration !== 0 && typeof content === "string" && typeof a.font_size === "number"
+        ? textRoom(content, a)
+        : undefined;
+    const { past, ...place } = edge === undefined ? { past: room } : placeByEdge(a, edge, content as string);
     if (past) {
       const shown = String(content).split("\n")[0];
       ctx.notes.push(
@@ -468,6 +502,7 @@ export const titleTextBlock: BlockSpec = {
         durationSec: a.duration,
         ...given(a, { type: "type", opacity: "opacity", blend_mode: "blendMode", track: "track", layer: "layer" }),
         ...look,
+        ...effects,
         ...place,
       },
       { saveAs: ctx.as ?? null },

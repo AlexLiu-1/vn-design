@@ -85,6 +85,7 @@ an SVG only with a reason (`references/vn-svg.md` before you draw one).
 | An explainer video: an outline or a script, a narration (their recording, or VN's voice), pages with titles and captions | `references/explain.md` | Their own recording is free; VN's voice spends credits and sends the text to VN's server (quoted first, one per project); a cloud transcript spends credits and uploads audio |
 | The same video as a reference video, made in VN one to one (a remake, not a style to reuse) | `references/recreate.md` (also read `references/vn-native.md`) | Free by default; a transition VN has no preset for can use VN's AI transition, which spends credits (quoted first). Needs ffmpeg for its measurements (`vn-design doctor --path make`) |
 | A new style pack from a reference video ("a style like this video, saved for reuse") | `references/make-pack.md` (also read `references/craft.md` and `references/vn-native.md`) | Transcribing speech may upload audio or spend credits: ask first. Needs ffmpeg for pixel, motion and contact-sheet measurements (`vn-design doctor --path make`) |
+| A new effects pack, or a variant for one (a category of effects such as logo stings or caption effects, each variant one effect) | `references/effects-packs.md` (also read `references/make-pack.md` and `references/vn-native.md`) | Free; replaying a variant spends no credits and uploads nothing |
 
 Asking which packs exist, or checking the setup, needs no mode file: use "Finding
 packs" and "First time in a session" above. If the request is about a video or a
@@ -97,9 +98,9 @@ video, an explainer video, a change to a project that exists, or a new style pac
 `references/formats/` the files the commands read and write (pack data files, project dumps, facts, analysis results,
 slices, explainer pages, evals). The mode files point to the part you need: read only that part.
 
-## Bundled open-source skills
+## Third-party sources
 
-`skills/` in this folder holds other people's skills, kept as they are, each with its licence and a `SOURCE.md`:
-`huashu-art-motion` (MIT) gives art-style recipes, explainer grammars and a storyboard
-workflow. Read them as craft reference, only the part you need; they were written for other hosts, so where they
-disagree with this skill or `references/vn-constraints.md`, this skill wins, and their code is not run.
+`vendor/` in this folder holds other people's work, its text copied as it is, each source with its licence and a
+`SOURCE.md`, and listed in `vendor/index.json`. `huashu-art-motion` (MIT) gives art-style recipes, explainer grammars and a storyboard
+workflow. A mode reference points to the source it uses; read `references/vendor.md` for how to use one (only the part
+you need; they were written for other hosts, so this skill wins where they disagree, and their code is not run).

@@ -1,0 +1,566 @@
+{
+  "name": "blueprint",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 1.5,
+    "page_color": "#FFF6E9",
+    "blueprint": "#0E1B4D",
+    "callout": "#FF6B35",
+    "line_color": "#FFF6E9",
+    "letter_color": "#141226",
+    "label": "Lens",
+    "text_font": "JetBrainsMono-Regular"
+  },
+  "expect": {
+    "duration_sec": {
+      "$param": "total_sec"
+    },
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Blueprint",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.camera",
+        "items.sheet",
+        "items.drawing",
+        "items.edge",
+        "items.width",
+        "items.title",
+        "items.callout",
+        "items.bubble"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "camera",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/blueprint-camera.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "sheet",
+          "items": [
+            {
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "blueprint"
+                  }
+                ]
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "drawing",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/blueprint-sheet.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "edge",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/blueprint-edge.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": -0.0625,
+                "y": 0,
+                "width": 0.0625,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "width",
+          "content": "W",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "text_font"
+          },
+          "alignment": "center",
+          "color": {
+            "$param": "line_color"
+          },
+          "font_size": 4,
+          "letter_spacing": 1,
+          "x": 0.47,
+          "y": 0.71
+        },
+        {
+          "block": "title_text",
+          "as": "title",
+          "content": "SHEET 01",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "text_font"
+          },
+          "alignment": "center",
+          "color": {
+            "$param": "line_color"
+          },
+          "font_size": 3,
+          "letter_spacing": 1,
+          "x": 0.78,
+          "y": 0.9136
+        },
+        {
+          "block": "title_text",
+          "as": "callout",
+          "content": {
+            "$default": [
+              {
+                "$input": "label"
+              },
+              {
+                "$param": "label"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "text_font"
+          },
+          "alignment": "center",
+          "color": {
+            "$param": "line_color"
+          },
+          "font_size": 4,
+          "letter_spacing": 1,
+          "x": 0.1848,
+          "y": 0.22
+        },
+        {
+          "block": "title_text",
+          "as": "bubble",
+          "content": "A",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "text_font"
+          },
+          "alignment": "center",
+          "color": {
+            "$param": "letter_color"
+          },
+          "font_size": 4,
+          "x": 0.245,
+          "y": 0.22
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.1,
+            0.5,
+            0.9,
+            1.2,
+            1.49
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.sheet",
+        "items.drawing",
+        "items.edge",
+        "items.camera",
+        "items.width",
+        "items.title",
+        "items.callout",
+        "items.bubble"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "clip_mask",
+          "ref": "sheet",
+          "count": 1,
+          "shape": "rectangle",
+          "x": -0.04,
+          "y": 0.5,
+          "width": 0,
+          "height": 1.02,
+          "corner_radius": 0
+        },
+        {
+          "block": "clip_mask",
+          "ref": "drawing",
+          "count": 1,
+          "shape": "rectangle",
+          "x": -0.04,
+          "y": 0.5,
+          "width": 0,
+          "height": 1.02,
+          "corner_radius": 0
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "drawing",
+          "index": 0,
+          "when": {
+            "$input": "accent"
+          },
+          "svg_colors": [
+            {
+              "original": "#FF6B35",
+              "color": {
+                "$input": "accent"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "drawing",
+          "index": 0,
+          "when": {
+            "$input": "ink"
+          },
+          "svg_colors": [
+            {
+              "original": "#0E1B4D",
+              "color": {
+                "$input": "ink"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "camera",
+          "index": 0,
+          "when": {
+            "$input": "accent"
+          },
+          "svg_colors": [
+            {
+              "original": "#FF6B35",
+              "color": {
+                "$input": "accent"
+              }
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "sheet",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "mask": {
+                "x": -0.04,
+                "y": 0.5,
+                "width": 0,
+                "height": 1.02
+              }
+            },
+            {
+              "at": 0.2,
+              "mask": {
+                "x": -0.04,
+                "y": 0.5,
+                "width": 0,
+                "height": 1.02
+              }
+            },
+            {
+              "at": 0.8,
+              "mask": {
+                "x": 0.5,
+                "y": 0.5,
+                "width": 1.08,
+                "height": 1.02
+              },
+              "easing": "cubic"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "drawing",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "mask": {
+                "x": -0.04,
+                "y": 0.5,
+                "width": 0,
+                "height": 1.02
+              }
+            },
+            {
+              "at": 0.2,
+              "mask": {
+                "x": -0.04,
+                "y": 0.5,
+                "width": 0,
+                "height": 1.02
+              }
+            },
+            {
+              "at": 0.8,
+              "mask": {
+                "x": 0.5,
+                "y": 0.5,
+                "width": 1.08,
+                "height": 1.02
+              },
+              "easing": "cubic"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "edge",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "x": -0.04
+            },
+            {
+              "at": 0.2,
+              "opacity": 1,
+              "x": -0.04
+            },
+            {
+              "at": 0.8,
+              "opacity": 1,
+              "x": 1.04,
+              "easing": "cubic"
+            },
+            {
+              "at": 0.867,
+              "opacity": 0
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "width",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": 1,
+              "opacity": 0
+            },
+            {
+              "at": 1.2,
+              "opacity": 1,
+              "easing": "cubic"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "title",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": 1,
+              "opacity": 0
+            },
+            {
+              "at": 1.2,
+              "opacity": 1,
+              "easing": "cubic"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "callout",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": 1.267,
+              "opacity": 0
+            },
+            {
+              "at": 1.467,
+              "opacity": 1,
+              "easing": "cubic"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "bubble",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": 1.267,
+              "opacity": 0
+            },
+            {
+              "at": 1.467,
+              "opacity": 1,
+              "easing": "cubic"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.1,
+            0.5,
+            0.9,
+            1.2,
+            1.49
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -81,8 +81,9 @@ function getPath(value, dotted) {
   return cur;
 }
 var NO_OP = /* @__PURE__ */ Symbol("not an operator");
+var GRAPHEMES = new Intl.Segmenter(void 0, { granularity: "grapheme" });
 var NUMBER_OPS = ["$sin", "$cos", "$abs"];
-var LIST_OPS = ["$round", "$mod", "$at", "$len", "$get", "$eq", "$lt", "$gt", "$merge", "$flat"];
+var LIST_OPS = ["$round", "$mod", "$at", "$len", "$get", "$eq", "$lt", "$gt", "$merge", "$flat", "$chars"];
 function resolveOp(ref, name, ctx, where, depth, bad) {
   if (!NUMBER_OPS.includes(ref) && !LIST_OPS.includes(ref)) return NO_OP;
   const resolved = resolveValue(name, ctx, where, depth + 1);
@@ -136,6 +137,9 @@ function opValue(ref, args, n, bad) {
     }
     case "$merge":
       return args.every(isObject) ? Object.assign({}, ...args) : bad("$merge needs objects");
+    // the characters of a text, a whole one each (an accent, an emoji with a joiner, a flag): a letter for each text of a word
+    case "$chars":
+      return typeof args[0] === "string" ? Array.from(GRAPHEMES.segment(args[0]), (part) => part.segment) : bad("$chars needs text");
     default:
       return NO_OP;
   }
@@ -367,6 +371,56 @@ var TEXT_LOOK_ARGS = {
   shadow_blur: { type: "integer", min: 0, max: 100 },
   background_color: { type: "string" }
 };
+var TEXT_EFFECT_ARGS = {
+  glow: { type: "any" },
+  curve: { type: "any" }
+};
+var GLOW_FIELDS = ["type", "strength", "range", "color", "x", "y"];
+function numberIn(v, min, max, at) {
+  if (typeof v !== "number" || !Number.isFinite(v) || v < min || v > max) {
+    throw new UsageError(`${at}: must be a number from ${min} to ${max}`);
+  }
+  return v;
+}
+function textEffects(a, where, block, opts = {}) {
+  const out = {};
+  if (a.glow !== void 0 && a.glow !== null) {
+    const at = `${where} ${block}.glow`;
+    if (a.glow === "none") out.glow = "none";
+    else if (!isObject(a.glow)) throw new UsageError(`${at}: must be an object or none`);
+    else {
+      for (const k of Object.keys(a.glow)) {
+        if (!GLOW_FIELDS.includes(k)) throw new UsageError(`${at}.${k}: unknown field`);
+      }
+      const g = a.glow;
+      if (g.type !== void 0 && g.type !== "soft" && g.type !== "radial") {
+        throw new UsageError(`${at}.type: must be soft or radial`);
+      }
+      if (g.type === void 0 && !opts.existingText) throw new UsageError(`${at}: a new glow needs a type`);
+      for (const k of ["strength", "range"]) if (g[k] !== void 0) numberIn(g[k], 0, 100, `${at}.${k}`);
+      for (const k of ["x", "y"]) {
+        if (g[k] === void 0) continue;
+        if (g.type === "soft") throw new UsageError(`${at}.${k}: only with the radial type`);
+        numberIn(g[k], -50, 50, `${at}.${k}`);
+      }
+      if (g.color !== void 0 && !(typeof g.color === "string" && /^#[0-9a-fA-F]{6}$/.test(g.color))) {
+        throw new UsageError(`${at}.color: must be #RRGGBB`);
+      }
+      out.glow = g;
+    }
+  }
+  if (a.curve !== void 0 && a.curve !== null) {
+    const at = `${where} ${block}.curve`;
+    if (a.curve === "none") out.curve = "none";
+    else if (!isObject(a.curve)) throw new UsageError(`${at}: must be an object or none`);
+    else {
+      for (const k of Object.keys(a.curve)) if (k !== "degrees") throw new UsageError(`${at}.${k}: unknown field`);
+      if (a.curve.degrees !== void 0) numberIn(a.curve.degrees, -360, 360, `${at}.degrees`);
+      out.curve = a.curve;
+    }
+  }
+  return out;
+}
 function textLook(a, where, block, opts = {}) {
   if (a.color) colorOf(a.color, `${where} ${block}.color`, { alpha: true });
   if (a.stroke_color) colorOf(a.stroke_color, `${where} ${block}.stroke_color`, { alpha: true, none: true });
@@ -2979,6 +3033,18 @@ var animateItemsBlock = {
     }
   }
 };
+function textRoom(content, a) {
+  const width = estimateWidth(content, {
+    size: a.font_size,
+    em: a.em,
+    font: typeof a.font === "string" ? a.font : void 0,
+    letterSpacing: a.letter_spacing,
+    monospaced: a.monospaced === true,
+    textCase: a.text_case
+  });
+  const middle = typeof a.x === "number" ? a.x : 0.5;
+  return middle - width / 2 < -0.01 ? "left" : middle + width / 2 > 1.01 ? "right" : void 0;
+}
 var titleTextBlock = {
   name: "title_text",
   kind: "output",
@@ -3002,6 +3068,8 @@ var titleTextBlock = {
     layer: { type: "integer", min: 0, max: 1e3 },
     // VN's defaults put a title small at the bottom: give y and font_size.
     ...TEXT_LOOK_ARGS,
+    // A glow and a curve of the letters (a plain text only).
+    ...TEXT_EFFECT_ARGS,
     // Hold the left or right edge of the text at a place instead of its middle (see edge.ts).
     ...EDGE_ARGS
   },
@@ -3021,7 +3089,10 @@ var titleTextBlock = {
       throw new UsageError(`${ctx.where} title_text.text_style_id: not with template_id (give one of them)`);
     }
     const wordless = style !== void 0 && textStyleTakesNoContent(style);
-    const banned = template ? { keys: ["content", "wrap", ...Object.keys(TEXT_LOOK_ARGS), ...EDGE_KEYS], why: "template_id" } : wordless ? { keys: ["content", "wrap", ...EDGE_KEYS], why: `the ${style} style, which takes no content` } : void 0;
+    const banned = template ? {
+      keys: ["content", "wrap", ...Object.keys(TEXT_LOOK_ARGS), ...Object.keys(TEXT_EFFECT_ARGS), ...EDGE_KEYS],
+      why: "template_id"
+    } : wordless ? { keys: ["content", "wrap", ...EDGE_KEYS], why: `the ${style} style, which takes no content` } : void 0;
     for (const k of banned?.keys ?? []) {
       if (a[k] !== void 0 && a[k] !== null) {
         throw new UsageError(`${ctx.where} title_text.${k}: not used with ${banned?.why}`);
@@ -3041,13 +3112,20 @@ var titleTextBlock = {
     const content = typeof a.content === "string" ? wrapTitle(a.content, a.wrap) : a.content;
     checkTextLength(content, `${ctx.where} title_text.content`);
     const look = template ? {} : textLook(a, ctx.where, "title_text");
+    for (const k of Object.keys(TEXT_EFFECT_ARGS)) {
+      if (style && a[k] !== void 0 && a[k] !== null) {
+        throw new UsageError(`${ctx.where} title_text.${k}: not used with the ${style} style`);
+      }
+    }
+    const effects = template || style ? {} : textEffects(a, ctx.where, "title_text");
     const edge = template ? void 0 : edgeOf(a, `${ctx.where} title_text`);
     if (edge !== void 0 && content === void 0) {
       throw new UsageError(
         `${ctx.where} title_text.${edge}: holding an edge needs content (its width is estimated from the words)`
       );
     }
-    const { past, ...place } = edge === void 0 ? {} : placeByEdge(a, edge, content);
+    const room = edge === void 0 && !template && !style && a.duration !== 0 && typeof content === "string" && typeof a.font_size === "number" ? textRoom(content, a) : void 0;
+    const { past, ...place } = edge === void 0 ? { past: room } : placeByEdge(a, edge, content);
     if (past) {
       const shown = String(content).split("\n")[0];
       ctx.notes.push(
@@ -3074,6 +3152,7 @@ var titleTextBlock = {
         durationSec: a.duration,
         ...given(a, { type: "type", opacity: "opacity", blend_mode: "blendMode", track: "track", layer: "layer" }),
         ...look,
+        ...effects,
         ...place
       },
       { saveAs: ctx.as ?? null }
@@ -4236,7 +4315,9 @@ var TEXT_EDIT_FIELDS = [
   "text_case",
   "shadow_color",
   "shadow_blur",
-  "background_color"
+  "background_color",
+  "glow",
+  "curve"
 ];
 var textEditBlock = {
   name: "text_edit",
@@ -4252,11 +4333,12 @@ var textEditBlock = {
     blend_mode: { type: "string", enum: VN_BLEND_MODES },
     // The colour of the current word of a text animation that paints one (see set_animation).
     active_word_color: { type: "string" },
-    ...TEXT_LOOK_ARGS
+    ...TEXT_LOOK_ARGS,
+    ...TEXT_EFFECT_ARGS
   },
   run(a, ctx) {
     if (a.text_index !== void 0) {
-      for (const k of ["active_word_color", ...Object.keys(TEXT_LOOK_ARGS)]) {
+      for (const k of ["active_word_color", ...Object.keys(TEXT_LOOK_ARGS), ...Object.keys(TEXT_EFFECT_ARGS)]) {
         if (a[k] !== void 0 && a[k] !== null) {
           throw new UsageError(
             `${ctx.where} text_edit.${k}: a text template's look cannot be changed; give content with text_index`
@@ -4274,7 +4356,7 @@ var textEditBlock = {
     needAtLeastOne(
       ctx,
       "text_edit",
-      { ...a, font: a.font ?? void 0, color: a.color ?? void 0 },
+      { ...a, font: a.font ?? void 0, color: a.color ?? void 0, glow: a.glow ?? void 0, curve: a.curve ?? void 0 },
       TEXT_EDIT_FIELDS
     );
     const { ref, index } = oneItem(ctx, a);
@@ -4290,7 +4372,8 @@ var textEditBlock = {
         active_word_color: "activeWordColor",
         text_index: "textIndex"
       }),
-      ...textLook(a, ctx.where, "text_edit", { existingText: true })
+      ...textLook(a, ctx.where, "text_edit", { existingText: true }),
+      ...textEffects(a, ctx.where, "text_edit", { existingText: true })
     });
   }
 };

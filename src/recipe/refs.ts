@@ -95,8 +95,9 @@ export function getPath(value: unknown, dotted: string): unknown {
 }
 
 const NO_OP = Symbol("not an operator");
+const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const NUMBER_OPS = ["$sin", "$cos", "$abs"];
-const LIST_OPS = ["$round", "$mod", "$at", "$len", "$get", "$eq", "$lt", "$gt", "$merge", "$flat"];
+const LIST_OPS = ["$round", "$mod", "$at", "$len", "$get", "$eq", "$lt", "$gt", "$merge", "$flat", "$chars"];
 
 /** The operators on numbers, lists and objects that are not plain arithmetic ($sin, $round, $at, $get, ...). */
 function resolveOp(
@@ -170,6 +171,11 @@ function opValue(ref: string, args: unknown[], n: (i: number) => number, bad: (m
     }
     case "$merge":
       return args.every(isObject) ? Object.assign({}, ...args) : bad("$merge needs objects");
+    // the characters of a text, a whole one each (an accent, an emoji with a joiner, a flag): a letter for each text of a word
+    case "$chars":
+      return typeof args[0] === "string"
+        ? Array.from(GRAPHEMES.segment(args[0]), (part) => part.segment)
+        : bad("$chars needs text");
     default:
       return NO_OP;
   }

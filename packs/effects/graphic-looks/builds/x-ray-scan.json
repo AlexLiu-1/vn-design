@@ -1,0 +1,371 @@
+{
+  "name": "x-ray-scan",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 1.07,
+    "page_color": "#0B0A1F",
+    "ink": "#141226",
+    "accent": "#FF6B35",
+    "shell": "#6D4AFF",
+    "line": "#FFF6E9",
+    "bar": "#29C7E6",
+    "label": "Processor",
+    "label_font": "JetBrainsMono-Regular",
+    "label_size": 3,
+    "label_x": 0.5,
+    "label_y": 0.72,
+    "label_spacing": 2,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    },
+    "label_in_at": 0.589,
+    "label_in_sec": 0.055,
+    "label_opacity": 0.7
+  },
+  "expect": {
+    "duration_sec": {
+      "$param": "total_sec"
+    },
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "X-ray scan",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.outside",
+        "items.scan",
+        "items.label"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "outside",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/x-ray-scan-outside.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "scan",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/x-ray-scan-inside.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "label",
+          "content": {
+            "$default": [
+              {
+                "$input": "label"
+              },
+              {
+                "$param": "label"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "label_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "line"
+              },
+              {
+                "$param": "line"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "label_size"
+          },
+          "letter_spacing": {
+            "$param": "label_spacing"
+          },
+          "x": {
+            "$param": "label_x"
+          },
+          "y": {
+            "$param": "label_y"
+          },
+          "alignment": "center",
+          "when": {
+            "$input": "label"
+          }
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.1,
+            0.25,
+            0.4,
+            0.55,
+            0.65,
+            0.75,
+            0.85,
+            0.95,
+            1.05
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.outside",
+        "items.scan",
+        "items.label"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "overlay_edit",
+          "ref": "outside",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "shell"
+                  },
+                  {
+                    "$param": "shell"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#141226",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$default": [
+              {
+                "$input": "shell"
+              },
+              {
+                "$input": "ink"
+              }
+            ]
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "scan",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FF6B35",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#FFF6E9",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "line"
+                  },
+                  {
+                    "$param": "line"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$default": [
+              {
+                "$input": "accent"
+              },
+              {
+                "$input": "line"
+              }
+            ]
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "scan",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#29C7E6",
+              "color": {
+                "$input": "bar"
+              }
+            }
+          ],
+          "when": {
+            "$input": "bar"
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "label",
+          "index": 0,
+          "when": {
+            "$input": "label"
+          },
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "label_in_at"
+              },
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "label_in_at"
+                  },
+                  {
+                    "$param": "label_in_sec"
+                  }
+                ]
+              },
+              "opacity": {
+                "$param": "label_opacity"
+              }
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.1,
+            0.25,
+            0.4,
+            0.55,
+            0.65,
+            0.75,
+            0.85,
+            0.95,
+            1.05
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            0.5
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

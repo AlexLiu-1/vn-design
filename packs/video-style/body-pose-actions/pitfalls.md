@@ -46,7 +46,7 @@
 
 ## Tube style
 - The lines are thinner than in flat, and when sitting down the hip height = the seat height + half the leg width + half the chair-leg line width, with the numbers worked out from the tokens, so a tube figure sits a few px lower than a flat one: this is right, so do not check it against flat numbers.
-- The foot is a short stub at the end of the leg (`tube.foot_len` = half the foot length), a round-ended line of 21 px, which floats 1-2 px higher over the ground line than the 26 px foot of flat and cannot be seen by eye; changing `foot_clear` for exact contact would have to touch all four styles, so do not.
+- The foot is a short stub at the end of the leg (`tube.foot_len` = half the foot length), a round-ended line of 21 px, which floats 1-2 px higher over the ground line than the 26 px foot of flat and cannot be seen by eye; changing `foot_clear` for exact contact would have to touch all six styles, so do not.
 - The head is drawn larger than the skeleton head (`tube.head_scale` 1.4) and pressed into the torso (`head_sink`); this is only the drawing, and the contact points of a hand to the head or a cup to the mouth are still worked out with the skeleton head, so in a close-up a hand may slightly cover the chin.
 - When a cup is held the hand is not drawn and there is only a small knuckle under the cup (`tube.fist`); to see a whole hand use another style.
 - A dress replaces the torso: the torso tube under the skirt is not drawn, so changing the torso width has no effect on a character in a dress; to change the skirt width change `dress.flare`.

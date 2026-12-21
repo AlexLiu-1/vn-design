@@ -132,7 +132,7 @@ def main(argv: list[str]) -> int:
     p = out / "bust-sheet.svg"
     p.write_text(sheet(), encoding="utf-8")
     render.svg_to_png(p, p.with_suffix(".png"), a.png_width)
-    log.info("wrote %s (+png)", p)
+    log.info("wrote %s", p)
     return 0
 
 

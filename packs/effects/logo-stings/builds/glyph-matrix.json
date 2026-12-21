@@ -1,0 +1,732 @@
+{
+  "name": "glyph-matrix",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 6,
+    "page_color": "#0B0A1F",
+    "ink": "#E7E4FF",
+    "accent": "#FF6B35",
+    "wordmark": "VN Design",
+    "name_font": "Inter-SemiBold",
+    "name_max_size": 26,
+    "name_budget_px": 1100,
+    "char_em": 0.6,
+    "frame_px": 338.4,
+    "gap_px": 70,
+    "logo_frame": {
+      "x": 0.3898,
+      "y": 0.3042,
+      "width": 0.2203,
+      "height": 0.3917
+    },
+    "full_frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    },
+    "swap_in": 3.54,
+    "swap_at": 3.6,
+    "reveal_at": 3.45,
+    "reveal_end": 3.8,
+    "move_at": 3.85,
+    "move_end": 4.55,
+    "type_at": 4.55,
+    "type_sec": 0.8,
+    "end_scale": 0.6
+  },
+  "expect": {
+    "duration_sec": {
+      "$param": "total_sec"
+    },
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Glyph matrix",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.dots",
+        "items.frame",
+        "items.logo",
+        "items.wordmark"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "let": {
+            "wm": {
+              "$default": [
+                {
+                  "$input": "wordmark"
+                },
+                {
+                  "$param": "wordmark"
+                }
+              ]
+            },
+            "size": {
+              "$min": [
+                {
+                  "$param": "name_max_size"
+                },
+                {
+                  "$div": [
+                    {
+                      "$param": "name_budget_px"
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$len": [
+                            {
+                              "$var": "wm"
+                            }
+                          ]
+                        },
+                        {
+                          "$mul": [
+                            {
+                              "$param": "char_em"
+                            },
+                            5
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "name_px": {
+              "$mul": [
+                {
+                  "$var": "size"
+                },
+                5
+              ]
+            },
+            "textw": {
+              "$mul": [
+                {
+                  "$mul": [
+                    {
+                      "$len": [
+                        {
+                          "$var": "wm"
+                        }
+                      ]
+                    },
+                    {
+                      "$param": "char_em"
+                    }
+                  ]
+                },
+                {
+                  "$var": "name_px"
+                }
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$param": "frame_px"
+                },
+                {
+                  "$param": "gap_px"
+                },
+                {
+                  "$var": "textw"
+                }
+              ]
+            },
+            "left": {
+              "$div": [
+                {
+                  "$sub": [
+                    1920,
+                    {
+                      "$var": "total"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "text_left": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "left"
+                    },
+                    {
+                      "$param": "frame_px"
+                    },
+                    {
+                      "$param": "gap_px"
+                    }
+                  ]
+                },
+                1920
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "dots",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/glyph-matrix-dots.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full_frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "frame",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/glyph-matrix-frame.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full_frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo",
+          "items": {
+            "$map": [
+              [
+                1
+              ],
+              "e",
+              {
+                "path": {
+                  "$default": [
+                    {
+                      "$input": "logo"
+                    },
+                    {
+                      "$asset": "reusable/images/vn-logo.png"
+                    }
+                  ]
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "fit": "fit",
+                "frame": {
+                  "$param": "logo_frame"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "wordmark",
+          "content": {
+            "$var": "wm"
+          },
+          "at": {
+            "$param": "type_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "type_at"
+              }
+            ]
+          },
+          "font": {
+            "$param": "name_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$var": "size"
+          },
+          "left": {
+            "$var": "text_left"
+          },
+          "y": 0.5,
+          "alignment": "left"
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.15,
+            0.4,
+            0.9,
+            1.4,
+            2,
+            2.4,
+            2.9,
+            3.3,
+            3.7,
+            4.2,
+            4.8,
+            5.8
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.dots",
+        "items.frame",
+        "items.logo",
+        "items.wordmark"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "let": {
+            "wm": {
+              "$default": [
+                {
+                  "$input": "wordmark"
+                },
+                {
+                  "$param": "wordmark"
+                }
+              ]
+            },
+            "size": {
+              "$min": [
+                {
+                  "$param": "name_max_size"
+                },
+                {
+                  "$div": [
+                    {
+                      "$param": "name_budget_px"
+                    },
+                    {
+                      "$mul": [
+                        {
+                          "$len": [
+                            {
+                              "$var": "wm"
+                            }
+                          ]
+                        },
+                        {
+                          "$mul": [
+                            {
+                              "$param": "char_em"
+                            },
+                            5
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "name_px": {
+              "$mul": [
+                {
+                  "$var": "size"
+                },
+                5
+              ]
+            },
+            "textw": {
+              "$mul": [
+                {
+                  "$mul": [
+                    {
+                      "$len": [
+                        {
+                          "$var": "wm"
+                        }
+                      ]
+                    },
+                    {
+                      "$param": "char_em"
+                    }
+                  ]
+                },
+                {
+                  "$var": "name_px"
+                }
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$param": "frame_px"
+                },
+                {
+                  "$param": "gap_px"
+                },
+                {
+                  "$var": "textw"
+                }
+              ]
+            },
+            "left": {
+              "$div": [
+                {
+                  "$sub": [
+                    1920,
+                    {
+                      "$var": "total"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "logo_cx": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "left"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$param": "frame_px"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "dots",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FF6B35",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "frame",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FF6B35",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "frame",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#E7E4FF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "ink"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "dots",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#E7E4FF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "ink"
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 0.88
+            },
+            {
+              "at": {
+                "$param": "reveal_at"
+              },
+              "opacity": 0,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 0.88
+            },
+            {
+              "at": {
+                "$param": "reveal_end"
+              },
+              "opacity": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1,
+              "easing": "ease-out"
+            },
+            {
+              "at": {
+                "$param": "move_at"
+              },
+              "opacity": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1
+            },
+            {
+              "at": {
+                "$param": "move_end"
+              },
+              "opacity": 1,
+              "x": {
+                "$var": "logo_cx"
+              },
+              "y": 0.5,
+              "scale": {
+                "$param": "end_scale"
+              },
+              "easing": "ease"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "frame",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1
+            },
+            {
+              "at": {
+                "$param": "swap_in"
+              },
+              "opacity": 0,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1
+            },
+            {
+              "at": {
+                "$param": "swap_at"
+              },
+              "opacity": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1,
+              "easing": "linear"
+            },
+            {
+              "at": {
+                "$param": "move_at"
+              },
+              "opacity": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1
+            },
+            {
+              "at": {
+                "$param": "move_end"
+              },
+              "x": {
+                "$var": "logo_cx"
+              },
+              "y": 0.5,
+              "scale": {
+                "$param": "end_scale"
+              },
+              "easing": "ease"
+            }
+          ]
+        },
+        {
+          "block": "animate_items",
+          "ref": "wordmark",
+          "count": 1,
+          "text_animation": "typewriter-cursor",
+          "text_duration": {
+            "$param": "type_sec"
+          }
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.15,
+            0.4,
+            0.9,
+            1.4,
+            2,
+            2.4,
+            2.9,
+            3.3,
+            3.7,
+            4.2,
+            4.8,
+            5.8
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            5.6
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

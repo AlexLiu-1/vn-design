@@ -30,6 +30,12 @@ def load_specs(root: Path | None = None) -> tuple[str, dict[str, dict[str, Any]]
 
 def describe_spec(spec: dict[str, Any], style: str) -> str:
     """The look of a character for the video prompt, in this drawing style (the tube style has its own description)."""
+    if style == "greybox":
+        from .greybox import greybox_desc
+        return greybox_desc(spec)
+    if style == "pillar":
+        from .greybox import pillar_desc
+        return pillar_desc(spec)
     return str(spec.get("tube_desc") or spec["desc"]) if style == "tube" else str(spec["desc"])
 
 
@@ -75,22 +81,24 @@ class Cast:
 
 
 LABEL = 'font-family="Helvetica,Arial,sans-serif" font-size="22" fill="{c}" text-anchor="middle"'
-LABEL_COLOR = {"flat": "#AEB8D6", "skeleton": "#FFFFFF", "outline": "#111111", "tube": "#C9CCD8"}
+LABEL_COLOR = {"flat": "#AEB8D6", "skeleton": "#FFFFFF", "outline": "#111111", "tube": "#C9CCD8", "greybox": "#E8EAEA", "pillar": "#E8EAEA"}
 
 
 def lineup(cast: Cast) -> str:
     """Every character standing in front view and in side view on one ground line, scaled so the adult man is 0.8 of the cell."""
     names = cast.names
-    cell_w, h = 230.0, 620.0
-    ground, sc = 500.0, 0.8
     base = cast.tok()
+    wide = base["render_style"] == "pillar"                 # a pillar is one wide box: more room between the two views and between characters
+    cell_w, h = (350.0 if wide else 230.0), 620.0
+    sep = 80.0 if wide else 45.0
+    ground, sc = 500.0, 0.8
     inner = ""
     for i, n in enumerate(names):
         lib, tok = cast.pair(n)
         for row, view in enumerate(("front", "side")):
             pl = place(lib.pose("stand_front" if view == "front" else "stand", view), view, lib.body, 0.0, 0.0)
             cx = cell_w * (i + 0.5)
-            inner += f'<g transform="translate({cx + (-45 if row == 0 else 45):g} {ground:g}) scale({sc})">{figure_svg(pl, lib.body, tok)}</g>'
+            inner += f'<g transform="translate({cx + (-sep if row == 0 else sep):g} {ground:g}) scale({sc})">{figure_svg(pl, lib.body, tok)}</g>'
         inner += f'<text x="{cell_w * (i + 0.5):g}" y="{ground + 60:g}" {LABEL.format(c=LABEL_COLOR[base["render_style"]])}>{n}</text>'
     inner = f'<path d="M0 {ground:g}L{cell_w * len(names):g} {ground:g}" stroke="{base["colors"]["ground"]}" stroke-width="3"/>' + inner
     return doc(cell_w * len(names), h, inner, base["colors"]["background"])
@@ -99,7 +107,7 @@ def lineup(cast: Cast) -> str:
 def main(argv: list[str]) -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--style", choices=STYLES, default=None, help="flat / skeleton / outline / tube")
+    ap.add_argument("--style", choices=STYLES, default=None, help="flat / skeleton / outline / tube / greybox / pillar")
     ap.add_argument("--out", help="folder for cast.svg / cast.png")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--png-width", type=int, default=2200)
@@ -114,7 +122,7 @@ def main(argv: list[str]) -> int:
     p = out / f"cast-{a.style or 'flat'}.svg"
     p.write_text(lineup(cast), encoding="utf-8")
     render.svg_to_png(p, p.with_suffix(".png"), a.png_width)
-    log.info("wrote %s (+png)", p)
+    log.info("wrote %s", p)
     return 0
 
 

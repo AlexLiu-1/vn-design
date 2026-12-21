@@ -250,6 +250,43 @@ def background_svg(cv: Canvas) -> str | None:
             y += gap
             gap *= 1.35
             out.append(f'<path d="M0,{_n(y)} L{cv.w},{_n(y)}" stroke="{color("floor")}" stroke-width="{_n(2 * cv.u)}"/>')
+    elif pat == "blueprint":                   # BP: drafting grid (minor lines, heavier every 4th) + an inner border
+        step = bg.get("step", 32) * cv.u
+        for vertical in (True, False):
+            n, pos, limit = 0, 0.0, (cv.w if vertical else cv.h)
+            while pos <= limit:
+                major = n % 4 == 0
+                d = f"M{_n(pos)},0 L{_n(pos)},{cv.h}" if vertical else f"M0,{_n(pos)} L{cv.w},{_n(pos)}"
+                out.append(f'<path d="{d}" stroke="{color("grid_major" if major else "grid")}" '
+                           f'stroke-width="{_n((3 if major else 1.5) * cv.u)}"/>')
+                pos += step
+                n += 1
+        m = 24 * cv.u
+        out.append(f'<rect x="{_n(m)}" y="{_n(m)}" width="{_n(cv.w - 2 * m)}" height="{_n(cv.h - 2 * m)}" fill="none" '
+                   f'stroke="{color("grid_major")}" stroke-width="{_n(4 * cv.u)}"/>')
+    elif pat == "chalkboard":                  # CB: soft chalk-dust smudges (flat fills, no filters) + a wooden frame
+        u01 = lambda a, b, c: (_noise(a, b, c) + 1) / 2
+        for i in range(9):
+            cx, cy = cv.w * (0.1 + 0.8 * u01(i, 1, 3)), cv.h * (0.12 + 0.76 * u01(i, 2, 5))
+            rx, ry = cv.w * (0.10 + 0.10 * u01(i, 3, 7)), cv.h * (0.025 + 0.03 * u01(i, 4, 9))
+            ang = 12 * _noise(i, 5, 11)
+            out.append(f'<ellipse cx="{_n(cx)}" cy="{_n(cy)}" rx="{_n(rx)}" ry="{_n(ry)}" fill="{color("dust")}" '
+                       f'transform="rotate({_n(ang)} {_n(cx)} {_n(cy)})"/>')
+        t = 22 * cv.u
+        for x, y, w, h in ((0, 0, cv.w, t), (0, cv.h - t, cv.w, t), (0, 0, t, cv.h), (cv.w - t, 0, t, cv.h)):
+            out.append(f'<rect x="{_n(x)}" y="{_n(y)}" width="{_n(w)}" height="{_n(h)}" fill="{color("wood")}"/>')
+    elif pat == "dots":                        # IT: quiet dot matrix (one path of round-capped dots)
+        step = bg.get("step", 48) * cv.u
+        segs = []
+        y = step / 2
+        while y < cv.h:
+            x = step / 2
+            while x < cv.w - 1:
+                segs.append(f"M{_n(x)},{_n(y)} L{_n(x + 0.1)},{_n(y)}")
+                x += step
+            y += step
+        out.append(f'<path d="{" ".join(segs)}" stroke="{color("dot")}" stroke-width="{_n(6 * cv.u)}" '
+                   f'stroke-linecap="round" fill="none"/>')
     else:
         return None
     return doc(cv, "".join(out), background=False, fullframe=True)
