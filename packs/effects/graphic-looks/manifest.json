@@ -1,0 +1,365 @@
+{
+  "pack": "graphic-looks",
+  "version": "0.1",
+  "spec_version": "2.1",
+  "kind": [
+    "effects"
+  ],
+  "created": "2026-12-21",
+  "summary": "Full-frame graphic looks made of VN items and animated SVG, inspired by the graphic-looks category of an open-source Remotion library: the same kinds of look and the same order of motion, with our own shapes, colours and words: a pen-drawn spark that boils, a two-ink print, a blueprint wipe of a video camera, a comic page with a burst word, a long-shadow play badge, a synthwave horizon, a toy-brick play button and an x-ray scan of a camera. The words on screen are on the theme of making a video with VN MCP.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.7.0.298",
+      "macos": "1.9.0"
+    },
+    "verified_on": "0.7.0.300",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "label",
+      "role": "one short line of text for the look (the burst word of comic-panels takes at most 8 characters; the callout of blueprint; the part label of x-ray-scan); at most 24 characters; most looks show no text unless you give one",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 24
+      }
+    },
+    {
+      "id": "accent",
+      "role": "the main accent colour of the look; leave it out for the look's own",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "ink",
+      "role": "the colour of the lines or the second ink of the look; leave it out for the look's own",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "page_color",
+      "role": "the colour behind the look; leave it out for the look's own",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "tagline",
+      "role": "the hero text, two lines at the top, at most 24 characters; leave it out for \"Make a video with VN MCP\"",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 24
+      }
+    },
+    {
+      "id": "shadow_color",
+      "role": "the colour of the long shadow; leave it out for #4934A8",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "line",
+      "role": "the colour of the interior linework and the part label; leave it out for paper #FFF6E9",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "shell",
+      "role": "the colour of the camera shell; leave it out for violet #6D4AFF",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "bar",
+      "role": "the colour of the scanner bar, its glow and trail; leave it out for sky #29C7E6",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "reusable/fonts/JetBrainsMono-Regular.ttf",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the monospaced face of blueprint and x-ray-scan (import into VN only with the user's consent)"
+      ],
+      "shows": "JetBrains Mono Regular, unchanged",
+      "origin": "JetBrains Mono Project Authors, https://github.com/JetBrains/JetBrainsMono",
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "reusable/fonts/OFL.txt",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the licence of the font above, kept with it"
+      ],
+      "shows": "the SIL Open Font License 1.1 with the copyright line",
+      "origin": "JetBrains Mono Project Authors",
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "reusable/svg/line-boil-spark.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the pen-drawn spark of line-boil: outline with pressure and taper, three boiling drawings, a fill that pops in"
+      ],
+      "shows": "a four-point spark with concave sides outlined in ink by a wobbling pen, boiling between three drawings every 0.1 s and filled with tangerine that pops in with an overshoot",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/riso-print-black.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the blue key plate of riso-print"
+      ],
+      "shows": "a blue rounded triangle, three blue pills of different widths and four corner registration marks (circle, cross, small diamond) on a transparent full-frame layer, with paper-coloured specks where the ink did not take",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/riso-print-red.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the pink accent plate of riso-print"
+      ],
+      "shows": "a pink arch (semicircle on a short base), a small pink diamond and four corner registration marks on a transparent full-frame layer, with paper-coloured specks where the ink did not take",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/riso-print-paper.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the paper tooth of riso-print"
+      ],
+      "shows": "a full-frame transparent layer of faint ink-coloured specks in three strengths, meant to be multiplied over the page",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/blueprint-camera.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the product before the wipe of blueprint: a solid side-view video camera with a tangerine body, an ink handle, lens barrel, hood and foot, and a soft shadow"
+      ],
+      "shows": "a full-frame transparent sheet with a side-view video camera (430 x 246 px of 1280 x 720) in tangerine #FF6B35 and ink #141226 with a record light and a blurred shadow; no words",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/blueprint-sheet.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the drawing of blueprint: sky-tinted grid, cream camera outline that draws itself, dashed centre lines, extension and dimension lines with ticks, the rotated height number, label backings, title block frame, and the tangerine callout ring, leader and bubble"
+      ],
+      "shows": "a transparent 16:9 sheet with a sky 22 px grid, the cream linework of a side-view video camera, two dimension lines, a title block frame and a tangerine callout ring with a leader and a bubble; one rotated number ((none)) drawn as stroked paths",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/blueprint-edge.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the scan edge of blueprint: a 4 px cream line over a soft sky glow, moved across the frame by keyframes"
+      ],
+      "shows": "a narrow transparent strip with a cream vertical line and a blurred sky glow; no words",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/comic-panels-under.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the layer under the hero text of comic-panels: 44 ink speed-line wedges redrawn every 2 frames and the hero badge, moving with the hero"
+      ],
+      "shows": "ink wedges radiating from the middle of the frame (44 wedges, new set every 0.067 s) and a tangerine rounded square with an ink play triangle",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/comic-panels-page.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the page layer of comic-panels: slanted gutters, the left halftone panel, the right ink panel, the page margin and border, the starburst that grows to fill the frame"
+      ],
+      "shows": "a cream page frame cracking along two slanted ink-edged gutters, violet halftone dots on a lemon panel, a sky panel with a tangerine starburst that grows to a tangerine field with an ink burst",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/long-shadow-badge.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the play badge and its swinging long shadow of long-shadow, full frame"
+      ],
+      "shows": "a lemon rounded-square badge with an ink play triangle on transparent ground, popping in on a spring, and its long solid dark-violet shadow that runs to the frame edge and swings from down-right to down-left",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/synthwave-sky.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the sky layer of synthwave: gradient sky, 64 twinkling cream stars and a lemon-to-pink striped sun that rises behind the horizon"
+      ],
+      "shows": "a night sky (#0B0A1F) fading to violet (#2D2266) at the horizon, cream twinkling stars, a #FFD23F to #FF4FA3 sun with a soft pink halo and six stripe cut-outs that thicken downward and drift down every 1.2 s",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/synthwave-mountains.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the mountain layer of synthwave: a back range slides in from the left and a front range from the right, both rising from behind the horizon"
+      ],
+      "shows": "a dark violet back range (#241A5C) and a darker front range (#17113D) with a thin pink rim",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/synthwave-grid.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the floor layer of synthwave: a glowing perspective grid whose rows scroll toward the viewer twice a second, with a haze over the horizon"
+      ],
+      "shows": "a night floor with 21 violet column lines with a sky-blue glow, violet row lines that move along the perspective curve and fade with distance, a glowing horizon line and a violet haze",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/brick-mosaic-build.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the brick build of brick-mosaic: a 22 x 13 grid of 282 studded bricks (a play button in a rounded frame) drops in row by row from the bottom and hops onto a baseplate of faint studs"
+      ],
+      "shows": "a 22 x 13 pixel mark of a lemon play triangle on an ink screen, with a mint progress bar and lemon playhead, inside a violet body and a tangerine rounded frame, with bevels and studs, on a dark violet baseplate with faint paper studs",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/x-ray-scan-outside.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the violet camera shell of x-ray-scan, shown only to the right of the scanner bar through a clipPath whose x and width animate"
+      ],
+      "shows": "a violet #6D4AFF video camera front view with a diagonal gloss, a dark viewfinder window, one large dark lens with a glass ring and highlight, and two small round lights, on a transparent page; the left part is cut away as the bar moves",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/x-ray-scan-inside.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the paper line camera internals, the glowing hot band, the trail and the sky scanner bar of x-ray-scan, 0.1667 to 1.0667 s"
+      ],
+      "shows": "a navy #0E1B4D plate with paper #FFF6E9 linework (lens rings with an aperture, viewfinder with pins and prism, mic grille, logic board with two small parts, flex cable, battery with a nub) and one tangerine #FF6B35 image processor, revealed left of a sky #29C7E6 3 px bar that carries a soft glow and a fading trail",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    }
+  ],
+  "variants": [
+    {
+      "id": "line-boil",
+      "use": "a four-point spark with concave sides and rounded tips is drawn by a pen with taper and pressure in 0.73 s, boils on threes (three drawings, a new one every 3 frames), and a #FF6B35 fill pops in with back easing from 0.93 s; no words, ink on cream",
+      "build": "builds/line-boil.json"
+    },
+    {
+      "id": "riso-print",
+      "use": "a geometric poster printed in two riso inks on grainy cream paper: a blue rounded triangle and three pills press in, then a pink arch and a small diamond slide in off-register on a loose spring, multiply to deep blue-violet where they overlap, settle a hair out of alignment and keep a tiny stop-motion jitter, with registration marks in the corners",
+      "build": "builds/riso-print.json"
+    },
+    {
+      "id": "blueprint",
+      "use": "A tangerine and ink side-view video camera on a cream ground wipes left to right into a navy blueprint sheet with a sky-tinted grid, cream linework, dimension lines and a tangerine callout, in 1.5 seconds.",
+      "build": "builds/blueprint.json"
+    },
+    {
+      "id": "comic-panels",
+      "use": "a cream page with ink speed lines and a tangerine play-badge lockup cracks along slanted gutters into three comic panels (violet halftone on lemon, a sky panel with a small starburst), then the starburst grows to fill the frame with the word ACTION!",
+      "build": "builds/comic-panels.json"
+    },
+    {
+      "id": "long-shadow",
+      "use": "a lemon rounded-square play badge with an ink triangle pops in on a spring on a violet page and casts a long darker-violet shadow to the frame edge; then the light swings from 45 to 135 degrees and the shadow sweeps round on a second spring; no words",
+      "build": "builds/long-shadow.json"
+    },
+    {
+      "id": "synthwave",
+      "use": "a retro neon horizon: night sky with a violet haze, a lemon-to-pink sun cut by six thin stripes that thicken and drift down as it rises, two dark violet mountain ranges (the front one with a pink rim) that slide in from the sides, and a violet perspective grid with a sky-blue glow scrolling toward the viewer in a seamless loop",
+      "build": "builds/synthwave.json"
+    },
+    {
+      "id": "brick-mosaic",
+      "use": "toy bricks drop in row by row from the bottom with a small hop and build a pixel mark, a play button in a rounded frame, on a dark violet studded baseplate over a night page; no text",
+      "build": "builds/brick-mosaic.json"
+    },
+    {
+      "id": "x-ray-scan",
+      "use": "a sky scanner bar with a soft glow sweeps left to right across a violet video camera (front view) and reveals its paper-white line internals behind it, with the image processor marked in tangerine and the part label Processor on the battery",
+      "build": "builds/x-ray-scan.json"
+    }
+  ]
+}

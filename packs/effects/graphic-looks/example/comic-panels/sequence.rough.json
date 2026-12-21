@@ -1,0 +1,220 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "graphic-looks",
+  "packVersion": "0.1",
+  "flow": "comic-panels",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "#FFF6E9",
+            "durationSec": 2.2
+          }
+        ]
+      },
+      "saveAs": "page",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/comic-panels-under.svg",
+            "atSec": 0,
+            "durationSec": 2.2,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "under",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Make a video\nwith VN MCP",
+        "atSec": 0,
+        "durationSec": 2.2,
+        "track": "overlay",
+        "layer": 1,
+        "font": "Inter-ExtraBold",
+        "color": "#141226",
+        "x": 0.5,
+        "y": 0.5,
+        "fontSize": 32,
+        "alignment": "center",
+        "letterSpacing": -1,
+        "lineSpacing": 0
+      },
+      "saveAs": "tagline",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/comic-panels-page.svg",
+            "atSec": 0,
+            "durationSec": 2.2,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "panels",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "ACTION!",
+        "atSec": 0,
+        "durationSec": 2.2,
+        "font": "Inter-Black",
+        "color": "#FF6B35",
+        "x": 0.745,
+        "y": 0.7494,
+        "fontSize": 36,
+        "alignment": "center",
+        "strokeColor": "#141226",
+        "strokeWidth": 4
+      },
+      "saveAs": "shadow",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "ACTION!",
+        "atSec": 0,
+        "durationSec": 2.2,
+        "font": "Inter-Black",
+        "color": "#FFD23F",
+        "x": 0.745,
+        "y": 0.7494,
+        "fontSize": 36,
+        "alignment": "center",
+        "strokeColor": "#141226",
+        "strokeWidth": 4
+      },
+      "saveAs": "label",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.05,
+          0.1,
+          0.17,
+          0.25,
+          0.33,
+          0.43,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.95,
+          1.15,
+          1.3,
+          1.5,
+          2.1
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.page",
+    "items.under",
+    "items.tagline",
+    "items.panels",
+    "items.shadow",
+    "items.label",
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+  ]
+}
