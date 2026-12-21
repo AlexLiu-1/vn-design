@@ -156,7 +156,7 @@ need. Search first, and strip private paths, project ids and tokens from anythin
 or CawCut belongs to the vendor. For anything else, see [SUPPORT.md](SUPPORT.md).
 
 **Open an issue before the pull request when** the change adds a command, changes how a mode of the skill behaves,
-touches the pack spec, adds a bundled skill, or is larger than one folder or a handful of files. A style pack, a typo or a
+touches the pack spec, adds a third-party source, or is larger than one folder or a handful of files. A style pack, a typo or a
 clear bug fix needs no issue: send the pull request.
 
 ## Commits and pull requests
@@ -193,4 +193,4 @@ Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## License
 
 VN-Design is licensed under Apache-2.0 (see [LICENSE](LICENSE)). As section 5 of that license says, a contribution you
-submit is under the same license unless you state otherwise. A bundled skill keeps its own licence.
+submit is under the same license unless you state otherwise. A vendored third-party source keeps its own licence.

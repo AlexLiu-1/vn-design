@@ -32,7 +32,7 @@ Before you draw, write the brief in the chat (or a file in the work folder) and 
 
 One style for the whole video. Say what you chose and why, in a sentence.
 
-Three vendored sources help here (`vendor.md` says how to use one; both are written for another host, so fit every number
+These vendored sources help here (`vendor.md` says how to use one; all are written for another host, so fit every number
 and every element to what VN can do, `vn-constraints.md` and `vn-native.md`):
 
 - For a look from art or a known visual language (ink wash, Bauhaus, pop art, 8-bit, rubber hose, ...): the index
