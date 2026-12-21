@@ -1,0 +1,144 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "logo-stings",
+  "packVersion": "0.1",
+  "flow": "ink-bloom",
+  "stage": "style",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "logo",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0,
+            "scale": 0.96,
+            "x": 0.297135
+          },
+          {
+            "atSec": 3.333,
+            "opacity": 0,
+            "scale": 0.96,
+            "x": 0.297135
+          },
+          {
+            "atSec": 3.7,
+            "opacity": 0.75,
+            "scale": 0.975,
+            "x": 0.297135,
+            "easing": "ease-out"
+          },
+          {
+            "atSec": 5,
+            "opacity": 1,
+            "scale": 1,
+            "x": 0.297135,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "logo",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "wordmark",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0,
+            "scale": 0.96
+          },
+          {
+            "atSec": 3.333,
+            "opacity": 0,
+            "scale": 0.96
+          },
+          {
+            "atSec": 3.7,
+            "opacity": 0.75,
+            "scale": 0.975,
+            "easing": "ease-out"
+          },
+          {
+            "atSec": 5,
+            "opacity": 1,
+            "scale": 1,
+            "easing": "ease-out"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "wordmark",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.2,
+          0.5,
+          1,
+          1.7,
+          2.5,
+          3.4,
+          4.2,
+          5.4
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "styled",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur; adjust only with overwriteKeyframes once the user chose the whole clip), the volume and mute of set_clip_audio and set_mask, and with x, y or scale keyframes also set_crop; run those first."
+  ]
+}

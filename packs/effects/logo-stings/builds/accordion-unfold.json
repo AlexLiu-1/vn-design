@@ -1,0 +1,1134 @@
+{
+  "name": "accordion-unfold",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 2.4,
+    "page_color": "#0B0A1F",
+    "ink": "#141226",
+    "accent": "#FF6B35",
+    "card": "#FFF6E9",
+    "card_frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    },
+    "wordmark": "VN Design",
+    "tagline": "AI-made video that stays editable in VN",
+    "word_font": "Inter-Bold",
+    "word_size": 22,
+    "name_px": 110,
+    "tag_font": "Inter-SemiBold",
+    "tag_size": 8,
+    "tag_px": 40,
+    "char_em": 0.57,
+    "logo_px": 170,
+    "gap_px": 40,
+    "row_y": 0.405,
+    "tag_y": 0.585,
+    "unfold": [
+      {
+        "at": 0.133,
+        "hw": 0.056
+      },
+      {
+        "at": 0.2,
+        "hw": 0.107
+      },
+      {
+        "at": 0.267,
+        "hw": 0.193
+      },
+      {
+        "at": 0.333,
+        "hw": 0.258
+      },
+      {
+        "at": 0.4,
+        "hw": 0.293
+      },
+      {
+        "at": 0.467,
+        "hw": 0.31
+      },
+      {
+        "at": 0.533,
+        "hw": 0.317
+      },
+      {
+        "at": 0.6,
+        "hw": 0.319
+      },
+      {
+        "at": 0.667,
+        "hw": 0.32
+      },
+      {
+        "at": 0.733,
+        "hw": 0.32
+      },
+      {
+        "at": 0.8,
+        "hw": 0.32
+      },
+      {
+        "at": 0.867,
+        "hw": 0.32
+      }
+    ]
+  },
+  "expect": {
+    "duration_sec": {
+      "$param": "total_sec"
+    },
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Accordion unfold",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.card",
+        "items.logo",
+        "items.wordmark",
+        "items.tagline"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "let": {
+            "wm": {
+              "$default": [
+                {
+                  "$input": "wordmark"
+                },
+                {
+                  "$param": "wordmark"
+                }
+              ]
+            },
+            "tg": {
+              "$default": [
+                {
+                  "$input": "tagline"
+                },
+                {
+                  "$param": "tagline"
+                }
+              ]
+            },
+            "textw": {
+              "$mul": [
+                {
+                  "$len": [
+                    {
+                      "$var": "wm"
+                    }
+                  ]
+                },
+                {
+                  "$param": "char_em"
+                },
+                {
+                  "$param": "name_px"
+                }
+              ]
+            },
+            "tagw": {
+              "$mul": [
+                {
+                  "$len": [
+                    {
+                      "$var": "tg"
+                    }
+                  ]
+                },
+                {
+                  "$param": "char_em"
+                },
+                {
+                  "$param": "tag_px"
+                }
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$param": "logo_px"
+                },
+                {
+                  "$param": "gap_px"
+                },
+                {
+                  "$var": "textw"
+                }
+              ]
+            },
+            "left": {
+              "$div": [
+                {
+                  "$sub": [
+                    1920,
+                    {
+                      "$var": "total"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "textleft": {
+              "$add": [
+                {
+                  "$var": "left"
+                },
+                {
+                  "$param": "logo_px"
+                },
+                {
+                  "$param": "gap_px"
+                }
+              ]
+            },
+            "text_x": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "textleft"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "textw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "fx": {
+              "$div": [
+                {
+                  "$var": "left"
+                },
+                1920
+              ]
+            },
+            "fw": {
+              "$div": [
+                {
+                  "$param": "logo_px"
+                },
+                1920
+              ]
+            },
+            "tl": {
+              "$div": [
+                {
+                  "$var": "textleft"
+                },
+                1920
+              ]
+            },
+            "tw": {
+              "$div": [
+                {
+                  "$var": "textw"
+                },
+                1920
+              ]
+            },
+            "tl2": {
+              "$div": [
+                {
+                  "$sub": [
+                    960,
+                    {
+                      "$div": [
+                        {
+                          "$var": "tagw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "tw2": {
+              "$div": [
+                {
+                  "$var": "tagw"
+                },
+                1920
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "card",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/accordion-unfold-card.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "card_frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo",
+          "items": {
+            "$map": [
+              [
+                0
+              ],
+              "i",
+              {
+                "path": {
+                  "$default": [
+                    {
+                      "$input": "logo"
+                    },
+                    {
+                      "$asset": "reusable/images/vn-logo.png"
+                    }
+                  ]
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "fit": "fit",
+                "frame": {
+                  "x": {
+                    "$var": "fx"
+                  },
+                  "y": {
+                    "$sub": [
+                      {
+                        "$param": "row_y"
+                      },
+                      {
+                        "$div": [
+                          {
+                            "$div": [
+                              {
+                                "$param": "logo_px"
+                              },
+                              2
+                            ]
+                          },
+                          1080
+                        ]
+                      }
+                    ]
+                  },
+                  "width": {
+                    "$var": "fw"
+                  },
+                  "height": {
+                    "$div": [
+                      {
+                        "$param": "logo_px"
+                      },
+                      1080
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "wordmark",
+          "content": {
+            "$var": "wm"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "word_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "word_size"
+          },
+          "x": {
+            "$var": "text_x"
+          },
+          "y": {
+            "$param": "row_y"
+          },
+          "alignment": "center"
+        },
+        {
+          "block": "title_text",
+          "as": "tagline",
+          "content": {
+            "$var": "tg"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "tag_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "tag_size"
+          },
+          "x": 0.5,
+          "y": {
+            "$param": "tag_y"
+          },
+          "alignment": "center"
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.65,
+            0.8,
+            1,
+            1.4,
+            2.3
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.card",
+        "items.logo",
+        "items.wordmark",
+        "items.tagline"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "let": {
+            "wm": {
+              "$default": [
+                {
+                  "$input": "wordmark"
+                },
+                {
+                  "$param": "wordmark"
+                }
+              ]
+            },
+            "tg": {
+              "$default": [
+                {
+                  "$input": "tagline"
+                },
+                {
+                  "$param": "tagline"
+                }
+              ]
+            },
+            "textw": {
+              "$mul": [
+                {
+                  "$len": [
+                    {
+                      "$var": "wm"
+                    }
+                  ]
+                },
+                {
+                  "$param": "char_em"
+                },
+                {
+                  "$param": "name_px"
+                }
+              ]
+            },
+            "tagw": {
+              "$mul": [
+                {
+                  "$len": [
+                    {
+                      "$var": "tg"
+                    }
+                  ]
+                },
+                {
+                  "$param": "char_em"
+                },
+                {
+                  "$param": "tag_px"
+                }
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$param": "logo_px"
+                },
+                {
+                  "$param": "gap_px"
+                },
+                {
+                  "$var": "textw"
+                }
+              ]
+            },
+            "left": {
+              "$div": [
+                {
+                  "$sub": [
+                    1920,
+                    {
+                      "$var": "total"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "textleft": {
+              "$add": [
+                {
+                  "$var": "left"
+                },
+                {
+                  "$param": "logo_px"
+                },
+                {
+                  "$param": "gap_px"
+                }
+              ]
+            },
+            "text_x": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "textleft"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "textw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "fx": {
+              "$div": [
+                {
+                  "$var": "left"
+                },
+                1920
+              ]
+            },
+            "fw": {
+              "$div": [
+                {
+                  "$param": "logo_px"
+                },
+                1920
+              ]
+            },
+            "tl": {
+              "$div": [
+                {
+                  "$var": "textleft"
+                },
+                1920
+              ]
+            },
+            "tw": {
+              "$div": [
+                {
+                  "$var": "textw"
+                },
+                1920
+              ]
+            },
+            "tl2": {
+              "$div": [
+                {
+                  "$sub": [
+                    960,
+                    {
+                      "$div": [
+                        {
+                          "$var": "tagw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "tw2": {
+              "$div": [
+                {
+                  "$var": "tagw"
+                },
+                1920
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "card",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FF6B35",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "card",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FFF6E9",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "card"
+                  },
+                  {
+                    "$param": "card"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "card"
+          }
+        },
+        {
+          "block": "clip_mask",
+          "ref": "logo",
+          "count": 1,
+          "shape": "rectangle",
+          "x": -0.05,
+          "y": 0.5,
+          "width": 0.01,
+          "height": 1
+        },
+        {
+          "block": "clip_mask",
+          "ref": "wordmark",
+          "count": 1,
+          "shape": "rectangle",
+          "x": -0.15,
+          "y": 0.5,
+          "width": 0.01,
+          "height": 1.6
+        },
+        {
+          "block": "clip_mask",
+          "ref": "tagline",
+          "count": 1,
+          "shape": "rectangle",
+          "x": -0.15,
+          "y": 0.5,
+          "width": 0.01,
+          "height": 1.6
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo",
+          "index": 0,
+          "frames": {
+            "$flat": [
+              [
+                {
+                  "at": 0,
+                  "opacity": 0,
+                  "mask": {
+                    "$call": [
+                      "win",
+                      {
+                        "hw": {
+                          "$get": [
+                            {
+                              "$at": [
+                                {
+                                  "$param": "unfold"
+                                },
+                                0
+                              ]
+                            },
+                            "hw"
+                          ]
+                        },
+                        "a": {
+                          "$var": "fx"
+                        },
+                        "w": {
+                          "$var": "fw"
+                        },
+                        "lo": 0,
+                        "hi": 1
+                      }
+                    ]
+                  }
+                }
+              ],
+              {
+                "$map": [
+                  {
+                    "$param": "unfold"
+                  },
+                  "e",
+                  {
+                    "at": {
+                      "$var": "e.at"
+                    },
+                    "opacity": 1,
+                    "mask": {
+                      "$call": [
+                        "win",
+                        {
+                          "hw": {
+                            "$var": "e.hw"
+                          },
+                          "a": {
+                            "$var": "fx"
+                          },
+                          "w": {
+                            "$var": "fw"
+                          },
+                          "lo": 0,
+                          "hi": 1
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "wordmark",
+          "index": 0,
+          "frames": {
+            "$flat": [
+              [
+                {
+                  "at": 0,
+                  "opacity": 0,
+                  "mask": {
+                    "$call": [
+                      "win",
+                      {
+                        "hw": {
+                          "$get": [
+                            {
+                              "$at": [
+                                {
+                                  "$param": "unfold"
+                                },
+                                0
+                              ]
+                            },
+                            "hw"
+                          ]
+                        },
+                        "a": {
+                          "$var": "tl"
+                        },
+                        "w": {
+                          "$var": "tw"
+                        },
+                        "lo": -0.1,
+                        "hi": 1.1
+                      }
+                    ]
+                  }
+                }
+              ],
+              {
+                "$map": [
+                  {
+                    "$param": "unfold"
+                  },
+                  "e",
+                  {
+                    "at": {
+                      "$var": "e.at"
+                    },
+                    "opacity": 1,
+                    "mask": {
+                      "$call": [
+                        "win",
+                        {
+                          "hw": {
+                            "$var": "e.hw"
+                          },
+                          "a": {
+                            "$var": "tl"
+                          },
+                          "w": {
+                            "$var": "tw"
+                          },
+                          "lo": -0.1,
+                          "hi": 1.1
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "tagline",
+          "index": 0,
+          "frames": {
+            "$flat": [
+              [
+                {
+                  "at": 0,
+                  "opacity": 0,
+                  "mask": {
+                    "$call": [
+                      "win",
+                      {
+                        "hw": {
+                          "$get": [
+                            {
+                              "$at": [
+                                {
+                                  "$param": "unfold"
+                                },
+                                0
+                              ]
+                            },
+                            "hw"
+                          ]
+                        },
+                        "a": {
+                          "$var": "tl2"
+                        },
+                        "w": {
+                          "$var": "tw2"
+                        },
+                        "lo": -0.1,
+                        "hi": 1.1
+                      }
+                    ]
+                  }
+                }
+              ],
+              {
+                "$map": [
+                  {
+                    "$param": "unfold"
+                  },
+                  "e",
+                  {
+                    "at": {
+                      "$var": "e.at"
+                    },
+                    "opacity": 1,
+                    "mask": {
+                      "$call": [
+                        "win",
+                        {
+                          "hw": {
+                            "$var": "e.hw"
+                          },
+                          "a": {
+                            "$var": "tl2"
+                          },
+                          "w": {
+                            "$var": "tw2"
+                          },
+                          "lo": -0.1,
+                          "hi": 1.1
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.65,
+            0.8,
+            1,
+            1.4,
+            2.3
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1.8
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  },
+  "defs": {
+    "win": {
+      "params": [
+        "hw",
+        "a",
+        "w",
+        "lo",
+        "hi"
+      ],
+      "let": {
+        "u0": {
+          "$max": [
+            {
+              "$var": "lo"
+            },
+            {
+              "$div": [
+                {
+                  "$sub": [
+                    {
+                      "$sub": [
+                        0.5,
+                        {
+                          "$var": "hw"
+                        }
+                      ]
+                    },
+                    {
+                      "$var": "a"
+                    }
+                  ]
+                },
+                {
+                  "$var": "w"
+                }
+              ]
+            }
+          ]
+        },
+        "u1": {
+          "$min": [
+            {
+              "$var": "hi"
+            },
+            {
+              "$div": [
+                {
+                  "$sub": [
+                    {
+                      "$add": [
+                        0.5,
+                        {
+                          "$var": "hw"
+                        }
+                      ]
+                    },
+                    {
+                      "$var": "a"
+                    }
+                  ]
+                },
+                {
+                  "$var": "w"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "return": {
+        "$if": [
+          {
+            "$lt": [
+              {
+                "$sub": [
+                  {
+                    "$var": "u1"
+                  },
+                  {
+                    "$var": "u0"
+                  }
+                ]
+              },
+              0.004
+            ]
+          },
+          {
+            "x": {
+              "$sub": [
+                {
+                  "$var": "lo"
+                },
+                0.05
+              ]
+            },
+            "width": 0.01
+          },
+          {
+            "x": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "u0"
+                    },
+                    {
+                      "$var": "u1"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "width": {
+              "$sub": [
+                {
+                  "$var": "u1"
+                },
+                {
+                  "$var": "u0"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

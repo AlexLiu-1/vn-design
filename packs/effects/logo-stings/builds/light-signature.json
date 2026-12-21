@@ -1,0 +1,3986 @@
+{
+  "name": "light-signature",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 4.8,
+    "page_color": "#0B0A1F",
+    "ink": "#FFF6E9",
+    "accent": "#29C7E6",
+    "light": "#FF4458",
+    "wordmark": "VN Design",
+    "tagline": "AI-made video that stays editable in VN",
+    "eyebrow": "AI VIDEO",
+    "name_font": "Inter-SemiBold",
+    "eyebrow_font": "Inter-SemiBold",
+    "tag_font": "Inter-Regular",
+    "eyebrow_size": 8,
+    "tag_size": 9,
+    "max_px": 200,
+    "fit_w": 1700,
+    "char_em": 0.58,
+    "dim_opacity": 0.16,
+    "muted_opacity": 0.6,
+    "line_y": 640,
+    "tag_gap_px": 106,
+    "box_pad": 1,
+    "mask_feather": 10,
+    "appear_sec": 0.4,
+    "tag_at": 2.133,
+    "tag_in_sec": 0.867,
+    "eye_at": 1.933,
+    "eye_in_sec": 0.8,
+    "c0": 0.4,
+    "c1": 1.733,
+    "full": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    }
+  },
+  "expect": {
+    "duration_sec": {
+      "$param": "total_sec"
+    },
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Light signature",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.line",
+        "items.logo_dim",
+        "items.logo_lit",
+        "items.name",
+        "items.name_lit",
+        "items.eyebrow",
+        "items.tagline"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "let": {
+            "wm": {
+              "$default": [
+                {
+                  "$input": "wordmark"
+                },
+                {
+                  "$param": "wordmark"
+                }
+              ]
+            },
+            "px": {
+              "$min": [
+                {
+                  "$param": "max_px"
+                },
+                {
+                  "$div": [
+                    {
+                      "$param": "fit_w"
+                    },
+                    {
+                      "$add": [
+                        1.04,
+                        {
+                          "$mul": [
+                            {
+                              "$len": [
+                                {
+                                  "$var": "wm"
+                                }
+                              ]
+                            },
+                            {
+                              "$param": "char_em"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "size": {
+              "$div": [
+                {
+                  "$var": "px"
+                },
+                5
+              ]
+            },
+            "textw": {
+              "$mul": [
+                {
+                  "$mul": [
+                    {
+                      "$len": [
+                        {
+                          "$var": "wm"
+                        }
+                      ]
+                    },
+                    {
+                      "$param": "char_em"
+                    }
+                  ]
+                },
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "boxw": {
+              "$mul": [
+                {
+                  "$var": "textw"
+                },
+                {
+                  "$param": "box_pad"
+                }
+              ]
+            },
+            "logo_px": {
+              "$mul": [
+                0.84,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "gap_px": {
+              "$mul": [
+                0.2,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$var": "logo_px"
+                },
+                {
+                  "$var": "gap_px"
+                },
+                {
+                  "$var": "textw"
+                }
+              ]
+            },
+            "left": {
+              "$div": [
+                {
+                  "$sub": [
+                    1920,
+                    {
+                      "$var": "total"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "text_x": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "left"
+                    },
+                    {
+                      "$var": "logo_px"
+                    },
+                    {
+                      "$var": "gap_px"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "textw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "tx0": {
+              "$sub": [
+                {
+                  "$add": [
+                    {
+                      "$var": "left"
+                    },
+                    {
+                      "$var": "logo_px"
+                    },
+                    {
+                      "$var": "gap_px"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "textw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "$div": [
+                    {
+                      "$var": "boxw"
+                    },
+                    2
+                  ]
+                }
+              ]
+            },
+            "cy": {
+              "$sub": [
+                {
+                  "$param": "line_y"
+                },
+                {
+                  "$mul": [
+                    0.65,
+                    {
+                      "$var": "px"
+                    }
+                  ]
+                }
+              ]
+            },
+            "name_y": {
+              "$div": [
+                {
+                  "$var": "cy"
+                },
+                1080
+              ]
+            },
+            "eye_y": {
+              "$div": [
+                {
+                  "$sub": [
+                    {
+                      "$var": "cy"
+                    },
+                    {
+                      "$mul": [
+                        0.76,
+                        {
+                          "$var": "px"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                1080
+              ]
+            },
+            "tag_y": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$param": "line_y"
+                    },
+                    {
+                      "$param": "tag_gap_px"
+                    }
+                  ]
+                },
+                1080
+              ]
+            },
+            "logo_y": {
+              "$div": [
+                {
+                  "$sub": [
+                    {
+                      "$var": "cy"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "logo_px"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1080
+              ]
+            },
+            "logo_x": {
+              "$div": [
+                {
+                  "$var": "left"
+                },
+                1920
+              ]
+            },
+            "logo_w": {
+              "$div": [
+                {
+                  "$var": "logo_px"
+                },
+                1920
+              ]
+            },
+            "logo_h": {
+              "$div": [
+                {
+                  "$var": "logo_px"
+                },
+                1080
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "line",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/light-signature-line.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo_dim",
+          "items": {
+            "$map": [
+              [
+                1
+              ],
+              "e",
+              {
+                "path": {
+                  "$default": [
+                    {
+                      "$input": "logo"
+                    },
+                    {
+                      "$asset": "reusable/images/vn-logo.png"
+                    }
+                  ]
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "fit": "fit",
+                "opacity": 0,
+                "frame": {
+                  "x": {
+                    "$var": "logo_x"
+                  },
+                  "y": {
+                    "$var": "logo_y"
+                  },
+                  "width": {
+                    "$var": "logo_w"
+                  },
+                  "height": {
+                    "$var": "logo_h"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo_lit",
+          "items": {
+            "$map": [
+              [
+                1
+              ],
+              "e",
+              {
+                "path": {
+                  "$default": [
+                    {
+                      "$input": "logo"
+                    },
+                    {
+                      "$asset": "reusable/images/vn-logo.png"
+                    }
+                  ]
+                },
+                "at": {
+                  "$param": "c0"
+                },
+                "duration": {
+                  "$sub": [
+                    {
+                      "$param": "total_sec"
+                    },
+                    {
+                      "$param": "c0"
+                    }
+                  ]
+                },
+                "fit": "fit",
+                "frame": {
+                  "x": {
+                    "$var": "logo_x"
+                  },
+                  "y": {
+                    "$var": "logo_y"
+                  },
+                  "width": {
+                    "$var": "logo_w"
+                  },
+                  "height": {
+                    "$var": "logo_h"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "name",
+          "content": {
+            "$var": "wm"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "name_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$var": "size"
+          },
+          "x": {
+            "$var": "text_x"
+          },
+          "y": {
+            "$var": "name_y"
+          },
+          "alignment": "center",
+          "track": "overlay"
+        },
+        {
+          "block": "title_text",
+          "as": "name_lit",
+          "content": {
+            "$var": "wm"
+          },
+          "at": {
+            "$param": "c0"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "c0"
+              }
+            ]
+          },
+          "font": {
+            "$param": "name_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$var": "size"
+          },
+          "x": {
+            "$var": "text_x"
+          },
+          "y": {
+            "$var": "name_y"
+          },
+          "alignment": "center",
+          "track": "overlay"
+        },
+        {
+          "block": "title_text",
+          "as": "eyebrow",
+          "content": {
+            "$default": [
+              {
+                "$input": "eyebrow"
+              },
+              {
+                "$param": "eyebrow"
+              }
+            ]
+          },
+          "at": {
+            "$param": "eye_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "eye_at"
+              }
+            ]
+          },
+          "font": {
+            "$param": "eyebrow_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "eyebrow_size"
+          },
+          "x": 0.5,
+          "y": {
+            "$var": "eye_y"
+          },
+          "alignment": "center",
+          "track": "overlay"
+        },
+        {
+          "block": "title_text",
+          "as": "tagline",
+          "content": {
+            "$default": [
+              {
+                "$input": "tagline"
+              },
+              {
+                "$param": "tagline"
+              }
+            ]
+          },
+          "at": {
+            "$param": "tag_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "tag_at"
+              }
+            ]
+          },
+          "font": {
+            "$param": "tag_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "tag_size"
+          },
+          "x": 0.5,
+          "y": {
+            "$var": "tag_y"
+          },
+          "alignment": "center",
+          "track": "overlay"
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.3,
+            0.7,
+            1.1,
+            1.5,
+            1.9,
+            2.4,
+            3.2,
+            4.6
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.line",
+        "items.logo_dim",
+        "items.logo_lit",
+        "items.name",
+        "items.name_lit",
+        "items.eyebrow",
+        "items.tagline"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "let": {
+            "wm": {
+              "$default": [
+                {
+                  "$input": "wordmark"
+                },
+                {
+                  "$param": "wordmark"
+                }
+              ]
+            },
+            "px": {
+              "$min": [
+                {
+                  "$param": "max_px"
+                },
+                {
+                  "$div": [
+                    {
+                      "$param": "fit_w"
+                    },
+                    {
+                      "$add": [
+                        1.04,
+                        {
+                          "$mul": [
+                            {
+                              "$len": [
+                                {
+                                  "$var": "wm"
+                                }
+                              ]
+                            },
+                            {
+                              "$param": "char_em"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "size": {
+              "$div": [
+                {
+                  "$var": "px"
+                },
+                5
+              ]
+            },
+            "textw": {
+              "$mul": [
+                {
+                  "$mul": [
+                    {
+                      "$len": [
+                        {
+                          "$var": "wm"
+                        }
+                      ]
+                    },
+                    {
+                      "$param": "char_em"
+                    }
+                  ]
+                },
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "boxw": {
+              "$mul": [
+                {
+                  "$var": "textw"
+                },
+                {
+                  "$param": "box_pad"
+                }
+              ]
+            },
+            "logo_px": {
+              "$mul": [
+                0.84,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "gap_px": {
+              "$mul": [
+                0.2,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$var": "logo_px"
+                },
+                {
+                  "$var": "gap_px"
+                },
+                {
+                  "$var": "textw"
+                }
+              ]
+            },
+            "left": {
+              "$div": [
+                {
+                  "$sub": [
+                    1920,
+                    {
+                      "$var": "total"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "text_x": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "left"
+                    },
+                    {
+                      "$var": "logo_px"
+                    },
+                    {
+                      "$var": "gap_px"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "textw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "tx0": {
+              "$sub": [
+                {
+                  "$add": [
+                    {
+                      "$var": "left"
+                    },
+                    {
+                      "$var": "logo_px"
+                    },
+                    {
+                      "$var": "gap_px"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "textw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "$div": [
+                    {
+                      "$var": "boxw"
+                    },
+                    2
+                  ]
+                }
+              ]
+            },
+            "cy": {
+              "$sub": [
+                {
+                  "$param": "line_y"
+                },
+                {
+                  "$mul": [
+                    0.65,
+                    {
+                      "$var": "px"
+                    }
+                  ]
+                }
+              ]
+            },
+            "name_y": {
+              "$div": [
+                {
+                  "$var": "cy"
+                },
+                1080
+              ]
+            },
+            "eye_y": {
+              "$div": [
+                {
+                  "$sub": [
+                    {
+                      "$var": "cy"
+                    },
+                    {
+                      "$mul": [
+                        0.76,
+                        {
+                          "$var": "px"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                1080
+              ]
+            },
+            "tag_y": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$param": "line_y"
+                    },
+                    {
+                      "$param": "tag_gap_px"
+                    }
+                  ]
+                },
+                1080
+              ]
+            },
+            "logo_y": {
+              "$div": [
+                {
+                  "$sub": [
+                    {
+                      "$var": "cy"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "logo_px"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1080
+              ]
+            },
+            "logo_x": {
+              "$div": [
+                {
+                  "$var": "left"
+                },
+                1920
+              ]
+            },
+            "logo_w": {
+              "$div": [
+                {
+                  "$var": "logo_px"
+                },
+                1920
+              ]
+            },
+            "logo_h": {
+              "$div": [
+                {
+                  "$var": "logo_px"
+                },
+                1080
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "line",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FF4458",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "light"
+                  },
+                  {
+                    "$param": "light"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "light"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "line",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#29C7E6",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "line",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FFF6E9",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "ink"
+          }
+        },
+        {
+          "block": "clip_mask",
+          "ref": "name_lit",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 0.01,
+          "height": 1.6,
+          "feather": {
+            "$param": "mask_feather"
+          }
+        },
+        {
+          "block": "clip_mask",
+          "ref": "logo_lit",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 0.5,
+          "width": 0.01,
+          "height": 1.6,
+          "feather": {
+            "$param": "mask_feather"
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "name",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "appear_sec"
+              },
+              "opacity": {
+                "$param": "dim_opacity"
+              },
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo_dim",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0
+            },
+            {
+              "at": {
+                "$param": "appear_sec"
+              },
+              "opacity": {
+                "$param": "dim_opacity"
+              },
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "name_lit",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0.4,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        960,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        960,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        960,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        960,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.5333,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        944.182765939238,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        975.817234060762,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        975.817234060762,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        944.182765939238,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.6666,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        904.9211919144683,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1015.0788080855317,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1015.0788080855317,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        904.9211919144683,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.7999,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        845.7256394460318,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1074.274360553968,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1074.274360553968,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        845.7256394460318,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.9332,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        768.204450381845,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1151.7955496181548,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1151.7955496181548,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        768.204450381845,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.0665,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        673.3997604282399,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1246.60023957176,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1246.60023957176,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        673.3997604282399,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.1998,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        562.0735641977543,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1357.9264358022456,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1357.9264358022456,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        562.0735641977543,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.3331,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        434.8214094502781,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1485.1785905497218,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1485.1785905497218,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        434.8214094502781,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.4664,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        292.12910496890186,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1627.8708950310981,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1627.8708950310981,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        292.12910496890186,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.5997,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        134.40499205780247,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1785.5950079421975,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1785.5950079421975,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        134.40499205780247,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.733,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        -38,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1958,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1958,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        -38,
+                                        {
+                                          "$var": "tx0"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "boxw"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo_lit",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0.4,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        960,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        960,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        960,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        960,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.5333,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        944.182765939238,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        975.817234060762,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        975.817234060762,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        944.182765939238,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.6666,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        904.9211919144683,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1015.0788080855317,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1015.0788080855317,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        904.9211919144683,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.7999,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        845.7256394460318,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1074.274360553968,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1074.274360553968,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        845.7256394460318,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.9332,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        768.204450381845,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1151.7955496181548,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1151.7955496181548,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        768.204450381845,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.0665,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        673.3997604282399,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1246.60023957176,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1246.60023957176,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        673.3997604282399,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.1998,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        562.0735641977543,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1357.9264358022456,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1357.9264358022456,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        562.0735641977543,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.3331,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        434.8214094502781,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1485.1785905497218,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1485.1785905497218,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        434.8214094502781,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.4664,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        292.12910496890186,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1627.8708950310981,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1627.8708950310981,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        292.12910496890186,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.5997,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        134.40499205780247,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1785.5950079421975,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1785.5950079421975,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        134.40499205780247,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.733,
+              "mask": {
+                "x": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        -38,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1958,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "width": {
+                  "$max": [
+                    0.02,
+                    {
+                      "$sub": [
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        1958,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "$max": [
+                            -0.4,
+                            {
+                              "$min": [
+                                1.4,
+                                {
+                                  "$div": [
+                                    {
+                                      "$sub": [
+                                        -38,
+                                        {
+                                          "$var": "left"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "$var": "logo_px"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "eyebrow",
+          "index": 0,
+          "frames": [
+            {
+              "at": {
+                "$param": "eye_at"
+              },
+              "opacity": 0,
+              "letter_spacing": 12
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "eye_at"
+                  },
+                  {
+                    "$param": "eye_in_sec"
+                  }
+                ]
+              },
+              "opacity": {
+                "$param": "muted_opacity"
+              },
+              "letter_spacing": 5,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "tagline",
+          "index": 0,
+          "frames": [
+            {
+              "at": {
+                "$param": "tag_at"
+              },
+              "opacity": 0,
+              "y": {
+                "$sub": [
+                  {
+                    "$var": "tag_y"
+                  },
+                  0.02
+                ]
+              }
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "tag_at"
+                  },
+                  {
+                    "$param": "tag_in_sec"
+                  }
+                ]
+              },
+              "opacity": {
+                "$param": "muted_opacity"
+              },
+              "y": {
+                "$var": "tag_y"
+              },
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.3,
+            0.7,
+            1.1,
+            1.5,
+            1.9,
+            2.4,
+            3.2,
+            4.6
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            4.5
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

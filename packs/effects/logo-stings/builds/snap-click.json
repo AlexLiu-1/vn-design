@@ -1,0 +1,655 @@
+{
+  "name": "snap-click",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 2.4,
+    "page_color": "#FFF6E9",
+    "ink": "#141226",
+    "accent": "#FF6B35",
+    "logo_frame": {
+      "x": 0.36,
+      "y": 0.1,
+      "width": 0.28,
+      "height": 0.48
+    },
+    "logo_cy": 0.34,
+    "click_at": 0.4333,
+    "type_at": 0.8,
+    "type_sec_per_char": 0.0303,
+    "word_font": "Inter-ExtraBold",
+    "word_size": 15,
+    "word_y": 0.7,
+    "tag_font": "Inter-SemiBold",
+    "tag_size": 9,
+    "tag_y": 0.8,
+    "wordmark": "VN Design",
+    "tagline": "AI-made video that stays editable in VN",
+    "spark_frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    }
+  },
+  "expect": {
+    "duration_sec": {
+      "$param": "total_sec"
+    },
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Snap click",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.logo_l",
+        "items.logo_r",
+        "items.spark",
+        "items.wordmark",
+        "items.label"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo_l",
+          "items": {
+            "$if": [
+              {
+                "$input": "logo"
+              },
+              [
+                {
+                  "path": {
+                    "$input": "logo"
+                  },
+                  "at": 0,
+                  "duration": {
+                    "$param": "total_sec"
+                  },
+                  "fit": "fit",
+                  "frame": {
+                    "$param": "logo_frame"
+                  }
+                }
+              ],
+              [
+                {
+                  "path": {
+                    "$asset": "reusable/images/vn-logo.png"
+                  },
+                  "at": 0,
+                  "duration": {
+                    "$param": "total_sec"
+                  },
+                  "fit": "fit",
+                  "frame": {
+                    "$param": "logo_frame"
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo_r",
+          "items": {
+            "$if": [
+              {
+                "$input": "logo"
+              },
+              [
+                {
+                  "path": {
+                    "$input": "logo"
+                  },
+                  "at": 0,
+                  "duration": {
+                    "$param": "total_sec"
+                  },
+                  "fit": "fit",
+                  "frame": {
+                    "$param": "logo_frame"
+                  }
+                }
+              ],
+              [
+                {
+                  "path": {
+                    "$asset": "reusable/images/vn-logo.png"
+                  },
+                  "at": 0,
+                  "duration": {
+                    "$param": "total_sec"
+                  },
+                  "fit": "fit",
+                  "frame": {
+                    "$param": "logo_frame"
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "spark",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/snap-click-spark.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "spark_frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "wordmark",
+          "content": {
+            "$default": [
+              {
+                "$input": "wordmark"
+              },
+              {
+                "$param": "wordmark"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "word_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "word_size"
+          },
+          "x": 0.5,
+          "y": {
+            "$param": "word_y"
+          },
+          "alignment": "center"
+        },
+        {
+          "block": "title_text",
+          "as": "label",
+          "content": {
+            "$default": [
+              {
+                "$input": "tagline"
+              },
+              {
+                "$param": "tagline"
+              }
+            ]
+          },
+          "at": {
+            "$param": "type_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "type_at"
+              }
+            ]
+          },
+          "font": {
+            "$param": "tag_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "tag_size"
+          },
+          "x": 0.5,
+          "y": {
+            "$param": "tag_y"
+          },
+          "alignment": "center"
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.1,
+            0.25,
+            0.4,
+            0.47,
+            0.5,
+            0.55,
+            0.7,
+            0.85,
+            1,
+            1.2,
+            1.6,
+            2.3
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.logo_l",
+        "items.logo_r",
+        "items.spark",
+        "items.wordmark",
+        "items.label"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "overlay_edit",
+          "ref": "spark",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FF6B35",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "clip_mask",
+          "ref": "logo_l",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.252,
+          "y": 0.5,
+          "width": 0.504,
+          "height": 1
+        },
+        {
+          "block": "clip_mask",
+          "ref": "logo_r",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.748,
+          "y": 0.5,
+          "width": 0.504,
+          "height": 1
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo_l",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "x": {
+                "$add": [
+                  0.5,
+                  -0.3
+                ]
+              },
+              "y": {
+                "$param": "logo_cy"
+              }
+            },
+            {
+              "at": {
+                "$param": "click_at"
+              },
+              "x": 0.5,
+              "y": {
+                "$param": "logo_cy"
+              },
+              "easing": "cubic-in"
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "click_at"
+                  },
+                  0.0667
+                ]
+              },
+              "x": {
+                "$add": [
+                  0.5,
+                  0.012
+                ]
+              },
+              "y": {
+                "$add": [
+                  {
+                    "$param": "logo_cy"
+                  },
+                  0.005
+                ]
+              },
+              "easing": "ease-out"
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "click_at"
+                  },
+                  0.1333
+                ]
+              },
+              "x": {
+                "$add": [
+                  0.5,
+                  -0.003
+                ]
+              },
+              "y": {
+                "$add": [
+                  {
+                    "$param": "logo_cy"
+                  },
+                  -0.004
+                ]
+              },
+              "easing": "ease-out"
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "click_at"
+                  },
+                  0.2
+                ]
+              },
+              "x": 0.5,
+              "y": {
+                "$param": "logo_cy"
+              },
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo_r",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "x": {
+                "$add": [
+                  0.5,
+                  0.3
+                ]
+              },
+              "y": {
+                "$param": "logo_cy"
+              }
+            },
+            {
+              "at": {
+                "$param": "click_at"
+              },
+              "x": 0.5,
+              "y": {
+                "$param": "logo_cy"
+              },
+              "easing": "cubic-in"
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "click_at"
+                  },
+                  0.0667
+                ]
+              },
+              "x": {
+                "$add": [
+                  0.5,
+                  -0.012
+                ]
+              },
+              "y": {
+                "$add": [
+                  {
+                    "$param": "logo_cy"
+                  },
+                  0.005
+                ]
+              },
+              "easing": "ease-out"
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "click_at"
+                  },
+                  0.1333
+                ]
+              },
+              "x": {
+                "$add": [
+                  0.5,
+                  0.003
+                ]
+              },
+              "y": {
+                "$add": [
+                  {
+                    "$param": "logo_cy"
+                  },
+                  -0.004
+                ]
+              },
+              "easing": "ease-out"
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "click_at"
+                  },
+                  0.2
+                ]
+              },
+              "x": 0.5,
+              "y": {
+                "$param": "logo_cy"
+              },
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "wordmark",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "scale": 1.15
+            },
+            {
+              "at": {
+                "$param": "click_at"
+              },
+              "opacity": 0,
+              "scale": 1.15
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "click_at"
+                  },
+                  0.0667
+                ]
+              },
+              "opacity": 1,
+              "scale": 1.15
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "click_at"
+                  },
+                  0.2
+                ]
+              },
+              "opacity": 1,
+              "scale": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "animate_items",
+          "ref": "label",
+          "count": 1,
+          "text_animation": "typewriter-cursor",
+          "text_duration": {
+            "$mul": [
+              {
+                "$len": [
+                  {
+                    "$default": [
+                      {
+                        "$input": "tagline"
+                      },
+                      {
+                        "$param": "tagline"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "$param": "type_sec_per_char"
+              }
+            ]
+          }
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.1,
+            0.25,
+            0.4,
+            0.47,
+            0.5,
+            0.55,
+            0.7,
+            0.85,
+            1,
+            1.2,
+            1.6,
+            2.3
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1.8
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

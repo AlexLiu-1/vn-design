@@ -1,0 +1,3771 @@
+{
+  "name": "first-light",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 3.8,
+    "page_color": "#0B0A1F",
+    "ink": "#FFF6E9",
+    "accent": "#FFD23F",
+    "wordmark": "VN Design",
+    "tagline": "AI-made video that stays editable in VN",
+    "name_font": "Inter-Bold",
+    "tag_font": "Inter-Regular",
+    "tag_size": 9,
+    "max_px": 200,
+    "fit_w": 1700,
+    "char_em": 0.57,
+    "dim_opacity": 0.3,
+    "rule_y": 583,
+    "settle_px": 10,
+    "tag_gap_px": 106,
+    "tb_up": 0.6,
+    "tb_h": 1.2,
+    "line_sec": 0.467,
+    "appear_sec": 0.4,
+    "climb_at": 0.333,
+    "climb_sec": 1.8,
+    "settle_at": 1.667,
+    "settle_end": 2.867,
+    "tag_at": 2,
+    "tag_in_sec": 0.533,
+    "full": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    }
+  },
+  "expect": {
+    "duration_sec": {
+      "$param": "total_sec"
+    },
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "First light",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.rule",
+        "items.logo_dim",
+        "items.logo_lit",
+        "items.name",
+        "items.name_lit",
+        "items.band",
+        "items.tagline"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "let": {
+            "wm": {
+              "$default": [
+                {
+                  "$input": "wordmark"
+                },
+                {
+                  "$param": "wordmark"
+                }
+              ]
+            },
+            "px": {
+              "$min": [
+                {
+                  "$param": "max_px"
+                },
+                {
+                  "$div": [
+                    {
+                      "$param": "fit_w"
+                    },
+                    {
+                      "$add": [
+                        1.04,
+                        {
+                          "$mul": [
+                            {
+                              "$len": [
+                                {
+                                  "$var": "wm"
+                                }
+                              ]
+                            },
+                            {
+                              "$param": "char_em"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "size": {
+              "$div": [
+                {
+                  "$var": "px"
+                },
+                5
+              ]
+            },
+            "textw": {
+              "$mul": [
+                {
+                  "$mul": [
+                    {
+                      "$len": [
+                        {
+                          "$var": "wm"
+                        }
+                      ]
+                    },
+                    {
+                      "$param": "char_em"
+                    }
+                  ]
+                },
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "logo_px": {
+              "$mul": [
+                0.84,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "gap_px": {
+              "$mul": [
+                0.2,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$var": "logo_px"
+                },
+                {
+                  "$var": "gap_px"
+                },
+                {
+                  "$var": "textw"
+                }
+              ]
+            },
+            "left": {
+              "$div": [
+                {
+                  "$sub": [
+                    1920,
+                    {
+                      "$var": "total"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "text_x": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "left"
+                    },
+                    {
+                      "$var": "logo_px"
+                    },
+                    {
+                      "$var": "gap_px"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "textw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "cy": {
+              "$sub": [
+                {
+                  "$param": "rule_y"
+                },
+                {
+                  "$mul": [
+                    0.65,
+                    {
+                      "$var": "px"
+                    }
+                  ]
+                }
+              ]
+            },
+            "name_y": {
+              "$div": [
+                {
+                  "$var": "cy"
+                },
+                1080
+              ]
+            },
+            "fs": {
+              "$add": [
+                {
+                  "$var": "cy"
+                },
+                {
+                  "$mul": [
+                    0.62,
+                    {
+                      "$var": "px"
+                    }
+                  ]
+                }
+              ]
+            },
+            "fe": {
+              "$sub": [
+                {
+                  "$var": "cy"
+                },
+                {
+                  "$mul": [
+                    0.5,
+                    {
+                      "$var": "px"
+                    }
+                  ]
+                }
+              ]
+            },
+            "bw": {
+              "$min": [
+                1,
+                {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$var": "total"
+                        },
+                        260
+                      ]
+                    },
+                    1920
+                  ]
+                }
+              ]
+            },
+            "bh": {
+              "$div": [
+                {
+                  "$mul": [
+                    {
+                      "$var": "bw"
+                    },
+                    307.2
+                  ]
+                },
+                1080
+              ]
+            },
+            "tag_y": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$param": "rule_y"
+                    },
+                    {
+                      "$param": "tag_gap_px"
+                    }
+                  ]
+                },
+                1080
+              ]
+            },
+            "ttop": {
+              "$sub": [
+                {
+                  "$var": "cy"
+                },
+                {
+                  "$mul": [
+                    {
+                      "$param": "tb_up"
+                    },
+                    {
+                      "$var": "px"
+                    }
+                  ]
+                }
+              ]
+            },
+            "tbh": {
+              "$mul": [
+                {
+                  "$param": "tb_h"
+                },
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "ltop": {
+              "$sub": [
+                {
+                  "$var": "cy"
+                },
+                {
+                  "$mul": [
+                    0.42,
+                    {
+                      "$var": "px"
+                    }
+                  ]
+                }
+              ]
+            },
+            "lbh": {
+              "$mul": [
+                0.84,
+                {
+                  "$var": "px"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "rule",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/first-light-rule.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo_dim",
+          "items": {
+            "$map": [
+              [
+                1
+              ],
+              "e",
+              {
+                "path": {
+                  "$default": [
+                    {
+                      "$input": "logo"
+                    },
+                    {
+                      "$asset": "reusable/images/vn-logo.png"
+                    }
+                  ]
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "fit": "fit",
+                "opacity": 0,
+                "frame": {
+                  "x": {
+                    "$div": [
+                      {
+                        "$var": "left"
+                      },
+                      1920
+                    ]
+                  },
+                  "y": {
+                    "$sub": [
+                      {
+                        "$var": "name_y"
+                      },
+                      {
+                        "$div": [
+                          {
+                            "$div": [
+                              {
+                                "$var": "logo_px"
+                              },
+                              2
+                            ]
+                          },
+                          1080
+                        ]
+                      }
+                    ]
+                  },
+                  "width": {
+                    "$div": [
+                      {
+                        "$var": "logo_px"
+                      },
+                      1920
+                    ]
+                  },
+                  "height": {
+                    "$div": [
+                      {
+                        "$var": "logo_px"
+                      },
+                      1080
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo_lit",
+          "items": {
+            "$map": [
+              [
+                1
+              ],
+              "e",
+              {
+                "path": {
+                  "$default": [
+                    {
+                      "$input": "logo"
+                    },
+                    {
+                      "$asset": "reusable/images/vn-logo.png"
+                    }
+                  ]
+                },
+                "at": {
+                  "$param": "climb_at"
+                },
+                "duration": {
+                  "$sub": [
+                    {
+                      "$param": "total_sec"
+                    },
+                    {
+                      "$param": "climb_at"
+                    }
+                  ]
+                },
+                "fit": "fit",
+                "frame": {
+                  "x": {
+                    "$div": [
+                      {
+                        "$var": "left"
+                      },
+                      1920
+                    ]
+                  },
+                  "y": {
+                    "$sub": [
+                      {
+                        "$var": "name_y"
+                      },
+                      {
+                        "$div": [
+                          {
+                            "$div": [
+                              {
+                                "$var": "logo_px"
+                              },
+                              2
+                            ]
+                          },
+                          1080
+                        ]
+                      }
+                    ]
+                  },
+                  "width": {
+                    "$div": [
+                      {
+                        "$var": "logo_px"
+                      },
+                      1920
+                    ]
+                  },
+                  "height": {
+                    "$div": [
+                      {
+                        "$var": "logo_px"
+                      },
+                      1080
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "name",
+          "content": {
+            "$var": "wm"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": {
+            "$param": "name_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$var": "size"
+          },
+          "x": {
+            "$var": "text_x"
+          },
+          "y": {
+            "$var": "name_y"
+          },
+          "alignment": "center",
+          "track": "overlay"
+        },
+        {
+          "block": "title_text",
+          "as": "name_lit",
+          "content": {
+            "$var": "wm"
+          },
+          "at": {
+            "$param": "climb_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "climb_at"
+              }
+            ]
+          },
+          "font": {
+            "$param": "name_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$var": "size"
+          },
+          "x": {
+            "$var": "text_x"
+          },
+          "y": {
+            "$var": "name_y"
+          },
+          "alignment": "center",
+          "track": "overlay"
+        },
+        {
+          "block": "overlay_items",
+          "as": "band",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/first-light-band.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "opacity": 0,
+              "frame": {
+                "x": {
+                  "$sub": [
+                    0.5,
+                    {
+                      "$div": [
+                        {
+                          "$var": "bw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                "y": {
+                  "$sub": [
+                    {
+                      "$div": [
+                        {
+                          "$var": "fs"
+                        },
+                        1080
+                      ]
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "bh"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                "width": {
+                  "$var": "bw"
+                },
+                "height": {
+                  "$var": "bh"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "tagline",
+          "content": {
+            "$default": [
+              {
+                "$input": "tagline"
+              },
+              {
+                "$param": "tagline"
+              }
+            ]
+          },
+          "at": {
+            "$param": "tag_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "tag_at"
+              }
+            ]
+          },
+          "font": {
+            "$param": "tag_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "tag_size"
+          },
+          "x": 0.5,
+          "y": {
+            "$var": "tag_y"
+          },
+          "alignment": "center",
+          "track": "overlay"
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.2,
+            0.5,
+            0.9,
+            1.3,
+            1.7,
+            2.1,
+            2.4,
+            2.9,
+            3.7
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.rule",
+        "items.logo_dim",
+        "items.logo_lit",
+        "items.name",
+        "items.name_lit",
+        "items.band",
+        "items.tagline"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "let": {
+            "wm": {
+              "$default": [
+                {
+                  "$input": "wordmark"
+                },
+                {
+                  "$param": "wordmark"
+                }
+              ]
+            },
+            "px": {
+              "$min": [
+                {
+                  "$param": "max_px"
+                },
+                {
+                  "$div": [
+                    {
+                      "$param": "fit_w"
+                    },
+                    {
+                      "$add": [
+                        1.04,
+                        {
+                          "$mul": [
+                            {
+                              "$len": [
+                                {
+                                  "$var": "wm"
+                                }
+                              ]
+                            },
+                            {
+                              "$param": "char_em"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "size": {
+              "$div": [
+                {
+                  "$var": "px"
+                },
+                5
+              ]
+            },
+            "textw": {
+              "$mul": [
+                {
+                  "$mul": [
+                    {
+                      "$len": [
+                        {
+                          "$var": "wm"
+                        }
+                      ]
+                    },
+                    {
+                      "$param": "char_em"
+                    }
+                  ]
+                },
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "logo_px": {
+              "$mul": [
+                0.84,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "gap_px": {
+              "$mul": [
+                0.2,
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "total": {
+              "$add": [
+                {
+                  "$var": "logo_px"
+                },
+                {
+                  "$var": "gap_px"
+                },
+                {
+                  "$var": "textw"
+                }
+              ]
+            },
+            "left": {
+              "$div": [
+                {
+                  "$sub": [
+                    1920,
+                    {
+                      "$var": "total"
+                    }
+                  ]
+                },
+                2
+              ]
+            },
+            "text_x": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$var": "left"
+                    },
+                    {
+                      "$var": "logo_px"
+                    },
+                    {
+                      "$var": "gap_px"
+                    },
+                    {
+                      "$div": [
+                        {
+                          "$var": "textw"
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                1920
+              ]
+            },
+            "cy": {
+              "$sub": [
+                {
+                  "$param": "rule_y"
+                },
+                {
+                  "$mul": [
+                    0.65,
+                    {
+                      "$var": "px"
+                    }
+                  ]
+                }
+              ]
+            },
+            "name_y": {
+              "$div": [
+                {
+                  "$var": "cy"
+                },
+                1080
+              ]
+            },
+            "fs": {
+              "$add": [
+                {
+                  "$var": "cy"
+                },
+                {
+                  "$mul": [
+                    0.62,
+                    {
+                      "$var": "px"
+                    }
+                  ]
+                }
+              ]
+            },
+            "fe": {
+              "$sub": [
+                {
+                  "$var": "cy"
+                },
+                {
+                  "$mul": [
+                    0.5,
+                    {
+                      "$var": "px"
+                    }
+                  ]
+                }
+              ]
+            },
+            "bw": {
+              "$min": [
+                1,
+                {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$var": "total"
+                        },
+                        260
+                      ]
+                    },
+                    1920
+                  ]
+                }
+              ]
+            },
+            "bh": {
+              "$div": [
+                {
+                  "$mul": [
+                    {
+                      "$var": "bw"
+                    },
+                    307.2
+                  ]
+                },
+                1080
+              ]
+            },
+            "tag_y": {
+              "$div": [
+                {
+                  "$add": [
+                    {
+                      "$param": "rule_y"
+                    },
+                    {
+                      "$param": "tag_gap_px"
+                    }
+                  ]
+                },
+                1080
+              ]
+            },
+            "ttop": {
+              "$sub": [
+                {
+                  "$var": "cy"
+                },
+                {
+                  "$mul": [
+                    {
+                      "$param": "tb_up"
+                    },
+                    {
+                      "$var": "px"
+                    }
+                  ]
+                }
+              ]
+            },
+            "tbh": {
+              "$mul": [
+                {
+                  "$param": "tb_h"
+                },
+                {
+                  "$var": "px"
+                }
+              ]
+            },
+            "ltop": {
+              "$sub": [
+                {
+                  "$var": "cy"
+                },
+                {
+                  "$mul": [
+                    0.42,
+                    {
+                      "$var": "px"
+                    }
+                  ]
+                }
+              ]
+            },
+            "lbh": {
+              "$mul": [
+                0.84,
+                {
+                  "$var": "px"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "rule",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FFD23F",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "rule",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FFF6E9",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "ink"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "band",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FFD23F",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "band",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FFF6E9",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "ink"
+          }
+        },
+        {
+          "block": "clip_mask",
+          "ref": "name_lit",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 1.26,
+          "width": 1.4,
+          "height": 0.48,
+          "feather": 12
+        },
+        {
+          "block": "clip_mask",
+          "ref": "logo_lit",
+          "count": 1,
+          "shape": "rectangle",
+          "x": 0.5,
+          "y": 1.26,
+          "width": 1.4,
+          "height": 0.48,
+          "feather": 12
+        },
+        {
+          "block": "keyframes",
+          "ref": "rule",
+          "index": 0,
+          "frames": [
+            {
+              "at": {
+                "$param": "settle_at"
+              },
+              "y": 0.5
+            },
+            {
+              "at": {
+                "$param": "settle_end"
+              },
+              "y": {
+                "$add": [
+                  0.5,
+                  {
+                    "$div": [
+                      {
+                        "$param": "settle_px"
+                      },
+                      1080
+                    ]
+                  }
+                ]
+              },
+              "easing": "ease"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "name",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": {
+                "$add": [
+                  {
+                    "$var": "name_y"
+                  },
+                  0.011
+                ]
+              }
+            },
+            {
+              "at": {
+                "$param": "appear_sec"
+              },
+              "opacity": {
+                "$param": "dim_opacity"
+              },
+              "y": {
+                "$var": "name_y"
+              },
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo_dim",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": {
+                "$add": [
+                  {
+                    "$var": "name_y"
+                  },
+                  0.011
+                ]
+              }
+            },
+            {
+              "at": {
+                "$param": "appear_sec"
+              },
+              "opacity": {
+                "$param": "dim_opacity"
+              },
+              "y": {
+                "$var": "name_y"
+              },
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "name_lit",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0.3333,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ttop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "tbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ttop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "tbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.5133,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.0131
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ttop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "tbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.0131
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ttop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "tbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.6933,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.0658
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ttop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "tbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.0658
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ttop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "tbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.8733,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.2006
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ttop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "tbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.2006
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ttop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "tbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.0533,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.4806
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ttop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "tbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.4806
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ttop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "tbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.2333,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.7278
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ttop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "tbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.7278
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ttop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "tbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.4133,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.8604
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ttop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "tbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.8604
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ttop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "tbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.5933,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.9336
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ttop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "tbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.9336
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ttop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "tbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.7733,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.9742
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ttop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "tbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.9742
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ttop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "tbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.9533,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.9943
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ttop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "tbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.9943
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ttop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "tbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.1333,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        1
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ttop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "tbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    1
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ttop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "tbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo_lit",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0.3333,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ltop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "lbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ltop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "lbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.5133,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.0131
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ltop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "lbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.0131
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ltop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "lbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.6933,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.0658
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ltop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "lbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.0658
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ltop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "lbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.8733,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.2006
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ltop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "lbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.2006
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ltop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "lbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.0533,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.4806
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ltop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "lbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.4806
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ltop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "lbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.2333,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.7278
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ltop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "lbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.7278
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ltop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "lbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.4133,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.8604
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ltop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "lbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.8604
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ltop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "lbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.5933,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.9336
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ltop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "lbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.9336
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ltop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "lbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.7733,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.9742
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ltop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "lbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.9742
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ltop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "lbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.9533,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        0.9943
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ltop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "lbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    0.9943
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ltop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "lbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.1333,
+              "mask": {
+                "y": {
+                  "$div": [
+                    {
+                      "$add": [
+                        {
+                          "$div": [
+                            {
+                              "$sub": [
+                                {
+                                  "$add": [
+                                    {
+                                      "$var": "fs"
+                                    },
+                                    {
+                                      "$mul": [
+                                        {
+                                          "$sub": [
+                                            {
+                                              "$var": "fe"
+                                            },
+                                            {
+                                              "$var": "fs"
+                                            }
+                                          ]
+                                        },
+                                        1
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$var": "ltop"
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "lbh"
+                            }
+                          ]
+                        },
+                        1.5
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "height": {
+                  "$sub": [
+                    1.5,
+                    {
+                      "$div": [
+                        {
+                          "$sub": [
+                            {
+                              "$add": [
+                                {
+                                  "$var": "fs"
+                                },
+                                {
+                                  "$mul": [
+                                    {
+                                      "$sub": [
+                                        {
+                                          "$var": "fe"
+                                        },
+                                        {
+                                          "$var": "fs"
+                                        }
+                                      ]
+                                    },
+                                    1
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$var": "ltop"
+                            }
+                          ]
+                        },
+                        {
+                          "$var": "lbh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "band",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": {
+                "$div": [
+                  {
+                    "$var": "fs"
+                  },
+                  1080
+                ]
+              }
+            },
+            {
+              "at": 0.3,
+              "opacity": 0,
+              "y": {
+                "$div": [
+                  {
+                    "$var": "fs"
+                  },
+                  1080
+                ]
+              }
+            },
+            {
+              "at": 0.4,
+              "opacity": 1,
+              "y": {
+                "$div": [
+                  {
+                    "$var": "fs"
+                  },
+                  1080
+                ]
+              },
+              "easing": "ease-out"
+            },
+            {
+              "at": 0.5133,
+              "opacity": 1,
+              "y": {
+                "$div": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "fs"
+                      },
+                      {
+                        "$mul": [
+                          {
+                            "$sub": [
+                              {
+                                "$var": "fe"
+                              },
+                              {
+                                "$var": "fs"
+                              }
+                            ]
+                          },
+                          0.0131
+                        ]
+                      }
+                    ]
+                  },
+                  1080
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.6933,
+              "opacity": 1,
+              "y": {
+                "$div": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "fs"
+                      },
+                      {
+                        "$mul": [
+                          {
+                            "$sub": [
+                              {
+                                "$var": "fe"
+                              },
+                              {
+                                "$var": "fs"
+                              }
+                            ]
+                          },
+                          0.0658
+                        ]
+                      }
+                    ]
+                  },
+                  1080
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.8733,
+              "opacity": 1,
+              "y": {
+                "$div": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "fs"
+                      },
+                      {
+                        "$mul": [
+                          {
+                            "$sub": [
+                              {
+                                "$var": "fe"
+                              },
+                              {
+                                "$var": "fs"
+                              }
+                            ]
+                          },
+                          0.2006
+                        ]
+                      }
+                    ]
+                  },
+                  1080
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.0533,
+              "opacity": 1,
+              "y": {
+                "$div": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "fs"
+                      },
+                      {
+                        "$mul": [
+                          {
+                            "$sub": [
+                              {
+                                "$var": "fe"
+                              },
+                              {
+                                "$var": "fs"
+                              }
+                            ]
+                          },
+                          0.4806
+                        ]
+                      }
+                    ]
+                  },
+                  1080
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.2333,
+              "opacity": 1,
+              "y": {
+                "$div": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "fs"
+                      },
+                      {
+                        "$mul": [
+                          {
+                            "$sub": [
+                              {
+                                "$var": "fe"
+                              },
+                              {
+                                "$var": "fs"
+                              }
+                            ]
+                          },
+                          0.7278
+                        ]
+                      }
+                    ]
+                  },
+                  1080
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.4133,
+              "opacity": 1,
+              "y": {
+                "$div": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "fs"
+                      },
+                      {
+                        "$mul": [
+                          {
+                            "$sub": [
+                              {
+                                "$var": "fe"
+                              },
+                              {
+                                "$var": "fs"
+                              }
+                            ]
+                          },
+                          0.8604
+                        ]
+                      }
+                    ]
+                  },
+                  1080
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.5933,
+              "opacity": 1,
+              "y": {
+                "$div": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "fs"
+                      },
+                      {
+                        "$mul": [
+                          {
+                            "$sub": [
+                              {
+                                "$var": "fe"
+                              },
+                              {
+                                "$var": "fs"
+                              }
+                            ]
+                          },
+                          0.9336
+                        ]
+                      }
+                    ]
+                  },
+                  1080
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.7733,
+              "opacity": 0.5,
+              "y": {
+                "$div": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "fs"
+                      },
+                      {
+                        "$mul": [
+                          {
+                            "$sub": [
+                              {
+                                "$var": "fe"
+                              },
+                              {
+                                "$var": "fs"
+                              }
+                            ]
+                          },
+                          0.9742
+                        ]
+                      }
+                    ]
+                  },
+                  1080
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.9533,
+              "opacity": 0,
+              "y": {
+                "$div": [
+                  {
+                    "$add": [
+                      {
+                        "$var": "fs"
+                      },
+                      {
+                        "$mul": [
+                          {
+                            "$sub": [
+                              {
+                                "$var": "fe"
+                              },
+                              {
+                                "$var": "fs"
+                              }
+                            ]
+                          },
+                          0.9943
+                        ]
+                      }
+                    ]
+                  },
+                  1080
+                ]
+              },
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "tagline",
+          "index": 0,
+          "frames": [
+            {
+              "at": {
+                "$param": "tag_at"
+              },
+              "opacity": 0,
+              "y": {
+                "$sub": [
+                  {
+                    "$var": "tag_y"
+                  },
+                  0.0075
+                ]
+              }
+            },
+            {
+              "at": {
+                "$add": [
+                  {
+                    "$param": "tag_at"
+                  },
+                  {
+                    "$param": "tag_in_sec"
+                  }
+                ]
+              },
+              "opacity": 1,
+              "y": {
+                "$sub": [
+                  {
+                    "$var": "tag_y"
+                  },
+                  0.0035
+                ]
+              },
+              "easing": "ease-out"
+            },
+            {
+              "at": {
+                "$param": "settle_end"
+              },
+              "opacity": 1,
+              "y": {
+                "$var": "tag_y"
+              },
+              "easing": "ease"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.2,
+            0.5,
+            0.9,
+            1.3,
+            1.7,
+            2.1,
+            2.4,
+            2.9,
+            3.7
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            3.5
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,511 @@
+{
+  "name": "anamorphic-flare",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 2.2,
+    "page_color": "#0B0A1F",
+    "ink": "#FFF6E9",
+    "accent": "#29C7E6",
+    "word_font": "Inter-ExtraBold",
+    "word_size": 15,
+    "word_y": 0.63,
+    "word_in_at": 0.48,
+    "word_in_sec": 0.3,
+    "tag_font": "Inter-Regular",
+    "tag_size": 7,
+    "tag_y": 0.73,
+    "tag_in_at": 0.8,
+    "tag_in_sec": 0.4,
+    "word_default": "VN Design",
+    "tag_default": "AI-made video that stays editable in VN",
+    "logo_frame": {
+      "x": 0.4,
+      "y": 0.16,
+      "width": 0.2,
+      "height": 0.36
+    },
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    }
+  },
+  "expect": {
+    "duration_sec": {
+      "$param": "total_sec"
+    },
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Anamorphic flare",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.trail",
+        "items.logo",
+        "items.light",
+        "items.wordmark",
+        "items.tagline"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "trail",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/anamorphic-flare-trail.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlays",
+          "as": "logo",
+          "paths": {
+            "$default": [
+              {
+                "$input": "logo"
+              },
+              {
+                "$asset": "reusable/images/vn-logo.png"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "fit": "fit",
+          "frame": {
+            "$param": "logo_frame"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "light",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/anamorphic-flare-light.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "wordmark",
+          "content": {
+            "$default": [
+              {
+                "$input": "wordmark"
+              },
+              {
+                "$param": "word_default"
+              }
+            ]
+          },
+          "at": {
+            "$param": "word_in_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "word_in_at"
+              }
+            ]
+          },
+          "font": {
+            "$param": "word_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "word_size"
+          },
+          "y": {
+            "$param": "word_y"
+          },
+          "x": 0.5,
+          "alignment": "center",
+          "letter_spacing": 0
+        },
+        {
+          "block": "title_text",
+          "as": "tagline",
+          "content": {
+            "$default": [
+              {
+                "$input": "tagline"
+              },
+              {
+                "$param": "tag_default"
+              }
+            ]
+          },
+          "at": {
+            "$param": "tag_in_at"
+          },
+          "duration": {
+            "$sub": [
+              {
+                "$param": "total_sec"
+              },
+              {
+                "$param": "tag_in_at"
+              }
+            ]
+          },
+          "font": {
+            "$param": "tag_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "tag_size"
+          },
+          "y": {
+            "$param": "tag_y"
+          },
+          "x": 0.5,
+          "alignment": "center",
+          "letter_spacing": 2
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.05,
+            0.13,
+            0.22,
+            0.32,
+            0.42,
+            0.52,
+            0.65,
+            0.8,
+            1,
+            1.35,
+            2
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.light",
+        "items.trail",
+        "items.logo",
+        "items.wordmark",
+        "items.tagline"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "overlay_edit",
+          "ref": "light",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#29C7E6",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#FFF6E9",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$default": [
+              {
+                "$input": "accent"
+              },
+              {
+                "$input": "ink"
+              }
+            ]
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "trail",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#29C7E6",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "clip_mask",
+          "ref": "logo",
+          "count": 1,
+          "shape": "rectangle",
+          "x": -0.04,
+          "y": 0.5,
+          "width": 0,
+          "height": 1.02,
+          "corner_radius": 0,
+          "feather": 8
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "mask": {
+                "x": -0.04,
+                "y": 0.5,
+                "width": 0,
+                "height": 1.02,
+                "feather": 8
+              }
+            },
+            {
+              "at": 0.34,
+              "mask": {
+                "x": -0.04,
+                "y": 0.5,
+                "width": 0,
+                "height": 1.02,
+                "feather": 8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.4,
+              "mask": {
+                "x": -0.04,
+                "y": 0.5,
+                "width": 0,
+                "height": 1.02,
+                "feather": 8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.46,
+              "mask": {
+                "x": 0.2769,
+                "y": 0.5,
+                "width": 0.6338,
+                "height": 1.02,
+                "feather": 8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.52,
+              "mask": {
+                "x": 0.54,
+                "y": 0.5,
+                "width": 1.16,
+                "height": 1.02,
+                "feather": 8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.58,
+              "mask": {
+                "x": 0.54,
+                "y": 0.5,
+                "width": 1.16,
+                "height": 1.02,
+                "feather": 8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.64,
+              "mask": {
+                "x": 0.54,
+                "y": 0.5,
+                "width": 1.16,
+                "height": 1.02,
+                "feather": 8
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.72,
+              "mask": {
+                "x": 0.54,
+                "y": 0.5,
+                "width": 1.16,
+                "height": 1.02,
+                "feather": 8
+              },
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "animate_items",
+          "ref": "wordmark",
+          "count": 1,
+          "animation": "gradient-mask-from-left",
+          "duration": {
+            "$param": "word_in_sec"
+          }
+        },
+        {
+          "block": "animate_items",
+          "ref": "tagline",
+          "count": 1,
+          "animation": "fade",
+          "duration": {
+            "$param": "tag_in_sec"
+          }
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.05,
+            0.13,
+            0.22,
+            0.32,
+            0.42,
+            0.52,
+            0.65,
+            0.8,
+            1,
+            1.35,
+            2
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

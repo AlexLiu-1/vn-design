@@ -1,0 +1,713 @@
+{
+  "pack": "logo-stings",
+  "version": "0.1",
+  "spec_version": "2.1",
+  "kind": [
+    "effects"
+  ],
+  "created": "2026-12-21",
+  "summary": "Logo stings that animate your own logo picture and a few words, built from VN items and animated SVG, inspired by the logo-stings category of an open-source Remotion library: the same kinds of sting and the same order of motion, with our own shapes, colours and words: a spotlight that finds the logo, an anamorphic light streak, a neon sign, an inflating logo, two halves that snap together, a bouncing wordmark, a two-logo lockup, an introducing card, a spelled-out name, letters that converge, a band of light that climbs the name, a giant logo backdrop with a typed prompt, a liquid that fills the logo, an unfolding paper card, orbits that lock onto the logo a logo that snaps together from nine tiles, a streak of light across the name, brackets that step through the stages of making a video, a giant numeral beside the name, dots that ripple over the logo, metro lines that converge on the logo, a colour flood out of an app icon, a cloud of ink and a trailer-style bass drop. Without a logo the pack uses the VN logo.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.7.0.298",
+      "macos": "1.9.0"
+    },
+    "verified_on": "0.7.0.300",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "logo",
+      "role": "your logo as a picture (png, jpg or svg, any size, a transparent ground works best); leave it out for the VN logo",
+      "type": "image",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "wordmark",
+      "role": "the name shown with the logo, at most 24 characters; leave it out for \"VN Design\"",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 24
+      }
+    },
+    {
+      "id": "tagline",
+      "role": "one line under the name, at most 40 characters; leave it out for the sting's own",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 40
+      }
+    },
+    {
+      "id": "accent",
+      "role": "the accent colour of the sting (its light, bars or particles); leave it out for the sting's own",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "ink",
+      "role": "the colour of the words and lines; leave it out for the sting's own",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "page_color",
+      "role": "the colour behind the sting; leave it out for the sting's own",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "logo_b",
+      "role": "the second logo for a lockup of two (png, jpg or svg, any size); leave it out for the pack's own second mark",
+      "type": "image",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "eyebrow",
+      "role": "the small line before the name, at most 24 characters; leave it out for \"Introducing\"",
+      "type": "text",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "letters",
+      "role": "the letters of the name to spell out, one entry for each letter (at most 12, no spaces; letters, digits, & . ! ?); give it together with wordmark, leave it out for V N D e s i g n",
+      "type": "text",
+      "count": 12,
+      "optional": true
+    },
+    {
+      "id": "prompt",
+      "role": "the request typed into the prompt box, at most 60 characters; leave it out for \"Make a 20 second launch video for VN Design\"",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 60
+      }
+    },
+    {
+      "id": "card",
+      "role": "the paper colour of the card the logo is printed on; leave it out for warm paper",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "light",
+      "role": "the colour of the travelling streak of light of light-signature; leave it out for red",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "prefix",
+      "role": "the words before the brackets, at most 16 characters; leave it out for \"AI-made video:\"",
+      "type": "text",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "steps",
+      "role": "the labels that step through the brackets, one entry for each (at most 4, at most 10 characters each); leave it out for Plan, Rough cut, Style, Export",
+      "type": "text",
+      "count": 4,
+      "optional": true
+    },
+    {
+      "id": "numeral",
+      "role": "the numeral that grows beside the name, one or two characters (for example 2 or v2); leave it out for \"2\"",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 2
+      }
+    },
+    {
+      "id": "kicker",
+      "role": "the small line above the name, at most 24 characters; leave it out for \"Made with\"",
+      "type": "text",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "stations",
+      "role": "the names of the three stops on the lines, one entry each (at most 10 characters each); leave it out for Plan, Rough cut, Style",
+      "type": "text",
+      "count": 3,
+      "optional": true
+    },
+    {
+      "id": "cloud",
+      "role": "the colour of the ink cloud; leave it out for violet",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "build",
+      "role": "the small tracked line that builds before the drop, at most 24 characters; leave it out for \"AI-MADE VIDEO\"",
+      "type": "text",
+      "count": 1,
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "reusable/images/vn-logo.png",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the logo shown when the user gives no logo of their own"
+      ],
+      "shows": "the VN app icon: a white rounded square with a black VN",
+      "origin": "VN (VlogNow), the VN app icon",
+      "license": "VN trademark, included with the permission of VN"
+    },
+    {
+      "path": "reusable/svg/spotlight-beam.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the spotlight cone, floor pool, ambient glow and dust of the spotlight sting"
+      ],
+      "shows": "a warm-white light cone with a paper core, a floor pool with a ring and drifting dust that follow the beam's search, swing and landing",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/anamorphic-flare-light.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the glint, streak and ghosts of the anamorphic-flare sting"
+      ],
+      "shows": "a four-point glint riding a tapered streak with hexagon, ring and dot ghosts",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/anamorphic-flare-trail.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the faint line left across the frame after the streak"
+      ],
+      "shows": "a thin tapered sky-blue line that fades up",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/neon-sign-wall.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the wall glow and the lit underline tube of the neon-sign sting"
+      ],
+      "shows": "a soft accent glow on the wall and a wavy underline tube that stutters on, buzzes off and holds lit",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/inflate-gloss.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the glossy highlight, rim light and soft shade laid over the logo's box in the inflate sting"
+      ],
+      "shows": "a jelly highlight, a small glint, a pale rim line and a soft dark crescent on a transparent ground",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/inflate-pop.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the star and sparks that spring in at the logo's top right in the inflate sting"
+      ],
+      "shows": "a pink four-point star with two lemon sparks and one pink spark on a transparent ground",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/snap-click-spark.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the contact spark at the seam of snap-click"
+      ],
+      "shows": "a twelve-diamond burst (six long #FF6B35, six short #FFD23F), a lemon core flash, an expanding ring and ten flung dots, hidden until 0.433 s and gone by 0.86 s",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/bounce-logo-bloom.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the corner bloom of the bounce-logo sting"
+      ],
+      "shows": "a tangerine glow, three expanding rings and sixteen small diamonds from the top-right and the bottom-left corners",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/vn-mark-b.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the pack's second mark, shown when the user gives no second logo"
+      ],
+      "shows": "a mint circle with a pink wedge and a night centre dot",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/collab-lockup-arc.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the lit horizon arc under the lockup of collab-lockup"
+      ],
+      "shows": "a violet and pink glowing arc with a lemon core line and a glint that glides along it",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/collab-lockup-streaks.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "light trails behind the two logos of collab-lockup"
+      ],
+      "shows": "three tapered streaks for each side that follow the logos as they glide in and fade out",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/introducing-glow.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the dawn arc and halo that rise behind the lockup"
+      ],
+      "shows": "a violet haze arc with a lemon rim rising from the bottom edge and a soft violet halo",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/introducing-sweep.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the sweep of light that crosses the name"
+      ],
+      "shows": "a slanted blade of lemon and paper light with a bright core line, a soft halo and six small sparks",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/first-light-rule.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the ruled baseline under the name"
+      ],
+      "shows": "a paper baseline that opens from the centre with a lemon node and 38 ruler ticks, every fifth one long and lemon",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/first-light-band.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the band of light that climbs through the name"
+      ],
+      "shows": "a level blade of lemon fog with a paper core line, a four-point glint and six twinkling motes",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/giant-mark-backdrop-flood.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the drifting night glow and the rising scalloped tide of giant-mark-backdrop"
+      ],
+      "shows": "three soft violet, sky and pink glows drifting for 2 s, then a #6D4AFF scalloped blob and a #F2E8D8 scalloped blob growing from below the frame centre between 1.26 s and 1.9 s until they cover the frame",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/giant-mark-backdrop-card.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the prompt card of giant-mark-backdrop"
+      ],
+      "shows": "a warm-white rounded card with shadow, hairline, plus button, two outline chips with icons, a waveform and a send button that turns #6D4AFF and pops at 3.333 s",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/liquid-fill-liquid.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the rising liquid of liquid-fill, multiplied onto the logo"
+      ],
+      "shows": "two sloshing sky-blue waves (#29C7E6), a faint crest line and seven bubble rings rising from 0.3 s to 1.13 s, clipped to the logo box",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/liquid-fill-vessel.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the dim veil, the drop and the splash of liquid-fill"
+      ],
+      "shows": "a night-colour veil (#0B0A1F, 80 %) above the rising surface, a #29C7E6 drop falling 0-0.3 s, six splash droplets and a ripple at 0.3 s",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/accordion-unfold-card.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the folding card of accordion-unfold"
+      ],
+      "shows": "a paper card of eight pleats seen from the front as slim trapezoids that open from a tight zigzag to a flat card with a lemon rule and a tangerine band along its foot",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/orbit-lock-orbits.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the orbits, moons, core, ring flash and halo of the orbit-lock sting"
+      ],
+      "shows": "five dashed tilted orbits with moons that leave bead trails in sky, lemon, mint, pink and violet, spiralling into a tangerine core that flashes paper white, bursts into two rings and fourteen rays and leaves a soft halo",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/puzzle-snap-sparks.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the nine spark bursts at the tile contacts of puzzle-snap"
+      ],
+      "shows": "nine bursts (five paper kites #FFF6E9, four tangerine #FF6B35 dots and a thin lemon #FFD23F ring each) timed 0.433 to 0.967 s at the nine tile centres, the whole set sliding left with the mark from 1.033 s",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/light-signature-line.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the light line of light-signature"
+      ],
+      "shows": "a haze, a blurred bloom, 111 slanted dashes that ignite from the centre outward and merge into a solid line on the return, four light comets and a sky diamond node",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/bracket-index-left.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the left bracket of bracket-index"
+      ],
+      "shows": "a square bracket, 8 px bar with long arms, stroked with a vertical gradient #FFF6E9 to #29C7E6 to #6D4AFF and a small #FFD23F diamond on the inner side at mid height",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/bracket-index-right.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the right bracket of bracket-index"
+      ],
+      "shows": "the mirror of the left bracket: the same gradient and lemon diamond",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/bracket-index-bloom.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the glow that rises from the bottom edge when the name lands"
+      ],
+      "shows": "a wide ellipse glow from the bottom edge, #29C7E6 at the core to #6D4AFF and #0E1B4D, fading to nothing, drifting 110 px to the right over 6.6 s",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/sequel-numeral-burst.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the ring and ticks where the small numeral lands"
+      ],
+      "shows": "a tangerine ring and nine tapered ticks in tangerine and lemon bursting from a point, with four small dots",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/ripple-mark-field.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the dot field, ripple rings and lit dotted footprint of ripple-mark"
+      ],
+      "shows": "224 warm white (#FFF6E9) hex-grid dots that swell and turn sky (#29C7E6) as a ripple passes from 0.23 s, 165 fine dots in a rounded square that light from sky to violet (#6D4AFF) and fade out ring by ring between 0.8 and 1.25 s, and two thin sky rings",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/transit-lines-map.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the lines, stations, glows and growing hub of the transit-lines sting"
+      ],
+      "shows": "three lines (sky #29C7E6, warm white #FFF6E9, tangerine #FF6B35) with 45-degree bends and rounded corners that draw in from their ends toward a hub, sixteen white station dots that pop as the lines pass, a soft sky and violet glow, and a hub that pops as a ring then grows into a rounded square with a sky-to-violet inner glow",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/flood-sting-row.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the app-icon row of the flood-sting: pop-in, glyph rolls, hopping ring and press"
+      ],
+      "shows": "a hairline selection box, four rounded tiles (tangerine #FF6B35, sky #29C7E6, mint #2EC4A6, pink #FF4FA3) with ink video glyphs that roll twice like a slot machine, a paper plate behind the logo slot, and a ring that hops across the row, changing colour paper, lemon, sky, pink, violet",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/flood-sting-flank.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the corner dots and the flood glow of the flood-sting"
+      ],
+      "shows": "four lemon #FFD23F dots that pop in at the corners of the selection box, slide beside the logo (two merge away) and shrink out, plus three soft glow blobs (light violet, sky, pink) that fade in over the flood",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/ink-bloom-cloud.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the drop, the impact rings and the ink cloud of ink-bloom"
+      ],
+      "shows": "a #0E1B4D drop falling 0-0.433 s, two ripple rings, and from 0.433 s a cloud of 78 soft blobs (#6D4AFF body and veil, #0E1B4D cores, #29C7E6 thread) that grows, curls and drifts, then thins to 40 % from 3.067 s to 5.0 s",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/bass-drop-beam.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the rising glow, shafts, hairline, flash frame, halo, shock rings and streaks of the bass-drop sting"
+      ],
+      "shows": "a violet and sky glow rising from under the frame with six thin shafts and a sky hairline growing under the line, one frame of gradient flash, then a violet halo, a low sky glow, three shock rings and eighteen streaks at the drop",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    }
+  ],
+  "variants": [
+    {
+      "id": "spotlight",
+      "use": "a soft warm-white spotlight searches the dark stage, overshoots to the right, springs back onto your logo and the house lights come up",
+      "build": "builds/spotlight.json"
+    },
+    {
+      "id": "anamorphic-flare",
+      "use": "A point of light stretches into a sky-blue lens streak that sweeps across the frame and wipes your logo in behind it.",
+      "build": "builds/anamorphic-flare.json"
+    },
+    {
+      "id": "neon-sign",
+      "use": "A neon tube sign stutters on piece by piece (logo, name, underline, tagline), buzzes off once and holds lit with a glow on the wall.",
+      "build": "builds/neon-sign.json"
+    },
+    {
+      "id": "inflate",
+      "use": "The user's logo puffs up like a balloon toy, rings out with a glossy shine and a star pops beside it, then the wordmark slides out.",
+      "build": "builds/inflate.json"
+    },
+    {
+      "id": "snap-click",
+      "use": "the logo is added twice as overlays, each masked to one half, the halves slam together at the seam in 0.43 s with a small bounce and a tangerine and lemon spark, then the wordmark pops in and the tagline types out",
+      "build": "builds/snap-click.json"
+    },
+    {
+      "id": "bounce-logo",
+      "use": "The wordmark and the logo bounce off the frame edges, the wordmark changing colour on each hit, until both land in corners, light blooms and they settle as a lockup with a line.",
+      "build": "builds/bounce-logo.json"
+    },
+    {
+      "id": "collab-lockup",
+      "use": "two logos glide in with light trails, a lemon x drops between them, a rule draws and the name and tagline rise under a glowing arc",
+      "build": "builds/collab-lockup.json"
+    },
+    {
+      "id": "introducing",
+      "use": "An eyebrow settles then lifts, the name lands with a sweep of light beside the user's logo, and a tagline rises word by word.",
+      "build": "builds/introducing.json"
+    },
+    {
+      "id": "spell-out",
+      "use": "The letters of the name drop in one at a time with a hyphen between each, hold spelled out, then close up into the word while the user's logo springs in above it and the tagline rises under it.",
+      "build": "builds/spell-out.json"
+    },
+    {
+      "id": "title-converge",
+      "use": "Letters of the name drift in from off-frame on their own paths while the view pulls back, fill as they arrive and settle between two colour-block rules; the logo lands above.",
+      "build": "builds/title-converge.json"
+    },
+    {
+      "id": "first-light",
+      "use": "A level band of light climbs through the name and the user's logo and lights them over a ruled baseline, then a tagline fades in.",
+      "build": "builds/first-light.json"
+    },
+    {
+      "id": "giant-mark-backdrop",
+      "use": "a small logo and wordmark on a dark glowing ground, a scalloped paper-tinted tide rises, the logo balloons into a faint giant backdrop, then a prompt box springs up, types a request and lights its send button",
+      "build": "builds/giant-mark-backdrop.json"
+    },
+    {
+      "id": "liquid-fill",
+      "use": "a drop falls onto your logo, sky-blue liquid rises through it with a sloshing surface and bubbles, the logo slides left as the colour drains back to its own and the name wipes in beside it",
+      "build": "builds/liquid-fill.json"
+    },
+    {
+      "id": "accordion-unfold",
+      "use": "a tight paper zigzag opens sideways on a spring into a flat card with the user's logo, the wordmark and the tagline printed on it, revealed by masks that widen with the unfolding",
+      "build": "builds/accordion-unfold.json"
+    },
+    {
+      "id": "orbit-lock",
+      "use": "Five moons ride tilted, shrinking orbits into a tangerine core that flashes and bursts into two rings and rays, and your logo springs into place at the flash before the name and the line slide out.",
+      "build": "builds/orbit-lock.json"
+    },
+    {
+      "id": "puzzle-snap",
+      "use": "the user's logo is cut into nine tiles that spin in from scattered places and snap together one after another with small sparks, the mark punches and slides left, then the wordmark and tagline slide out beside it",
+      "build": "builds/puzzle-snap.json"
+    },
+    {
+      "id": "light-signature",
+      "use": "a streak of red light runs out from the centre along a dashed line, lighting the logo and the wordmark as it passes, then runs back in and settles the line while a small eyebrow and a tagline fade in",
+      "build": "builds/light-signature.json"
+    },
+    {
+      "id": "bracket-index",
+      "use": "Indexed bracket labels (Plan, Rough cut, Style, Export) step through the brackets after a short prefix, then the brackets close around the user's logo and name.",
+      "build": "builds/bracket-index.json"
+    },
+    {
+      "id": "sequel-numeral",
+      "use": "The name opens beside your logo with a tiny superscript numeral that drops to the baseline and swells into a giant numeral while the lockup shrinks beside it, then the tagline rises.",
+      "build": "builds/sequel-numeral.json"
+    },
+    {
+      "id": "ripple-mark",
+      "use": "a dot field ripples outward from the centre and lights a dotted footprint of the mark, the user's logo is revealed ring by ring through a growing round mask, then slides left as the name appears beside it",
+      "build": "builds/ripple-mark.json"
+    },
+    {
+      "id": "transit-lines",
+      "use": "Three metro-style lines in sky, warm white and tangerine draw in with 45-degree bends and stations, label their stops Plan, Rough cut and Style, and converge on a hub that grows into a rounded square around your logo, then the name and the line appear beside it.",
+      "build": "builds/transit-lines.json"
+    },
+    {
+      "id": "flood-sting",
+      "use": "A ring hops across a row of five app tiles and picks your logo, then a violet flood bursts out of it, fills the frame and the logo, name and line land on it.",
+      "build": "builds/flood-sting.json"
+    },
+    {
+      "id": "ink-bloom",
+      "use": "a navy ink drop falls onto warm paper, blooms into a billowing violet cloud with curling tendrils and a thread of sky-blue ink, the cloud thins and the user's logo and the name condense out of it",
+      "build": "builds/ink-bloom.json"
+    },
+    {
+      "id": "bass-drop",
+      "use": "a tracked line breathes open on a dark frame while a blue glow rises, the frame cuts to silence and one flash, then your logo and name slam in with a blue gradient, a shock ring and a line",
+      "build": "builds/bass-drop.json"
+    }
+  ]
+}
