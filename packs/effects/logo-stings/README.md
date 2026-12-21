@@ -31,11 +31,11 @@ Short stings that animate your own logo picture and a few words, built from VN i
 
 ## Inputs
 
-- `logo` (optional): your logo as a picture (png, jpg or svg; a transparent ground works best). Without it the pack uses the VN logo.
+- `logo` (optional): your logo as a picture (png, jpg or svg; a transparent ground works best). Without it the pack uses the VN logo. A sting shows the whole picture inside a fixed, roughly square frame (checked in VN with a wide, a tall and a tiny picture: none is cropped or stretched), so a very wide or tall logo appears smaller than a square one, a small picture is enlarged and looks soft, and a picture with a solid ground shows that ground as a box.
 - `logo_b` (optional): the second logo of `collab-lockup`.
 - `wordmark` (optional): the name shown with the logo.
 - `tagline`, `eyebrow` (optional): the line under the name, and the small line above it in `introducing`; `prompt` is the request typed in `giant-mark-backdrop`; `letters` is the list of single letters of `spell-out` and `title-converge` (give it together with `wordmark`); `card` is the paper colour of `accordion-unfold`; `cloud` is the ink colour of `ink-bloom`; `light` is the light colour of `light-signature`; `build` is the trailer line of `bass-drop`; `numeral` is the big numeral of `sequel-numeral`; `prefix` and `steps` are the lead-in and the stage names of `bracket-index`; `kicker` and `stations` are the small line and the station names of `transit-lines`.
-- `accent`, `ink`, `page_color` (optional): the accent colour, the colour of words and lines, and the colour behind the sting.
+- `accent`, `ink`, `page_color` (optional): the accent colour, the colour of words and lines, and the colour behind the sting. They recolour the sting's main accent and its words and page; parts that are deliberately many-coloured (the five moons of `orbit-lock`, the particles and ticks of a few stings) keep the pack's palette, and the logo picture is never recoloured. Change `page_color` and `ink` together so the words stay readable.
 
 ## Rules
 
