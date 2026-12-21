@@ -14,7 +14,7 @@ In English: this is a script-driven pack (its Python engine turns a storyboard i
 | [flow.md](flow.md) | **制作流程（v0.2，14 步）**：三条硬规则、每步工具、确认点、积分；样片关口；时间怎么定；第一条样片的记录 |
 | [engine/README.md](engine/README.md) | **引擎**：分镜表格式、动效预设（带默认音效）、两种执行路线、执行计划的规则、已验证到什么程度 |
 | [examples/procrastination/storyboard.json](examples/procrastination/storyboard.json) | 示例分镜表《如何停止拖延》（16 镜头）|
-| [reusable/themes/compare.jpg](reusable/themes/compare.jpg) | **5 种画风对比**（A1 深、A1 浅、A2.1、B1、B3，从上到下），同一份分镜表 |
+| [reusable/themes/compare.jpg](reusable/themes/compare.jpg) | **8 种画风对比**（A1 浅、A1 深、B1、A2.1、B3、BP 蓝图、CB 黑板、IT 图标信息图，从上到下），同一份分镜表；旧的 5 种版本留在 `compare-v0.3-5styles.jpg` |
 | [reusable/pose-sheet/](reusable/pose-sheet/INDEX.md) | 姿势表（4 身体 × 13 手臂 × 7 腿，156 种）和道具表（43 个），本包自己的「stickmanly」 |
 | [templates/HANDOFF-template.md](templates/HANDOFF-template.md) | 交接说明模板（每 3–4 个场景换一次会话）|
 | [style-card.md](style-card.md) | 风格卡：风格假设、核心 vs 可调、缩减规则、令牌、VN 可行性（全部实测）、节奏/字幕/音频数字、元素动效配方 |
@@ -66,6 +66,8 @@ In English: this is a script-driven pack (its Python engine turns a storyboard i
 - **已知缺口**：门只能"滑入"，不能真摆动；火柴人的手和表情靠画内文字补足；按字数估算时间最大差约 1 秒（要用实测停顿）。
 
 ## 变更记录
+
+- 0.4（2026-11-27）：新增 3 个画风主题：BP 蓝图（网格底图 + 关节人偶）、CB 黑板粉笔（抖动白线 + 灰痕 + 木框 + 表情）、IT 图标信息图（实心图标人 + 点阵）。`svgkit.background_svg` 加 `blueprint` / `chalkboard` / `dots` 三种底图；`stickman.figure` 加 `joints` 选项和 `pictogram` 画法；测试 21 个通过；8 种画风对比图。这三个主题还没进过 VN。
 
 - 0.3.2（2026-11-27）：黑帧检测改成纯 VN 方案：`extract_frame` 抽帧 + 新增 `tools/check_black_frames.py`（项目 40 实测 97 帧无黑帧）；`flow.md` 第 14 步、`style-card.md` 的 VN 可行性表和验收清单、`pitfalls.md` 同步。
 

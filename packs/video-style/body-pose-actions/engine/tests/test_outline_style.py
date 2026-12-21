@@ -27,7 +27,7 @@ def _colours(svg: str) -> set[str]:
 
 
 def test_styles_are_listed_and_unknown_ones_are_refused() -> None:
-    assert STYLES == ("flat", "skeleton", "outline", "tube")
+    assert STYLES == ("flat", "skeleton", "outline", "tube", "greybox", "pillar")
     with pytest.raises(ValueError):
         load_tokens(style="watercolour")
     assert OL["colors"]["background"] == "#FFFFFF" and OL["render_style"] == "outline"

@@ -60,26 +60,34 @@ class Body:
         return Body(**{k: float(v) for k, v in data.items() if k != "note"})
 
 
-STYLES = ("flat", "skeleton", "outline", "tube")
+STYLES = ("flat", "skeleton", "outline", "tube", "greybox", "pillar")
+GREY_STYLES = ("greybox", "pillar")        # the grey-room family: the pillar is the greybox taken to the extreme (one box, no limbs)
+BAND_STYLES = ("flat", "skeleton", *GREY_STYLES)      # styles whose side-view course shots show a floor band under the ground line
 
 
 def load_tokens(path: Path | None = None, style: str = "flat") -> dict[str, Any]:
     """Design tokens. "skeleton" swaps the palette for the pose-reference look (black, white bones, dim props); "outline" for the
     cross-section illustration look (white page, black ink outline on every shape, flat light fills); "tube" for the night look (dark
-    page, plain grey round tubes with dot eyes, see engine/tube.py)."""
+    page, plain grey round tubes with dot eyes, see engine/tube.py); "greybox" for the game-prototype blockout look (rigid boxes, a cube head with a
+    visor slit, a grey room, see engine/greybox.py); "pillar" for the same grey room with a single box instead of a body (position, route and
+    facing only: no limbs at all, see greybox.pillar_figure)."""
     if style not in STYLES:
         raise ValueError(f"unknown style {style!r}; choose from {STYLES}")
     tok = json.loads((path or ROOT / "engine/tokens.json").read_text(encoding="utf-8"))
     tok["render_style"] = style
-    if style != "tube":
-        tok.pop("tube", None)                                       # the tube style's parameters belong to that style only
+    parent = (tok.get(style) or {}).get("inherits")                   # a style that builds on another (pillar on greybox)
+    chain = ([parent] if parent else []) + [style]
+    for own in ("tube", "greybox", "pillar"):                       # the parameters of a style belong to that style (and the style it builds on)
+        if own not in chain:
+            tok.pop(own, None)
     if style != "flat":
-        over = tok[style]
-        tok["colors"] = {**tok["colors"], **over["colors"]}
-        tok["stroke"] = {**tok["stroke"], **over.get("stroke", {})}
-        for extra in ("ink", "shape", "tube"):                      # drawing-only parameters of the outline and tube styles
-            if extra in over:
-                tok[extra] = over[extra]
+        for name in chain:
+            over = tok[name]
+            tok["colors"] = {**tok["colors"], **over["colors"]}
+            tok["stroke"] = {**tok["stroke"], **over.get("stroke", {})}
+            for extra in ("ink", "shape", "tube", "greybox"):       # drawing-only parameters of the outline, tube and greybox styles
+                if extra in over:
+                    tok[extra] = over[extra]
     return tok
 
 
@@ -231,6 +239,9 @@ def place(pose: Pose, view: str, body: Body, ox: float, ground: float, sign: flo
 def bounds(pl: Placed, body: Body, tok: Mapping[str, Any]) -> tuple[float, float, float, float]:
     """Tight box (x0, y0, x1, y1) of the drawn figure, stroke widths included."""
     st = tok["stroke"]
+    if tok.get("render_style") == "pillar":                        # the single box (and the prop, if any) is all there is
+        from .greybox import pillar_bounds
+        return pillar_bounds(pl, body, tok)
     pts: list[tuple[float, float, float]] = [(pl.hip[0], pl.hip[1], st["torso"] / 2),
                                             (pl.neck_base[0], pl.neck_base[1], st["torso"] / 2),
                                             (pl.head[0], pl.head[1], body.head_r + 8)]
@@ -245,11 +256,16 @@ def bounds(pl: Placed, body: Body, tok: Mapping[str, Any]) -> tuple[float, float
     if tok.get("look") or tok.get("render_style") == "tube":       # hair, skirts, hats and backpacks that stick out of the head / hip circles
         from .look import extent_pts
         pts += extent_pts(pl, body, tok)
+    if tok.get("render_style") == "greybox":                        # the cube head is bigger than the head circle
+        from .greybox import extent_pts as grey_extent
+        pts += grey_extent(pl, body, tok)
     m = 0.0
     if tok.get("render_style") == "outline":                       # the ink outline and the part shapes (thicker thigh, sleeve, fist) stick out
         m = tok["ink"]["rig"] + tok["shape"]["extra"]
     elif tok.get("render_style") == "tube":                        # the thin ink ring round every part, and the slab's rounded corners
         m = tok["tube"]["ink"]["width"] + 2.0
+    elif tok.get("render_style") == "greybox":                     # the extruded side faces and the outward shift of the limbs seen head-on
+        m = float(tok["greybox"]["margin"])
     return (min(x - r for x, _, r in pts) - m, min(y - r for _, y, r in pts) - m,
             max(x + r for x, _, r in pts) + m, max(y + r for _, y, r in pts) + m)
 
@@ -266,7 +282,7 @@ def _path(pts: Sequence[Pt]) -> str:
 def figure_svg(pl: Placed, body: Body, tok: Mapping[str, Any], joints: bool = False) -> str:
     """The figure as SVG elements (no <svg> wrapper), plus the prop in its hand if it holds one."""
     out = _figure_body(pl, body, tok, joints)
-    if pl.hold:
+    if pl.hold and tok.get("render_style") != "pillar":              # a pillar has no hands to hold anything
         from .props import hold_svg                       # props imports this module
         out += hold_svg(pl, tok)
     return out
@@ -288,6 +304,12 @@ def _figure_body(pl: Placed, body: Body, tok: Mapping[str, Any], joints: bool = 
     if tok.get("render_style") == "tube":
         from .tube import tube_figure
         return tube_figure(pl, body, tok)
+    if tok.get("render_style") == "greybox":
+        from .greybox import greybox_figure
+        return greybox_figure(pl, body, tok)
+    if tok.get("render_style") == "pillar":
+        from .greybox import pillar_figure
+        return pillar_figure(pl, body, tok)
     c, st = tok["colors"], tok["stroke"]
     front = pl.view in FRONTAL
     out: list[str] = []

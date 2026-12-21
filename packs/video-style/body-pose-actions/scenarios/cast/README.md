@@ -4,6 +4,8 @@ The same skeleton, actions and cameras, with a different **person**: 3 men, 3 wo
 
 ![Cast line-up: flat](boards/cast-flat.png)
 
+The line-ups of the other styles are in the same directory: `cast-outline`, `cast-skeleton`, `cast-tube`, `cast-greybox` and `cast-pillar` (`.png` and `.svg`).
+
 | id | Who | What tells them apart (flat / outline) | Build (relative to man_1) |
 |---|---|---|---|
 | `man_1` (default) | Man 1 | Curly dark-brown hair, red T-shirt, blue trousers (outline: blue T-shirt, brown trousers) - **the original figure, not changed at all** | 1.00 |
@@ -32,11 +34,13 @@ python3 -m engine.cast --list                            # every id with a one-l
 
 `body.height` scales every bone length, `body.head` enlarges the head on top of that, and `body.width` scales the shoulder width, the hip width and the stroke widths (`engine/look.py`). So the stride, the running cadence, the height of the chair to sit on and the reach of the hands all follow the build (stride: boy 0.61, girl 0.57, women 0.95-0.96, man 3 is 1.05, all relative to a man = 1). `x1` and `dur` in the timeline do not need to change: the engine solves the cadence from each character's own leg length, and the feet do not slide.
 
-## How they look in the four drawing styles
+## How they look in the six drawing styles
 
 | Style | What tells them apart |
 |---|---|
 | flat, outline | Hair (curly / shaved head + beard + glasses / baseball cap / long hair / high ponytail / bob / spiky / pigtails), top, trousers or skirt, shorts, skin colour, build; the colours of the far-side limbs are darkened automatically from the near-side colours |
+| greybox | A box doll in the grey room: each character has one body colour of its own (man_1 pink, man_2 mustard yellow, the others take the colour of their top), and the build changes the width of the boxes; no hair or clothes are drawn |
+| pillar | One long box per person, in the same body colour as greybox; the build changes the height of the column, and nothing else tells the characters apart (no hair, clothes or limbs) |
 | skeleton | Stays a white skeleton on black: only the build (bone length, head size), the outline of the hair, the ring of the glasses and the outline of the skirt; no colour |
 | tube | No hair or clothing styles: told apart by the head shape, the torso shape, accessories and one main colour, see the table below |
 

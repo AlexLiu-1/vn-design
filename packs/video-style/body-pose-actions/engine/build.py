@@ -26,6 +26,7 @@ from typing import Any
 
 from . import render
 from .cast import Cast, describe_spec, load_specs
+from .greybox import LIMITS_EN, POSITIONAL_ACTIONS
 from .library import Library
 from .rig import STYLES, Placed, bounds, doc, figure_svg, load_tokens, place
 from .check import allowed_depth, frontal_issues, grab_error, penetration
@@ -276,6 +277,11 @@ def camera_text(rs: Resolved) -> str:
     return "Locked-off side wide shot: the whole runway and the car are in frame, the model crosses from one side to the other" + move_en
 
 
+def pillar_limited_actions(shots: tuple[Shot, ...]) -> list[str]:
+    """The actions of a timeline that a pillar cannot show: everything except standing, walking, running, turning and jumping."""
+    return sorted({sg.action for sh in shots for sg in sh.rs.segs} - POSITIONAL_ACTIONS)
+
+
 def script_text(lib: Library, shots: tuple[Shot, ...], style: str = "flat") -> str:
     """The timed script to paste into a video prompt: a venue block, then each shot with its camera, character and actions."""
     raw = lib._raw_actions  # noqa: SLF001
@@ -283,6 +289,9 @@ def script_text(lib: Library, shots: tuple[Shot, ...], style: str = "flat") -> s
     total = shots[-1].offset + shots[-1].rs.total
     w, h = shots[0].rs.canvas
     lines = [f"# Action script ({total:g} s, {int(w)}x{int(h)}, {len(shots)} shots, hard cuts between shots)", ""]
+    if style == "pillar":                                   # the style's limits go first, so nobody mistakes the pillar for a pose reference
+        weak = pillar_limited_actions(shots)
+        lines += [LIMITS_EN + (f" In this timeline these actions are told mainly by the limbs and will not read: {', '.join(weak)}." if weak else ""), ""]
     course = shots[0].rs.course
     if course:
         lines += [course_text(shots)]
@@ -483,7 +492,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--keep-frames", action="store_true")
     a = ap.parse_args(argv)
     if a.style is None:
-        log.warning("no --style given: using flat. Ask the user first which style they want (flat / skeleton / outline / tube), see README.")
+        log.warning("no --style given: using flat. Ask the user first which style they want (flat / skeleton / outline / tube / greybox / pillar), see README.")
     tl = json.loads(Path(a.timeline).read_text(encoding="utf-8"))
     if a.character:
         tl = {**tl, "character": a.character}
@@ -495,6 +504,11 @@ def main(argv: list[str]) -> int:
     plan = build_plan(lib, tok, shots, out, a.flip_fps, a.joints, cast)
     (out / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "script.md").write_text(script_text(lib, shots, tok["render_style"]), encoding="utf-8")
+    if tok["render_style"] == "pillar":
+        log.warning("PILLAR STYLE: %s", LIMITS_EN)
+        limited = pillar_limited_actions(shots)
+        if limited:
+            log.warning("PILLAR STYLE: these actions are told by their limbs and will not read as a pillar: %s", ", ".join(limited))
     (out / "poses").mkdir(exist_ok=True)
     first_who: dict[str, str] = {}
     for sh in shots:

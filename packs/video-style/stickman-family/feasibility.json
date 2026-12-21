@@ -1,0 +1,172 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "关键帧宫格切分",
+      "status": "untested",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "宫格图放进项目一次，每格用 crop（如 2×3 第 1 格 x 0, y 0, width 0.5, height 0.3333）；不物理切图"
+      },
+      "alternative": "",
+      "ref": "分镜",
+      "deviation": "思路来自另一个项目的实测，本包没有试过"
+    },
+    {
+      "id": "E2",
+      "name": "把视频片段按分镜接起来",
+      "status": "untested",
+      "vn": {
+        "tool": "add_clips",
+        "args": "主轨每段单独裁切"
+      },
+      "alternative": "",
+      "ref": "整片",
+      "deviation": ""
+    },
+    {
+      "id": "E3",
+      "name": "动画镜头的生成",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "用 CawCut 视频节点或其他 AI 视频平台，关键帧确认后再做",
+      "ref": "分镜",
+      "deviation": "VN 不生成视频；CawCut 是可选项，需积分"
+    },
+    {
+      "id": "E4",
+      "name": "B 引擎的分层动画",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "由外部渲染成 mp4 再导入",
+      "ref": "B 风格",
+      "deviation": "VN 无法编排分层素材"
+    },
+    {
+      "id": "E5",
+      "name": "添加 SVG 矢量图形素材",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "add_overlay 接受 .svg，update_overlay 的 svgColors 可逐色改色"
+      },
+      "alternative": "",
+      "ref": "SVG 镜头",
+      "deviation": "2026-11-26 在 VN 1.8.0 实测；1.7.0 不支持（unsupported_format）"
+    },
+    {
+      "id": "E6",
+      "name": "没有视频时的预览",
+      "status": "untested",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "确认好的关键帧做静帧，加缓慢推拉"
+      },
+      "alternative": "",
+      "ref": "预览",
+      "deviation": ""
+    },
+    {
+      "id": "E7",
+      "name": "旁白 + 字幕",
+      "status": "untested",
+      "vn": {
+        "tool": "import_srt",
+        "args": "import_srt + 字体 + 字幕样式（见 style-card.md 第 5 节）"
+      },
+      "alternative": "",
+      "ref": "字幕",
+      "deviation": ""
+    },
+    {
+      "id": "E8",
+      "name": "单行语义短语字幕",
+      "status": "untested",
+      "vn": {
+        "tool": "import_srt",
+        "args": "SRT 按语义短语分块"
+      },
+      "alternative": "",
+      "ref": "字幕",
+      "deviation": ""
+    },
+    {
+      "id": "E9",
+      "name": "动作音效和揭示音",
+      "status": "untested",
+      "vn": {
+        "tool": "add_audio",
+        "args": "soundEffectId"
+      },
+      "alternative": "",
+      "ref": "音效",
+      "deviation": ""
+    },
+    {
+      "id": "E10",
+      "name": "背景音乐",
+      "status": "untested",
+      "vn": {
+        "tool": "add_audio",
+        "args": "musicId 或用户文件"
+      },
+      "alternative": "",
+      "ref": "音乐",
+      "deviation": ""
+    },
+    {
+      "id": "E11",
+      "name": "响度统一",
+      "status": "approximate",
+      "vn": {
+        "tool": "update_audio",
+        "args": "先用 analyze_audio 量，再用 update_audio 调"
+      },
+      "alternative": "",
+      "ref": "响度",
+      "deviation": "没有实测"
+    },
+    {
+      "id": "E12",
+      "name": "画内手写文字",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "文字项 + Caveat-Bold"
+      },
+      "alternative": "",
+      "ref": "B1 / B2",
+      "deviation": ""
+    },
+    {
+      "id": "E13",
+      "name": "复古电视 / CRT 质感（B3）",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "用外部渲染",
+      "ref": "B3",
+      "deviation": "没有专用预设，当前版本的缺口"
+    },
+    {
+      "id": "E14",
+      "name": "像素字体（B7）",
+      "status": "impossible",
+      "vn": {
+        "tool": "",
+        "args": ""
+      },
+      "alternative": "",
+      "ref": "B7",
+      "deviation": "没有像素字体预设，待在 VN 里确认"
+    }
+  ]
+}

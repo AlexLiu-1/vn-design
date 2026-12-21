@@ -80,9 +80,11 @@ def figure(cv: Canvas, x: float, y: float, body: str = "stand", arms: str = "dow
     neck, sh = P(b["neck"]), b["shoulder"]
     hd = (b["head"][0] - b["neck"][0], b["head"][1] - b["neck"][1])
     hl = math.hypot(*hd) or 1
-    head = (neck[0] + hd[0] / hl * r * sg * k, neck[1] + hd[1] / hl * r * k)
+    pic = variant == "pictogram"               # IT: solid pictogram person, head detached from the torso
+    gap = 12 if pic else 0
+    head = (neck[0] + hd[0] / hl * (r + gap) * sg * k, neck[1] + hd[1] / hl * (r + gap) * k)
     heavy = variant == "silhouette"
-    sw = SW * cv.u * (1.6 if heavy else 1.0)
+    sw = SW * cv.u * (2.0 if pic else 1.6 if heavy else 1.0)
     legs_pl = [[P((0, 0))] + [P(p, m=ls) for p in leg] for leg in LEGS[legs]]
     arms_pl = [[P(sh)] + [P(p, sh, m=ls) for p in arm] for arm in ARMS[arms]]
     parts = [path(pl, col, sw) for pl in legs_pl]
@@ -90,14 +92,22 @@ def figure(cv: Canvas, x: float, y: float, body: str = "stand", arms: str = "dow
         for pl in legs_pl:
             (x0, y0), (x1, y1) = pl[0], pl[1]
             parts.append(path([(x0, y0), (x0 + (x1 - x0) * .35, y0 + (y1 - y0) * .35)], col, 18 * cv.u))
-    parts.append(path([neck, P((0, 0))], col, sw))
+    if pic:                                    # filled, rounded torso instead of a single line
+        parts.append(_torso(neck, P((0, 0)), k, col, cv))
+    else:
+        parts.append(path([neck, P((0, 0))], col, sw))
     if variant == "outfit":                    # shirt under the arms, sleeves over them
         body_svg, sleeves_svg = _shirt(neck, P((0, 0)), arms_pl, k, cv)
         parts.append(body_svg)
     parts += [path(pl, col, sw) for pl in arms_pl]
     if variant == "outfit":
         parts.append(sleeves_svg)
-    parts.append(circle(head[0], head[1], r * k, col, sw, fill=(col if heavy else "none")))
+    if f.get("joints"):                        # BP: drafting-mannequin joints at hip, elbows and knees
+        joints = [legs_pl[0][:1]] + [pl[1:-1] for pl in legs_pl + arms_pl]      # hip once; knees; elbows
+        for jx, jy in (p for pts in joints for p in pts):
+            parts.append(circle(jx, jy, 7 * k, col, SW_THIN * cv.u, fill="bg"))
+    head_sw = SW_THIN * cv.u if pic else sw
+    parts.append(circle(head[0], head[1], r * k, col, head_sw, fill=(col if (heavy or pic) else "none")))
     if variant == "outfit":
         parts.append(_beanie(head, r * k, cv))
     if face and f.get("faces"):
@@ -109,6 +119,16 @@ def _perp(a, b):
     dx, dy = b[0] - a[0], b[1] - a[1]
     ln = math.hypot(dx, dy) or 1
     return -dy / ln, dx / ln
+
+
+def _torso(neck, hip, k, col, cv) -> str:
+    """Filled rounded torso for the pictogram variant (a tapered block; the round stroke softens the corners)."""
+    px, py = _perp(neck, hip)
+    top = (neck[0] + (hip[0] - neck[0]) * .06, neck[1] + (hip[1] - neck[1]) * .06)
+    w1, w2 = 26 * k, 22 * k
+    poly = [(top[0] + px * w1, top[1] + py * w1), (top[0] - px * w1, top[1] - py * w1),
+            (hip[0] - px * w2, hip[1] - py * w2), (hip[0] + px * w2, hip[1] + py * w2)]
+    return path(poly, col, 10 * cv.u, close=True, fill=col)
 
 
 def _shirt(neck, hip, arms_pl, k, cv) -> tuple[str, str]:

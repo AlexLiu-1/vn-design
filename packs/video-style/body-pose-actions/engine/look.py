@@ -11,7 +11,7 @@ import math
 from dataclasses import replace
 from typing import Any, Mapping, Sequence
 
-from .rig import FRONTAL, Body, Placed, Pt, _disc, _f, _quad
+from .rig import FRONTAL, GREY_STYLES, Body, Placed, Pt, _disc, _f, _quad
 
 FAR = 0.8                      # far-side colour = near colour x this
 THICK_KEYS = ("torso", "arm", "leg", "foot", "neck")
@@ -44,7 +44,7 @@ def character_tokens(tok: Mapping[str, Any], spec: Mapping[str, Any]) -> dict[st
     """Design tokens of one character in the tokens' own style. A character with no overrides gets a plain copy."""
     t: dict[str, Any] = copy.deepcopy(dict(tok))
     style = t["render_style"]
-    own = ("body", "tube") if style == "tube" else ("body", "hair", "outfit", "colors", "colors_outline")
+    own = ("body", "tube") if style == "tube" else ("body", "greybox") if style in GREY_STYLES else ("body", "hair", "outfit", "colors", "colors_outline")
     if not any(key in spec for key in own):
         return t                                            # the original figure: exactly the style's own tokens
     k = thickness(spec)
@@ -60,6 +60,9 @@ def character_tokens(tok: Mapping[str, Any], spec: Mapping[str, Any]) -> dict[st
     if style == "tube":                                    # no hair and no outfit: accessories and one accent colour (engine/tube.py)
         from .tube import tube_tokens
         return tube_tokens(t, spec)
+    if style in GREY_STYLES:                               # no hair and no outfit: one body colour, the build changes the box widths (engine/greybox.py)
+        from .greybox import greybox_tokens
+        return greybox_tokens(t, spec, k)
     colors = t["colors"]
     if style != "skeleton":
         colors.update(spec.get("colors_outline" if style == "outline" else "colors", {}))

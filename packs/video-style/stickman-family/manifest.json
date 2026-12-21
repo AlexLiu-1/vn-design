@@ -1,0 +1,513 @@
+{
+  "pack": "stickman-family",
+  "version": "0.19",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-11-26",
+  "summary": "Stickman faceless narrated short: 16 visual styles (A model engine, B code engine) sharing one narrative, caption, sound and rhythm skeleton.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md",
+    "cawcut": "cawcut/README.md",
+    "flow": "flow.md",
+    "pitfalls": "pitfalls.md",
+    "product_launch": "modules/product-launch/README.md",
+    "handoff_template": "templates/HANDOFF-template.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.7.0.298",
+      "macos": "1.8.0"
+    },
+    "verified_on": null,
+    "pro_required": [],
+    "credit_steps": [
+      "CawCut (optional): image / storyboard grid, video clips, TTS (quote a range first; TTS previews under-quote)",
+      "generate_tts: spends credits when the narration uses a VN voice (quoted per call)",
+      "VN: AI features only if the user asks"
+    ],
+    "uploads_user_media": [
+      "generate_tts sends the narration text to VN's cloud (not needed with the user's own recording)",
+      "CawCut steps upload the references chosen for a node, only on the user's confirmation"
+    ]
+  },
+  "inputs": [
+    {
+      "id": "script",
+      "role": "approved script / narration text",
+      "type": "text"
+    },
+    {
+      "id": "character",
+      "role": "character anchor text (style A) or character art (style B), as a text",
+      "type": "text"
+    },
+    {
+      "id": "narration",
+      "role": "narration audio, the user's own recording; null to use a voice",
+      "type": "audio",
+      "optional": true
+    },
+    {
+      "id": "shots",
+      "role": "shot clips: A-engine generated clips or B-engine rendered clips, null while only keyframes exist",
+      "type": "video",
+      "count": "1 or more",
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": true,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "01-keyframes/A1.1_2.jpg",
+      "module": "video-style",
+      "category": "keyframe",
+      "source_time_sec": 3.8,
+      "shows": "A1.1 · frame at 38% (cleanest main picture) of light-theme-demo.mp4",
+      "use": [
+        "visual reference",
+        "acceptance check",
+        "CawCut generation reference (pick the one of the chosen style)"
+      ],
+      "rights": "reusable",
+      "for_generation": true,
+      "origin": "Frames of public samples in the open-source repository kaomei/stickman-video-director (MIT licence), kept as a clean generation reference.",
+      "license": "MIT"
+    },
+    {
+      "path": "01-keyframes/A2.1_2.jpg",
+      "module": "video-style",
+      "category": "keyframe",
+      "source_time_sec": 3.8,
+      "shows": "A2.1 · frame at 38% (cleanest main picture) of style-2a-demo.mp4",
+      "use": [
+        "visual reference",
+        "acceptance check",
+        "CawCut generation reference (pick the one of the chosen style)"
+      ],
+      "rights": "reusable",
+      "for_generation": true,
+      "origin": "Frames of public samples in the open-source repository kaomei/stickman-video-director (MIT licence), kept as a clean generation reference.",
+      "license": "MIT"
+    },
+    {
+      "path": "01-keyframes/A4_2.jpg",
+      "module": "video-style",
+      "category": "keyframe",
+      "source_time_sec": 3.8,
+      "shows": "A4 · frame at 38% (cleanest main picture) of style-4-cozy-cafe.mp4",
+      "use": [
+        "visual reference",
+        "acceptance check",
+        "CawCut generation reference (pick the one of the chosen style)"
+      ],
+      "rights": "reusable",
+      "for_generation": true,
+      "origin": "Frames of public samples in the open-source repository kaomei/stickman-video-director (MIT licence), kept as a clean generation reference.",
+      "license": "MIT"
+    },
+    {
+      "path": "00-style-board/family-board.jpg",
+      "module": "video-style",
+      "category": "style-board",
+      "source_time_sec": null,
+      "shows": "family board: one frame per style (18 tiles)",
+      "use": [
+        "reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Measured or written by the pack authors from the MIT-licensed public samples of kaomei/stickman-video-director; the samples themselves are not in the pack.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "04-captions/caption-spec.json",
+      "module": "video-style",
+      "category": "captions",
+      "source_time_sec": null,
+      "shows": "caption spec per style",
+      "use": [
+        "reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Measured or written by the pack authors from the MIT-licensed public samples of kaomei/stickman-video-director; the samples themselves are not in the pack.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "07-audio/loudness.json",
+      "module": "video-style",
+      "category": "audio",
+      "source_time_sec": null,
+      "shows": "measured loudness of all samples",
+      "use": [
+        "reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Measured or written by the pack authors from the MIT-licensed public samples of kaomei/stickman-video-director; the samples themselves are not in the pack.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tokens/tokens.json",
+      "module": "video-style",
+      "category": "tokens",
+      "source_time_sec": null,
+      "shows": "palettes, fonts, documented design tokens",
+      "use": [
+        "reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Measured or written by the pack authors from the MIT-licensed public samples of kaomei/stickman-video-director; the samples themselves are not in the pack.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "styles/sample-measurements.json",
+      "module": "video-style",
+      "category": "measurements",
+      "source_time_sec": null,
+      "shows": "specs, loudness, cuts, palette per landscape sample",
+      "use": [
+        "reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Measured or written by the pack authors from the MIT-licensed public samples of kaomei/stickman-video-director; the samples themselves are not in the pack.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "styles/portrait-measurements.json",
+      "module": "video-style",
+      "category": "measurements",
+      "source_time_sec": null,
+      "shows": "specs per portrait sample",
+      "use": [
+        "reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Measured or written by the pack authors from the MIT-licensed public samples of kaomei/stickman-video-director; the samples themselves are not in the pack.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "reusable/vn-presets.json",
+      "module": "video-style",
+      "category": "presets",
+      "source_time_sec": null,
+      "shows": "VN preset ids found and not found",
+      "use": [
+        "reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Measured or written by the pack authors from the MIT-licensed public samples of kaomei/stickman-video-director; the samples themselves are not in the pack.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "cawcut/README.md",
+      "module": "video-style",
+      "category": "cawcut",
+      "source_time_sec": null,
+      "shows": "keyframe-first CawCut flow, cost notes, reference rules",
+      "use": [
+        "reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "flow.md",
+      "module": "video-style",
+      "category": "flow",
+      "source_time_sec": null,
+      "shows": "13-step production flow, animation route ladder, shot-table fields",
+      "use": [
+        "reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tools/vn_plan.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "planner: shot table -> VN MCP call plan",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tools/README.md",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "how to use and how the agent executes the plan",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tools/profiles/steps-tutorial.json",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "profile verified in VN project 33",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tools/profiles/stickman-captions.json",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "captions-only profile, not verified",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "00-style-board/flow-v3.png",
+      "module": "video-style",
+      "category": "style-board",
+      "source_time_sec": null,
+      "shows": "flow chart v3 (assets first, 20 s sample gate)",
+      "use": [
+        "reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "modules/product-launch/README.md",
+      "module": "video-style",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "product-launch module: slot grammar, VN overlay method, placeholder rules",
+      "use": [
+        "reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "modules/product-launch/templates/chat-window-16x9.png",
+      "module": "video-style",
+      "category": "template",
+      "source_time_sec": null,
+      "shows": "blank chat window template (no text, no brand)",
+      "use": [
+        "template"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "modules/product-launch/templates/keys-panel-16x9.png",
+      "module": "video-style",
+      "category": "template",
+      "source_time_sec": null,
+      "shows": "blank agent/permissions/expiry card template",
+      "use": [
+        "template"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "modules/product-launch/templates/audit-log-16x9.png",
+      "module": "video-style",
+      "category": "template",
+      "source_time_sec": null,
+      "shows": "blank audit log template",
+      "use": [
+        "template"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "pitfalls.md",
+      "module": "video-style",
+      "category": "docs",
+      "source_time_sec": null,
+      "shows": "known pitfalls: CawCut, images, VN MCP, flow and cost",
+      "use": [
+        "reference"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "templates/HANDOFF-template.md",
+      "module": "video-style",
+      "category": "template",
+      "source_time_sec": null,
+      "shows": "handoff note template for a fresh session",
+      "use": [
+        "template"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tools/panel_crops.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "finds the real gutters of a storyboard grid and prints safe 16:9 crops",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tools/audio_segments.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "maps script sentences to narration speech segments and places them on a timeline",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tools/check_audio_items.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "checks VN audio items for overlapping narration",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tools/split_script.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "splits a mixed script into narration, on-screen text and visual cues",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tools/chunk_srt.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "splits long caption cues into short single-line cues (en 36 / zh 18 characters)",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tools/placeholders.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "placeholder register: add, list, resolve, check",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tools/estimate.py",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "credit range estimate before running (measured unit prices)",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tools/make_share.sh",
+      "module": "video-style",
+      "category": "tools",
+      "source_time_sec": null,
+      "shows": "builds the shareable zip without local.json and runs the public manifest check",
+      "use": [
+        "tool"
+      ],
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "Made for this pack by its authors in a Claude Code session; no third-party artwork.",
+      "license": "Apache-2.0"
+    }
+  ]
+}
