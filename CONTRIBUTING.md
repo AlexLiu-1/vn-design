@@ -74,8 +74,7 @@ of their own. `references/vendor.md` says how the agent uses them.
    `take` and `skip` (what to use, and what is written for another host).
 5. In each reference named in `usedBy`, point to `vendor/<name>/...` and say what to take from it. Where the source
    disagrees with VN-Design's own rules, VN-Design's rules win.
-6. Run `npm run guard`: it fails on a missing licence or `SOURCE.md`, a folder without a row, a row without a folder, an
-   `entry` or `usedBy` file that does not exist, and a licence or commit that differs from `SOURCE.md`.
+6. Run `npm run guard`: it checks the folder, `SOURCE.md` and the row against each other.
 
 ## Adding a coding agent
 

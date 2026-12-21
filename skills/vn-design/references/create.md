@@ -32,11 +32,17 @@ Before you draw, write the brief in the chat (or a file in the work folder) and 
 
 One style for the whole video. Say what you chose and why, in a sentence.
 
-For a look from art or a known visual language (ink wash, Bauhaus, pop art, 8-bit, rubber hose, ...), read the index of
-the vendored source `huashu-art-motion` (`vendor/huashu-art-motion/references/index.md` in this skill's folder; how to
-use a source: `vendor.md`), and then only the one card it points to, under its own heading in the bundle the index names.
-It is huashu-art-motion (MIT), copied from upstream and in Chinese: take its palette, materials, composition and
-motion; its code, its commands and the `scripts/` and `assets/` it names are not here and do not apply.
+Three vendored sources help here (`vendor.md` says how to use one; both are written for another host, so fit every number
+and every element to what VN can do, `vn-constraints.md` and `vn-native.md`):
+
+- For a look from art or a known visual language (ink wash, Bauhaus, pop art, 8-bit, rubber hose, ...): the index
+  `vendor/huashu-art-motion/references/index.md`, then only the one card it points to. Take its palette, materials,
+  composition and motion. It is in Chinese.
+- For the story and the motion of the whole video (a beat map, what leads and what supports, timing and spacing, how
+  scenes change, a table of defects and better decisions): the index `vendor/motion-design/references/index.md`, then
+  only the section you need.
+- For the palette (which colours go together, enough contrast for text, how to name a colour): the index
+  `vendor/color-expert/references/index.md`, then only the section you need.
 
 ## 3. Scenes
 

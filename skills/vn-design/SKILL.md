@@ -100,7 +100,5 @@ slices, explainer pages, evals). The mode files point to the part you need: read
 
 ## Third-party sources
 
-`vendor/` in this folder holds other people's work, its text copied as it is, each source with its licence and a
-`SOURCE.md`, and listed in `vendor/index.json`. `huashu-art-motion` (MIT) gives art-style recipes, explainer grammars and a storyboard
-workflow. A mode reference points to the source it uses; read `references/vendor.md` for how to use one (only the part
-you need; they were written for other hosts, so this skill wins where they disagree, and their code is not run).
+`vendor/` in this folder holds other people's work, listed in `vendor/index.json`. A mode reference points to the source
+it uses; read `references/vendor.md` before you open one.

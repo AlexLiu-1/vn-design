@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import "../src/commands.js";
 import { main } from "../src/cli/main.js";
-import { LICENSE_FILE } from "../src/guard/index.js";
 import { checkSkill, parseFrontmatter } from "../src/guard/skills.js";
 import { bundleToTemp } from "./helpers/bundle.js";
 import { memoryIo } from "./helpers/io.js";
@@ -105,25 +104,10 @@ describe("checkSkill", () => {
     expect(checkSkill("vn-design-produce", skill, [{ name: "produce.md", text: "No tools here." }])).toEqual([]);
   });
 
-  it("the repository has one skill, with a reference file for each mode and other people's work vendored inside it", async () => {
+  it("the repository has one skill, with a reference file for each mode", async () => {
+    // what is vendored inside it is checked by `runGuard`: licence, SOURCE.md, the index, no SKILL.md
     expect((await readdir(path.join(root, "skills"))).sort()).toEqual(["vn-design"]);
     const dir = path.join(root, "skills", "vn-design");
-    // a vendored source is kept as it is, with its licence and a note of where it comes from
-    const vendored = (await readdir(path.join(dir, "vendor"), { withFileTypes: true }))
-      .filter((e) => e.isDirectory())
-      .map((e) => e.name)
-      .sort();
-    expect(vendored).toEqual(["huashu-art-motion"]);
-    for (const name of vendored) {
-      const files = await readdir(path.join(dir, "vendor", name));
-      // only the files we chose: no SKILL.md of its own, so no agent can take it for a skill
-      expect(files, name).not.toContain("SKILL.md");
-      expect(files, name).toContain("SOURCE.md");
-      expect(
-        files.some((f) => LICENSE_FILE.test(f)),
-        name,
-      ).toBe(true);
-    }
     const text = await readFile(path.join(dir, "SKILL.md"), "utf8");
     const names = (await readdir(path.join(dir, "references"))).filter((n) => n.endsWith(".md")).sort();
     expect(names).toEqual([
