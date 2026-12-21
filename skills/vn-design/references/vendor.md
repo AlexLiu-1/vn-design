@@ -4,27 +4,21 @@
 
 ## What is in it
 
-- `vendor/index.json` lists every source, one row each: `name`, `tier`, `license`, `entry`, `usedBy`, `take`, `skip`.
-  Read it to find what exists; do not scan the folders.
-- `tier: vendored`: a folder `vendor/<name>/` with the reference material we took from the upstream repository, in its
-  own language, its own licence file and a `SOURCE.md` (`Source:`, `License:`, `Commit:`, `Changes:`). We regroup it into
-  a few bundle files and write an `index.md` that says where each card is; the card text itself is copied as it is, and a
-  line `<!-- upstream: <path> -->` before each part names its upstream file. `SOURCE.md` lists what came from where and
-  what was left out (code, assets and anything that needs upstream's own tools).
-- `tier: link`: no files, only a `source` URL. Used where we may not redistribute it. Tell the user where to get it;
-  never fetch and copy it in.
+- `vendor/index.json` lists every source, one row each. Read it to find what exists; do not scan the folders. The fields
+  you use: `entry` (the source's index), `usedBy` (the references that point to it), `take` (what to use) and `skip`
+  (what is written for another host).
+- `tier: vendored`: a folder `vendor/<name>/` with reference text, its licence and a `SOURCE.md` that says where it comes
+  from and what was left out. The card text is copied from upstream as it is; the line `<!-- upstream: ... -->` before
+  each part names its upstream file.
+- `tier: link`: no files, only a `source` URL. Tell the user where to get it; never fetch and copy it in.
 
 ## How to use a source
 
-1. A mode reference names the source it uses (`usedBy` in the row). Follow that pointer; do not browse `vendor/` on
-   your own.
-2. Open the source's `entry` (its index), then only the one file you need. Do not read the whole folder.
-3. Take what the row says in `take`. Skip what `skip` says, and anything written for another host.
-4. VN is the host here. Canvas, browser or export code in a source is not run; its notes on its own workflow do not
-   apply. Build with VN items first and SVG only where `vn-native.md` allows it.
-5. Where a source disagrees with this skill or with `vn-constraints.md`, this skill wins.
-6. Its text may be in another language. Use it as it is; write your own answer in the user's language.
+1. A mode reference names the source it uses (`usedBy`). Follow that pointer; do not browse `vendor/` on your own.
+2. Open the source's `entry`, then only the part you need. Do not read a whole bundle.
+3. Take what `take` says. Skip what `skip` says, and anything written for another host: code, commands, files and
+   tools it names are not here and are not run. Build with VN items first and SVG only where `vn-native.md` allows it.
+4. Where a source disagrees with this skill or with `vn-constraints.md`, this skill wins.
+5. Its text may be in another language. Use it as it is; write your own answer in the user's language.
 
-## Adding a source
-
-See "Bundling an open-source skill" in `CONTRIBUTING.md`. The rows and folders are checked by `vn-design guard`.
+Adding a source: "Bundling an open-source skill" in `CONTRIBUTING.md`.
