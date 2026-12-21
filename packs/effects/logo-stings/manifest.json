@@ -6,7 +6,7 @@
     "effects"
   ],
   "created": "2026-12-21",
-  "summary": "Logo stings that animate your own logo picture and a few words, built from VN items and animated SVG, inspired by the logo-stings category of an open-source Remotion library: the same kinds of sting and the same order of motion, with our own shapes, colours and words: a spotlight that finds the logo, an anamorphic light streak, a neon sign, an inflating logo, two halves that snap together, a bouncing wordmark, a two-logo lockup, an introducing card, a spelled-out name, letters that converge, a band of light that climbs the name, a giant logo backdrop with a typed prompt, a liquid that fills the logo, an unfolding paper card, orbits that lock onto the logo a logo that snaps together from nine tiles, a streak of light across the name, brackets that step through the stages of making a video, a giant numeral beside the name, dots that ripple over the logo, metro lines that converge on the logo, a colour flood out of an app icon, a cloud of ink and a trailer-style bass drop. Without a logo the pack uses the VN logo.",
+  "summary": "Logo stings that animate your own logo picture and a few words, built from VN items and animated SVG, inspired by the logo-stings category of an open-source Remotion library: the same kinds of sting and the same order of motion, with our own shapes, colours and words: a spotlight that finds the logo, an anamorphic light streak, a neon sign, an inflating logo, two halves that snap together, a bouncing wordmark, a two-logo lockup, an introducing card, a spelled-out name, letters that converge, a band of light that climbs the name, a giant logo backdrop with a typed prompt, a liquid that fills the logo, an unfolding paper card, orbits that lock onto the logo a logo that snaps together from nine tiles, a streak of light across the name, brackets that step through the stages of making a video, a giant numeral beside the name, dots that ripple over the logo, metro lines that converge on the logo, a colour flood out of an app icon, a cloud of ink, a trailer-style bass drop, a split-flap board, an LED dot matrix, blueprint construction lines, a paper plane, a gravity well, a neural network, scope traces swept clean and a letter that changes look on the beat. Without a logo the pack uses the VN logo.",
   "docs": {
     "style_card": "style-card.md",
     "prompts": "prompts.md"
@@ -94,7 +94,7 @@
     },
     {
       "id": "prompt",
-      "role": "the request typed into the prompt box, at most 60 characters; leave it out for \"Make a 20 second launch video for VN Design\"",
+      "role": "the request typed in the prompt box of giant-mark-backdrop and at the head of the network of neural-pulse, at most 60 characters; leave it out for \"Make a 20 second launch video for VN Design\"",
       "type": "text",
       "count": 1,
       "optional": true,
@@ -125,7 +125,7 @@
     },
     {
       "id": "steps",
-      "role": "the labels that step through the brackets, one entry for each (at most 4, at most 10 characters each); leave it out for Plan, Rough cut, Style, Export",
+      "role": "the labels that step through the brackets of bracket-index and the words the board of split-match locks on, one entry for each (at most 4, at most 10 characters each); leave it out for Plan, Rough cut, Style, Export",
       "type": "text",
       "count": 4,
       "optional": true
@@ -166,6 +166,13 @@
       "role": "the small tracked line that builds before the drop, at most 24 characters; leave it out for \"AI-MADE VIDEO\"",
       "type": "text",
       "count": 1,
+      "optional": true
+    },
+    {
+      "id": "stops",
+      "role": "the names of the three stops the plane passes, one entry each (at most 10 characters each); leave it out for Plan, Style, Export",
+      "type": "text",
+      "count": 3,
       "optional": true
     }
   ],
@@ -408,6 +415,18 @@
       "license": "CC0-1.0"
     },
     {
+      "path": "reusable/svg/liquid-fill-tint.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the full-colour square the liquid becomes once the logo's box is full; it slides with the logo (the animated liquid stays where it is)"
+      ],
+      "shows": "a flat square of the liquid colour on the logo's box, shown from 1.2 s",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
       "path": "reusable/svg/liquid-fill-vessel.svg",
       "module": "core",
       "rights": "reusable",
@@ -586,6 +605,162 @@
       "shows": "a violet and sky glow rising from under the frame with six thin shafts and a sky hairline growing under the line, one frame of gradient flash, then a violet halo, a low sky glow, three shock rings and eighteen streaks at the drop",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/split-match-top.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the top half of the board of split-match"
+      ],
+      "shows": "a rounded half card with a vertical gradient #0E1B4D to #141226, a faint light edge on top and two screw dots, 1240 x 270 px",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/split-match-bottom.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the bottom half of the board of split-match"
+      ],
+      "shows": "a rounded half card with a vertical gradient #6D4AFF to #0E1B4D and two #FFD23F hinge pins on the hairline, 1240 x 284 px",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/split-match-glow.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the light and shade laid over the flood of split-match"
+      ],
+      "shows": "a #29C7E6 bloom at the top right and a #0E1B4D shade at the bottom, both soft circles on a transparent ground",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/glyph-matrix-dots.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the LED dot matrix, numerals, rim sweep and hop into a frame of glyph-matrix"
+      ],
+      "shows": "a 22 x 22 round matrix of 384 dots (#E7E4FF at 9 % when unlit) that shows the pixel numerals 3, 2, 1 row by row from 0 s, lights a rim of dots behind an accent (#FF6B35) head from 1.6 s, and hops the 108 rim dots (9 in #FF6B35) cell by cell into a dotted rounded-square frame from 2.667 s, then fades the unlit dots in place from 3.55 s, hiding the hopped dots at 3.6 s",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/glyph-matrix-frame.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the still dotted frame of glyph-matrix that takes over from the hopped dots, then shrinks and slides left beside the name with the logo"
+      ],
+      "shows": "the 108 dots of the rounded-square frame (99 pale violet-white #E7E4FF, 9 tangerine #FF6B35), no animation",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/logo-construct-lines.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the paper grid, construction lines, numbers and outline drawn around the logo's frame"
+      ],
+      "shows": "a violet paper grid, long guides that grow out of a 160 px frame, a dashed circle pair, diagonals, a ruler, tangerine corner-radius handles and angle arc, stroke-drawn numbers, an outline that draws and fades, and the x-height and baseline guides of the name",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/paper-plane-world.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the panning world of the paper-plane sting: the dotted flight path, the plan sheet, the colour chips, the stop rings and the soft ground glows"
+      ],
+      "shows": "about 220 ink dots that appear behind the plane along the route, a tilted white plan sheet whose three boxes tick, four colour chips (sky, tangerine, mint, lemon) with a growing progress line, three violet stop rings that pop and ping, small violet index bars and two soft tangerine and pink glows at the bottom, all inside one pan that follows the plane",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/paper-plane-plane.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the paper plane of the paper-plane sting, moved and turned with keyframes, and the dot it flattens into"
+      ],
+      "shows": "a folded dart in two tones (white wing and violet wing with two fold shades, thin ink outline) and a violet dot that fades in as the plane shrinks",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/gravity-grid-well.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the sagging floor grid, its light, glow ring and pool of the gravity-grid sting"
+      ],
+      "shows": "a perspective floor grid of warm-white hairlines (mirrored halves, the well area drawn frame by frame from 0.47 s to 4.0 s) lit tangerine around a moving point, with a violet disc and blurred ring at the bottom of the well, a night pool and a night fog toward the horizon",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/neural-pulse-network.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the network, its lit links, pulses, beams from the prompt and output node of the neural-pulse sting"
+      ],
+      "shows": "25 nodes in rows of 5, 6, 7, 6 and 1 with 120 links, accent-coloured lit links, pulses with bead trails hopping row by row, five beams from the prompt to the input row and a shock ring at the output node",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/neural-pulse-finale.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the glow, the traced frame and the running dot behind and around the logo of the neural-pulse sting"
+      ],
+      "shows": "a violet ground glow, an accent halo, a faint rounded-square outline of the logo box and an accent outline drawn by a dot that runs round it",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/signal-resolve-scope.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the scope graticule, noisy traces, sweep marker, resolved line, logo scan and frame pulse of signal-resolve"
+      ],
+      "shows": "a faint 12 x 6 scope graticule with corner brackets, six noisy warm white (#FFF6E9) traces that a vertical sweep marker collapses into one sky (#29C7E6) sine, which flattens, shortens to the logo box and is eaten by a second scan marker, then a thin sky frame pulse",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/dynamic-letter-halftone.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the halftone dot panel behind the changing letter"
+      ],
+      "shows": "a round panel of about 470 violet dots on a hex grid, large in the middle and fading to specks at the rim, switching on in two beats",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
     }
   ],
   "variants": [
@@ -708,6 +883,46 @@
       "id": "bass-drop",
       "use": "a tracked line breathes open on a dark frame while a blue glow rises, the frame cuts to silence and one flash, then your logo and name slam in with a blue gradient, a shock ring and a line",
       "build": "builds/bass-drop.json"
+    },
+    {
+      "id": "split-match",
+      "use": "A split-flap board slams together and flips word by word through Plan, Rough cut, Style and Export, then the last word dissolves into a flood of the accent colour that carries your logo and name.",
+      "build": "builds/split-match.json"
+    },
+    {
+      "id": "glyph-matrix",
+      "use": "a round LED dot matrix counts 3-2-1 in pixel numerals, a ring of dots sweeps its rim and hops into a dotted rounded-square frame where the user's logo appears, then logo and frame move left and the name types in beside them",
+      "build": "builds/glyph-matrix.json"
+    },
+    {
+      "id": "logo-construct",
+      "use": "A blueprint grid draws construction lines around your logo's frame, the logo inks in through a growing circle, the camera pulls back and the name rises letter by letter onto a baseline.",
+      "build": "builds/logo-construct.json"
+    },
+    {
+      "id": "paper-plane",
+      "use": "a two-tone paper plane flies a dotted path past three stops (Plan, Style, Export) while the camera follows, loops over your logo, skims the name and flattens into its full stop, then the line rises",
+      "build": "builds/paper-plane.json"
+    },
+    {
+      "id": "gravity-grid",
+      "use": "A perspective grid sags into a gravity well as a tangerine mass falls through it and the camera tilts down after it, then your logo springs in at the bottom of the well before the name and the line settle in.",
+      "build": "builds/gravity-grid.json"
+    },
+    {
+      "id": "neural-pulse",
+      "use": "A request types in on a dark ground, drops five beams into a 25-node network that flows down the frame, a sky-blue pulse hops row by row to the output node, the camera follows it down and a dot traces your logo's frame before the logo, name and line resolve.",
+      "build": "builds/neural-pulse.json"
+    },
+    {
+      "id": "signal-resolve",
+      "use": "noisy scope traces are swept clean by a scan line into one line that settles on the logo's centre line, a second scan reveals the logo through a mask, then the name wipes out beside it and the tagline fades up",
+      "build": "builds/signal-resolve.json"
+    },
+    {
+      "id": "dynamic-letter",
+      "use": "The first letter of your name cuts through eight looks on the beat (solid, outline, stripes, slice, glow, halftone, badge, shadow) and lands as a giant letter behind the name, beside your logo.",
+      "build": "builds/dynamic-letter.json"
     }
   ]
 }

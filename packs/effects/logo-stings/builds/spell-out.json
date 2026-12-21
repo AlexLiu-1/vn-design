@@ -8,7 +8,6 @@
     "ink": "#FFF6E9",
     "accent": "#FF6B35",
     "line_color": "#29C7E6",
-    "wordmark": "VN Design",
     "tagline": "AI-made video that stays editable in VN",
     "letters": [
       "V",
@@ -712,71 +711,6 @@
                 "$var": "A"
               }
             },
-            "space_em": {
-              "$if": [
-                {
-                  "$lt": [
-                    {
-                      "$param": "word_gap_after"
-                    },
-                    {
-                      "$sub": [
-                        {
-                          "$var": "n"
-                        },
-                        1
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "$if": [
-                    {
-                      "$lt": [
-                        {
-                          "$param": "word_gap_after"
-                        },
-                        0
-                      ]
-                    },
-                    0,
-                    {
-                      "$param": "space_adv"
-                    }
-                  ]
-                },
-                0
-              ]
-            },
-            "GAPE": {
-              "$map": [
-                {
-                  "$var": "ls"
-                },
-                [
-                  "e",
-                  "i"
-                ],
-                {
-                  "$if": [
-                    {
-                      "$gt": [
-                        {
-                          "$var": "i"
-                        },
-                        {
-                          "$param": "word_gap_after"
-                        }
-                      ]
-                    },
-                    {
-                      "$var": "space_em"
-                    },
-                    0
-                  ]
-                }
-              ]
-            },
             "D": {
               "$mul": [
                 {
@@ -843,113 +777,6 @@
                 },
                 2
               ]
-            },
-            "left_f": {
-              "$div": [
-                {
-                  "$sub": [
-                    1920,
-                    {
-                      "$mul": [
-                        {
-                          "$add": [
-                            {
-                              "$var": "total"
-                            },
-                            {
-                              "$var": "space_em"
-                            }
-                          ]
-                        },
-                        {
-                          "$param": "F_px"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                2
-              ]
-            },
-            "stagger": {
-              "$min": [
-                {
-                  "$param": "stagger_max"
-                },
-                {
-                  "$div": [
-                    {
-                      "$param": "stagger_span"
-                    },
-                    {
-                      "$max": [
-                        1,
-                        {
-                          "$sub": [
-                            {
-                              "$var": "n"
-                            },
-                            1
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            "last_land": {
-              "$add": [
-                {
-                  "$param": "start"
-                },
-                {
-                  "$mul": [
-                    {
-                      "$sub": [
-                        {
-                          "$var": "n"
-                        },
-                        1
-                      ]
-                    },
-                    {
-                      "$var": "stagger"
-                    }
-                  ]
-                },
-                {
-                  "$param": "fall"
-                }
-              ]
-            },
-            "close_at": {
-              "$add": [
-                {
-                  "$var": "last_land"
-                },
-                {
-                  "$param": "hold"
-                }
-              ]
-            },
-            "close_end": {
-              "$add": [
-                {
-                  "$var": "close_at"
-                },
-                {
-                  "$param": "close_len"
-                }
-              ]
-            },
-            "tag_at": {
-              "$sub": [
-                {
-                  "$var": "close_end"
-                },
-                0.1
-              ]
             }
           }
         },
@@ -987,33 +814,6 @@
                                 },
                                 {
                                   "$param": "sp"
-                                },
-                                {
-                                  "$param": "F_px"
-                                }
-                              ]
-                            },
-                            1080
-                          ]
-                        }
-                      ]
-                    },
-                    4
-                  ]
-                },
-                "yfk": {
-                  "$round": [
-                    {
-                      "$sub": [
-                        {
-                          "$param": "y_final"
-                        },
-                        {
-                          "$div": [
-                            {
-                              "$mul": [
-                                {
-                                  "$var": "cy"
                                 },
                                 {
                                   "$param": "F_px"
@@ -1078,16 +878,6 @@
                     }
                   ]
                 },
-                "gp": {
-                  "$at": [
-                    {
-                      "$var": "GAPE"
-                    },
-                    {
-                      "$var": "k"
-                    }
-                  ]
-                },
                 "xs": {
                   "$round": [
                     {
@@ -1142,48 +932,6 @@
                     4
                   ]
                 },
-                "xf": {
-                  "$round": [
-                    {
-                      "$div": [
-                        {
-                          "$add": [
-                            {
-                              "$var": "left_f"
-                            },
-                            {
-                              "$mul": [
-                                {
-                                  "$add": [
-                                    {
-                                      "$var": "pre"
-                                    },
-                                    {
-                                      "$var": "gp"
-                                    },
-                                    {
-                                      "$mul": [
-                                        {
-                                          "$var": "a"
-                                        },
-                                        0.5
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "$param": "F_px"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        1920
-                      ]
-                    },
-                    4
-                  ]
-                },
                 "xd": {
                   "$round": [
                     {
@@ -1221,71 +969,6 @@
                             },
                             1920
                           ]
-                        }
-                      ]
-                    },
-                    4
-                  ]
-                },
-                "xb": {
-                  "$round": [
-                    {
-                      "$add": [
-                        {
-                          "$var": "xf"
-                        },
-                        {
-                          "$div": [
-                            {
-                              "$mul": [
-                                {
-                                  "$var": "a"
-                                },
-                                {
-                                  "$param": "F_px"
-                                },
-                                0.5
-                              ]
-                            },
-                            1920
-                          ]
-                        }
-                      ]
-                    },
-                    4
-                  ]
-                },
-                "ts": {
-                  "$round": [
-                    {
-                      "$add": [
-                        {
-                          "$param": "start"
-                        },
-                        {
-                          "$mul": [
-                            {
-                              "$var": "k"
-                            },
-                            {
-                              "$var": "stagger"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    4
-                  ]
-                },
-                "tl": {
-                  "$round": [
-                    {
-                      "$add": [
-                        {
-                          "$var": "ts"
-                        },
-                        {
-                          "$param": "fall"
                         }
                       ]
                     },
@@ -1385,33 +1068,6 @@
                     4
                   ]
                 },
-                "yfk": {
-                  "$round": [
-                    {
-                      "$sub": [
-                        {
-                          "$param": "y_final"
-                        },
-                        {
-                          "$div": [
-                            {
-                              "$mul": [
-                                {
-                                  "$var": "cy"
-                                },
-                                {
-                                  "$param": "F_px"
-                                }
-                              ]
-                            },
-                            1080
-                          ]
-                        }
-                      ]
-                    },
-                    4
-                  ]
-                },
                 "ysd": {
                   "$round": [
                     {
@@ -1456,16 +1112,6 @@
                   "$at": [
                     {
                       "$var": "PRE"
-                    },
-                    {
-                      "$var": "k"
-                    }
-                  ]
-                },
-                "gp": {
-                  "$at": [
-                    {
-                      "$var": "GAPE"
                     },
                     {
                       "$var": "k"
@@ -1526,48 +1172,6 @@
                     4
                   ]
                 },
-                "xf": {
-                  "$round": [
-                    {
-                      "$div": [
-                        {
-                          "$add": [
-                            {
-                              "$var": "left_f"
-                            },
-                            {
-                              "$mul": [
-                                {
-                                  "$add": [
-                                    {
-                                      "$var": "pre"
-                                    },
-                                    {
-                                      "$var": "gp"
-                                    },
-                                    {
-                                      "$mul": [
-                                        {
-                                          "$var": "a"
-                                        },
-                                        0.5
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "$param": "F_px"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        1920
-                      ]
-                    },
-                    4
-                  ]
-                },
                 "xd": {
                   "$round": [
                     {
@@ -1605,71 +1209,6 @@
                             },
                             1920
                           ]
-                        }
-                      ]
-                    },
-                    4
-                  ]
-                },
-                "xb": {
-                  "$round": [
-                    {
-                      "$add": [
-                        {
-                          "$var": "xf"
-                        },
-                        {
-                          "$div": [
-                            {
-                              "$mul": [
-                                {
-                                  "$var": "a"
-                                },
-                                {
-                                  "$param": "F_px"
-                                },
-                                0.5
-                              ]
-                            },
-                            1920
-                          ]
-                        }
-                      ]
-                    },
-                    4
-                  ]
-                },
-                "ts": {
-                  "$round": [
-                    {
-                      "$add": [
-                        {
-                          "$param": "start"
-                        },
-                        {
-                          "$mul": [
-                            {
-                              "$var": "k"
-                            },
-                            {
-                              "$var": "stagger"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    4
-                  ]
-                },
-                "tl": {
-                  "$round": [
-                    {
-                      "$add": [
-                        {
-                          "$var": "ts"
-                        },
-                        {
-                          "$param": "fall"
                         }
                       ]
                     },

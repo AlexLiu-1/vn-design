@@ -28,13 +28,21 @@ Short stings that animate your own logo picture and a few words, built from VN i
 | `flood-sting` | a ring hops across a row of app tiles and picks your logo, then a violet flood bursts out of it and fills the frame, and the logo, name and line land on it |
 | `ink-bloom` | an ink drop falls on paper and blooms into a violet cloud that thins while your logo and name condense out of it |
 | `bass-drop` | a tracked line builds over a rising glow, the frame goes silent for one beat and flashes, then your logo and name slam in with a blue gradient and shock rings |
+| `split-match` | A split-flap board flips through Plan, Rough cut, Style and Export, then floods with colour and lands on your logo and name. |
+| `glyph-matrix` | a round LED dot matrix counts 3-2-1, a ring of dots hops into a dotted frame around your logo, then logo and frame slide left as the name types in |
+| `logo-construct` | A blueprint grid draws the construction lines of your logo's frame, the logo inks in through a growing circle, the camera pulls back and your name rises letter by letter onto a baseline. |
+| `paper-plane` | a folded paper plane flies a dotted path past three stops while the camera follows, loops over your logo, skims the name and flattens into its full stop |
+| `gravity-grid` | a grid sags into a gravity well as a glowing ball falls and the camera tilts down after it, then your logo springs in at the bottom of the well, followed by the name and a line |
+| `neural-pulse` | your request types in, drops into a small neural network and a pulse of light hops through it to the output node, which traces your logo's frame before the logo and the name resolve |
+| `signal-resolve` | noisy scope traces are swept into one clean line, a second scan reveals your logo, then the name wipes in and the tagline fades up |
+| `dynamic-letter` | The first letter of your name cuts through eight looks on the beat and lands as a giant letter behind the name and your logo. |
 
 ## Inputs
 
 - `logo` (optional): your logo as a picture (png, jpg or svg; a transparent ground works best). Without it the pack uses the VN logo. A sting shows the whole picture inside a fixed, roughly square frame (checked in VN with a wide, a tall and a tiny picture: none is cropped or stretched), so a very wide or tall logo appears smaller than a square one, a small picture is enlarged and looks soft, and a picture with a solid ground shows that ground as a box.
 - `logo_b` (optional): the second logo of `collab-lockup`.
 - `wordmark` (optional): the name shown with the logo.
-- `tagline`, `eyebrow` (optional): the line under the name, and the small line above it in `introducing`; `prompt` is the request typed in `giant-mark-backdrop`; `letters` is the list of single letters of `spell-out` and `title-converge` (give it together with `wordmark`); `card` is the paper colour of `accordion-unfold`; `cloud` is the ink colour of `ink-bloom`; `light` is the light colour of `light-signature`; `build` is the trailer line of `bass-drop`; `numeral` is the big numeral of `sequel-numeral`; `prefix` and `steps` are the lead-in and the stage names of `bracket-index`; `kicker` and `stations` are the small line and the station names of `transit-lines`.
+- `tagline`, `eyebrow` (optional): the line under the name, and the small line above it in `introducing`; `prompt` is the request typed in `giant-mark-backdrop` and at the head of the network of `neural-pulse`; `letters` is the list of single letters of `spell-out` and `title-converge` (give it together with `wordmark`); `card` is the paper colour of `accordion-unfold`; `cloud` is the ink colour of `ink-bloom`; `light` is the light colour of `light-signature`; `build` is the trailer line of `bass-drop`; `numeral` is the big numeral of `sequel-numeral`; `prefix` and `steps` are the lead-in and the stage names of `bracket-index` (and `steps` the words the board of `split-match` locks on); `stops` are the three stops of `paper-plane`; `kicker` and `stations` are the small line and the station names of `transit-lines`.
 - `accent`, `ink`, `page_color` (optional): the accent colour, the colour of words and lines, and the colour behind the sting. They recolour the sting's main accent and its words and page; parts that are deliberately many-coloured (the five moons of `orbit-lock`, the particles and ticks of a few stings) keep the pack's palette, and the logo picture is never recoloured. Change `page_color` and `ink` together so the words stay readable.
 
 ## Rules

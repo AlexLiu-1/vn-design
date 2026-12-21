@@ -503,6 +503,177 @@
         "macOS"
       ],
       "result": "pass"
+    },
+    {
+      "date": "2026-12-21",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "split-match built from its recipe with the VN logo and the default words, 16:9; and once with accent #E63946, ink #1D3557, page_color #F1FAEE",
+      "checked": [
+        "replayed the setup, rough and style calls one at a time in VN as project 1797842073765 (LS split-match) with the default VN logo and the default words Plan, Rough cut, Style, Export, tick words Text, Overlay, Effect and the name VN Design",
+        "preview sheet at 0.3, 0.9, 1.3, 2.75, 3.5, 3.75, 4.2 and 5.0 s: the board slams in, the words flip, the flood grows from the board, the logo and name land on it; denser frames at 0.85 to 1.14 s show the top then the bottom half flipping",
+        "recolour replay (accent #E63946, ink #1D3557, page_color #F1FAEE) as project 1797842204633 (LS split-match recolour), reduced to the words Plan and Export plus all other items: the bottom half, the flood and the bloom turn red, the page and the words follow; the board top, the shade and the pins keep their palette colours, and a dark ink is hard to read on the dark top half",
+        "svg audit ok for the three files; pack check --public ok on the dry-run copy once the shared files list the variant"
+      ],
+      "not_checked": [
+        "macOS",
+        "export",
+        "a photo-like logo",
+        "a very wide logo",
+        "other step labels or fewer than four steps",
+        "a wordmark longer than the default",
+        "the recolour replay of Rough cut and Style and the tick words"
+      ],
+      "result": "pass"
+    },
+    {
+      "date": "2026-12-21",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "glyph-matrix built from its recipe with the VN logo and the default words, 16:9; and once with accent #E63946, ink #1D3557, page_color #F1FAEE",
+      "checked": [
+        "rough and style steps built with the CLI and replayed one call at a time in a new VN project (LS glyph-matrix, id 1797841531053) with the default VN logo and the default word \"VN Design\"",
+        "preview sheets at 0.1, 0.4, 0.9, 1.4, 1.7, 2, 2.2, 2.4, 2.7, 2.9, 3, 3.2, 3.4, 3.6, 4.2, 4.5, 4.8 and 5.8 s looked at: row refresh, the three numerals, the dimming 1, the rim sweep with the accent head, the hop, the frame, the logo pop, the move left, the typing and the hold",
+        "recolour replay in a second project (LS glyph-matrix recolour, id 1797841581017) with accent #E63946, ink #1D3557, page_color #F1FAEE: dots, frame, notch, head and word all took the new colours, no old colour left behind",
+        "svg audit ok (82 KB, 384 dots, 108 hopping)",
+        "pack check on the copy shows only the lead's missing checklist"
+      ],
+      "not_checked": [
+        "macOS",
+        "export",
+        "a photo-like logo",
+        "a wide or non-square logo (it appears smaller inside the square frame)",
+        "a 24-character wordmark (the budget formula shrinks the font)",
+        "an svg logo",
+        "a transparent logo on a light page"
+      ],
+      "result": "pass"
+    },
+    {
+      "date": "2026-12-21",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "logo-construct built from its recipe with the VN logo and the default words, 16:9; and once with accent #E63946, ink #1D3557, page_color #F1FAEE",
+      "checked": [
+        "replayed setup, rough and style calls one at a time in VN as project 1797841950548 (LS logo-construct), with the default VN logo and the default word VN Design",
+        "preview sheets at 0.6 to 8.4 s and single frames at 2.9 s: the grid, guides, circles, ruler, handles, numbers and outline draw as listed, the circle mask inks the logo in, the camera pulls back with the logo, lines and letters together, the name sits on the baseline and holds",
+        "recolour replay with accent #E63946, ink #1D3557 and page_color #F1FAEE on the lines overlay and the page clip: no old violet, ink or paper colour left in the SVG; the tangerine handles and the logo's own colours are unchanged by design",
+        "svg audit ok; pack check --public ok on the dry-run copy"
+      ],
+      "not_checked": [
+        "macOS",
+        "export",
+        "a photo-like logo",
+        "a very wide or very tall logo",
+        "a wordmark other than VN Design (a name over about 11 letters runs past the frame)",
+        "recolour of the name through the ink input in the style stage (it is set when the texts are added)"
+      ],
+      "result": "pass"
+    },
+    {
+      "date": "2026-12-21",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "paper-plane built from its recipe with the VN logo and the default words, 16:9; and once with accent #E63946, ink #1D3557, page_color #F1FAEE",
+      "checked": [
+        "replayed in VN as project 1797842171932 (LS paper-plane) with the default VN logo, wordmark VN Design, tagline AI-made video that stays editable in VN and stops Plan, Style, Export",
+        "sheets at 0.3, 0.9, 1.4, 1.9, 2.2, 2.4, 2.6, 2.9, 3.0, 3.4, 3.9, 4.0, 4.3, 4.5, 4.8, 5.3, 5.5, 5.7, 5.85, 6.0, 6.1, 6.2, 6.25, 6.45, 6.5, 7.0 and 7.7 s: pan, texts and svg stay in step, ticks, chips, rings, loop, hook, flattening into the dot, ring, tagline and hold looked right",
+        "recolour replay in project 1797842456368 (LS paper-plane recolour) with accent #E63946, ink #1D3557 and page #F1FAEE through svg_colors on the world and the plane: rings, ticks, bars, progress line, plane wing and dot turned red, dots and outline turned navy, the chips and the ground glows keep their palette colours; the texts take their colour from the recipe, not from svg_colors, and the page clip was not recoloured in this test",
+        "svg audit ok for both files; pack check ok in a copy with the variant, assets, input, tokens and checklist added"
+      ],
+      "not_checked": [
+        "macOS",
+        "export",
+        "a photo-like logo",
+        "a very wide logo",
+        "a wordmark much longer or shorter than VN Design (the full stop stays at its fixed spot)",
+        "custom stops words"
+      ],
+      "result": "pass"
+    },
+    {
+      "date": "2026-12-21",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "gravity-grid built from its recipe with the VN logo and the default words, 16:9; and once with accent #E63946, ink #1D3557, page_color #F1FAEE",
+      "checked": [
+        "replayed in VN as project 1797842033856 (LS gravity-grid) with the default VN logo, wordmark VN Design and tagline AI-made video that stays editable in VN",
+        "sheets at 0.2, 0.7, 0.8, 1.3, 1.5, 1.8, 2.0, 2.1, 2.3, 2.4, 2.45, 2.5, 2.6, 2.7, 2.85, 2.9, 3.0, 3.15, 3.2, 3.5, 3.8 and 4.4 s: grid, fog, ball fall, light on the lines, funnel well, camera tilt, glow ring, pool, logo spring, wordmark and tagline looked right and the ball never moves up",
+        "svg audit ok (82 KB); pack check ok in a copy with the variant, assets and checklist added",
+        "recolour replayed with accent #E63946, ink #1D3557 and page_color #F1FAEE through svg_colors in project 1797842080693: the light on the lines, the hairlines, the fog and the pool changed, no old tangerine, warm white or night was left in the SVG; the violet ring stays (a deliberate palette colour); the ball and the page clip take the accent and page_color inputs when they are created, so they were not recoloured in that replay"
+      ],
+      "not_checked": [
+        "macOS",
+        "export",
+        "a photo-like logo",
+        "a very wide logo"
+      ],
+      "result": "pass"
+    },
+    {
+      "date": "2026-12-21",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "neural-pulse built from its recipe with the VN logo and the default words, 16:9; and once with accent #E63946, ink #1D3557, page_color #F1FAEE",
+      "checked": [
+        "replayed in VN as project 1797842164165 (LS neural-pulse) with the default VN logo, the default wordmark VN Design, the default tagline AI-made video that stays editable in VN and the default prompt Make a 20 second launch video for VN Design",
+        "sheets at 0.9, 1.4, 1.8, 2.15, 2.6, 3.4, 4.2, 4.6 s and at 5.0, 5.4, 5.7, 6.0, 6.3, 6.6, 7.0, 7.5 s: typing, track-out, flight, beams, pulse hops, output ring, pan, traced frame, logo, name and line looked right; the first pass showed the track-out too wide (letter spacing 4 ran past the frame) and the network too faint, both fixed",
+        "recolour replayed in project 1797842219424 (LS neural-pulse recolour) with accent #E63946, ink #1D3557 and page colour #F1FAEE: nodes, links, pulses, traced frame, halo and all texts followed; only the deliberate violet glow keeps its colour",
+        "svg audit ok on both files; pack check ok in a copy with the variant, assets and checklist added"
+      ],
+      "not_checked": [
+        "macOS",
+        "export",
+        "a photo-like logo",
+        "a very wide or tall logo (the traced frame is a fixed rounded square)",
+        "a prompt of 60 characters",
+        "the prompt input in VN (only the default prompt was replayed)"
+      ],
+      "result": "pass"
+    },
+    {
+      "date": "2026-12-21",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "signal-resolve built from its recipe with the VN logo and the default words, 16:9; and once with accent #E63946, ink #1D3557, page_color #F1FAEE",
+      "checked": [
+        "rough and style steps built with the CLI (copy try-signal-resolve) and replayed one call at a time in new VN projects with the default VN logo and the default words \"VN Design\" and \"AI-made video that stays editable in VN\" (LS signal-resolve 1797841815897, then the fixed LS signal-resolve 2, id 1797841884122)",
+        "preview sheets at 0.15, 0.8, 1.2, 2.3, 3, 4.4, 5.1, 5.3, 5.45, 7.4, 8.6 s (and 0.3 to 8.6 s on the first replay) looked at: noisy traces, sweep, collapse, flatten, retract, logo scan reveal, pulse, shrink, name wipe, tagline, hold",
+        "recolour replay (LS signal-resolve recolour, id 1797841936361, scope only, texts and logo keyframes not replayed) with accent #E63946, ink #1D3557, page_color #F1FAEE: sine, markers, pulse, traces, graticule and the dot rings all took the new colours, no old colour left",
+        "svg audit ok (93 KB); pack check on the copy shows only the lead's missing checklist items"
+      ],
+      "not_checked": [
+        "macOS",
+        "export",
+        "a photo-like logo",
+        "a wide or tall logo (the scan box and the pulse frame are square)",
+        "a 24-character wordmark",
+        "an svg logo",
+        "the recolour replay of the logo and name masks",
+        "the accent, ink and page_color inputs on a full export"
+      ],
+      "result": "pass"
+    },
+    {
+      "date": "2026-12-21",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "dynamic-letter built from its recipe with the VN logo and the default words, 16:9; and once with accent #E63946, ink #1D3557, page_color #F1FAEE",
+      "checked": [
+        "replayed setup, rough and style calls one at a time in VN as project 1797842354185, with the default VN logo and the default word VN Design (the first letter V)",
+        "preview sheets at 0.15 to 4.1 s: every cut shows its look, the name stays whole and aligned with the letter, the giant letter sits behind the name and clear of the logo",
+        "recolour replay as project 1797842445392 with accent #E63946, ink #1D3557 and page_color #F1FAEE: the texts, the disc, the glow and the halftone dots all follow the colours and no violet is left",
+        "svg audit ok; pack check --public ok on the dry-run copy; dry-run builds with the names Wave and a 24-character name give sensible sizes and positions"
+      ],
+      "not_checked": [
+        "macOS",
+        "export",
+        "a photo-like logo",
+        "a very wide or very tall logo",
+        "a first letter other than V in VN (only built, not replayed)",
+        "a name of 24 characters in VN"
+      ],
+      "result": "pass"
     }
   ]
 }

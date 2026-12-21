@@ -1,0 +1,242 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "logo-stings",
+  "packVersion": "0.1",
+  "flow": "neural-pulse",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "#0B0A1F",
+            "durationSec": 7.6
+          }
+        ]
+      },
+      "saveAs": "page",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/neural-pulse-network.svg",
+            "atSec": 0,
+            "durationSec": 7.6,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "network",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/neural-pulse-finale.svg",
+            "atSec": 0,
+            "durationSec": 7.6,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "finale",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/images/vn-logo.png",
+            "atSec": 0,
+            "durationSec": 7.6,
+            "frame": {
+              "x": 0.41145,
+              "y": 0.2126,
+              "width": 0.1771,
+              "height": 0.3148
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "logo",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Make a 20 second launch video for VN Design",
+        "atSec": 0.15,
+        "durationSec": 4.65,
+        "font": "Inter-SemiBold",
+        "color": "#FFF6E9",
+        "x": 0.5,
+        "y": 0.5,
+        "fontSize": 9,
+        "alignment": "center"
+      },
+      "saveAs": "prompt",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "VN Design",
+        "atSec": 0,
+        "durationSec": 7.6,
+        "font": "Inter-ExtraBold",
+        "color": "#FFF6E9",
+        "x": 0.5,
+        "y": 0.66,
+        "fontSize": 26,
+        "alignment": "center"
+      },
+      "saveAs": "wordmark",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "AI-made video that stays editable in VN",
+        "atSec": 0,
+        "durationSec": 7.6,
+        "opacity": 1,
+        "font": "Inter-SemiBold",
+        "color": "#FFF6E9",
+        "x": 0.5,
+        "y": 0.78,
+        "fontSize": 12,
+        "alignment": "center"
+      },
+      "saveAs": "tagline",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.3,
+          0.9,
+          1.6,
+          2.05,
+          2.6,
+          3.4,
+          4.2,
+          4.6,
+          5,
+          5.5,
+          5.9,
+          6.4,
+          7.2
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.page",
+    "items.network",
+    "items.finale",
+    "items.logo",
+    "items.prompt",
+    "items.wordmark",
+    "items.tagline",
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+  ]
+}

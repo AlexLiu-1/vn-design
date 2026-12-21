@@ -69,6 +69,7 @@
         "items.page",
         "items.logo",
         "items.liquid",
+        "items.tint",
         "items.vessel",
         "items.wordmark"
       ],
@@ -205,26 +206,6 @@
                 2
               ]
             },
-            "logo_cx": {
-              "$div": [
-                {
-                  "$add": [
-                    {
-                      "$var": "left"
-                    },
-                    {
-                      "$div": [
-                        {
-                          "$param": "logo_px"
-                        },
-                        2
-                      ]
-                    }
-                  ]
-                },
-                1920
-              ]
-            },
             "text_x": {
               "$div": [
                 {
@@ -249,31 +230,6 @@
                   ]
                 },
                 1920
-              ]
-            },
-            "dx": {
-              "$sub": [
-                0.5,
-                {
-                  "$div": [
-                    {
-                      "$add": [
-                        {
-                          "$var": "left"
-                        },
-                        {
-                          "$div": [
-                            {
-                              "$param": "logo_px"
-                            },
-                            2
-                          ]
-                        }
-                      ]
-                    },
-                    1920
-                  ]
-                }
               ]
             }
           }
@@ -317,6 +273,25 @@
             {
               "path": {
                 "$asset": "reusable/svg/liquid-fill-liquid.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full_frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "tint",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/liquid-fill-tint.svg"
               },
               "at": 0,
               "duration": {
@@ -410,6 +385,7 @@
         "projectId",
         "items.logo",
         "items.liquid",
+        "items.tint",
         "items.vessel",
         "items.wordmark"
       ],
@@ -549,63 +525,35 @@
                 },
                 1920
               ]
-            },
-            "text_x": {
-              "$div": [
-                {
-                  "$add": [
-                    {
-                      "$var": "left"
-                    },
-                    {
-                      "$param": "logo_px"
-                    },
-                    {
-                      "$var": "gap_px"
-                    },
-                    {
-                      "$div": [
-                        {
-                          "$var": "textw"
-                        },
-                        2
-                      ]
-                    }
-                  ]
-                },
-                1920
-              ]
-            },
-            "dx": {
-              "$sub": [
-                0.5,
-                {
-                  "$div": [
-                    {
-                      "$add": [
-                        {
-                          "$var": "left"
-                        },
-                        {
-                          "$div": [
-                            {
-                              "$param": "logo_px"
-                            },
-                            2
-                          ]
-                        }
-                      ]
-                    },
-                    1920
-                  ]
-                }
-              ]
             }
           }
         },
         {
           "block": "overlay_edit",
           "ref": "liquid",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#29C7E6",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ],
+          "when": {
+            "$input": "accent"
+          }
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "tint",
           "index": 0,
           "svg_colors": [
             {
@@ -679,6 +627,12 @@
           "blend_mode": "multiply"
         },
         {
+          "block": "clip_look",
+          "ref": "tint",
+          "count": 1,
+          "blend_mode": "multiply"
+        },
+        {
           "block": "keyframes",
           "ref": "logo",
           "index": 0,
@@ -716,7 +670,7 @@
         },
         {
           "block": "keyframes",
-          "ref": "liquid",
+          "ref": "tint",
           "index": 0,
           "frames": [
             {

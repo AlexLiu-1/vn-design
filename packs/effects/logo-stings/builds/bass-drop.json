@@ -16,7 +16,6 @@
     "build_size": 9,
     "build_y": 0.5,
     "ls_from": 3,
-    "ls_to": 6,
     "name_font": "Inter-ExtraBold",
     "max_px": 220,
     "fit_w": 1500,
@@ -506,56 +505,6 @@
       ],
       "record": [],
       "blocks": [
-        {
-          "let": {
-            "wm": {
-              "$default": [
-                {
-                  "$input": "wordmark"
-                },
-                {
-                  "$param": "wordmark"
-                }
-              ]
-            },
-            "px": {
-              "$min": [
-                {
-                  "$param": "max_px"
-                },
-                {
-                  "$div": [
-                    {
-                      "$param": "fit_w"
-                    },
-                    {
-                      "$mul": [
-                        {
-                          "$len": [
-                            {
-                              "$var": "wm"
-                            }
-                          ]
-                        },
-                        {
-                          "$param": "char_em"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            "size": {
-              "$div": [
-                {
-                  "$var": "px"
-                },
-                5
-              ]
-            }
-          }
-        },
         {
           "block": "overlay_edit",
           "ref": "beam",

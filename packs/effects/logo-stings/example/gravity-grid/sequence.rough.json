@@ -1,0 +1,215 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "logo-stings",
+  "packVersion": "0.1",
+  "flow": "gravity-grid",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "#0B0A1F",
+            "durationSec": 4.5
+          }
+        ]
+      },
+      "saveAs": "page",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/gravity-grid-well.svg",
+            "atSec": 0,
+            "durationSec": 4.5,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "well",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#FF6B35",
+            "atSec": 0,
+            "durationSec": 4.5,
+            "frame": {
+              "x": 0.4781,
+              "y": 0.1611,
+              "width": 0.0438,
+              "height": 0.0778
+            },
+            "opacity": 0
+          }
+        ]
+      },
+      "saveAs": "mass",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/images/vn-logo.png",
+            "atSec": 0,
+            "durationSec": 4.5,
+            "frame": {
+              "x": 0.28615,
+              "y": 0.3907,
+              "width": 0.0917,
+              "height": 0.163
+            },
+            "fit": "fit",
+            "opacity": 0
+          }
+        ]
+      },
+      "saveAs": "logo",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "VN Design",
+        "atSec": 0,
+        "durationSec": 4.5,
+        "font": "Inter-ExtraBold",
+        "color": "#FFF6E9",
+        "x": 0.556,
+        "y": 0.4722,
+        "fontSize": 24,
+        "alignment": "center"
+      },
+      "saveAs": "wordmark",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "AI-made video that stays editable in VN",
+        "atSec": 0,
+        "durationSec": 4.5,
+        "opacity": 1,
+        "font": "Inter-SemiBold",
+        "color": "#FFF6E9",
+        "x": 0.5,
+        "y": 0.64,
+        "fontSize": 10,
+        "alignment": "center"
+      },
+      "saveAs": "tagline",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.2,
+          0.6,
+          1.2,
+          1.8,
+          2.2,
+          2.4,
+          2.6,
+          2.9,
+          3.3,
+          3.8,
+          4.4
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.page",
+    "items.well",
+    "items.mass",
+    "items.logo",
+    "items.wordmark",
+    "items.tagline",
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+  ]
+}
