@@ -13,8 +13,8 @@ usage:
 """
 import json, os, sys, datetime
 
-def load(p): return json.load(open(p)) if os.path.exists(p) else {'items': []}
-def save(p, d): json.dump(d, open(p, 'w'), ensure_ascii=False, indent=1)
+def load(p): return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {'items': []}
+def save(p, d): json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 def main():
     a = sys.argv

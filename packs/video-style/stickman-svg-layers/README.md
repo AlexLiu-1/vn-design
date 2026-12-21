@@ -65,6 +65,13 @@ In English: this is a script-driven pack (its Python engine turns a storyboard i
 - **未验证**：没有冷启动运行（`vn.verification.cold_starts` 为 0）；动效只抽帧看过，没连续播放，声音由用户试听；竖屏版没做；Helen Sun 声音没有重试。
 - **已知缺口**：门只能"滑入"，不能真摆动；火柴人的手和表情靠画内文字补足；按字数估算时间最大差约 1 秒（要用实测停顿）。
 
+## Windows 与 macOS
+
+- 文档里的命令写的是 `python3`：Windows 上换成 `python`（或 `py -3`），其余相同。
+- `engine/render.py`（出 PNG 和对比图）要 macOS 的 qlmanage 和系统 ffmpeg；`engine/pose_sheet.py` 的 PNG 只在 macOS 上出，其他系统只出 SVG。Windows 上把 `plan.json` 放进 VN 里看，用 VN MCP 抽帧。
+- `tools/make_compare.py`、`tools/check_black_frames.py` 需要 Pillow（`pip install pillow`）；`make_compare.py` 的中文字体在 macOS 和 Windows 上自动找，找不到时把字体文件作为第三个参数。
+- 文档里写成 `~/Movies/...` 的是 macOS 位置；Windows 上用 VN MCP 报告的文件夹（`get_workspace`）。计划文件里的路径必须是绝对路径（Windows 是 `C:\...`）。
+
 ## 变更记录
 
 - 0.4（2026-11-27）：新增 3 个画风主题：BP 蓝图（网格底图 + 关节人偶）、CB 黑板粉笔（抖动白线 + 灰痕 + 木框 + 表情）、IT 图标信息图（实心图标人 + 点阵）。`svgkit.background_svg` 加 `blueprint` / `chalkboard` / `dots` 三种底图；`stickman.figure` 加 `joints` 选项和 `pictogram` 画法；测试 21 个通过；8 种画风对比图。这三个主题还没进过 VN。

@@ -296,7 +296,7 @@ def build(table, prof, fonts, out, scene=None):
     cap = prof["captions"]
     srt, rows = build_captions(segs, cap)
     srt_path = os.path.join(out, "captions.srt")
-    open(srt_path, "w").write(srt)
+    open(srt_path, "w", encoding="utf-8").write(srt)
     iargs = {"projectId": pid, "srtPaths": [srt_path], "fontSize": cap["size"], "alignment": "center"}
     if cap.get("style_id"):
         iargs["captionStyle"] = cap["style_id"]  # a VN caption_style id (search_resources kind caption_style)
@@ -337,7 +337,7 @@ def build(table, prof, fonts, out, scene=None):
                   "note": "look at every frame before reporting; compare with the shot table"})
 
     plan = {"vn_version_tested": "1.7.0", "profile": prof["name"], "profile_verified": prof.get("verified"), "calls": calls}
-    json.dump(plan, open(os.path.join(out, "plan.json"), "w"), ensure_ascii=False, indent=1)
+    json.dump(plan, open(os.path.join(out, "plan.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     rep = [f"# VN plan report — {table['title']}", "", f"- profile: {prof['name']} ({prof.get('verified')})",
            f"- total length: {total}s; shots: {len(shots)}; captions: {len(rows)}; MCP calls: {len(calls)}",
            f"- font metrics: {'exact, from ' + fonts.source if fonts.exact else 'estimated'}", "", "## Shots", "| id | start | end |", "|---|---|---|"]
@@ -347,7 +347,7 @@ def build(table, prof, fonts, out, scene=None):
         a = t["args"]
         rep.append(f"- {t['name']}: '{a['content']}' x={a['x']} y={a['y']} at {a['atSec']}s for {a['durationSec']}s")
     rep += ["", "## Warnings"] + ([f"- {w}" for w in warn] or ["- none"])
-    open(os.path.join(out, "report.md"), "w").write("\n".join(rep) + "\n")
+    open(os.path.join(out, "report.md"), "w", encoding="utf-8").write("\n".join(rep) + "\n")
     return plan, warn
 
 
@@ -361,12 +361,12 @@ def main():
     ap.add_argument("--scene", help="build only this scene (for the 20 s sample: the first scene); times are shifted to start at 0")
     ap.add_argument("--var", action="append", default=[], help="NAME=VALUE, replaces ${NAME} in the shot table (e.g. INBOX=~/Movies/VN/MCP/inbox)")
     a = ap.parse_args()
-    raw = open(a.table).read()
+    raw = open(a.table, encoding="utf-8").read()
     for kv in a.var:
         k, v = kv.split("=", 1)
         raw = raw.replace("${" + k + "}", v)
     table = json.loads(raw)
-    prof = json.load(open(a.profile))
+    prof = json.load(open(a.profile, encoding="utf-8"))
     os.makedirs(a.out, exist_ok=True)
     plan, warn = build(table, prof, Fonts(prof, a.font_dir), a.out, a.scene)
     print(f"{len(plan['calls'])} calls, {len(warn)} warnings -> {a.out}")

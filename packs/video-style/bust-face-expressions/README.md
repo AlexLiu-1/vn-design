@@ -67,3 +67,10 @@ Not done yet: a real side view (a turn slides the face under the hair to approxi
 0.5: the live-footage prompts of `prompts.md` are now B1 (video and music made together, the default; it worked in practice) and B2 (no music, the alternative); the separate music prompt is the alternative when the music of B1 is not good. `flow.md` and `pitfalls.md` are new: the build step by step and the lessons of nine exported versions. The default timeline is `example/timeline-120bpm.json`; use it unless the user names a rhythm.
 
 0.4: the recipe builds the character with expressions (`let`, `for_each`, `assert`, functions in `build.defs`), with no block of its own; the timeline of the video is data (`facts.timeline`). The recipe makes the same overlays and keyframes as the block it replaces, which was built and exported in VN. See `verification.json` for what the runs checked and what they did not.
+
+## Windows and macOS
+
+- Commands are written `python3 -m engine...`: on Windows write `python` (or `py -3`) instead, from the pack folder. Everything else in the commands is the same on both systems.
+- PNG previews (the sheets, the cast line-up, the bust contact sheet) and the local `--video` render use macOS qlmanage and sips. Without them (Windows) the PNG is skipped with a warning and the SVG is still written; `--video` stops with a message. On Windows use the VN route: put `plan.json` into VN with VN MCP, export there, and cut with `trim_media` / `extract_frame` (see `post_export.md`).
+- `--video` also needs ffmpeg on the PATH (macOS: `brew install ffmpeg`).
+- A folder written as `~/Movies/...` is the macOS location; on Windows use the folder VN MCP reports (`get_workspace`). Plan files must hold absolute paths (`C:\...` on Windows).

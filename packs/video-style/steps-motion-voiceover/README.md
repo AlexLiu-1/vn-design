@@ -35,3 +35,8 @@
 - 未测试：VN 里各效果的可行性（`feasibility.json` 多数为 `untested`）；尚未用该风格包复刻过一条视频。
 - 本包不附带风格板图片和参考帧。
 - 注意：原片没有真人，“口播”指旁白；参考视频里的第三方缩略图/账号只作验收，不进成片，本包也不含它们。
+
+## Windows 与 macOS
+
+- `reusable/animations/render_end.py` 用 Python 3 和 Pillow（`pip install pillow`）；命令里的 `python3` 在 Windows 上换成 `python`（或 `py -3`）。字体文件夹作为第一个参数传入，不依赖系统字体位置。
+- 两个 WebP 是现成的，不需要重新渲染就能用。

@@ -373,6 +373,7 @@ def build(sc: dict[str, Any], out: Path, style: str, video: bool) -> Path | None
     log.warning("PILLAR STYLE: %s", LIMITS_EN)
     if not video:
         return None
+    render.require_video_tools()
     fps, total = int(sc["fps"]), float(sc["duration"])
     frames = out / "_frames"
     shutil.rmtree(frames, ignore_errors=True)

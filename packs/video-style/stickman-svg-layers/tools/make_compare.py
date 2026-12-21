@@ -7,7 +7,11 @@ rows = [("A1-light", "A1 浅"), ("A1-dark", "A1 深"), ("B1", "B1 极简手绘")
         ("B3", "B3 复古电视"), ("BP", "BP 蓝图（新）"), ("CB", "CB 黑板粉笔（新）"), ("IT", "IT 图标信息图（新）")]
 shots = ["1.1", "2.3", "2.5", "3.4"]
 W, H, G, L = 480, 270, 6, 250
-font = ImageFont.truetype(sys.argv[3] if len(sys.argv) > 3 else "/System/Library/Fonts/STHeiti Medium.ttc", 22)
+FONTS = ["/System/Library/Fonts/STHeiti Medium.ttc", "C:/Windows/Fonts/msyh.ttc"]      # macOS, Windows (Microsoft YaHei)
+font_file = sys.argv[3] if len(sys.argv) > 3 else next((f for f in FONTS if Path(f).exists()), None)
+if font_file is None:
+    sys.exit("no CJK font found: pass a font file as the third argument")
+font = ImageFont.truetype(font_file, 22)
 img = Image.new("RGB", (L + 4 * (W + G), len(rows) * (H + G)), "white")
 d = ImageDraw.Draw(img)
 for r, (sid, label) in enumerate(rows):

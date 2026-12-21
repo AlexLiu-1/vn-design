@@ -108,5 +108,5 @@ for item, ks in out.items():
 for item, ks in res.items():
     for a,b in zip(ks, ks[1:]):
         assert b["atSec"]-a["atSec"] >= 0.05-1e-9, (item, a["atSec"], b["atSec"])
-json.dump(res, open("motion_kf.json","w"), ensure_ascii=False)
+json.dump(res, open("motion_kf.json", "w", encoding="utf-8"), ensure_ascii=False)
 print(len(res), "items;", sum(len(v) for v in res.values()), "keyframes")

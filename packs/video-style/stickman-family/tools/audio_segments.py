@@ -27,7 +27,7 @@ def speech_segments(silences, duration, min_len=0.25):
     return segs
 
 def main(path, pad=0.1):
-    d = json.load(open(path))
+    d = json.load(open(path, encoding="utf-8"))
     segs = speech_segments(d["silences"], d["duration"])
     out, i, tl = [], 0, 0.0
     for sc in d["scenes"]:

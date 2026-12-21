@@ -451,6 +451,7 @@ def write_shots(lib: Library, shots: tuple[Shot, ...], out: Path, reference: Pat
 
 
 def render_video(lib: Library, tok: dict, shots: tuple[Shot, ...], out: Path, joints: bool, size: int, keep: bool, cast: Cast | None = None) -> Path:
+    render.require_video_tools()
     frames_dir = out / "_frames"
     shutil.rmtree(frames_dir, ignore_errors=True)
     frames_dir.mkdir(parents=True)

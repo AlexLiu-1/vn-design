@@ -4,7 +4,7 @@ Run: python3 make_srt.py [times.json] -> ../captions.srt"""
 import json, re, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-T = {s["id"]: s for s in json.loads((HERE / (sys.argv[1] if len(sys.argv) > 1 else "shot_times.json")).read_text())}
+T = {s["id"]: s for s in json.loads((HERE / (sys.argv[1] if len(sys.argv) > 1 else "shot_times.json")).read_text(encoding="utf-8"))}
 VO_END = 51.775
 PHRASES = {  # shot -> phrases (trailing ，。 are dropped on screen; ？ stays)
  "1.1": ["为什么你坐了一小时，", "却什么都没做完？"], "1.2": ["你以为，", "是意志力不够。"], "1.3": ["其实，", "是你的大脑被切来切去。"],

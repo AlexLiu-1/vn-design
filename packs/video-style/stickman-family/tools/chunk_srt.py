@@ -58,7 +58,7 @@ def main():
     zh = opt('--lang', 'en') == 'zh'
     maxc = int(opt('--max-chars', 18 if zh else 36)); maxw = int(opt('--max-words', 7)); mind = float(opt('--min-dur', 0.45))
     out, n = [], 0
-    for s, e, txt in parse(open(a[1]).read()):
+    for s, e, txt in parse(open(a[1], encoding="utf-8").read()):
         for extra in (0, 6, 12):   # pieces shorter than ~0.8 s read badly: allow slightly longer lines before splitting more
             parts = split(txt, maxc + extra, maxw + (0 if zh else extra // 4), zh)
             if len(parts) == 1 or (e - s) / len(parts) >= 0.8: break
@@ -66,7 +66,7 @@ def main():
         for p, wi in zip(parts, w):
             d = (e - s) * wi / tot
             n += 1; out.append(f'{n}\n{s2t(t)} --> {s2t(t + max(d, 0) )}\n{p}\n'); t += d
-    open(a[2], 'w').write('\n'.join(out))
+    open(a[2], 'w', encoding='utf-8').write('\n'.join(out))
     print(f'{n} cues written to {a[2]}')
 
 if __name__ == '__main__': main()

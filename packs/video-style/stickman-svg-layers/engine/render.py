@@ -31,7 +31,7 @@ def _square(svg: str) -> tuple[str, float]:
 
 def render(svgs: list[Path], out_dir: Path, size: int = 960) -> list[Path]:
     if not shutil.which("qlmanage") or not shutil.which("ffmpeg"):
-        raise SystemExit("needs macOS qlmanage and the system ffmpeg (brew install ffmpeg)")
+        raise SystemExit("needs macOS qlmanage and the system ffmpeg (brew install ffmpeg); on Windows put the plan into VN and look there")
     out_dir.mkdir(parents=True, exist_ok=True)
     pngs = []
     with tempfile.TemporaryDirectory() as tmp:

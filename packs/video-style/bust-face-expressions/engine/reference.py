@@ -43,6 +43,7 @@ def flipbook(tl: dict[str, Any], ratio: float | None) -> str:
 
 def render_video(tl: dict[str, Any], out: Path, ratio: float | None, size: int, keep: bool) -> Path:
     fps, n = int(tl.get("fps", 12)), round(float(tl["total"]) * int(tl.get("fps", 12)))
+    render.require_video_tools()
     frames, pngs = out / "_frames", out / "_png"
     shutil.rmtree(frames, ignore_errors=True)
     frames.mkdir(parents=True)

@@ -50,12 +50,17 @@
 - **未验证**：没有做过 VN 冷启动运行（`vn.verification.cold_starts` 为 0）；0.15 的发布片（123 秒）是在已有背景下完成的，**没有导出、没有量成片响度**；VN 可行性表大部分“未测”；声音由用户试听，我没有听过。
 - **已知缺口**：stickmanly.com 未访问；竖屏样片只有约 10 s 的验收片段；场景检测阈值会漏掉“画内逐步搭出”的节奏（B1/B3/B5）。
 
+## Windows 与 macOS
+
+- 文档里的命令写的是 `python3`：Windows 上换成 `python`（或 `py -3`），其余相同。`tools/` 里的脚本不依赖系统工具；`check_black_frames.py`、`panel_crops.py`、`vn_plan.py` 的字体测量需要 Pillow（`pip install pillow`）。
+- 示例里的 `INBOX=~/Movies/VN/MCP/inbox` 是 macOS 位置；Windows 上换成 VN MCP 报告的收件文件夹。计划文件里的路径必须是绝对路径（Windows 是 `C:\...`）。
+
 ## 变更记录
 
 - 0.19（2026-11-27）：黑帧检测改成纯 VN 方案（`extract_frame` + `tools/check_black_frames.py`，G 包样片 97 帧实测）；`flow.md` 实测对照同步。
 - 0.18（2026-11-27）：新增第三条硬规则"SVG 元素画布尽可能小"：`flow.md` 三条硬规则、`style-card.md` 3.3、`prompts.md` 组 8、`pitfalls.md`、`tools/tight_svg.py`。来源：G 包样片《如何停止拖延》，30 个图层平均画布只占整幅画面 9%，画面与整幅画布完全一致。
 - 0.17（2026-11-27）：把"SVG 画的时候就拆图层、字幕默认一行"写进硬规则。`flow.md` 新增「两条硬规则」并在动画章节引用；`style-card.md` 新增 3.3「SVG 画面与图层」判定表，字幕章节和验收清单补充；`prompts.md` 组 3 补一行字幕规则、新增组 8；`pitfalls.md` 补 3 条（字幕必须一行、TTS 文字不能换行、SVG 要一开始就拆图层）；`tools/` 新增 `split_captions.py`（语义拆分字幕 + `--check`）。来源：stickman-svg-layers 的一次完整制作。流程步骤和其他内容不变。
-- 0.16（2026-11-27）：新增 5 个工具——`split_script.py`（脚本拆成旁白、屏幕文字、画面提示）、`chunk_srt.py`（长字幕切单行，英文 36 字符、中文 18 字）、`placeholders.py`（占位登记与核销）、`estimate.py`（积分区间预估）、`make_share.sh`（出分享 zip，排除 `local.json`）；各自在示例数据上测过。文档和流程不变。
+- 0.16（2026-11-27）：新增 4 个工具——`split_script.py`（脚本拆成旁白、屏幕文字、画面提示）、`chunk_srt.py`（长字幕切单行，英文 36 字符、中文 18 字）、`placeholders.py`（占位登记与核销）、`estimate.py`（积分区间预估）；各自在示例数据上测过。文档和流程不变。
 
 - 0.15（2026-11-27）：按一条 123 秒的横屏产品发布片（A2.1 主体 + A2.2 开场）的实际做法更新。**P0**：横屏默认，宫格与分辨率对照表（2K=2752×1536，2×2 每格约 1376×768，2×3 横屏不可用）；每个场景一个独立 Storyboard 节点（Storyboard 不能单格重跑）；宫格切分改为找真实分隔线（`tools/panel_crops.py`，内缩 14 px、推近起点 1.012）；实测价格（Storyboard 3.7、角色图 1.4、TTS 约 0.13 积分/词）；登记验证状态。**P1**：混合风格与组 7 提示词；`火柴人只有细线手脚、不画表情`；`modules/product-launch/`（分镜语法、三张界面模板、占位规则、时间方法）；`tools/audio_segments.py`、`tools/check_audio_items.py`。**P2**：`pitfalls.md`、`templates/HANDOFF-template.md`、流程"实测对照"。入轨脚本的缺口列在 `tools/README.md`。
 

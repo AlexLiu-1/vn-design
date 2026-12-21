@@ -122,7 +122,7 @@ def main(argv: list[str]) -> int:
     p = out / f"cast-{a.style or 'flat'}.svg"
     p.write_text(lineup(cast), encoding="utf-8")
     render.svg_to_png(p, p.with_suffix(".png"), a.png_width)
-    log.info("wrote %s (+png)", p)
+    log.info("wrote %s", p)
     return 0
 
 

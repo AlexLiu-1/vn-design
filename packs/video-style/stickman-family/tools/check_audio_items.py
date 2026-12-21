@@ -29,7 +29,7 @@ def main():
     if len(sys.argv) < 2: raise SystemExit(__doc__)
     prefix = 'narration'
     if '--name-prefix' in sys.argv: prefix = sys.argv[sys.argv.index('--name-prefix') + 1]
-    items = parse(open(sys.argv[1]).read(), prefix)
+    items = parse(open(sys.argv[1], encoding="utf-8").read(), prefix)
     print(f'{len(items)} items match "{prefix}"')
     bad = 0
     for i, (a0, a1, ia, _) in enumerate(items):

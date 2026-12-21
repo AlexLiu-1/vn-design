@@ -83,7 +83,6 @@ python3 -I tools/vn_plan.py build SHOT_TABLE.json \
 | `chunk_srt.py` | 把长字幕切成单行短条：英文默认每行 ≤36 字符、中文 ≤18 字；优先在标点处切，时间按字数分；碎片短于 0.8 s 时允许行稍长（最多 +12 字符）| `chunk_srt.py IN.srt OUT.srt [--lang zh]` |
 | `placeholders.py` | **占位登记表**：搭建时登记每一处编造的文案、数字、名称、图标，发布前逐条核销；`check` 有未处理项时退出码 1；`md` 出交接文档用的表格 | `placeholders.py placeholders.json add/list/resolve/check/md` |
 | `estimate.py` | 运行前的**积分区间**预估：旁白词数、场景数等；用实测单价（Storyboard 3.7、角色图 1.4、TTS 约 0.13/词），TTS ±25%，其余 ±10%；不含视频节点 | `estimate.py --words 230 --scenes 9` |
-| `make_share.sh` | 出**分享 zip**：排除 `local.json` 等，在副本上跑 `check_manifest --public`，提示可疑的编号，最后打包 | `tools/make_share.sh [输出目录]` |
 
 示例：`example/launch-script-example.txt`（虚构产品的脚本）。
 

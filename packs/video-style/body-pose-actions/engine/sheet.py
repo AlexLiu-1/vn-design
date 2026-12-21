@@ -92,11 +92,15 @@ def main(argv: list[str]) -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     jobs = {"board": board(lib, tok, joints=a.joints)} if a.board else {n: action_sheet(lib, tok, n, a.joints) for n in (a.actions or lib.names)}
+    png_ok = render.png_available()
+    if not png_ok:
+        log.warning("no PNG sheets: they need macOS qlmanage + sips (the SVGs are written; open them in VN or a browser)")
     for name, svg in jobs.items():
         p = out / f"{name}.svg"
         p.write_text(svg, encoding="utf-8")
-        render.svg_to_png(p, out / f"{name}.png", a.png_width)
-        log.info("wrote %s (+png)", p)
+        if png_ok:
+            render.svg_to_png(p, out / f"{name}.png", a.png_width)
+        log.info("wrote %s", p)
     return 0
 
 

@@ -31,7 +31,7 @@ ids = list(starts); shots = []
 for i, sid in enumerate(ids):
     s = starts[sid]; e = starts[ids[i + 1]] if i + 1 < len(ids) else VO_END + HOLD
     shots.append({"id": sid, "start": s, "dur": round(e - s, 3), "old_start": OLD[sid][0], "old_dur": OLD[sid][1]})
-(HERE / "shot_times.json").write_text(json.dumps(shots, ensure_ascii=False, indent=1))
+(HERE / "shot_times.json").write_text(json.dumps(shots, ensure_ascii=False, indent=1), encoding="utf-8")
 def ts(x):
     ms = int(round(x * 1000)); return f"{ms//3600000:02d}:{ms//60000%60:02d}:{ms//1000%60:02d},{ms%1000:03d}"
 cues = []

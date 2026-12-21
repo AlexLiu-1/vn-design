@@ -35,7 +35,7 @@ for ci, (c0, c1) in enumerate(CHUNKS):
         out.append({"id": sid, "start": round(t, 3), "dur": round(d, 3), "old_start": OLD[sid][0], "old_dur": OLD[sid][1]})
         t += d
 out[-1]["dur"] = round(out[-1]["dur"] + HOLD, 3)       # hold the last frame, no fade-out
-Path(__file__).with_name("shot_times.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
+Path(__file__).with_name("shot_times.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print(f'{"shot":5s}{"start":>8s}{"dur":>7s}{"end":>8s}   (old start/dur)')
 for s in out:
     print(f'{s["id"]:5s}{s["start"]:8.2f}{s["dur"]:7.2f}{s["start"]+s["dur"]:8.2f}   ({s["old_start"]}/{s["old_dur"]})')
