@@ -3,7 +3,7 @@
 import json,math,sys,os
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 from metrics import width
-THEME=os.environ.get("DV_THEME","orange");T=json.load(open(HERE+f"/theme_{THEME}.json"));END=7.0
+THEME=os.environ.get("DV_THEME","orange");T=json.load(open(HERE+f"/theme_{THEME}.json",encoding="utf-8"));END=7.0
 class C:
     def __init__(s,asp):
         s.asp=asp;s.W,s.H=(960,540) if asp=="16x9" else (540,960)
@@ -122,8 +122,8 @@ F={"dv07":dv07,"dv08":dv08,"dv09":dv09}
 def reason(name):return "group" if name=="icons" else "undrawable"  # the icons file holds several icons; the rest (ring, sectors, arrow, curves) VN cannot draw
 if __name__=="__main__":
     k,asp=sys.argv[1],sys.argv[2];out=sys.argv[3] if len(sys.argv)>3 else "."
-    s=json.load(open(f"{HERE}/samples/{k}.json"))[os.environ.get("DV_SET","A")];c=F[k](asp,s["topic"],s["data"])
+    s=json.load(open(f"{HERE}/samples/{k}.json",encoding="utf-8"))[os.environ.get("DV_SET","A")];c=F[k](asp,s["topic"],s["data"])
     os.makedirs(out,exist_ok=True)
-    for sv in c.svgs:open(f"{out}/{k}_{asp}_{sv['name']}.svg","w").write(sv["svg"].replace("<svg ",f'<svg data-vn-reason="{reason(sv["name"])}" ',1))  # why this is an SVG and not a VN item (vn-design svg audit)
+    for sv in c.svgs:open(f"{out}/{k}_{asp}_{sv['name']}.svg","w",encoding="utf-8").write(sv["svg"].replace("<svg ",f'<svg data-vn-reason="{reason(sv["name"])}" ',1))  # why this is an SVG and not a VN item (vn-design svg audit)
     r=dict(ov=c.ov,tx=c.tx,grows=c.grows,svgs=[{x:v for x,v in sv.items() if x!="svg"} for sv in c.svgs],centre=getattr(c,"centre",None))
-    json.dump(r,open(f"{out}/{k}_{asp}.json","w"),ensure_ascii=False,separators=(",",":"));print(k,asp,len(c.ov),len(c.tx),len(c.svgs))
+    json.dump(r,open(f"{out}/{k}_{asp}.json","w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"));print(k,asp,len(c.ov),len(c.tx),len(c.svgs))

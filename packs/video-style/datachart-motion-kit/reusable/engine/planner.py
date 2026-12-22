@@ -220,5 +220,5 @@ def dv04(T,topic,data):
 BUILD={"dv01":dv01,"dv02":dv02,"dv03":dv03,"dv04":dv04,"dv05":dv05,"dv06":dv06}
 if __name__=="__main__":
     chart,theme,ds=sys.argv[1],sys.argv[2],sys.argv[3]
-    T=json.load(open(f"{HERE}/theme_{theme}.json")); S_=json.load(open(f"{HERE}/samples/{chart}.json"))[ds]
+    T=json.load(open(f"{HERE}/theme_{theme}.json",encoding="utf-8")); S_=json.load(open(f"{HERE}/samples/{chart}.json",encoding="utf-8"))[ds]
     BUILD[chart](T,S_["topic"],S_["data"]).emit(f"{chart} {ds}")
