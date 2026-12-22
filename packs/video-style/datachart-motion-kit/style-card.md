@@ -77,6 +77,17 @@
 | DV-07 rose donut | titleA, titleB1/B2, headline note | rows[[label,value]] (3–5) + headline % | sector radius, label sides, headline bar | 
 | DV-08 highlight card | tag | line1, line2, big number, pill note | highlight boxes, sticker pop |
 | DV-09 flow fan-out | tag, source name | rows (≤ 4 labels) | row y, connector and check timing |
+| DV-10 KPI row + share bar | titleA, titleB | items[[label, big, unit, share]] x 4 | mini bars, share bar widths |
+| DV-11 stat grid | title, tag, code | stats[[label, value, bar]] x 4 | bar widths |
+| DV-12 leaderboard cards | titleA, titleB | items[{name, sub, prefix, unit, value}] x 2 + badge | value roll |
+| DV-13 grouped columns | titleA, titleB, badge | series x 2, groups x 3 | per-group bar heights |
+| DV-14 paired bars | titleA, titleB | names x 2, metrics x 2 | bar fill, delta pills |
+| DV-15 radar | tag, titleA, titleB | axes[[name, score]] x 5 | vertices, weakest axis |
+| DV-16 top-k list | phrase, title, tag, note | rows[[word, pct]] x 4 | bar widths, top value roll |
+| DV-17 stacked area | titleA, titleB | names x 3, months x 5, series x 3 (13 points), ymax, note | stacked tops, legend values, total counter |
+| DV-18 gap lines | titleA, titleB, sub | names x 2, months x 6, rent/wages x 12 | gap in points, bracket position |
+| DV-19 drop arrows | tag, titleA, titleB | names x 2, years x 4, drops[%] x 4 | paid heights, arrow ends |
+| DV-20 highlight columns | titleA, titleB | cats[[name, start, end]] x 3, hi, ymax | bar heights, dim step |
 Field details are in `reusable/engine/chart_specs.json`; samples are in `reusable/engine/samples/*.json` (A = original sample, B = second original sample used for the demos).
 
 ### 3. How to build it in VN (native first)
@@ -133,7 +144,7 @@ Do not reuse anyone else's data, company or country examples, series titles or w
 **Confirmation path (before generating any video, one question per step): ① aspect → ② colours → ③ topic → ④ data.** The aspect decides layout and planner (`build.py 16x9|9x16`), colours pick a theme or custom role colours, topic = wording, data = numbers. After step ④ show the derived values (shares, ratio, roll end values, highlighted rows) before building.
 
 ### C1. Layout differences between 9:16 and 16:9
-- **Content area**: content sits in the upper ~72 % of the frame (y ≤ 0.72); the lower 28 % is left free for platform UI [measured]. The canvas basis is 540×960; layouts are written in 480×854 reference px and multiplied by 1.125 [measured].
+- **Content area**: content covers about 85-90 % of the frame in the 9:16 builds of v1.0 [measured]. The canvas basis is 540×960; layouts are written in 480×854 reference px and multiplied by 1.125 [measured].
 - **Font size**: VN font size scales with **canvas width**: `VN size = em_px × 1.125 ÷ (2.53 × 540/960)` (÷ 2.53 on a 960-wide 16:9 canvas) [measured].
 - dv01: not side by side; A is centred then moves up, B appears below it → both shrink and left-align → bars below → ratio as a large centred number → pill + subtitle.
 - dv02: name and rank sit **above the bar**, value on the right of the track; row pitch 69.5 px; title and badge left-aligned.
@@ -149,3 +160,5 @@ Do not reuse anyone else's data, company or country examples, series titles or w
 | Slider meters | Track + progress = colour blocks with mask-width keyframes; knob = block + circle mask with position keyframes; percentage roll = stepped text; action list = blocks + text | All native |
 | Video HUD | User video on the main track; top number roll = stepped text; three bottom readouts = text + thin line blocks | All native (user must supply the video) |
 | Radar | Pentagon grid + data polygon as SVG (animated vertices); labels, values and callout card = native text + blocks | Graphic SVG, rest native |
+## 9:16 builds of dv10-dv20 (v1.0)
+Same data and timing as 16:9; layouts are re-stacked for portrait (single column, two-line titles, bigger type, content covering about 85-90 % of the frame). Planners: `reusable/engine/planner9x_dv10.py` to `planner9x_dv20.py`.

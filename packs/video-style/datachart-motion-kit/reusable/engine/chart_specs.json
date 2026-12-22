@@ -1,5 +1,5 @@
 {
- "_doc": "The user supplies only TOPIC (wording, tone, highlight words, units) and DATA (numbers and categories). Everything else is DERIVED by rules. The THEME (colours) is independent of both; see theme_orange.json.",
+ "_doc": "The user supplies only TOPIC (wording, tone, highlight words, units) and DATA (numbers and categories). Everything else is DERIVED by rules. The THEME (colours) is independent of both; see theme_orange.json. dv10-dv20 also have 9:16 planners (planner9x_dvNN.py) with the same topic/data fields.",
  "charts": {
   "DV-01 number-compare": {
    "topic": [
@@ -235,6 +235,231 @@
    "svg": [
     "4 bezier connectors, icons and check badges (one full-frame SVG)"
    ]
+  },
+  "DV-10 KPI row + share bar": {
+   "topic": [
+    "titleA",
+    "titleB"
+   ],
+   "data": [
+    "items[[label, big number, unit or null, share %]] (4 items, shares sum to 100)"
+   ],
+   "derived": [
+    "mini-bar width = share / max share",
+    "share bar segment width = share / sum",
+    "number roll in 3 steps"
+   ],
+   "native": [
+    "all (cards, tiles, bars, legend, texts, mask keyframes)"
+   ],
+   "svg": []
+  },
+  "DV-11 stat grid": {
+   "topic": [
+    "title",
+    "tag",
+    "code"
+   ],
+   "data": [
+    "stats[[label, value text, bar 0-1 or null]] (4 cells, 2x2)"
+   ],
+   "derived": [
+    "cell positions",
+    "bar width = value",
+    "first cell highlighted"
+   ],
+   "native": [
+    "all"
+   ],
+   "svg": []
+  },
+  "DV-12 leaderboard cards": {
+   "topic": [
+    "titleA",
+    "titleB"
+   ],
+   "data": [
+    "items[{name, sub, prefix, unit, value}] (leader first, then runner-up)",
+    "badge"
+   ],
+   "derived": [
+    "leader value rolls in 6 steps",
+    "runner-up greyed out"
+   ],
+   "native": [
+    "all"
+   ],
+   "svg": []
+  },
+  "DV-13 grouped columns": {
+   "topic": [
+    "titleA",
+    "titleB",
+    "badge"
+   ],
+   "data": [
+    "series[2]",
+    "groups[{label,a,b,fa,fb}] (3 groups)"
+   ],
+   "derived": [
+    "bar height = value / group max (each group scaled alone)",
+    "bars grow upward (mask keyframes)"
+   ],
+   "native": [
+    "all"
+   ],
+   "svg": []
+  },
+  "DV-14 paired bars": {
+   "topic": [
+    "titleA",
+    "titleB"
+   ],
+   "data": [
+    "names[2]",
+    "metrics[{label,a,b,unit,delta}] (2 metrics)"
+   ],
+   "derived": [
+    "bar fill = value / max of the pair",
+    "delta pill"
+   ],
+   "native": [
+    "all"
+   ],
+   "svg": []
+  },
+  "DV-15 radar": {
+   "topic": [
+    "tag",
+    "titleA",
+    "titleB"
+   ],
+   "data": [
+    "axes[[name, score 0-5]] (5 axes)"
+   ],
+   "derived": [
+    "lowest axis gets the alert colour, ring and a callout card",
+    "vertex positions"
+   ],
+   "native": [
+    "texts, callout card, base line"
+   ],
+   "svg": [
+    "pentagon rings, value polygon (scale-in), vertex badges, weak-spot ring (SMIL)"
+   ]
+  },
+  "DV-16 top-k list": {
+   "topic": [
+    "phrase",
+    "title",
+    "tag",
+    "note"
+   ],
+   "data": [
+    "rows[[word, pct]] x 4"
+   ],
+   "derived": [
+    "bar widths",
+    "top value roll"
+   ],
+   "native": [
+    "card, rows, bars, texts"
+   ],
+   "svg": [
+    "ring around the top value"
+   ]
+  },
+  "DV-17 stacked area": {
+   "topic": [
+    "titleA",
+    "titleB"
+   ],
+   "data": [
+    "names x 3",
+    "months x 5",
+    "series x 3 (13 points)",
+    "ymax",
+    "noteIdx",
+    "note"
+   ],
+   "derived": [
+    "stacked tops",
+    "legend values",
+    "total counter"
+   ],
+   "native": [
+    "axis, legend, counter, note"
+   ],
+   "svg": [
+    "three smoothed areas (mask wipe)"
+   ]
+  },
+  "DV-18 gap lines": {
+   "topic": [
+    "titleA",
+    "titleB",
+    "sub"
+   ],
+   "data": [
+    "names x 2",
+    "months x 6",
+    "rent[12]",
+    "wages[12]"
+   ],
+   "derived": [
+    "gap in points",
+    "bracket position"
+   ],
+   "native": [
+    "grid, labels, bracket, badge"
+   ],
+   "svg": [
+    "two lines (mask wipe)",
+    "gap fill and end dots (fade)"
+   ]
+  },
+  "DV-19 drop arrows": {
+   "topic": [
+    "tag",
+    "titleA",
+    "titleB"
+   ],
+   "data": [
+    "names x 2",
+    "years x 4",
+    "drops[%] x 4"
+   ],
+   "derived": [
+    "paid column heights",
+    "arrow end points",
+    "% pills"
+   ],
+   "native": [
+    "columns (mask grow and drop), legend, labels, pills"
+   ],
+   "svg": [
+    "four red arrows (wipe down)"
+   ]
+  },
+  "DV-20 highlight columns": {
+   "topic": [
+    "titleA",
+    "titleB"
+   ],
+   "data": [
+    "cats[[name, start, end]] x 3",
+    "hi",
+    "ymax"
+   ],
+   "derived": [
+    "bar heights",
+    "dim step",
+    "label pill"
+   ],
+   "native": [
+    "everything"
+   ],
+   "svg": []
   }
  },
  "native_vs_svg_rule": "Use native when colour blocks + mask keyframes + text give the effect and the overlay count stays at about 30 or fewer. Use SVG only for diagonals, curves, arcs, 32+ repeated shapes and background patterns, and keep text out of the SVG (measure text widths with the texts report of add_svg).",

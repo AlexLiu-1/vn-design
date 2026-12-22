@@ -1,0 +1,255 @@
+{
+  "pack": "hook-opening-kit",
+  "version": "1.0.0",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-12-21",
+  "summary": "Hook opening pack for VN: 3-5 s promo heads (impact title, suspense question, brand wall, number hook) in 16:9 and 9:16, with 2.5D text behind and in front of a cut-out speaker, a face guard, slam-in keyframes, music and sound effects. VN built-in items only, 0 credits, no uploads.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md",
+    "tokens": "tokens/tokens.json"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.7.0.298",
+      "macos": "1.9.0"
+    },
+    "verified_on": "VN 1.9.0 on macOS, 2026-12-21: hooks built by hand in VN from these rules and exported (previews checked, loudness measured); Windows and listening not checked",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "background_video",
+      "role": "talking-head video, one centred speaker (your own)",
+      "type": "video",
+      "count": 1,
+      "constraints": {
+        "minSec": 5
+      }
+    },
+    {
+      "id": "title",
+      "role": "main title behind the speaker, English",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 14
+      }
+    },
+    {
+      "id": "keyword",
+      "role": "front key word",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 8
+      }
+    },
+    {
+      "id": "lines",
+      "role": "bottom lines that pop in one by one",
+      "type": "text",
+      "count": 4,
+      "constraints": {
+        "maxCharsEach": [
+          10,
+          10,
+          16,
+          18
+        ]
+      }
+    },
+    {
+      "id": "logos",
+      "role": "logo tiles for the brand wall (optional; the pack ships 20)",
+      "type": "image",
+      "count": "up to 20",
+      "optional": true
+    },
+    {
+      "id": "number",
+      "role": "hook number (optional)",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 3
+      }
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reusable": "made by the pack authors or a product logo shown for compatibility; safe to ship (see README for trademarks)"
+  },
+  "assets": [
+    {
+      "path": "reusable/logos/antigravity.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/claude-code.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/claude-desktop.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/cline.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/codex-cli.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/copilot-cli.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/cursor.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/deepseek-harness.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/hermes.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/kimi-cli.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/kiro.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/mistral-vibe.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/openclaw.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/opencode.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/pi-agent.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/raven.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/reasonix.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/trae.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/vn.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    },
+    {
+      "path": "reusable/logos/vscode-copilot.png",
+      "module": "video-style",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "product logo cropped from a public product-logo overview",
+      "license": "trademark of its owner; compatibility use only"
+    }
+  ]
+}
