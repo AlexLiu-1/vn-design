@@ -6,8 +6,9 @@ import { evaluateStage, MAX_LOOP } from "../src/recipe/engine.js";
 import { resolveValue } from "../src/recipe/refs.js";
 import type { BuildRecipe } from "../src/recipe/types.js";
 import type { Facts } from "../src/sequence/types.js";
+import { samplePackDir } from "./helpers/pack.js";
 
-const dir = path.resolve("packs/video-style/bust-face-expressions");
+const dir = samplePackDir("character", "bust-face-expressions");
 const pack = {
   name: "demo",
   version: "0.1",

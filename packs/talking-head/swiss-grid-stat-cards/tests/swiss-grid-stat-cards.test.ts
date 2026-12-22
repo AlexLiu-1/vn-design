@@ -10,7 +10,7 @@ import { planProduction } from "../../../../src/plan/plan.js";
 import type { Facts, Sequence, Step } from "../../../../src/sequence/types.js";
 import { estimateWidth } from "../../../../src/text/width.js";
 
-// the kind folder (video-style) that holds this pack
+// the category folder (talking-head) that holds this pack
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const dir = path.join(root, "swiss-grid-stat-cards");
 const example = (file: string) => path.join(dir, "example", file);

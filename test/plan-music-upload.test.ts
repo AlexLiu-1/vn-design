@@ -1,15 +1,12 @@
-import { readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadPack } from "../src/pack/load.js";
 import { planProduction } from "../src/plan/plan.js";
-import { gridInputs, gridParams, presets } from "./helpers/grid-pack.js";
+import { gridInputs, gridParams, gridSampleManifest, presets } from "./helpers/grid-pack.js";
 import { makePack } from "./helpers/pack.js";
 
-const sample = JSON.parse(
-  readFileSync(new URL("../packs/video-style/city-grid-beat/manifest.json", import.meta.url), "utf8"),
-).build;
+const sample = gridSampleManifest.build;
 
 /** The grid-beat pack whose music block does (or does not) read the beats. */
 async function packWith(analyze: boolean) {

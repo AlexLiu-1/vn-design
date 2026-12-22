@@ -10,7 +10,7 @@ const good = () => ({
       pack: "city-grid-beat",
       promptWithout: "Make a video ...",
       promptWith: "Use the pack ...",
-      inputs: { main_image: "packs/video-style/city-grid-beat/example/grid-sample.png" },
+      inputs: { music: "packs/montage/city-grid-beat/example/click-120bpm.m4a" },
       expected: ["The nine cells tile the canvas."],
     },
   ],

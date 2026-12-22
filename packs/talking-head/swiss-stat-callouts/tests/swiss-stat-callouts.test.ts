@@ -13,7 +13,7 @@ import type { Facts, Sequence, Step } from "../../../../src/sequence/types.js";
 
 // the packs folder
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const dir = path.join(root, "video-style", "swiss-stat-callouts");
+const dir = path.join(root, "talking-head", "swiss-stat-callouts");
 const example = (file: string) => path.join(dir, "example", file);
 // A real video file of the repository, standing in for a talking-head video.
 const video = path.join(root, "clip-slicing", "panel-talk-clips", "example", "source.mp4");

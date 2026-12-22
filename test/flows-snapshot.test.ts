@@ -1,19 +1,12 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { exampleSequences, snapshotProblems, writeSnapshots } from "../src/flows/snapshot.js";
 import { checkPack } from "../src/pack/check/index.js";
 import { loadPack } from "../src/pack/load.js";
-import { makeGridPack } from "./helpers/grid-pack.js";
+import { gridSampleDir, makeGridPack } from "./helpers/grid-pack.js";
 
-const samplePack = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "packs",
-  "video-style",
-  "city-grid-beat",
-);
+const samplePack = gridSampleDir;
 
 async function gridPackWithFacts() {
   const dir = await makeGridPack();

@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
-import { makePack } from "./pack.js";
+import path from "node:path";
+import { makePack, samplePackDir } from "./pack.js";
 
-/** The grid-beat recipe of the sample pack: tests use the same recipe the pack ships. */
-const sampleRecipe = JSON.parse(
-  readFileSync(new URL("../../packs/video-style/city-grid-beat/manifest.json", import.meta.url), "utf8"),
-).build as Record<string, unknown>;
+/** The city-grid-beat sample pack: its folder and its manifest, so tests use what the pack ships. */
+export const gridSampleDir = samplePackDir("montage", "city-grid-beat");
+export const gridSampleManifest = JSON.parse(readFileSync(path.join(gridSampleDir, "manifest.json"), "utf8"));
+const sampleRecipe = gridSampleManifest.build as Record<string, unknown>;
 
 export const gridParams = {
   rows: 3,
