@@ -1,0 +1,100 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "Feathered panel edge",
+      "status": "supported",
+      "vn": {
+        "tool": "set_mask",
+        "args": "rectangle mask, feather 14, on a colour block and on the grid"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": ""
+    },
+    {
+      "id": "E2",
+      "name": "Speaker cut out over the panel",
+      "status": "supported",
+      "vn": {
+        "tool": "set_cutout_video",
+        "args": "enabled, feather 3 on a muted overlay copy of the talker"
+      },
+      "alternative": "Without Apple silicon the cutout cannot run; keep the speaker on the main track and shrink the panel.",
+      "ref": "",
+      "deviation": "Cutout quality depends on the footage."
+    },
+    {
+      "id": "E3",
+      "name": "White card with soft shadow",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_svg",
+        "args": "reusable/card_base.svg, one element with a drop shadow"
+      },
+      "alternative": "A white colour block with a rounded mask and no shadow.",
+      "ref": "",
+      "deviation": "VN masks have no shadow, so the shadow comes from the SVG."
+    },
+    {
+      "id": "E4",
+      "name": "Rounded card clips",
+      "status": "supported",
+      "vn": {
+        "tool": "set_mask",
+        "args": "rectangle, corner radius 8"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": ""
+    },
+    {
+      "id": "E5",
+      "name": "Word-by-word captions",
+      "status": "supported",
+      "vn": {
+        "tool": "import_srt",
+        "args": "user SRT, Inter-Bold 34, white, y 0.88, shadow"
+      },
+      "alternative": "Run auto_captions on the narration.",
+      "ref": "",
+      "deviation": "Keyword colour (yellow) is set per word by hand."
+    },
+    {
+      "id": "E6",
+      "name": "Italic blue keyword in a phrase",
+      "status": "impossible",
+      "vn": {
+        "tool": "add_text",
+        "args": "one style per text"
+      },
+      "alternative": "Add a second text in Inter-Italic with colour #2B50E5 next to the phrase.",
+      "ref": "",
+      "deviation": "One text cannot mix two styles."
+    },
+    {
+      "id": "E7",
+      "name": "Card entrance",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "opacity 0 to 1 and y 0.12 to 0.2189 in 0.17 s"
+      },
+      "alternative": "",
+      "ref": "",
+      "deviation": "Keyframes cannot leave the frame, so motion is a fade plus a short slide."
+    },
+    {
+      "id": "E8",
+      "name": "Pop sound on each card",
+      "status": "supported",
+      "vn": {
+        "tool": "add_audio",
+        "args": "Cues/1758038400-Satisfying Cute Pop SFX, volume 0.15"
+      },
+      "alternative": "Any short click sound from VN's sound library.",
+      "ref": "",
+      "deviation": ""
+    }
+  ]
+}
