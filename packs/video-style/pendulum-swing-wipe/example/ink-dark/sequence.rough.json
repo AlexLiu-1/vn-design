@@ -1,0 +1,113 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "pendulum-swing-wipe",
+  "packVersion": "0.2",
+  "flow": "ink-dark",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "set_text_voice",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemIds": [
+          {
+            "$ref": "v0",
+            "index": 0
+          },
+          {
+            "$ref": "v1",
+            "index": 0
+          },
+          {
+            "$ref": "v2",
+            "index": 0
+          },
+          {
+            "$ref": "v3",
+            "index": 0
+          },
+          {
+            "$ref": "v4",
+            "index": 0
+          },
+          {
+            "$ref": "v5",
+            "index": 0
+          },
+          {
+            "$ref": "v6",
+            "index": 0
+          }
+        ],
+        "voiceId": "43193326-86ce-49ec-aaac-5d3459ce8773",
+        "speed": 1
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "v0",
+          "index": 0
+        },
+        {
+          "$ref": "v1",
+          "index": 0
+        },
+        {
+          "$ref": "v2",
+          "index": 0
+        },
+        {
+          "$ref": "v3",
+          "index": 0
+        },
+        {
+          "$ref": "v4",
+          "index": 0
+        },
+        {
+          "$ref": "v5",
+          "index": 0
+        },
+        {
+          "$ref": "v6",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": true,
+      "upload": true,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.6,
+          3
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "text_voice: It sends the text or sound to VN's server and, for a real voice, spends credits: run the step without maxCredits to get the price, tell the user, and go on only if they agree."
+  ]
+}

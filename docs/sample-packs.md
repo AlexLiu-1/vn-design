@@ -1,6 +1,6 @@
 # Sample packs
 
-All 24 sample packs of VN-Design, by what you want to make. Back to the [README](../README.md#made-with-vn-design).
+All 25 sample packs of VN-Design, by what you want to make. Back to the [README](../README.md#made-with-vn-design).
 
 ## Talking-head videos
 
@@ -19,6 +19,7 @@ All 24 sample packs of VN-Design, by what you want to make. Back to the [README]
 | [`typed-cursor-cards`](../packs/courseware/typed-cursor-cards) | a small line and a sentence for each of 3 to 6 cards, optionally music | a near black screen with soft light rays, a large white text typed out letter by letter with a block cursor, a small line under it |
 | [`film-chapter-cards`](../packs/courseware/film-chapter-cards) | a few titles, each with one short line, optionally music | wide 2.35:1 cards on a grainy light-leak backdrop with scratches, typewriter captions and a cream serif title |
 | [`city-grid-beat`](../packs/video-style/city-grid-beat) | a photo, a title, optionally music | one photo cut into a 3x3 grid whose cells appear on the beat |
+| [`pendulum-swing-wipe`](../packs/video-style/pendulum-swing-wipe) | six short questions, one answer word, a closing word and a footer (optionally your own music) | a 12 to 16 s 9:16 card with no footage: a pendulum swings every 2.4 s and its string wipes one question away and the next in; two looks (`ink-dark`: spoken with VN's voice, a pop on every word, a red dot that lands as a full stop; `lime-glow`: green glow, tile on the string), swing sound effects, two colour themes that recolour a finished project in one step; `ink-dark` spends about 0.8 credits on the voice and sends the phrases to VN; Windows not verified |
 | [`bust-face-expressions`](../packs/video-style/bust-face-expressions) | a project name (the 15 s timeline is part of the pack) | a flat bust on a plain dark-blue background that tilts its head and changes expression as each of ten pieces of headwear pops in |
 | [`body-pose-actions`](../packs/video-style/body-pose-actions) | an optional timeline of actions | a full-body figure drawn from joint-angle tables in six styles (flat, skeleton, outline, tube, greybox, pillar): 45 actions (walk, run, runway catwalk, sit, parkour moves, a cup in the hand) with camera moves, for pose references; script-driven, its own Python engine |
 

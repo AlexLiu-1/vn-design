@@ -1,0 +1,30 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-22",
+      "platform": "macos",
+      "vn_version": "1.9.0",
+      "inputs": "example/ink-dark/inputs.json and example/lime-glow/inputs.json",
+      "checked": [
+        "both variants built stage by stage in VN from the example inputs: every setup, rough and style call ran without error",
+        "preview frames at the swing extremes: the wipe edge follows the string and each phrase swaps when covered, in both variants",
+        "ink-dark ending (dot lands on the full stop, string retracts, word and footer grow) looked at in preview frames",
+        "ink-dark voice: seven invisible carrier texts voiced with Mark, exported audio-only, word times recognised in the cloud (22 words), recorded as facts",
+        "pack check and plan pass",
+        "colour themes on the two verification projects with `vn-design recolor`: paper on ink-dark (13 calls) and ocean on lime-glow (12 calls), previewed after the change",
+        "the ink-dark stage order (script, setup, voice, word times, style) checked by pack check, plan and stage dry runs; not rebuilt in VN, because the voice step would spend credits again"
+      ],
+      "not_checked": [
+        "Windows",
+        "export and decoding of the exported file",
+        "frame-by-frame video comparison against the references",
+        "how the sound sounds (not heard: only loudness and timing measured)",
+        "the final volumes (the verification projects used lower first volumes: ink-dark -21.8 LUFS, lime-glow -27.5 LUFS)",
+        "the optional music input",
+        "phrases much wider or narrower than the example"
+      ],
+      "result": "partial",
+      "notes": "The dot in ink-dark needs a 5-letter closing word about as wide as the example; wipe edge drifts for phrases far from the example width."
+    }
+  ]
+}

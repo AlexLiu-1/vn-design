@@ -1,0 +1,184 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "Pendulum swinging from above the frame",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay + set_keyframes",
+        "args": "one SVG overlay (string and bob as one rigid body, data-vn-reason group) rotated by keyframes at every swing extreme with a custom sine-in-out curve"
+      },
+      "alternative": "",
+      "ref": "00:00-13:20",
+      "deviation": ""
+    },
+    {
+      "id": "E2",
+      "name": "String as the text wipe edge",
+      "status": "supported",
+      "vn": {
+        "tool": "set_mask + set_keyframes",
+        "args": "a rotated rectangle mask on each text, keyframed at every swing extreme so its edge follows the string"
+      },
+      "alternative": "",
+      "ref": "whole clip",
+      "deviation": ""
+    },
+    {
+      "id": "E3",
+      "name": "Question phrase swap at a swing extreme",
+      "status": "supported",
+      "vn": {
+        "tool": "add_text",
+        "args": "one text per phrase, each lasting 2.4 s (the first 1.2 s), masks inverted so the phrase sits on the far side of the string"
+      },
+      "alternative": "",
+      "ref": "every 2.4 s",
+      "deviation": ""
+    },
+    {
+      "id": "E4",
+      "name": "Full-stop dot that lands and pops",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay + set_mask + set_keyframes",
+        "args": "a colour overlay with a fully rounded rectangle mask (corner radius 100), scale keyframes with a back-out ease"
+      },
+      "alternative": "",
+      "ref": "13.2-15.2 s (ink-dark)",
+      "deviation": ""
+    },
+    {
+      "id": "E5",
+      "name": "Pendulum string retracting upward",
+      "status": "supported",
+      "vn": {
+        "tool": "set_mask + set_keyframes",
+        "args": "a rectangle mask on the pendulum overlay whose height shrinks"
+      },
+      "alternative": "",
+      "ref": "13.3-13.65 s (ink-dark)",
+      "deviation": ""
+    },
+    {
+      "id": "E6",
+      "name": "Footer drifting down while growing",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "y and scale keyframes on the two footer texts"
+      },
+      "alternative": "",
+      "ref": "13.8-15.3 s (ink-dark)",
+      "deviation": ""
+    },
+    {
+      "id": "E7",
+      "name": "Soft green glow card",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay + set_mask",
+        "args": "two colour overlays with feathered rectangle and circle masks"
+      },
+      "alternative": "A radial gradient background is not a VN item",
+      "ref": "whole clip (lime-glow)",
+      "deviation": "the glow is a little more saturated than the reference"
+    },
+    {
+      "id": "E8",
+      "name": "Soft string shadow on the card",
+      "status": "approximate",
+      "vn": {
+        "tool": "svg drop shadow",
+        "args": "feDropShadow inside the pendulum SVG"
+      },
+      "alternative": "",
+      "ref": "whole clip (lime-glow)",
+      "deviation": "the shadow is fainter than the reference"
+    },
+    {
+      "id": "E9",
+      "name": "Exact reference fonts",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_text",
+        "args": "Inter and Poppins from VN's own fonts, which exist on Windows and macOS"
+      },
+      "alternative": "Install the reference's fonts and replace them with update_text if an exact match is needed",
+      "ref": "whole clip",
+      "deviation": "letter shapes and widths differ slightly"
+    },
+    {
+      "id": "E10",
+      "name": "Swing sound effects",
+      "status": "supported",
+      "vn": {
+        "tool": "add_audio",
+        "args": "VN's own sound effects: a whoosh at every pass through the middle, a click on every phrase swap, a pop where the dot lands (all free, no Pro)"
+      },
+      "alternative": "",
+      "ref": "whole clip",
+      "deviation": ""
+    },
+    {
+      "id": "E12",
+      "name": "Voice for the questions and the closing word",
+      "status": "supported",
+      "vn": {
+        "tool": "set_text_voice",
+        "args": "one invisible text per phrase carries its voice, so each voice starts at its slot and the visible phrases keep their full length (a voice sets the length of the text it is on); costs credits and sends the phrase texts to VN's server"
+      },
+      "alternative": "",
+      "ref": "ink-dark, every slot",
+      "deviation": ""
+    },
+    {
+      "id": "E13",
+      "name": "Pops on the start of every spoken word",
+      "status": "approximate",
+      "vn": {
+        "tool": "transcribe_media + add_audio",
+        "args": "VN's text to speech gives no word times; the exported voice-only audio is recognised in the cloud with word times (credits, upload) and a pop is placed on each word start"
+      },
+      "alternative": "Free option: take word starts from the audio's loudness dips (about 0.1 s accurate)",
+      "ref": "ink-dark, every word",
+      "deviation": "word times come from a recognition step, so they can be off by a few hundredths of a second"
+    },
+    {
+      "id": "E15",
+      "name": "One-step colour themes",
+      "status": "supported",
+      "vn": {
+        "tool": "set_clip_appearance + update_text + update_overlay + set_keyframes",
+        "args": "tokens/themes/*.json name every colour role of both variants; `vn-design recolor` turns a theme into the VN calls for a finished project (colour clips and blocks, texts and their keyframes, SVG colours)"
+      },
+      "alternative": "",
+      "ref": "whole clip",
+      "deviation": ""
+    },
+    {
+      "id": "E14",
+      "name": "Optional music on the beat",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_audio",
+        "args": "your own music at low volume; the whooshes and pops already mark every half swing (0.6 s grid), so pick music near 100 BPM"
+      },
+      "alternative": "VN's own music library is mostly Pro and is not used",
+      "ref": "lime-glow, whole clip",
+      "deviation": "beats are not detected: nothing is uploaded"
+    },
+    {
+      "id": "E11",
+      "name": "A phrase longer or shorter than the example",
+      "status": "approximate",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "mask positions are fractions of each text box, so the wipe edge shifts when a phrase is much wider or narrower than the example"
+      },
+      "alternative": "Keep each phrase within about 15 % of the example width, or move the mask by hand",
+      "ref": "every phrase",
+      "deviation": "edge drifts off the string by up to half the width difference"
+    }
+  ]
+}
