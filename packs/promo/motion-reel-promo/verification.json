@@ -1,0 +1,26 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-22",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "example/inputs.json",
+      "checked": [
+        "setup, rough and style stages replayed call by call in VN (one add_clips call for the 13 scenes and one add_overlay call for the 20 overlays instead of one call each)",
+        "every call accepted after fixing the recipe: the cube blur needs a blur before its keyframes, and two layer steps were removed",
+        "preview at 8 moments (pages 1 to 6 look right)",
+        "svg_colors recolour works on imported svg files (tested on 3 of the 14 with the mint theme values)",
+        "export decoded: 1920x1080, 60 fps, 15.06 s"
+      ],
+      "not_checked": [
+        "the exported frames were not compared with a reference video",
+        "a full theme run (only 3 svgs were recoloured)",
+        "the end page and flash pages in the export",
+        "macOS",
+        "the cube-burst clip regenerated from its three.js script (shipped as a rendered clip)"
+      ],
+      "result": "partial",
+      "notes": "The VN build used for the run (0.7.0.300) is older than the three.js minimum in the manifest; the recipe replays the shipped clip and does not call the 3D tools, so it ran."
+    }
+  ]
+}
