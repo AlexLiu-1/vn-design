@@ -60,4 +60,4 @@ See `unrecovered.json`.
 **Structure.** Four scenes of three seconds. Each scene: one card clip, one phrase, one pop sound, a continuous speaker below.
 **Pacing.** Scene borders are hard cuts of the card clip; the white card stays. The first scene fades the card in over 0.17 s.
 **Captions.** One word at a time, bold, white, shadow `#000000AA` blur 40, y 0.88, centred. Emphasised words may use `#FFE45E`.
-**Audio.** The speaker is muted. Narration at volume 0.85, pop sounds at 0.15.
+**Audio.** The speaker and the four card clips are muted (a silent clip answers `no_audio` from VN: skip it and go on). Captions are optional: without an SRT the rough stage adds no caption items and the style stage skips the caption text edit. Narration at volume 0.85, pop sounds at 0.15.

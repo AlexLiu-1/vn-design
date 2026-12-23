@@ -254,7 +254,7 @@ function cmdPlan(a) {
   // white rope and logo from the middle of a swing that turns the page dark to the middle of the next swing
   const wh = [];
   sw.forEach((s, i) => { if (s.tone === 'dark') wh.push([s.sfx.tick, sw[i + 1] ? sw[i + 1].sfx.tick : END]); });
-  const spans = (startT) => { const o = []; let t = startT; for (const [x, y] of wh) { if (x > t + 0.1) o.push([t, x, false]); o.push([Math.max(t, x), y, true]); t = y; } if (END > t + 0.1) o.push([t, END, false]); return o; };
+  const spans = (startT) => { const o = []; let t = startT; for (const [x, y] of wh) { if (y <= t + 0.1) continue; /* a dark interval that ended before this start (the phone arrives later) */ if (x > t + 0.1) o.push([t, x, false]); o.push([Math.max(t, x), y, true]); t = y; } if (END > t + 0.1) o.push([t, END, false]); return o; };
   const pieces = (name, startT, g, pre, logoFrame, isDesktop) => spans(startT).flatMap(([a0, b0, w], j) => {
     const tf = (L, isRope) => L.map((e) => { if (!isDesktop) return e; const q = Tpt(e.atSec, e.x, e.y); return { ...e, x: q.x, y: q.y, scale: r4((isRope ? e.scale : 1) * q.s) }; });
     return [
@@ -354,17 +354,20 @@ function cmdPlan(a) {
     captions: { style: { x: 0.5, y: 0.94, fontSize: 12, color: tk.text_muted.value }, note: 'a style change reaches the other captions but may miss one added later: check every caption' },
     title_animation: 'none: the title must be visible on the first frame' };
   const dense = (ops) => ops.map((o) => o);
+  // compact the layers actually used across all three plans (a script without chips leaves holes; VN refuses a layer more than one above the highest in use)
+  const usedAll = [...new Set([...G, ...D, ...P].map((o) => o.layer))].sort((x, y) => x - y), rank = new Map(usedAll.map((l, i) => [l, i]));
+  for (const o of [...G, ...D, ...P]) { o.layer = rank.get(o.layer); const ar = o.create.args; if (ar.layer !== undefined) ar.layer = o.layer; }
   // two items on one layer must not overlap in time (VN refuses it): check before writing
   for (const [nm, list] of [['glow', G], ['desktop', D], ['phone', P]]) {
     const by = new Map();
     for (const o of list) { const ar = o.create.args, x = ar.overlays ? ar.overlays[0] : ar; (by.get(o.layer) || by.set(o.layer, []).get(o.layer)).push([x.atSec, x.atSec + x.durationSec, o.key]); }
     for (const [l, v] of by) { v.sort((p, q) => p[0] - q[0]); for (let i = 1; i < v.length; i++) if (v[i][0] < v[i - 1][1] - 1e-6) throw new Error(`${nm}: ${v[i - 1][2]} and ${v[i][2]} overlap on layer ${l}: give them different layer keys`); }
-    const used = [...by.keys()].sort((x, y) => x - y); for (let i = 1; i < used.length; i++) if (used[i] !== used[i - 1] + 1 && nm !== 'glow') console.warn(`${nm}: layer ${used[i - 1] + 1} is empty; renumber or the next layer will be refused`);
+   
   }
   fs.mkdirSync(outDir, { recursive: true });
-  wr(path.join(outDir, 'plan_glow.json'), { projectId: '<projectId>', note: 'process ops in ascending layer order', ops: dense(G) });
-  wr(path.join(outDir, 'plan_desktop.json'), { projectId: '<projectId>', note: 'process ops in ascending layer order', ops: dense(D) });
-  wr(path.join(outDir, 'plan_phone.json'), { projectId: '<projectId>', note: 'process ops in ascending layer order', ops: dense(P) });
+  wr(path.join(outDir, 'plan_glow.json'), { projectId: '<projectId>', note: 'glow, desktop and phone ops share one layer numbering: process them together in ascending layer order', ops: dense(G) });
+  wr(path.join(outDir, 'plan_desktop.json'), { projectId: '<projectId>', note: 'glow, desktop and phone ops share one layer numbering: process them together in ascending layer order', ops: dense(D) });
+  wr(path.join(outDir, 'plan_phone.json'), { projectId: '<projectId>', note: 'glow, desktop and phone ops share one layer numbering: process them together in ascending layer order', ops: dense(P) });
   wr(path.join(outDir, 'plan_misc.json'), M);
   const all = [...G, ...D, ...P], used = [...new Set(all.map((o) => o.layer))].sort((x, y) => x - y);
   console.log(`plan written to ${outDir}: ${G.length} glow, ${D.length} desktop, ${P.length} phone ops, ${M.audio.length} sound effects; layers 0-${used.at(-1)}`);
@@ -436,6 +439,22 @@ function cmdSelftest() {
     }
   }
   if (worst > 0.5) problems.push(`mask edge is ${worst.toFixed(2)} px off the rope line`);
+  // script variants: a dark page that ends before the phone arrives, and no chips at all
+  const variants = {
+    'dark-before-phone': (sc) => { sc.swings[0].after.tone = 'dark'; sc.phoneFrom = sc.swings.at(-1).id; },
+    'no-chips': (sc) => { for (const w of sc.swings) delete w.chip; },
+  };
+  for (const [name, edit] of Object.entries(variants)) {
+    try {
+      const sc = rd(path.join(ex, 'script.json')); edit(sc);
+      wr(path.join(tmp, `${name}.json`), sc);
+      cmdStoryboard({ script: path.join(tmp, `${name}.json`), words: path.join(tmp, 'words.json'), out: path.join(tmp, `${name}.sb.json`) });
+      cmdGeometry({ storyboard: path.join(tmp, `${name}.sb.json`), out: path.join(tmp, `${name}.geo.json`) });
+      cmdPlan({ storyboard: path.join(tmp, `${name}.sb.json`), geometry: path.join(tmp, `${name}.geo.json`), script: path.join(tmp, `${name}.json`), out: path.join(tmp, `${name}.plan`) });
+      const layers = [...new Set(['glow', 'desktop', 'phone'].flatMap((n) => rd(path.join(tmp, `${name}.plan`, `plan_${n}.json`)).ops.map((o) => o.layer)))].sort((a, b) => a - b);
+      layers.forEach((l, i) => { if (l !== i) problems.push(`${name}: layers are not dense (${l} at position ${i})`); });
+    } catch (e) { problems.push(`${name}: ${e.message}`); }
+  }
   fs.rmSync(tmp, { recursive: true, force: true });
   if (problems.length) { console.log(problems.join('\n')); process.exitCode = 1; }
   else console.log(`selftest: ok (mask edge error ${worst.toFixed(3)} px)`);

@@ -560,13 +560,15 @@
           "items.phrase0",
           "items.phrase1",
           "items.phrase2",
-          "items.phrase3",
-          "items.caption_items"
+          "items.phrase3"
         ],
         "record": [],
         "blocks": [
           {
             "block": "text_edit",
+            "when": {
+              "$input": "captions"
+            },
             "ref": "caption_items",
             "index": 0,
             "font": "Inter-Bold",
@@ -607,6 +609,12 @@
             "width": 1,
             "height": 1,
             "corner_radius": 8
+          },
+          {
+            "block": "clip_audio",
+            "ref": "cards",
+            "count": 4,
+            "muted": true
           },
           {
             "block": "clip_audio",
