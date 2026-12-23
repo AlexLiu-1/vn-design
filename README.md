@@ -87,24 +87,16 @@ video is made the same way and others can use it. Click a preview to open the pa
 
 <table width="100%">
 <tr>
-<td width="25%" align="center" valign="bottom"><a href="packs/courseware/signal-card-promo"><img src="docs/assets/sample-signal-card-promo-anim.webp" width="182" height="102" alt="A dark card with a big number, a row of names and an orange card with a large title"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/courseware/film-chapter-cards"><img src="docs/assets/sample-film-chapter-cards-anim.webp" width="182" height="102" alt="A wide film title card on a warm light-leak backdrop with a cream serif title"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="102" height="182" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-swing-wipe"><img src="docs/assets/sample-pendulum-swing-wipe.webp" width="102" height="182" alt="A vertical card with no footage: a pendulum string is the edge of a wipe that swaps one question phrase for the next, first on a cream card with a red dot and then on a blue glow card with a rounded logo mark."></a></td>
-</tr>
-<tr>
-<td width="25%" align="center" valign="top"><sub><b>Signal card promo</b></sub><br><sub>cards with a huge title</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Film chapter cards</b></sub><br><sub>2.35:1 chapter titles</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Pendulum spotlight steps</b></sub><br><sub>an explainer, no footage</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Pendulum swing wipe</b></sub><br><sub>a swinging string wipes questions</sub></td>
-</tr>
-<tr>
-<td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-device-reveal"><img src="docs/assets/sample-pendulum-device-reveal.webp" width="102" height="182" alt="A vertical product promo with no footage: a pendulum with a logo swings from the first frame and wipes between full-colour web pages in a browser window, then a phone window rises beside it with the same pages."></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/courseware/linework-explainer-kit"><img src="docs/assets/sample-linework-explainer-kit.gif" width="102" height="182" alt="A vertical 27 second explainer in a hand-drawn stick-figure look on warm paper: a two-line heading, a worried stick figure beside a yellow sticky note, a red forgetting curve drawn on axes, stacked review notes and a cheering figure, with a two-line caption at the bottom"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-swing-wipe"><img src="docs/assets/sample-pendulum-swing-wipe-ink-dark.webp" width="102" height="182" alt="A vertical cream card with no footage and a voice-over: a pendulum string is the edge of a wipe that swaps one question phrase for the next, and the swing ends with a red dot landing on the full stop of the answer word."></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="102" height="182" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-swing-wipe"><img src="docs/assets/sample-pendulum-swing-wipe-lime-glow.webp" width="102" height="182" alt="A vertical blue glow card with no footage: a pendulum with a rounded logo mark swings, its string wipes one bold question for the next, with sound effects on every half swing."></a></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><sub><b>Pendulum device reveal</b></sub><br><sub>a voiced promo, web then phone</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Linework Explainer Kit</b></sub><br><sub>stick-figure explainers</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Pendulum swing wipe</b></sub><br><sub>ink-dark: a voiced string wipe, a red dot ends it</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Pendulum spotlight steps</b></sub><br><sub>an explainer, no footage</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Pendulum swing wipe</b></sub><br><sub>lime-glow: a logo bob on a glow card, sound effects</sub></td>
 </tr>
 </table>
 
@@ -123,17 +115,47 @@ video is made the same way and others can use it. Click a preview to open the pa
 <td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>timeline line trend</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>rose donut with a picture frame</sub></td>
 </tr>
+<tr>
+<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-diverging-bars.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: two sets of bars grow left and right of a centre line, with plus and minus value labels"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-donut-list.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: a donut ring with a rolling total in the centre and a four-row ranked list where the first row is highlighted"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-highlight-card.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: highlighted text lines on a dark card next to a tilted 70 percent sticker with a small caption"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-kpi-share-bar.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: four big numbers roll up above small progress bars, followed by a four-colour share bar"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>diverging bars</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>donut ring with a ranked list</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>highlight card with a tilted sticker</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>KPI numbers and a share bar</sub></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-leaderboard-cards.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: two revenue cards where the lower card's value rolls past the other and the cards swap places, then a plus 9 percent badge pops"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-grouped-columns.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: two column series grow in three groups with value labels and a 1.4x output badge"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-paired-bars.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: before and after bars grow one metric at a time, then a delta pill appears under each pair"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-radar.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: a five-axis radar polygon scales in after its labels, and the lowest score gets a ring and a callout card"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>leaderboard cards that swap places</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>grouped columns</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>paired comparison bars</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>radar with a weak-spot callout</sub></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-topk-list.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: four ranked words with percentage bars and a ringed 71 percent for the top word"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-stacked-area.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: three stacked areas wipe in from the left while a total counts up to 48K, then a legend and a note appear"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-gap-lines.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: two lines draw across the chart, the gap between them fills in and a bracket shows a plus 77 points badge"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-drop-arrows.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: grey list-price columns stay tall while orange paid columns drop, with red arrows and percentage pills"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>top-k probability list</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>stacked area chart</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>two-line gap chart</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>price drop arrows</sub></td>
+</tr>
 </table>
 
 ### Effects
 
 <table width="100%">
-<tr>
-<td width="25%" align="center" valign="bottom"><a href="packs/effects/ai"><img src="docs/assets/sample-effects-ai-claude-code.webp" width="182" height="102" alt="A dark terminal window with a rounded welcome panel, a pixel mascot, tips and recent activity; a prompt about making a 15 second intro is typed, then a reply and three tool calls follow, each with a counting Running line that turns into its result"></a></td>
-</tr>
-<tr>
-<td width="25%" align="center" valign="top"><sub><b>AI interface scenes</b></sub><br><sub>chat, terminal and agent screens</sub></td>
-</tr>
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/effects/diagrams-steps"><img src="docs/assets/sample-effects-diagrams-steps-split-triptych.webp" width="182" height="102" alt="A dark 16:9 page with a video card in the middle and a progress bar under it; two tilted tiles fan out from behind it and count up to 50 percent each, under a two-colour title"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/effects/diagrams-steps"><img src="docs/assets/sample-effects-diagrams-steps-row-spotlight.webp" width="182" height="102" alt="A dark 16:9 page with a two-colour heading over four ranked rows, each with an icon, a name, a bar and a percentage; a green highlight box sweeps down the rows and locks onto the second one while the others dim and a tag appears"></a></td>
