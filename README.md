@@ -89,14 +89,14 @@ video is made the same way and others can use it. Click a preview to open the pa
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/courseware/linework-explainer-kit"><img src="docs/assets/sample-linework-explainer-kit.gif" width="102" height="182" alt="A vertical 27 second explainer in a hand-drawn stick-figure look on warm paper: a two-line heading, a worried stick figure beside a yellow sticky note, a red forgetting curve drawn on axes, stacked review notes and a cheering figure, with a two-line caption at the bottom"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-swing-wipe"><img src="docs/assets/sample-pendulum-swing-wipe-ink-dark.webp" width="102" height="182" alt="A vertical cream card with no footage and a voice-over: a pendulum string is the edge of a wipe that swaps one question phrase for the next, and the swing ends with a red dot landing on the full stop of the answer word."></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="102" height="182" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-swing-wipe"><img src="docs/assets/sample-pendulum-swing-wipe-lime-glow.webp" width="102" height="182" alt="A vertical blue glow card with no footage: a pendulum with a rounded logo mark swings, its string wipes one bold question for the next, with sound effects on every half swing."></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="102" height="182" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="top"><sub><b>Linework Explainer Kit</b></sub><br><sub>stick-figure explainers</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Pendulum swing wipe</b></sub><br><sub>ink-dark: a voiced string wipe, a red dot ends it</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Pendulum spotlight steps</b></sub><br><sub>an explainer, no footage</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Pendulum swing wipe</b></sub><br><sub>lime-glow: a logo bob on a glow card, sound effects</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Pendulum spotlight steps</b></sub><br><sub>an explainer, no footage</sub></td>
 </tr>
 </table>
 
@@ -206,28 +206,19 @@ video is made the same way and others can use it. Click a preview to open the pa
 </tr>
 </table>
 
-### Montage
+### Montage and promos
 
 <table width="100%">
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/montage/splitscreen-relay-montage"><img src="docs/assets/sample-splitscreen-relay-montage.webp" width="182" height="102" alt="A 16:9 montage on a black background: slanted coloured strips, then bands, columns and a grid of cells fill the frame one after another and cut to black, ending on a full-screen colour field"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/montage/beat-photo-stack"><img src="docs/assets/sample-beat-photo-stack.webp" width="182" height="102" alt="A dark 16:9 frame with white words in the four corners and a bracket on each side; a tilted photo lands in the centre every 0.2 seconds, each at a different angle, so a pile of photos grows, while soft streaks sweep sideways behind it"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/montage/through-the-year-recap"><img src="docs/assets/sample-through-the-year-recap.webp" width="182" height="102" alt="A 16:9 year-in-review mini-vlog built only from VN colour blocks: a year knockout rolls up to 2026 and zooms through the digits, a serif title card says And with that the 2026 season comes to an end, then a different colour block cuts in every 0.3 seconds under four white corner labels"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/promo/showreel-hud-promo"><img src="docs/assets/sample-showreel-hud-promo.webp" width="102" height="182" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word"></a></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="top"><sub><b>Splitscreen relay montage</b></sub><br><sub>a split-screen montage</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Beat photo stack</b></sub><br><sub>a growing pile of photos</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Through the year recap</b></sub><br><sub>a year in review</sub></td>
-</tr>
-</table>
-
-### Promos
-
-<table width="100%">
-<tr>
-<td width="25%" align="center" valign="bottom"><a href="packs/promo/showreel-hud-promo"><img src="docs/assets/sample-showreel-hud-promo.webp" width="102" height="182" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word"></a></td>
-</tr>
-<tr>
 <td width="25%" align="center" valign="top"><sub><b>Showreel HUD promo</b></sub><br><sub>a 15 s promo on the beat</sub></td>
 </tr>
 </table>
