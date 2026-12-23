@@ -57,7 +57,7 @@ Any argument value may be, or contain, one of these:
 |---|---|
 | `{ "$param": "rows" }` | `params.rows` |
 | `{ "$input": "main_image" }` | the user's value for a declared input (text, path, or list), or nothing |
-| `{ "$input": "words", "index": 2 }` | one entry of a list input (0 is the first), or nothing when the list is shorter |
+| `{ "$input": "words", "index": 2 }` | one entry of a list input (0 is the first), or nothing when the list is shorter; the index may be an expression that comes to a whole number, such as the place of a `for_each` (`"index": { "$var": "i" }`) |
 | `{ "$asset": "reusable/ring.svg" }` | the path of one of the pack's own files: an asset of `manifest.json` marked `reusable` and kept in `reusable/` (`pack check` refuses any other) |
 | `{ "$fact": "music.beatsSec" }` | a value from facts.json, or nothing |
 | `{ "$var": "cells" }` | the result of an earlier block in the same stage, or a name a `let` or a `for_each` gave; `{ "$var": "e.t0" }` takes a path into it |
@@ -67,6 +67,7 @@ Any argument value may be, or contain, one of these:
 | `$sin`, `$cos`, `$abs`, `$round`, `$mod` | `{ "$sin": [30] }` (angles are in degrees), `{ "$round": [x, 4] }` (to 4 decimals; the digits may be left out), `{ "$mod": [a, 3] }` (never negative) |
 | `$at`, `$len`, `$get`, `$merge` | `{ "$at": [list, 1] }`, `{ "$len": [list] }`, `{ "$get": [object, "key"] }` (an error naming the keys when there is no such key), `{ "$merge": [a, b] }` (objects, the later wins) |
 | `$chars` | `{ "$chars": [text] }`: the characters of a text as a list, a whole one each (an accent, an emoji with a joiner or a flag is one): `for_each` over it gives one title for each letter of a word |
+| `$text_width` | `{ "$text_width": ["Motion is only", { "size": 10, "font": "Inter-Bold", "letter_spacing": 0, "em": 0.0029, "monospaced": false, "text_case": "original" }] }`: the width of a one-line text as a fraction of the picture's width, by the estimate `title_text` holds an edge by (a known face such as Inter by its glyph widths, any other by the letter table; `size` is needed, the rest is optional). Size a pill or centre a two-colour title (two `title_text`, the second at the first one's `left` plus its width plus a space) without a width measured by hand |
 | `$eq`, `$lt`, `$gt` | `{ "$lt": [a, b] }`: true or false |
 | `{ "$map": [list, "e", body] }`, `[list, ["e", "i"], body]` | the body worked out for each item (and its place) under those names: a list as long as the one given |
 | `{ "$flat": [[a, b], [c]] }` | the items of a list of lists, one level down: `[a, b, c]` (works on what a `$map` gives too) |
