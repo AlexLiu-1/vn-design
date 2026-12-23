@@ -1,0 +1,19 @@
+# Prompts
+
+There are five variants, `grid-priority` (four picture cards, the last one is the priority), `split-triptych` (a video card and two tiles that split a job fifty-fifty), `row-spotlight` (four ranked rows, a highlight box locks onto one), `pan-trail` (three picture cards joined by connectors, the view pans along them) and `clip-sampler` (a clip plays and a still frame drops into a numbered slot every 0.8 s). Each makes both shapes and takes a colour theme (`lime`, `yellow`, `lilac` or `blue`). Ask which one fits what the user wants to show.
+
+**grid-priority**: ask for up to four of their own pictures in card order, the four titles (at most 14 characters each; the fourth is the priority card, so ask for it last), the four small lines above them (at most 10 characters each) and the word for the badge (at most 12). Their words should say what each picture shows: the sample words (Stop 1 to Stop 4 over Take off, Cliff pool, Coast drive and Summit) match the sample pictures only.
+
+**split-triptych**: ask for one picture (or a frame of their video) for the video card, the two halves of the title (at most 14 characters each; the second half is in the accent colour) and the two captions (at most 12 characters each). The numbers are always 50% and 50%. Their words should say what the picture shows; the sample words (Who does the dishes, You, Roommate) go with the sample picture of two people at a sink.
+
+**row-spotlight**: ask for the two halves of the heading (`heading_a` in the ink colour, `heading_b` in the accent colour, at most 16 characters each), the names of the four rows (`rows`, at most 10 characters each, top to bottom) and the word on the tag (`tag`, at most 8 characters). The figures (46, 27, 18 and 9 percent), the icons and the locked row (the second) are the pack's own, so the names should fit a list in that order: the sample words (Where the time goes; Work, Rest, Meals, Travel; FOCUS) match them. It takes no pictures.
+
+**clip-sampler**: ask for a clip of about 5 seconds (`clip`, 16:9 works best) and six still frames taken from it, one every 0.8 s starting at 0 s (`samples`, the agent can cut them with VN's `extract_frame` or ffmpeg), the last frame of the clip (`last`), the small heading (`kicker`), the two halves of the title (`head_a`, `head_b`), the line under it (`sub`; keep it true to the 0.8 s step) and the two small pills (`play_label`, `fps_label`: give the clip's real frame rate). The sample words (STILLS; Motion is only stills in a row; A new frame lands every 0.8 s; PLAY, 24 FPS) go with the sample clip, a five-shot hiking story (one hiker from a tent at dawn to the summit at sunrise), at 24 fps.
+
+**pan-trail**: ask for up to three of their own pictures in order (portrait works best), the heading (`heading`, at most 28 characters), the three tags (`tags`, at most 10 characters each, in capitals) and the three words at the foot of the cards (`notes`, at most 10 characters each). The words should say what each picture shows: the sample words (Three ways to compose a shot; CLOSE-UP, FULL SHOT, WIDE over Emotion, Character, Place) match the sample pictures, a close face, a person on a ridge and an aurora over a lake, in that order.
+
+**For every variant**: ask which shape the user wants, 16:9 (default) or 9:16 (input `aspect`). Ask which palette they want: `lime` (the default), `yellow`, `lilac` or `blue` (a light page) (`--theme <name>`), or their own accent, page, card and title colours (inputs, for one run). Without pictures the pack shows its four sample pictures; say so.
+
+Say that nothing is uploaded and nothing costs credits.
+
+Build the stages with `vn-design build diagrams-steps --variant <variant> --stage rough|style|export [--theme <id>]` and the same inputs file each time. The style stage masks and keyframes the items of the rough stage, so build it with their ids as facts.

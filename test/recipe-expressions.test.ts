@@ -339,3 +339,69 @@ describe("$chars", () => {
     expect(out.steps.filter((s) => s.tool === "add_text").map((s) => s.args.content)).toEqual(["V", "N"]);
   });
 });
+
+describe("$text_width", () => {
+  const look = { size: 10, font: "Inter-Bold" };
+  it("is the width title_text holds an edge by, so a title and a pill can be sized by the same estimate", () => {
+    const w = value({ $text_width: ["Motion is only", look] }) as number;
+    expect(w).toBeGreaterThan(0);
+    const out = run([
+      {
+        block: "title_text",
+        as: "t",
+        content: "Motion is only",
+        at: 0,
+        duration: 1,
+        font: "Inter-Bold",
+        font_size: 10,
+        left: 0.2,
+      },
+    ]);
+    const add = out.steps.find((s) => s.tool === "add_text");
+    expect(add?.args.x).toBeCloseTo(0.2 + w / 2, 3);
+  });
+  it("grows with the words, the size and the letter spacing, and ignores nothing it was given", () => {
+    const at = (text: string, extra: Record<string, unknown> = {}) =>
+      value({ $text_width: [text, { ...look, ...extra }] }) as number;
+    expect(at("Motion is only stills")).toBeGreaterThan(at("Motion is only"));
+    expect(at("Motion", { size: 20 })).toBeCloseTo(at("Motion") * 2, 6);
+    expect(at("Motion", { letter_spacing: 10 })).toBeGreaterThan(at("Motion"));
+    expect(at("Motion", { text_case: "upper" })).not.toBe(at("Motion"));
+  });
+  it("needs a text and a size", () => {
+    expect(() => value({ $text_width: [3, look] })).toThrow(/text_width/);
+    expect(() => value({ $text_width: ["a", {}] })).toThrow(/text_width/);
+  });
+});
+
+describe("$input index as an expression", () => {
+  it("takes the entry a loop's place names", () => {
+    const rows = resolveValue(
+      { $map: [[0, 1, 2], "k", { $default: [{ $input: "words", index: { $var: "k" } }, "-"] }] },
+      {
+        params: {},
+        inputs: { words: ["a", "b"] },
+        inputIds: new Set(["words"]),
+        facts: {},
+        vars: new Map(),
+        tokens: {},
+        presets: {},
+      },
+      "t",
+    );
+    expect(rows).toEqual(["a", "b", "-"]);
+  });
+  it("still refuses an index that is not a whole number", () => {
+    const ctx = {
+      params: {},
+      inputs: { words: ["a"] },
+      inputIds: new Set(["words"]),
+      facts: {},
+      vars: new Map(),
+      tokens: {},
+      presets: {},
+    };
+    expect(() => resolveValue({ $input: "words", index: { $add: [0.5, 0] } }, ctx, "t")).toThrow(/whole number/);
+    expect(() => resolveValue({ $input: "words", index: -1 }, ctx, "t")).toThrow(/whole number/);
+  });
+});

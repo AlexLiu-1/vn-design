@@ -1,0 +1,104 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-23",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "result": "partial",
+      "inputs": "grid-priority built from its recipe, 16:9 with theme lilac, and 9:16 with its own colours (lime), default words and sample pictures",
+      "checked": [
+        "pack check --public ok, stages build",
+        "16:9, theme lilac: clean replay in VN (PS merged recipe, lilac test), frames looked at and exported (1920 by 1080, 7 s)",
+        "9:16: clean replay in VN (PS 9:16 diagrams-steps) with the final words, frames looked at and exported (1080 by 1920, 7 s)",
+        "themes yellow and lilac: the built colours switch with --theme; yellow also applied in VN by recolouring the lilac run in place and previewed"
+      ],
+      "not_checked": [
+        "a clean replay built with --theme yellow (the yellow run was a recolour of the lilac run)",
+        "user pictures of other proportions and titles of 14 characters",
+        "the blue theme (the built colours switch with --theme blue; not replayed in VN)"
+      ],
+      "variant": "grid-priority"
+    },
+    {
+      "date": "2026-12-23",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "result": "partial",
+      "inputs": "split-triptych built from its recipe, 16:9 and 9:16, theme lime, default words and sample picture",
+      "checked": [
+        "pack check --public ok, stages build",
+        "16:9: clean replay in VN (PS Fifty-fifty 16:9), frames compared with the reference preview at six times, exported (1920 by 1080, 6.6 s)",
+        "9:16: clean replay in VN (PS Fifty-fifty 9:16), frames compared with the reference preview at six times, exported (1080 by 1920, 6.6 s)",
+        "themes yellow, lilac and blue: the built colours switch with --theme"
+      ],
+      "not_checked": [
+        "a replay of the final recipe: the two short 0% counter steps were removed in place in both runs after the export showed them over the video card",
+        "the themes yellow, lilac and blue in VN, and the blue theme on grid-priority",
+        "a user picture, titles of other lengths (the title is centred by its character count) and a 14-character title"
+      ],
+      "variant": "split-triptych"
+    },
+    {
+      "date": "2026-12-23",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "result": "partial",
+      "inputs": "row-spotlight built from its recipe, 16:9 and 9:16, theme lime, default words (Where the time goes; Work, Rest, Meals, Travel; tag FOCUS)",
+      "checked": [
+        "pack check --public ok, stages build",
+        "16:9: clean replay in VN, frames compared with the reference preview at eight times (layout, counters, the sweep, the lock on row 2, the dimming, the tag), exported (1920 by 1080, 6.8 s)",
+        "9:16: clean replay in VN, frames compared with the reference preview at eight times, exported (1080 by 1920, 6.8 s)",
+        "themes yellow, lilac and blue: the built colours switch with --theme"
+      ],
+      "not_checked": [
+        "a replay of the final recipe: after the exports the spotlight box was changed in place in both runs (heading gap, box edge widths, square corners) and the recipe updated to match",
+        "the themes yellow, lilac and blue in VN",
+        "row names of other lengths and the centring of the two-part heading for other lengths",
+        "a different focus row or different figures: both are fixed in the recipe",
+        "timing: the box sweep runs about 0.1 s ahead of the reference preview and the dimming starts about 0.1 s earlier"
+      ],
+      "variant": "row-spotlight"
+    },
+    {
+      "date": "2026-12-23",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "result": "partial",
+      "inputs": "pan-trail built from its recipe, 16:9 and 9:16, theme lime, default words (Three ways to compose a shot; CLOSE-UP, FULL SHOT, WIDE; Emotion, Character, Place) and the three sample pictures",
+      "checked": [
+        "pack check --public ok, stages build",
+        "16:9: clean replay in VN, frames compared with the reference preview at eight times (the settle, tag, connectors, pans, third card, pull back, heading), exported (1920 by 1080, 7 s)",
+        "9:16: clean replay in VN, frames compared with the reference preview at eight times, exported (1080 by 1920, 7 s)",
+        "themes yellow, lilac and blue: the built colours switch with --theme"
+      ],
+      "not_checked": [
+        "a replay of the final recipe: after the exports the opening of the first picture (its size and place over the first 1.5 s), the two pans (2.55 to 3.05 s and 4.4 to 4.9 s) were re-sampled so that every item follows one eased camera, the heading and the three words were changed in place in both runs and the recipe updated to match",
+        "a replay of the final recipe in 9:16: after the export the tag words were made smaller in place (the recipe says size 13, the run used size 16 at 0.81 times) and the 16:9 pill and caption sizes were set to stay fixed in place",
+        "the themes yellow, lilac and blue in VN",
+        "user pictures of other proportions, tags and words of 10 characters and a 28-character heading",
+        "the halftone dissolve, the 3D tilt and the floor reflection of the previews are not drawn; the card height in 9:16 is shorter than in the previews while the chain runs"
+      ],
+      "variant": "pan-trail"
+    },
+    {
+      "date": "2026-12-23",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "result": "partial",
+      "inputs": "clip-sampler built from its recipe, 16:9 and 9:16, theme lime, default words (STILLS; Motion is only stills in a row; A new frame lands every 0.8 s; PLAY, 24 FPS), the sample clip (a five-shot hiking story, one hiker from tent to summit) and its six sample frames",
+      "checked": [
+        "pack check --public ok, stages build",
+        "16:9: clean replay in VN, frames compared with the reference preview at eight times (player, badge, title, line, flashes, frames dropping in, playhead), exported (1920 by 1080, 6.8 s, 24 fps)",
+        "9:16: clean replay in VN, frames compared with the reference preview at five times, exported (1080 by 1920, 6.8 s, 24 fps)",
+        "themes yellow, lilac and blue: the built colours switch with --theme; the 16:9 run was recoloured in place to yellow and exported with the sample clip swapped in place"
+      ],
+      "not_checked": [
+        "a replay of the final recipe: the sample clip, the colours and the words were changed after the replays by swapping the media, recolouring and retyping in place in both runs (the 16:9 run also had the PLAY pill widened and two texts moved) and the recipe updated to match; after the replays the PLAY pill was widened and the text of the PLAY pill and of the line under the title moved in place in the 16:9 run, and the recipe updated to match",
+        "the themes lilac and blue in VN; the yellow theme was replayed only by recolouring the 16:9 run in place and exporting it (the README sample), not as a clean replay",
+        "a user clip and user frames, a clip of another length or frame rate, and words of the longest allowed length",
+        "the previews' blurred word-by-word title, glow and grain are not drawn; the title face is Inter Bold Italic, not a condensed italic"
+      ],
+      "variant": "clip-sampler"
+    }
+  ]
+}

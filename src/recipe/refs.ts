@@ -2,6 +2,7 @@ import path from "node:path";
 import { UsageError } from "../cli/errors.js";
 import type { Inputs, Preset } from "../pack/load.js";
 import { isObject, type Json } from "../pack/types.js";
+import { estimateWidth } from "../text/width.js";
 
 /** Everything a recipe value may refer to. */
 export interface RefContext {
@@ -97,7 +98,20 @@ export function getPath(value: unknown, dotted: string): unknown {
 const NO_OP = Symbol("not an operator");
 const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const NUMBER_OPS = ["$sin", "$cos", "$abs"];
-const LIST_OPS = ["$round", "$mod", "$at", "$len", "$get", "$eq", "$lt", "$gt", "$merge", "$flat", "$chars"];
+const LIST_OPS = [
+  "$round",
+  "$mod",
+  "$at",
+  "$len",
+  "$get",
+  "$eq",
+  "$lt",
+  "$gt",
+  "$merge",
+  "$flat",
+  "$chars",
+  "$text_width",
+];
 
 /** The operators on numbers, lists and objects that are not plain arithmetic ($sin, $round, $at, $get, ...). */
 function resolveOp(
@@ -176,6 +190,21 @@ function opValue(ref: string, args: unknown[], n: (i: number) => number, bad: (m
       return typeof args[0] === "string"
         ? Array.from(GRAPHEMES.segment(args[0]), (part) => part.segment)
         : bad("$chars needs text");
+    // the width of a one-line text as a fraction of the picture's width, by the same estimate title_text uses to hold an edge
+    case "$text_width": {
+      const [text, look] = args;
+      if (typeof text !== "string" || !isObject(look) || typeof look.size !== "number" || !(look.size > 0)) {
+        return bad("$text_width needs [text, { size, font, em, letter_spacing, monospaced, text_case }]");
+      }
+      return estimateWidth(text, {
+        size: look.size,
+        em: typeof look.em === "number" ? look.em : undefined,
+        font: typeof look.font === "string" ? look.font : undefined,
+        letterSpacing: typeof look.letter_spacing === "number" ? look.letter_spacing : undefined,
+        monospaced: look.monospaced === true,
+        textCase: typeof look.text_case === "string" ? look.text_case : undefined,
+      });
+    }
     default:
       return NO_OP;
   }
@@ -205,7 +234,7 @@ export function resolveValue(value: unknown, ctx: RefContext, where: string, dep
       if (!ctx.inputIds.has(String(name))) return bad(`unknown input ${String(name)}`);
       const v = ctx.inputs[String(name)];
       if (!Object.hasOwn(value, "index")) return v;
-      const i = value.index;
+      const i = resolveValue(value.index, ctx, where, depth + 1);
       if (!isListIndex(i)) return bad(LIST_INDEX_ERROR);
       return Array.isArray(v) ? v[i] : undefined;
     }

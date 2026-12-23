@@ -83,7 +83,20 @@ function getPath(value, dotted) {
 var NO_OP = /* @__PURE__ */ Symbol("not an operator");
 var GRAPHEMES = new Intl.Segmenter(void 0, { granularity: "grapheme" });
 var NUMBER_OPS = ["$sin", "$cos", "$abs"];
-var LIST_OPS = ["$round", "$mod", "$at", "$len", "$get", "$eq", "$lt", "$gt", "$merge", "$flat", "$chars"];
+var LIST_OPS = [
+  "$round",
+  "$mod",
+  "$at",
+  "$len",
+  "$get",
+  "$eq",
+  "$lt",
+  "$gt",
+  "$merge",
+  "$flat",
+  "$chars",
+  "$text_width"
+];
 function resolveOp(ref, name, ctx, where, depth, bad) {
   if (!NUMBER_OPS.includes(ref) && !LIST_OPS.includes(ref)) return NO_OP;
   const resolved = resolveValue(name, ctx, where, depth + 1);
@@ -140,6 +153,21 @@ function opValue(ref, args, n, bad) {
     // the characters of a text, a whole one each (an accent, an emoji with a joiner, a flag): a letter for each text of a word
     case "$chars":
       return typeof args[0] === "string" ? Array.from(GRAPHEMES.segment(args[0]), (part) => part.segment) : bad("$chars needs text");
+    // the width of a one-line text as a fraction of the picture's width, by the same estimate title_text uses to hold an edge
+    case "$text_width": {
+      const [text, look] = args;
+      if (typeof text !== "string" || !isObject(look) || typeof look.size !== "number" || !(look.size > 0)) {
+        return bad("$text_width needs [text, { size, font, em, letter_spacing, monospaced, text_case }]");
+      }
+      return estimateWidth(text, {
+        size: look.size,
+        em: typeof look.em === "number" ? look.em : void 0,
+        font: typeof look.font === "string" ? look.font : void 0,
+        letterSpacing: typeof look.letter_spacing === "number" ? look.letter_spacing : void 0,
+        monospaced: look.monospaced === true,
+        textCase: typeof look.text_case === "string" ? look.text_case : void 0
+      });
+    }
     default:
       return NO_OP;
   }
@@ -163,7 +191,7 @@ function resolveValue(value, ctx, where, depth = 0) {
       if (!ctx.inputIds.has(String(name))) return bad(`unknown input ${String(name)}`);
       const v = ctx.inputs[String(name)];
       if (!Object.hasOwn(value, "index")) return v;
-      const i = value.index;
+      const i = resolveValue(value.index, ctx, where, depth + 1);
       if (!isListIndex(i)) return bad(LIST_INDEX_ERROR);
       return Array.isArray(v) ? v[i] : void 0;
     }
@@ -4356,7 +4384,13 @@ var textEditBlock = {
     needAtLeastOne(
       ctx,
       "text_edit",
-      { ...a, font: a.font ?? void 0, color: a.color ?? void 0, glow: a.glow ?? void 0, curve: a.curve ?? void 0 },
+      {
+        ...a,
+        font: a.font ?? void 0,
+        color: a.color ?? void 0,
+        glow: a.glow ?? void 0,
+        curve: a.curve ?? void 0
+      },
       TEXT_EDIT_FIELDS
     );
     const { ref, index } = oneItem(ctx, a);

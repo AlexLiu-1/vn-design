@@ -108,6 +108,54 @@ video is made the same way and others can use it. Click a preview to open the pa
 <td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>rose donut with a picture frame</sub></td>
 </tr>
 <tr>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/diagrams-steps"><img src="docs/assets/sample-effects-diagrams-steps-split-triptych.webp" width="182" height="102" alt="A dark 16:9 page with a video card in the middle and a progress bar under it; two tilted tiles fan out from behind it and count up to 50 percent each, under a two-colour title"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/diagrams-steps"><img src="docs/assets/sample-effects-diagrams-steps-row-spotlight.webp" width="182" height="102" alt="A dark 16:9 page with a two-colour heading over four ranked rows, each with an icon, a name, a bar and a percentage; a green highlight box sweeps down the rows and locks onto the second one while the others dim and a tag appears"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/diagrams-steps"><img src="docs/assets/sample-effects-diagrams-steps-pan-trail.webp" width="182" height="102" alt="A dark 16:9 scene of three picture cards: a big picture settles into the first card, coloured tags and thin connectors appear, the view pans along the three cards and pulls back to a row under a heading"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/diagrams-steps"><img src="docs/assets/sample-effects-diagrams-steps-clip-sampler.webp" width="182" height="102" alt="A dark 16:9 page with a video player, a two-colour title and a short line; every 0.8 seconds the picture flashes and a still frame drops into the next of six numbered slots, with its time under it"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>Split triptych</b></sub><br><sub>a video card between two counting tiles</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Row spotlight</b></sub><br><sub>a ranked list with a highlight box</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Pan trail</b></sub><br><sub>cards joined by connectors, panned along</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Clip sampler</b></sub><br><sub>a clip sampled into still frames</sub></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/graphic-looks"><img src="docs/assets/sample-effects-graphic-looks-synthwave.webp" width="182" height="102" alt="A night sky with a violet haze over a perspective grid: a yellow-to-pink sun cut by thin stripes sits on the horizon and the grid scrolls toward it"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/graphic-looks"><img src="docs/assets/sample-effects-graphic-looks-brick-mosaic.webp" width="182" height="102" alt="Toy bricks in orange, violet, black and yellow drop in row by row from the bottom and build a pixel play button in a rounded frame with a progress bar"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/graphic-looks"><img src="docs/assets/sample-effects-graphic-looks-comic-panels.webp" width="182" height="102" alt="A cream comic page with ink speed lines cracks along slanted gutters into an orange panel with a black burst that says ACTION"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/graphic-looks"><img src="docs/assets/sample-effects-graphic-looks-blueprint.webp" width="182" height="102" alt="An orange video camera on a cream ground wipes into a navy blueprint sheet, where it is redrawn in white lines with dimensions and a label"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>Synthwave</b></sub><br><sub>a neon horizon with a striped sun</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Brick mosaic</b></sub><br><sub>toy bricks build a play button</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Comic panels</b></sub><br><sub>a comic page cracks into an action burst</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Blueprint</b></sub><br><sub>a camera wipes into a blueprint sheet</sub></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/logo-stings"><img src="docs/assets/sample-effects-logo-stings-spotlight.webp" width="182" height="102" alt="A soft spotlight searches a dark stage, then lands on a white app icon with a name under it"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/logo-stings"><img src="docs/assets/sample-effects-logo-stings-ink-bloom.webp" width="182" height="102" alt="A violet ink drop falls onto cream paper, blooms into a cloud and the logo with its name shows through it"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/logo-stings"><img src="docs/assets/sample-effects-logo-stings-flood-sting.webp" width="182" height="102" alt="A ring hops across a row of five app tiles and picks the logo, then a violet flood fills the screen behind the logo and its name"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/logo-stings"><img src="docs/assets/sample-effects-logo-stings-gravity-grid.webp" width="182" height="102" alt="A perspective grid sags into a well as an orange mass falls through it, then the logo and its name settle inside a glowing ring"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>Spotlight</b></sub><br><sub>a spotlight lands on your logo</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Ink bloom</b></sub><br><sub>ink blooms into your logo</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Flood sting</b></sub><br><sub>a ring picks the logo, a flood follows</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Gravity grid</b></sub><br><sub>a mass bends a grid, the logo settles in</sub></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/product-scenes"><img src="docs/assets/sample-effects-product-scenes-device-grows-around.webp" width="182" height="102" alt="A name types in on a dark page, a phone frame grows around it and the screen fills with a dashboard of charts and numbers"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/product-scenes"><img src="docs/assets/sample-effects-product-scenes-heat-drain-reveal.webp" width="182" height="102" alt="A glowing orange calendar rises, its heat drains down the grid and a clean dark month calendar remains"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/product-scenes"><img src="docs/assets/sample-effects-product-scenes-ai-image-grid.webp" width="182" height="102" alt="A prompt card types a request for a sailboat picture, four noisy tiles resolve into pictures and one grows into a large picture with its details"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/product-scenes"><img src="docs/assets/sample-effects-product-scenes-macro-click.webp" width="182" height="102" alt="A close-up of an editor toolbar: the pointer clicks Publish, the button turns into a green v2 check and the view pulls back to the whole editor"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>Device grows around</b></sub><br><sub>a phone frame grows around the app name</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Heat drain reveal</b></sub><br><sub>a glowing calendar drains to a clean grid</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>AI image grid</b></sub><br><sub>a prompt becomes a grid of pictures</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Macro click</b></sub><br><sub>a close-up click, then pull back</sub></td>
+</tr>
+<tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/promo/showreel-hud-promo"><img src="docs/assets/sample-showreel-hud-promo.webp" width="102" height="182" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="102" height="182" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/talking-head/talk-nametag-kit"><img src="docs/assets/sample-talk-nametag-kit.gif" width="102" height="182" alt="A vertical 24 second talking-head sample: a woman speaks to camera while eight different name cards slide in over the lower left one after another, from a thin accent line to a news bar, a rounded pill with a step number, a neon strip and an outlined frame, each showing a name and a job title"></a></td>

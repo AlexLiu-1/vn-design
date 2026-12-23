@@ -127,7 +127,8 @@ function staticRefs(
   const name = (k: string) => String(value[k]);
   if (has("$param") && !Object.hasOwn(known.params, name("$param"))) return [`unknown param ${name("$param")}`];
   if (has("$input") && !known.inputs.has(name("$input"))) return [`unknown input ${name("$input")}`];
-  if (has("$input") && has("index") && !isListIndex(value.index)) return [LIST_INDEX_ERROR];
+  // the index is a whole number, or an expression that comes to one when the stage is built (a loop's place)
+  if (has("$input") && has("index") && !isObject(value.index) && !isListIndex(value.index)) return [LIST_INDEX_ERROR];
   if (has("$asset") && !known.assets.has(name("$asset"))) return [assetRefError(name("$asset"))];
   if (has("$var") && !known.vars.has(name("$var").split(".")[0] as string)) {
     return [`$var ${name("$var").split(".")[0]} is used before it is defined`];
