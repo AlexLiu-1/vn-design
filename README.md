@@ -119,18 +119,6 @@ video is made the same way and others can use it. Click a preview to open the pa
 <td width="25%" align="center" valign="top"><sub><b>Talk nametag kit</b></sub><br><sub>14 name cards for talking heads</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Linework Explainer Kit</b></sub><br><sub>stick-figure explainers</sub></td>
 </tr>
-<tr>
-<td width="25%" align="center" valign="bottom"><a href="packs/promo/motion-reel-promo"><img src="docs/assets/sample-motion-reel-promo.webp" width="182" height="102" alt="A 16:9 motion reel of flat colour pages with small labels in the corners: a ball bounces on a thin floor, three big words fly in and off the page, a shape morphs, a halftone ring turns, ribbons loop, a counter flips, and an end title types itself"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/promo/feature-promo-cards"><img src="docs/assets/sample-feature-promo-cards.webp" width="102" height="182" alt="A vertical promo on a soft grey ground: three tilted cards open the video, then a big counter flips to 31 while four cards slide into a 2 by 2 collage with white labels, under word-by-word captions"></a></td>
-<td width="25%"></td>
-<td width="25%"></td>
-</tr>
-<tr>
-<td width="25%" align="center" valign="top"><sub><b>Motion reel promo</b></sub><br><sub>a 15 s colour-page motion reel</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Feature promo cards</b></sub><br><sub>a 40 s promo of floating cards</sub></td>
-<td width="25%"></td>
-<td width="25%"></td>
-</tr>
 </table>
 
 <sub>Looping previews cut from videos made with the sample packs, exported from VN.</sub>
