@@ -23,6 +23,96 @@
       "width": 1,
       "height": 1
     },
+    "enter": [
+      0.625,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "idx_labels": [
+      "01",
+      "02",
+      "03",
+      "04"
+    ],
+    "val_texts": [
+      [
+        "0%",
+        "28%",
+        "41%",
+        "46%"
+      ],
+      [
+        "0%",
+        "16%",
+        "24%",
+        "27%"
+      ],
+      [
+        "0%",
+        "11%",
+        "16%",
+        "18%"
+      ],
+      [
+        "0%",
+        "5%",
+        "8%",
+        "9%"
+      ]
+    ],
+    "val_at": [
+      [
+        0.625,
+        0.875,
+        1.025,
+        1.175
+      ],
+      [
+        0.7,
+        0.95,
+        1.1,
+        1.25
+      ],
+      [
+        0.8,
+        1.05,
+        1.2,
+        1.35
+      ],
+      [
+        0.9,
+        1.15,
+        1.3,
+        1.45
+      ]
+    ],
+    "val_dur": [
+      [
+        0.25,
+        0.15,
+        0.15,
+        5.625
+      ],
+      [
+        0.25,
+        0.15,
+        0.15,
+        5.55
+      ],
+      [
+        0.25,
+        0.15,
+        0.15,
+        5.45
+      ],
+      [
+        0.25,
+        0.15,
+        0.15,
+        5.35
+      ]
+    ],
     "layouts": {
       "16:9": {
         "title_y": 0.148,
@@ -2387,30 +2477,9 @@
         "items.pill",
         "items.titlea",
         "items.titleb",
-        "items.idx1",
-        "items.idx2",
-        "items.idx3",
-        "items.idx4",
-        "items.name1",
-        "items.name2",
-        "items.name3",
-        "items.name4",
-        "items.val11",
-        "items.val12",
-        "items.val13",
-        "items.val14",
-        "items.val21",
-        "items.val22",
-        "items.val23",
-        "items.val24",
-        "items.val31",
-        "items.val32",
-        "items.val33",
-        "items.val34",
-        "items.val41",
-        "items.val42",
-        "items.val43",
-        "items.val44",
+        "items.idx",
+        "items.name",
+        "items.vals",
         "items.tag"
       ],
       "blocks": [
@@ -2564,362 +2633,190 @@
         {
           "block": "overlay_items",
           "as": "tracks",
-          "items": [
-            {
-              "color": {
-                "$token": "colors.row-spotlight-track.value"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "rows"
-                        ]
-                      },
-                      0
-                    ]
-                  },
-                  "track_frame"
-                ]
+          "items": {
+            "$map": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              "k",
+              {
+                "color": {
+                  "$token": "colors.row-spotlight-track.value"
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "frame": {
+                  "$get": [
+                    {
+                      "$at": [
+                        {
+                          "$get": [
+                            {
+                              "$var": "L"
+                            },
+                            "rows"
+                          ]
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    },
+                    "track_frame"
+                  ]
+                }
               }
-            },
-            {
-              "color": {
-                "$token": "colors.row-spotlight-track.value"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "rows"
-                        ]
-                      },
-                      1
-                    ]
-                  },
-                  "track_frame"
-                ]
-              }
-            },
-            {
-              "color": {
-                "$token": "colors.row-spotlight-track.value"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "rows"
-                        ]
-                      },
-                      2
-                    ]
-                  },
-                  "track_frame"
-                ]
-              }
-            },
-            {
-              "color": {
-                "$token": "colors.row-spotlight-track.value"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "rows"
-                        ]
-                      },
-                      3
-                    ]
-                  },
-                  "track_frame"
-                ]
-              }
-            }
-          ]
+            ]
+          }
         },
         {
           "block": "overlay_items",
           "as": "fills",
-          "items": [
-            {
-              "color": {
-                "$default": [
-                  {
-                    "$input": "accent"
-                  },
-                  {
-                    "$token": "colors.row-spotlight-accent.value"
-                  }
-                ]
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "rows"
-                        ]
-                      },
-                      0
-                    ]
-                  },
-                  "fill_frame"
-                ]
+          "items": {
+            "$map": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              "k",
+              {
+                "color": {
+                  "$if": [
+                    {
+                      "$lt": [
+                        {
+                          "$var": "k"
+                        },
+                        2
+                      ]
+                    },
+                    {
+                      "$default": [
+                        {
+                          "$input": "accent"
+                        },
+                        {
+                          "$token": "colors.row-spotlight-accent.value"
+                        }
+                      ]
+                    },
+                    {
+                      "$if": [
+                        {
+                          "$eq": [
+                            {
+                              "$var": "k"
+                            },
+                            2
+                          ]
+                        },
+                        {
+                          "$token": "colors.row-spotlight-fill3.value"
+                        },
+                        {
+                          "$token": "colors.row-spotlight-fill4.value"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "frame": {
+                  "$get": [
+                    {
+                      "$at": [
+                        {
+                          "$get": [
+                            {
+                              "$var": "L"
+                            },
+                            "rows"
+                          ]
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    },
+                    "fill_frame"
+                  ]
+                }
               }
-            },
-            {
-              "color": {
-                "$default": [
-                  {
-                    "$input": "accent"
-                  },
-                  {
-                    "$token": "colors.row-spotlight-accent.value"
-                  }
-                ]
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "rows"
-                        ]
-                      },
-                      1
-                    ]
-                  },
-                  "fill_frame"
-                ]
-              }
-            },
-            {
-              "color": {
-                "$token": "colors.row-spotlight-fill3.value"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "rows"
-                        ]
-                      },
-                      2
-                    ]
-                  },
-                  "fill_frame"
-                ]
-              }
-            },
-            {
-              "color": {
-                "$token": "colors.row-spotlight-fill4.value"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "rows"
-                        ]
-                      },
-                      3
-                    ]
-                  },
-                  "fill_frame"
-                ]
-              }
-            }
-          ]
+            ]
+          }
         },
         {
           "block": "overlay_items",
           "as": "icons",
-          "items": [
-            {
-              "path": {
-                "$asset": "reusable/svg/row-spotlight-icon1.svg"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
+          "items": {
+            "$map": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              "k",
+              {
+                "path": {
+                  "$at": [
+                    [
                       {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "rows"
-                        ]
+                        "$asset": "reusable/svg/row-spotlight-icon1.svg"
                       },
-                      0
-                    ]
-                  },
-                  "icon_frame"
-                ]
-              },
-              "fit": "fit"
-            },
-            {
-              "path": {
-                "$asset": "reusable/svg/row-spotlight-icon2.svg"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
                       {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "rows"
-                        ]
+                        "$asset": "reusable/svg/row-spotlight-icon2.svg"
                       },
-                      1
-                    ]
-                  },
-                  "icon_frame"
-                ]
-              },
-              "fit": "fit"
-            },
-            {
-              "path": {
-                "$asset": "reusable/svg/row-spotlight-icon3.svg"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
                       {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "rows"
-                        ]
+                        "$asset": "reusable/svg/row-spotlight-icon3.svg"
                       },
-                      2
-                    ]
-                  },
-                  "icon_frame"
-                ]
-              },
-              "fit": "fit"
-            },
-            {
-              "path": {
-                "$asset": "reusable/svg/row-spotlight-icon4.svg"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
                       {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "rows"
-                        ]
-                      },
-                      3
-                    ]
-                  },
-                  "icon_frame"
-                ]
-              },
-              "fit": "fit"
-            }
-          ]
+                        "$asset": "reusable/svg/row-spotlight-icon4.svg"
+                      }
+                    ],
+                    {
+                      "$var": "k"
+                    }
+                  ]
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "frame": {
+                  "$get": [
+                    {
+                      "$at": [
+                        {
+                          "$get": [
+                            {
+                              "$var": "L"
+                            },
+                            "rows"
+                          ]
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    },
+                    "icon_frame"
+                  ]
+                },
+                "fit": "fit"
+              }
+            ]
+          }
         },
         {
           "block": "overlay_items",
@@ -3282,1896 +3179,450 @@
           "opacity": 0
         },
         {
-          "block": "title_text",
-          "as": "idx1",
-          "content": "01",
-          "at": 0.625,
-          "duration": 6.175,
-          "font": {
-            "$param": "idx_font"
-          },
-          "color": {
-            "$token": "colors.row-spotlight-muted.value"
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "idx_size"
-            ]
-          },
-          "x": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "idx_x"
-            ]
-          },
-          "y": {
-            "$get": [
-              {
+          "for_each": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "item": "k",
+          "blocks": [
+            {
+              "block": "title_text",
+              "alignment": "center",
+              "opacity": 0,
+              "as": "idx",
+              "content": {
                 "$at": [
                   {
-                    "$get": [
+                    "$param": "idx_labels"
+                  },
+                  {
+                    "$var": "k"
+                  }
+                ]
+              },
+              "at": {
+                "$at": [
+                  {
+                    "$param": "enter"
+                  },
+                  {
+                    "$var": "k"
+                  }
+                ]
+              },
+              "duration": {
+                "$round": [
+                  {
+                    "$sub": [
                       {
-                        "$var": "L"
+                        "$param": "total_sec"
                       },
-                      "rows"
+                      {
+                        "$at": [
+                          {
+                            "$param": "enter"
+                          },
+                          {
+                            "$var": "k"
+                          }
+                        ]
+                      }
                     ]
                   },
-                  0
+                  4
                 ]
               },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "idx2",
-          "content": "02",
-          "at": 0.7,
-          "duration": 6.1,
-          "font": {
-            "$param": "idx_font"
-          },
-          "color": {
-            "$token": "colors.row-spotlight-muted.value"
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
+              "font": {
+                "$param": "idx_font"
               },
-              "idx_size"
-            ]
-          },
-          "x": {
-            "$get": [
-              {
-                "$var": "L"
+              "color": {
+                "$token": "colors.row-spotlight-muted.value"
               },
-              "idx_x"
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  1
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "idx3",
-          "content": "03",
-          "at": 0.8,
-          "duration": 6,
-          "font": {
-            "$param": "idx_font"
-          },
-          "color": {
-            "$token": "colors.row-spotlight-muted.value"
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "idx_size"
-            ]
-          },
-          "x": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "idx_x"
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  2
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "idx4",
-          "content": "04",
-          "at": 0.9,
-          "duration": 5.9,
-          "font": {
-            "$param": "idx_font"
-          },
-          "color": {
-            "$token": "colors.row-spotlight-muted.value"
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "idx_size"
-            ]
-          },
-          "x": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "idx_x"
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  3
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "name1",
-          "content": {
-            "$default": [
-              {
-                "$input": "rows",
-                "index": 0
-              },
-              {
-                "$at": [
-                  {
-                    "$param": "rows"
-                  },
-                  0
-                ]
-              }
-            ]
-          },
-          "at": 0.625,
-          "duration": 6.175,
-          "font": {
-            "$param": "name_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "name_size"
-            ]
-          },
-          "x": {
-            "$add": [
-              {
+              "font_size": {
                 "$get": [
                   {
                     "$var": "L"
                   },
-                  "name_left"
+                  "idx_size"
                 ]
               },
-              {
-                "$div": [
+              "x": {
+                "$get": [
                   {
-                    "$mul": [
+                    "$var": "L"
+                  },
+                  "idx_x"
+                ]
+              },
+              "y": {
+                "$get": [
+                  {
+                    "$at": [
                       {
-                        "$len": [
+                        "$get": [
                           {
-                            "$default": [
+                            "$var": "L"
+                          },
+                          "rows"
+                        ]
+                      },
+                      {
+                        "$var": "k"
+                      }
+                    ]
+                  },
+                  "ty"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "for_each": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "item": "k",
+          "blocks": [
+            {
+              "block": "title_text",
+              "alignment": "center",
+              "opacity": 0,
+              "as": "name",
+              "content": {
+                "$default": [
+                  {
+                    "$input": "rows",
+                    "index": {
+                      "$var": "k"
+                    }
+                  },
+                  {
+                    "$at": [
+                      {
+                        "$param": "rows"
+                      },
+                      {
+                        "$var": "k"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "at": {
+                "$at": [
+                  {
+                    "$param": "enter"
+                  },
+                  {
+                    "$var": "k"
+                  }
+                ]
+              },
+              "duration": {
+                "$round": [
+                  {
+                    "$sub": [
+                      {
+                        "$param": "total_sec"
+                      },
+                      {
+                        "$at": [
+                          {
+                            "$param": "enter"
+                          },
+                          {
+                            "$var": "k"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  4
+                ]
+              },
+              "font": {
+                "$param": "name_font"
+              },
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$token": "colors.row-spotlight-ink.value"
+                  }
+                ]
+              },
+              "font_size": {
+                "$get": [
+                  {
+                    "$var": "L"
+                  },
+                  "name_size"
+                ]
+              },
+              "x": {
+                "$add": [
+                  {
+                    "$get": [
+                      {
+                        "$var": "L"
+                      },
+                      "name_left"
+                    ]
+                  },
+                  {
+                    "$div": [
+                      {
+                        "$mul": [
+                          {
+                            "$len": [
                               {
-                                "$input": "rows",
-                                "index": 0
-                              },
-                              {
-                                "$at": [
+                                "$default": [
                                   {
-                                    "$param": "rows"
+                                    "$input": "rows",
+                                    "index": {
+                                      "$var": "k"
+                                    }
                                   },
-                                  0
+                                  {
+                                    "$at": [
+                                      {
+                                        "$param": "rows"
+                                      },
+                                      {
+                                        "$var": "k"
+                                      }
+                                    ]
+                                  }
                                 ]
                               }
+                            ]
+                          },
+                          {
+                            "$get": [
+                              {
+                                "$var": "L"
+                              },
+                              "name_cw"
                             ]
                           }
                         ]
                       },
+                      2
+                    ]
+                  }
+                ]
+              },
+              "y": {
+                "$get": [
+                  {
+                    "$at": [
                       {
                         "$get": [
                           {
                             "$var": "L"
                           },
-                          "name_cw"
+                          "rows"
                         ]
+                      },
+                      {
+                        "$var": "k"
                       }
                     ]
                   },
-                  2
+                  "ty"
                 ]
               }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  0
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
+            }
+          ]
         },
         {
-          "block": "title_text",
-          "as": "name2",
-          "content": {
-            "$default": [
-              {
-                "$input": "rows",
-                "index": 1
-              },
-              {
+          "for_each": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "item": "k",
+          "blocks": [
+            {
+              "for_each": {
                 "$at": [
                   {
-                    "$param": "rows"
+                    "$param": "val_texts"
                   },
-                  1
-                ]
-              }
-            ]
-          },
-          "at": 0.7,
-          "duration": 6.1,
-          "font": {
-            "$param": "name_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "name_size"
-            ]
-          },
-          "x": {
-            "$add": [
-              {
-                "$get": [
                   {
-                    "$var": "L"
-                  },
-                  "name_left"
+                    "$var": "k"
+                  }
                 ]
               },
-              {
-                "$div": [
-                  {
-                    "$mul": [
+              "item": "txt",
+              "index": "i",
+              "blocks": [
+                {
+                  "block": "title_text",
+                  "as": "vals",
+                  "content": {
+                    "$var": "txt"
+                  },
+                  "at": {
+                    "$at": [
                       {
-                        "$len": [
+                        "$at": [
                           {
-                            "$default": [
-                              {
-                                "$input": "rows",
-                                "index": 1
-                              },
-                              {
-                                "$at": [
-                                  {
-                                    "$param": "rows"
-                                  },
-                                  1
-                                ]
-                              }
-                            ]
+                            "$param": "val_at"
+                          },
+                          {
+                            "$var": "k"
                           }
                         ]
                       },
                       {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "name_cw"
-                        ]
+                        "$var": "i"
                       }
                     ]
                   },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
+                  "duration": {
+                    "$at": [
                       {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  1
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "name3",
-          "content": {
-            "$default": [
-              {
-                "$input": "rows",
-                "index": 2
-              },
-              {
-                "$at": [
-                  {
-                    "$param": "rows"
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "at": 0.8,
-          "duration": 6,
-          "font": {
-            "$param": "name_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "name_size"
-            ]
-          },
-          "x": {
-            "$add": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "name_left"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      {
-                        "$len": [
+                        "$at": [
                           {
-                            "$default": [
-                              {
-                                "$input": "rows",
-                                "index": 2
-                              },
-                              {
-                                "$at": [
-                                  {
-                                    "$param": "rows"
-                                  },
-                                  2
-                                ]
-                              }
-                            ]
+                            "$param": "val_dur"
+                          },
+                          {
+                            "$var": "k"
                           }
                         ]
                       },
                       {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "name_cw"
-                        ]
+                        "$var": "i"
                       }
                     ]
                   },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
+                  "font": {
+                    "$param": "val_font"
+                  },
+                  "color": {
+                    "$if": [
                       {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  2
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "name4",
-          "content": {
-            "$default": [
-              {
-                "$input": "rows",
-                "index": 3
-              },
-              {
-                "$at": [
-                  {
-                    "$param": "rows"
-                  },
-                  3
-                ]
-              }
-            ]
-          },
-          "at": 0.9,
-          "duration": 5.9,
-          "font": {
-            "$param": "name_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "name_size"
-            ]
-          },
-          "x": {
-            "$add": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "name_left"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      {
-                        "$len": [
+                        "$eq": [
                           {
-                            "$default": [
-                              {
-                                "$input": "rows",
-                                "index": 3
-                              },
-                              {
-                                "$at": [
-                                  {
-                                    "$param": "rows"
-                                  },
-                                  3
-                                ]
-                              }
-                            ]
+                            "$var": "k"
+                          },
+                          1
+                        ]
+                      },
+                      {
+                        "$default": [
+                          {
+                            "$input": "accent"
+                          },
+                          {
+                            "$token": "colors.row-spotlight-accent.value"
                           }
                         ]
                       },
                       {
-                        "$get": [
+                        "$default": [
                           {
-                            "$var": "L"
+                            "$input": "ink"
                           },
-                          "name_cw"
+                          {
+                            "$token": "colors.row-spotlight-ink.value"
+                          }
                         ]
                       }
                     ]
                   },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
+                  "font_size": {
                     "$get": [
                       {
                         "$var": "L"
                       },
-                      "rows"
+                      "val_size"
                     ]
                   },
-                  3
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "val11",
-          "content": "0%",
-          "at": 0.625,
-          "duration": 0.25,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      2,
+                  "x": {
+                    "$sub": [
                       {
                         "$get": [
                           {
                             "$var": "L"
                           },
-                          "val_cw"
+                          "val_right"
                         ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
                       },
-                      "rows"
-                    ]
-                  },
-                  0
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "val12",
-          "content": "28%",
-          "at": 0.875,
-          "duration": 0.15,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      3,
                       {
-                        "$get": [
+                        "$div": [
                           {
-                            "$var": "L"
+                            "$mul": [
+                              {
+                                "$len": [
+                                  {
+                                    "$var": "txt"
+                                  }
+                                ]
+                              },
+                              {
+                                "$get": [
+                                  {
+                                    "$var": "L"
+                                  },
+                                  "val_cw"
+                                ]
+                              }
+                            ]
                           },
-                          "val_cw"
+                          2
                         ]
                       }
                     ]
                   },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
+                  "y": {
                     "$get": [
                       {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  0
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 1
-        },
-        {
-          "block": "title_text",
-          "as": "val13",
-          "content": "41%",
-          "at": 1.025,
-          "duration": 0.15,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      3,
-                      {
-                        "$get": [
+                        "$at": [
                           {
-                            "$var": "L"
+                            "$get": [
+                              {
+                                "$var": "L"
+                              },
+                              "rows"
+                            ]
                           },
-                          "val_cw"
-                        ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  0
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 1
-        },
-        {
-          "block": "title_text",
-          "as": "val14",
-          "content": "46%",
-          "at": 1.175,
-          "duration": 5.625,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      3,
-                      {
-                        "$get": [
                           {
-                            "$var": "L"
-                          },
-                          "val_cw"
+                            "$var": "k"
+                          }
                         ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
                       },
-                      "rows"
+                      "ty"
                     ]
                   },
-                  0
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 1
-        },
-        {
-          "block": "title_text",
-          "as": "val21",
-          "content": "0%",
-          "at": 0.7,
-          "duration": 0.25,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "accent"
-              },
-              {
-                "$token": "colors.row-spotlight-accent.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      2,
+                  "alignment": "center",
+                  "opacity": {
+                    "$if": [
                       {
-                        "$get": [
+                        "$eq": [
                           {
-                            "$var": "L"
+                            "$var": "i"
                           },
-                          "val_cw"
+                          0
                         ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
                       },
-                      "rows"
+                      0,
+                      1
                     ]
-                  },
-                  1
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "val22",
-          "content": "16%",
-          "at": 0.95,
-          "duration": 0.15,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "accent"
-              },
-              {
-                "$token": "colors.row-spotlight-accent.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      3,
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "val_cw"
-                        ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  1
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 1
-        },
-        {
-          "block": "title_text",
-          "as": "val23",
-          "content": "24%",
-          "at": 1.1,
-          "duration": 0.15,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "accent"
-              },
-              {
-                "$token": "colors.row-spotlight-accent.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      3,
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "val_cw"
-                        ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  1
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 1
-        },
-        {
-          "block": "title_text",
-          "as": "val24",
-          "content": "27%",
-          "at": 1.25,
-          "duration": 5.55,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "accent"
-              },
-              {
-                "$token": "colors.row-spotlight-accent.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      3,
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "val_cw"
-                        ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  1
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 1
-        },
-        {
-          "block": "title_text",
-          "as": "val31",
-          "content": "0%",
-          "at": 0.8,
-          "duration": 0.25,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      2,
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "val_cw"
-                        ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  2
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "val32",
-          "content": "11%",
-          "at": 1.05,
-          "duration": 0.15,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      3,
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "val_cw"
-                        ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  2
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 1
-        },
-        {
-          "block": "title_text",
-          "as": "val33",
-          "content": "16%",
-          "at": 1.2,
-          "duration": 0.15,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      3,
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "val_cw"
-                        ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  2
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 1
-        },
-        {
-          "block": "title_text",
-          "as": "val34",
-          "content": "18%",
-          "at": 1.35,
-          "duration": 5.45,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      3,
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "val_cw"
-                        ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  2
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 1
-        },
-        {
-          "block": "title_text",
-          "as": "val41",
-          "content": "0%",
-          "at": 0.9,
-          "duration": 0.25,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      2,
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "val_cw"
-                        ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  3
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "val42",
-          "content": "5%",
-          "at": 1.15,
-          "duration": 0.15,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      2,
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "val_cw"
-                        ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  3
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 1
-        },
-        {
-          "block": "title_text",
-          "as": "val43",
-          "content": "8%",
-          "at": 1.3,
-          "duration": 0.15,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      2,
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "val_cw"
-                        ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  3
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 1
-        },
-        {
-          "block": "title_text",
-          "as": "val44",
-          "content": "9%",
-          "at": 1.45,
-          "duration": 5.35,
-          "font": {
-            "$param": "val_font"
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$var": "L"
-              },
-              "val_size"
-            ]
-          },
-          "x": {
-            "$sub": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "val_right"
-                ]
-              },
-              {
-                "$div": [
-                  {
-                    "$mul": [
-                      2,
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "val_cw"
-                        ]
-                      }
-                    ]
-                  },
-                  2
-                ]
-              }
-            ]
-          },
-          "y": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "L"
-                      },
-                      "rows"
-                    ]
-                  },
-                  3
-                ]
-              },
-              "ty"
-            ]
-          },
-          "alignment": "center",
-          "opacity": 1
+                  }
+                }
+              ]
+            }
+          ]
         },
         {
           "block": "title_text",
@@ -5248,30 +3699,9 @@
         "items.pill",
         "items.titlea",
         "items.titleb",
-        "items.idx1",
-        "items.idx2",
-        "items.idx3",
-        "items.idx4",
-        "items.name1",
-        "items.name2",
-        "items.name3",
-        "items.name4",
-        "items.val11",
-        "items.val12",
-        "items.val13",
-        "items.val14",
-        "items.val21",
-        "items.val22",
-        "items.val23",
-        "items.val24",
-        "items.val31",
-        "items.val32",
-        "items.val33",
-        "items.val34",
-        "items.val41",
-        "items.val42",
-        "items.val43",
-        "items.val44",
+        "items.idx",
+        "items.name",
+        "items.vals",
         "items.tag"
       ],
       "record": [],
@@ -5333,78 +3763,34 @@
           ]
         },
         {
-          "block": "overlay_edit",
-          "ref": "icons",
-          "index": 0,
-          "svg_colors": [
+          "for_each": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "item": "k",
+          "blocks": [
             {
-              "original": "#1B1E1A",
-              "color": {
-                "$token": "colors.row-spotlight-badge.value"
-              }
-            },
-            {
-              "original": "#F4F6F3",
-              "color": {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            }
-          ]
-        },
-        {
-          "block": "overlay_edit",
-          "ref": "icons",
-          "index": 1,
-          "svg_colors": [
-            {
-              "original": "#1B1E1A",
-              "color": {
-                "$token": "colors.row-spotlight-badge.value"
-              }
-            },
-            {
-              "original": "#F4F6F3",
-              "color": {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            }
-          ]
-        },
-        {
-          "block": "overlay_edit",
-          "ref": "icons",
-          "index": 2,
-          "svg_colors": [
-            {
-              "original": "#1B1E1A",
-              "color": {
-                "$token": "colors.row-spotlight-badge.value"
-              }
-            },
-            {
-              "original": "#F4F6F3",
-              "color": {
-                "$token": "colors.row-spotlight-ink.value"
-              }
-            }
-          ]
-        },
-        {
-          "block": "overlay_edit",
-          "ref": "icons",
-          "index": 3,
-          "svg_colors": [
-            {
-              "original": "#1B1E1A",
-              "color": {
-                "$token": "colors.row-spotlight-badge.value"
-              }
-            },
-            {
-              "original": "#F4F6F3",
-              "color": {
-                "$token": "colors.row-spotlight-ink.value"
-              }
+              "block": "overlay_edit",
+              "ref": "icons",
+              "index": {
+                "$var": "k"
+              },
+              "svg_colors": [
+                {
+                  "original": "#1B1E1A",
+                  "color": {
+                    "$token": "colors.row-spotlight-badge.value"
+                  }
+                },
+                {
+                  "original": "#F4F6F3",
+                  "color": {
+                    "$token": "colors.row-spotlight-ink.value"
+                  }
+                }
+              ]
             }
           ]
         },
@@ -5490,280 +3876,96 @@
           }
         },
         {
-          "block": "keyframes",
-          "ref": "tracks",
-          "index": 0,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
+          "for_each": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "item": "k",
+          "blocks": [
+            {
+              "block": "keyframes",
+              "ref": "tracks",
+              "index": {
+                "$var": "k"
+              },
+              "frames": {
+                "$get": [
                   {
-                    "$get": [
+                    "$at": [
                       {
-                        "$var": "KF"
+                        "$get": [
+                          {
+                            "$var": "KF"
+                          },
+                          "rows"
+                        ]
                       },
-                      "rows"
+                      {
+                        "$var": "k"
+                      }
                     ]
                   },
-                  0
+                  "track"
                 ]
+              }
+            },
+            {
+              "block": "keyframes",
+              "ref": "fills",
+              "index": {
+                "$var": "k"
               },
-              "track"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "fills",
-          "index": 0,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
+              "frames": {
+                "$get": [
                   {
-                    "$get": [
+                    "$at": [
                       {
-                        "$var": "KF"
+                        "$get": [
+                          {
+                            "$var": "KF"
+                          },
+                          "rows"
+                        ]
                       },
-                      "rows"
+                      {
+                        "$var": "k"
+                      }
                     ]
                   },
-                  0
+                  "fill"
                 ]
+              }
+            },
+            {
+              "block": "keyframes",
+              "ref": "icons",
+              "index": {
+                "$var": "k"
               },
-              "fill"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "icons",
-          "index": 0,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
+              "frames": {
+                "$get": [
                   {
-                    "$get": [
+                    "$at": [
                       {
-                        "$var": "KF"
+                        "$get": [
+                          {
+                            "$var": "KF"
+                          },
+                          "rows"
+                        ]
                       },
-                      "rows"
+                      {
+                        "$var": "k"
+                      }
                     ]
                   },
-                  0
+                  "icon"
                 ]
-              },
-              "icon"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "tracks",
-          "index": 1,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  1
-                ]
-              },
-              "track"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "fills",
-          "index": 1,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  1
-                ]
-              },
-              "fill"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "icons",
-          "index": 1,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  1
-                ]
-              },
-              "icon"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "tracks",
-          "index": 2,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  2
-                ]
-              },
-              "track"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "fills",
-          "index": 2,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  2
-                ]
-              },
-              "fill"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "icons",
-          "index": 2,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  2
-                ]
-              },
-              "icon"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "tracks",
-          "index": 3,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  3
-                ]
-              },
-              "track"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "fills",
-          "index": 3,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  3
-                ]
-              },
-              "fill"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "icons",
-          "index": 3,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  3
-                ]
-              },
-              "icon"
-            ]
-          }
+              }
+            }
+          ]
         },
         {
           "block": "keyframes",
@@ -5805,636 +4007,147 @@
           }
         },
         {
-          "block": "keyframes",
-          "ref": "idx1",
-          "index": 0,
-          "frames": {
-            "$get": [
-              {
+          "for_each": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "item": "k",
+          "blocks": [
+            {
+              "block": "keyframes",
+              "ref": "idx",
+              "index": {
+                "$var": "k"
+              },
+              "frames": {
+                "$get": [
+                  {
+                    "$at": [
+                      {
+                        "$get": [
+                          {
+                            "$var": "KF"
+                          },
+                          "rows"
+                        ]
+                      },
+                      {
+                        "$var": "k"
+                      }
+                    ]
+                  },
+                  "idx"
+                ]
+              }
+            },
+            {
+              "block": "keyframes",
+              "ref": "name",
+              "index": {
+                "$var": "k"
+              },
+              "frames": {
+                "$get": [
+                  {
+                    "$at": [
+                      {
+                        "$get": [
+                          {
+                            "$var": "KF"
+                          },
+                          "rows"
+                        ]
+                      },
+                      {
+                        "$var": "k"
+                      }
+                    ]
+                  },
+                  "name"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "let": {
+            "n": 0
+          }
+        },
+        {
+          "for_each": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "item": "k",
+          "blocks": [
+            {
+              "for_each": {
                 "$at": [
                   {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
+                    "$param": "val_texts"
                   },
-                  0
+                  {
+                    "$var": "k"
+                  }
                 ]
               },
-              "idx"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "name1",
-          "index": 0,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
+              "item": "txt",
+              "index": "i",
+              "blocks": [
+                {
+                  "block": "keyframes",
+                  "ref": "vals",
+                  "index": {
+                    "$var": "n"
                   },
-                  0
-                ]
-              },
-              "name"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "idx2",
-          "index": 0,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  1
-                ]
-              },
-              "idx"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "name2",
-          "index": 0,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  1
-                ]
-              },
-              "name"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "idx3",
-          "index": 0,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  2
-                ]
-              },
-              "idx"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "name3",
-          "index": 0,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  2
-                ]
-              },
-              "name"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "idx4",
-          "index": 0,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  3
-                ]
-              },
-              "idx"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "name4",
-          "index": 0,
-          "frames": {
-            "$get": [
-              {
-                "$at": [
-                  {
-                    "$get": [
-                      {
-                        "$var": "KF"
-                      },
-                      "rows"
-                    ]
-                  },
-                  3
-                ]
-              },
-              "name"
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val11",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
+                  "frames": {
                     "$at": [
                       {
                         "$get": [
                           {
-                            "$var": "KF"
+                            "$at": [
+                              {
+                                "$get": [
+                                  {
+                                    "$var": "KF"
+                                  },
+                                  "rows"
+                                ]
+                              },
+                              {
+                                "$var": "k"
+                              }
+                            ]
                           },
-                          "rows"
+                          "vals"
                         ]
                       },
-                      0
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              0
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val12",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
                       {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      0
+                        "$var": "i"
+                      }
                     ]
-                  },
-                  "vals"
-                ]
-              },
-              1
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val13",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      0
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              2
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val14",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      0
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              3
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val21",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      1
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              0
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val22",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      1
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              1
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val23",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      1
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              2
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val24",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      1
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              3
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val31",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      2
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              0
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val32",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      2
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              1
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val33",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      2
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              2
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val34",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      2
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              3
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val41",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      3
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              0
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val42",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      3
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              1
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val43",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      3
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              2
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "val44",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "KF"
-                          },
-                          "rows"
-                        ]
-                      },
-                      3
-                    ]
-                  },
-                  "vals"
-                ]
-              },
-              3
-            ]
-          }
+                  }
+                },
+                {
+                  "let": {
+                    "n": {
+                      "$add": [
+                        {
+                          "$var": "n"
+                        },
+                        1
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         },
         {
           "block": "keyframes",

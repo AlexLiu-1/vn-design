@@ -18,6 +18,22 @@
     "sub": "A new frame lands every 0.8 s",
     "play_label": "PLAY",
     "fps_label": "24 FPS",
+    "chip_labels": [
+      "#01",
+      "#02",
+      "#03",
+      "#04",
+      "#05",
+      "#06"
+    ],
+    "time_labels": [
+      "0.0s",
+      "0.8s",
+      "1.6s",
+      "2.4s",
+      "3.2s",
+      "4.0s"
+    ],
     "full": {
       "x": 0,
       "y": 0,
@@ -1657,18 +1673,8 @@
         "items.titlea",
         "items.titleb",
         "items.subtext",
-        "items.chiptext1",
-        "items.chiptext2",
-        "items.chiptext3",
-        "items.chiptext4",
-        "items.chiptext5",
-        "items.chiptext6",
-        "items.lab1",
-        "items.lab2",
-        "items.lab3",
-        "items.lab4",
-        "items.lab5",
-        "items.lab6"
+        "items.chiptext",
+        "items.lab"
       ],
       "blocks": [
         {
@@ -2245,392 +2251,129 @@
         {
           "block": "overlay_items",
           "as": "thumbs",
-          "items": [
-            {
-              "path": {
-                "$default": [
-                  {
-                    "$input": "samples",
-                    "index": 0
-                  },
-                  {
-                    "$asset": "reusable/images/clip-sampler-frame1.jpg"
-                  }
-                ]
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
+          "items": {
+            "$map": [
+              [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "k",
+              {
+                "path": {
+                  "$default": [
+                    {
+                      "$input": "samples",
+                      "index": {
+                        "$var": "k"
+                      }
+                    },
+                    {
+                      "$at": [
+                        [
                           {
-                            "$var": "L"
+                            "$asset": "reusable/images/clip-sampler-frame1.jpg"
                           },
-                          "tiles"
-                        ]
-                      },
-                      0
-                    ]
-                  },
-                  "frame"
-                ]
-              },
-              "fit": "fill"
-            },
-            {
-              "path": {
-                "$default": [
-                  {
-                    "$input": "samples",
-                    "index": 1
-                  },
-                  {
-                    "$asset": "reusable/images/clip-sampler-frame2.jpg"
-                  }
-                ]
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
                           {
-                            "$var": "L"
+                            "$asset": "reusable/images/clip-sampler-frame2.jpg"
                           },
-                          "tiles"
-                        ]
-                      },
-                      1
-                    ]
-                  },
-                  "frame"
-                ]
-              },
-              "fit": "fill"
-            },
-            {
-              "path": {
-                "$default": [
-                  {
-                    "$input": "samples",
-                    "index": 2
-                  },
-                  {
-                    "$asset": "reusable/images/clip-sampler-frame3.jpg"
-                  }
-                ]
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
                           {
-                            "$var": "L"
+                            "$asset": "reusable/images/clip-sampler-frame3.jpg"
                           },
-                          "tiles"
-                        ]
-                      },
-                      2
-                    ]
-                  },
-                  "frame"
-                ]
-              },
-              "fit": "fill"
-            },
-            {
-              "path": {
-                "$default": [
-                  {
-                    "$input": "samples",
-                    "index": 3
-                  },
-                  {
-                    "$asset": "reusable/images/clip-sampler-frame4.jpg"
-                  }
-                ]
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
                           {
-                            "$var": "L"
+                            "$asset": "reusable/images/clip-sampler-frame4.jpg"
                           },
-                          "tiles"
-                        ]
-                      },
-                      3
-                    ]
-                  },
-                  "frame"
-                ]
-              },
-              "fit": "fill"
-            },
-            {
-              "path": {
-                "$default": [
-                  {
-                    "$input": "samples",
-                    "index": 4
-                  },
-                  {
-                    "$asset": "reusable/images/clip-sampler-frame5.jpg"
-                  }
-                ]
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
                           {
-                            "$var": "L"
+                            "$asset": "reusable/images/clip-sampler-frame5.jpg"
                           },
-                          "tiles"
-                        ]
-                      },
-                      4
-                    ]
-                  },
-                  "frame"
-                ]
-              },
-              "fit": "fill"
-            },
-            {
-              "path": {
-                "$default": [
-                  {
-                    "$input": "samples",
-                    "index": 5
-                  },
-                  {
-                    "$asset": "reusable/images/clip-sampler-frame6.jpg"
-                  }
-                ]
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
                           {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      5
-                    ]
-                  },
-                  "frame"
-                ]
-              },
-              "fit": "fill"
-            }
-          ]
+                            "$asset": "reusable/images/clip-sampler-frame6.jpg"
+                          }
+                        ],
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "frame": {
+                  "$get": [
+                    {
+                      "$at": [
+                        {
+                          "$get": [
+                            {
+                              "$var": "L"
+                            },
+                            "tiles"
+                          ]
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    },
+                    "frame"
+                  ]
+                },
+                "fit": "fill"
+              }
+            ]
+          }
         },
         {
           "block": "overlay_items",
           "as": "chips",
-          "items": [
-            {
-              "color": {
-                "$token": "colors.clip-sampler-chip.value"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      0
-                    ]
-                  },
-                  "chip"
-                ]
+          "items": {
+            "$map": [
+              [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "k",
+              {
+                "color": {
+                  "$token": "colors.clip-sampler-chip.value"
+                },
+                "at": 0,
+                "duration": {
+                  "$param": "total_sec"
+                },
+                "frame": {
+                  "$get": [
+                    {
+                      "$at": [
+                        {
+                          "$get": [
+                            {
+                              "$var": "L"
+                            },
+                            "tiles"
+                          ]
+                        },
+                        {
+                          "$var": "k"
+                        }
+                      ]
+                    },
+                    "chip"
+                  ]
+                }
               }
-            },
-            {
-              "color": {
-                "$token": "colors.clip-sampler-chip.value"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      1
-                    ]
-                  },
-                  "chip"
-                ]
-              }
-            },
-            {
-              "color": {
-                "$token": "colors.clip-sampler-chip.value"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      2
-                    ]
-                  },
-                  "chip"
-                ]
-              }
-            },
-            {
-              "color": {
-                "$token": "colors.clip-sampler-chip.value"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      3
-                    ]
-                  },
-                  "chip"
-                ]
-              }
-            },
-            {
-              "color": {
-                "$token": "colors.clip-sampler-chip.value"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      4
-                    ]
-                  },
-                  "chip"
-                ]
-              }
-            },
-            {
-              "color": {
-                "$token": "colors.clip-sampler-chip.value"
-              },
-              "at": 0,
-              "duration": {
-                "$param": "total_sec"
-              },
-              "frame": {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      5
-                    ]
-                  },
-                  "chip"
-                ]
-              }
-            }
-          ]
+            ]
+          }
         },
         {
           "block": "title_text",
@@ -3169,1006 +2912,223 @@
           "opacity": 0
         },
         {
-          "block": "title_text",
-          "as": "chiptext1",
-          "content": "#01",
-          "at": 0,
-          "duration": {
-            "$param": "total_sec"
-          },
-          "font": {
-            "$get": [
-              {
-                "$param": "fonts"
-              },
-              "strong"
-            ]
-          },
-          "color": "#FFFFFF",
-          "font_size": {
-            "$get": [
-              {
-                "$get": [
+          "for_each": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "item": "k",
+          "blocks": [
+            {
+              "block": "title_text",
+              "as": "chiptext",
+              "content": {
+                "$at": [
                   {
-                    "$var": "L"
+                    "$param": "chip_labels"
                   },
-                  "sizes"
+                  {
+                    "$var": "k"
+                  }
                 ]
               },
-              "chip"
-            ]
-          },
-          "x": {
-            "$at": [
-              {
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "font": {
                 "$get": [
                   {
-                    "$at": [
+                    "$param": "fonts"
+                  },
+                  "strong"
+                ]
+              },
+              "color": "#FFFFFF",
+              "font_size": {
+                "$get": [
+                  {
+                    "$get": [
                       {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
+                        "$var": "L"
                       },
-                      0
+                      "sizes"
                     ]
                   },
-                  "chip_xy"
+                  "chip"
                 ]
               },
-              0
-            ]
-          },
-          "y": {
-            "$at": [
-              {
-                "$get": [
+              "x": {
+                "$at": [
                   {
-                    "$at": [
+                    "$get": [
                       {
-                        "$get": [
+                        "$at": [
                           {
-                            "$var": "L"
+                            "$get": [
+                              {
+                                "$var": "L"
+                              },
+                              "tiles"
+                            ]
                           },
-                          "tiles"
+                          {
+                            "$var": "k"
+                          }
                         ]
                       },
-                      0
+                      "chip_xy"
                     ]
                   },
-                  "chip_xy"
+                  0
                 ]
               },
-              1
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
+              "y": {
+                "$at": [
+                  {
+                    "$get": [
+                      {
+                        "$at": [
+                          {
+                            "$get": [
+                              {
+                                "$var": "L"
+                              },
+                              "tiles"
+                            ]
+                          },
+                          {
+                            "$var": "k"
+                          }
+                        ]
+                      },
+                      "chip_xy"
+                    ]
+                  },
+                  1
+                ]
+              },
+              "alignment": "center",
+              "opacity": 0
+            }
+          ]
         },
         {
-          "block": "title_text",
-          "as": "chiptext2",
-          "content": "#02",
-          "at": 0,
-          "duration": {
-            "$param": "total_sec"
-          },
-          "font": {
-            "$get": [
-              {
-                "$param": "fonts"
-              },
-              "strong"
-            ]
-          },
-          "color": "#FFFFFF",
-          "font_size": {
-            "$get": [
-              {
-                "$get": [
+          "for_each": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "item": "k",
+          "blocks": [
+            {
+              "block": "title_text",
+              "as": "lab",
+              "content": {
+                "$at": [
                   {
-                    "$var": "L"
+                    "$param": "time_labels"
                   },
-                  "sizes"
+                  {
+                    "$var": "k"
+                  }
                 ]
               },
-              "chip"
-            ]
-          },
-          "x": {
-            "$at": [
-              {
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "font": {
                 "$get": [
                   {
-                    "$at": [
+                    "$param": "fonts"
+                  },
+                  "bold"
+                ]
+              },
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$token": "colors.clip-sampler-ink.value"
+                  }
+                ]
+              },
+              "font_size": {
+                "$get": [
+                  {
+                    "$get": [
                       {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
+                        "$var": "L"
                       },
-                      1
+                      "sizes"
                     ]
                   },
-                  "chip_xy"
+                  "lab"
                 ]
               },
-              0
-            ]
-          },
-          "y": {
-            "$at": [
-              {
-                "$get": [
+              "x": {
+                "$at": [
                   {
-                    "$at": [
+                    "$get": [
                       {
-                        "$get": [
+                        "$at": [
                           {
-                            "$var": "L"
+                            "$get": [
+                              {
+                                "$var": "L"
+                              },
+                              "tiles"
+                            ]
                           },
-                          "tiles"
+                          {
+                            "$var": "k"
+                          }
                         ]
                       },
-                      1
+                      "lab_xy"
                     ]
                   },
-                  "chip_xy"
+                  0
                 ]
               },
-              1
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "chiptext3",
-          "content": "#03",
-          "at": 0,
-          "duration": {
-            "$param": "total_sec"
-          },
-          "font": {
-            "$get": [
-              {
-                "$param": "fonts"
-              },
-              "strong"
-            ]
-          },
-          "color": "#FFFFFF",
-          "font_size": {
-            "$get": [
-              {
-                "$get": [
+              "y": {
+                "$at": [
                   {
-                    "$var": "L"
-                  },
-                  "sizes"
-                ]
-              },
-              "chip"
-            ]
-          },
-          "x": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
+                    "$get": [
                       {
-                        "$get": [
+                        "$at": [
                           {
-                            "$var": "L"
+                            "$get": [
+                              {
+                                "$var": "L"
+                              },
+                              "tiles"
+                            ]
                           },
-                          "tiles"
+                          {
+                            "$var": "k"
+                          }
                         ]
                       },
-                      2
+                      "lab_xy"
                     ]
                   },
-                  "chip_xy"
+                  1
                 ]
               },
-              0
-            ]
-          },
-          "y": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      2
-                    ]
-                  },
-                  "chip_xy"
-                ]
-              },
-              1
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "chiptext4",
-          "content": "#04",
-          "at": 0,
-          "duration": {
-            "$param": "total_sec"
-          },
-          "font": {
-            "$get": [
-              {
-                "$param": "fonts"
-              },
-              "strong"
-            ]
-          },
-          "color": "#FFFFFF",
-          "font_size": {
-            "$get": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "sizes"
-                ]
-              },
-              "chip"
-            ]
-          },
-          "x": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      3
-                    ]
-                  },
-                  "chip_xy"
-                ]
-              },
-              0
-            ]
-          },
-          "y": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      3
-                    ]
-                  },
-                  "chip_xy"
-                ]
-              },
-              1
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "chiptext5",
-          "content": "#05",
-          "at": 0,
-          "duration": {
-            "$param": "total_sec"
-          },
-          "font": {
-            "$get": [
-              {
-                "$param": "fonts"
-              },
-              "strong"
-            ]
-          },
-          "color": "#FFFFFF",
-          "font_size": {
-            "$get": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "sizes"
-                ]
-              },
-              "chip"
-            ]
-          },
-          "x": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      4
-                    ]
-                  },
-                  "chip_xy"
-                ]
-              },
-              0
-            ]
-          },
-          "y": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      4
-                    ]
-                  },
-                  "chip_xy"
-                ]
-              },
-              1
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "chiptext6",
-          "content": "#06",
-          "at": 0,
-          "duration": {
-            "$param": "total_sec"
-          },
-          "font": {
-            "$get": [
-              {
-                "$param": "fonts"
-              },
-              "strong"
-            ]
-          },
-          "color": "#FFFFFF",
-          "font_size": {
-            "$get": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "sizes"
-                ]
-              },
-              "chip"
-            ]
-          },
-          "x": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      5
-                    ]
-                  },
-                  "chip_xy"
-                ]
-              },
-              0
-            ]
-          },
-          "y": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      5
-                    ]
-                  },
-                  "chip_xy"
-                ]
-              },
-              1
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "lab1",
-          "content": "0.0s",
-          "at": 0,
-          "duration": {
-            "$param": "total_sec"
-          },
-          "font": {
-            "$get": [
-              {
-                "$param": "fonts"
-              },
-              "bold"
-            ]
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.clip-sampler-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "sizes"
-                ]
-              },
-              "lab"
-            ]
-          },
-          "x": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      0
-                    ]
-                  },
-                  "lab_xy"
-                ]
-              },
-              0
-            ]
-          },
-          "y": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      0
-                    ]
-                  },
-                  "lab_xy"
-                ]
-              },
-              1
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "lab2",
-          "content": "0.8s",
-          "at": 0,
-          "duration": {
-            "$param": "total_sec"
-          },
-          "font": {
-            "$get": [
-              {
-                "$param": "fonts"
-              },
-              "bold"
-            ]
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.clip-sampler-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "sizes"
-                ]
-              },
-              "lab"
-            ]
-          },
-          "x": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      1
-                    ]
-                  },
-                  "lab_xy"
-                ]
-              },
-              0
-            ]
-          },
-          "y": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      1
-                    ]
-                  },
-                  "lab_xy"
-                ]
-              },
-              1
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "lab3",
-          "content": "1.6s",
-          "at": 0,
-          "duration": {
-            "$param": "total_sec"
-          },
-          "font": {
-            "$get": [
-              {
-                "$param": "fonts"
-              },
-              "bold"
-            ]
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.clip-sampler-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "sizes"
-                ]
-              },
-              "lab"
-            ]
-          },
-          "x": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      2
-                    ]
-                  },
-                  "lab_xy"
-                ]
-              },
-              0
-            ]
-          },
-          "y": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      2
-                    ]
-                  },
-                  "lab_xy"
-                ]
-              },
-              1
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "lab4",
-          "content": "2.4s",
-          "at": 0,
-          "duration": {
-            "$param": "total_sec"
-          },
-          "font": {
-            "$get": [
-              {
-                "$param": "fonts"
-              },
-              "bold"
-            ]
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.clip-sampler-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "sizes"
-                ]
-              },
-              "lab"
-            ]
-          },
-          "x": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      3
-                    ]
-                  },
-                  "lab_xy"
-                ]
-              },
-              0
-            ]
-          },
-          "y": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      3
-                    ]
-                  },
-                  "lab_xy"
-                ]
-              },
-              1
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "lab5",
-          "content": "3.2s",
-          "at": 0,
-          "duration": {
-            "$param": "total_sec"
-          },
-          "font": {
-            "$get": [
-              {
-                "$param": "fonts"
-              },
-              "bold"
-            ]
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.clip-sampler-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "sizes"
-                ]
-              },
-              "lab"
-            ]
-          },
-          "x": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      4
-                    ]
-                  },
-                  "lab_xy"
-                ]
-              },
-              0
-            ]
-          },
-          "y": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      4
-                    ]
-                  },
-                  "lab_xy"
-                ]
-              },
-              1
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
-        },
-        {
-          "block": "title_text",
-          "as": "lab6",
-          "content": "4.0s",
-          "at": 0,
-          "duration": {
-            "$param": "total_sec"
-          },
-          "font": {
-            "$get": [
-              {
-                "$param": "fonts"
-              },
-              "bold"
-            ]
-          },
-          "color": {
-            "$default": [
-              {
-                "$input": "ink"
-              },
-              {
-                "$token": "colors.clip-sampler-ink.value"
-              }
-            ]
-          },
-          "font_size": {
-            "$get": [
-              {
-                "$get": [
-                  {
-                    "$var": "L"
-                  },
-                  "sizes"
-                ]
-              },
-              "lab"
-            ]
-          },
-          "x": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      5
-                    ]
-                  },
-                  "lab_xy"
-                ]
-              },
-              0
-            ]
-          },
-          "y": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$at": [
-                      {
-                        "$get": [
-                          {
-                            "$var": "L"
-                          },
-                          "tiles"
-                        ]
-                      },
-                      5
-                    ]
-                  },
-                  "lab_xy"
-                ]
-              },
-              1
-            ]
-          },
-          "alignment": "center",
-          "opacity": 0
+              "alignment": "center",
+              "opacity": 0
+            }
+          ]
         },
         {
           "block": "preview",
@@ -4212,18 +3172,8 @@
         "items.titlea",
         "items.titleb",
         "items.subtext",
-        "items.chiptext1",
-        "items.chiptext2",
-        "items.chiptext3",
-        "items.chiptext4",
-        "items.chiptext5",
-        "items.chiptext6",
-        "items.lab1",
-        "items.lab2",
-        "items.lab3",
-        "items.lab4",
-        "items.lab5",
-        "items.lab6"
+        "items.chiptext",
+        "items.lab"
       ],
       "record": [],
       "blocks": [
@@ -4781,436 +3731,105 @@
           }
         },
         {
-          "block": "keyframes",
-          "ref": "thumbs",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "pop"
-                ]
+          "for_each": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "item": "k",
+          "blocks": [
+            {
+              "block": "keyframes",
+              "ref": "thumbs",
+              "index": {
+                "$var": "k"
               },
-              0
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "chips",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
+              "frames": {
+                "$at": [
                   {
-                    "$var": "KF"
+                    "$get": [
+                      {
+                        "$var": "KF"
+                      },
+                      "pop"
+                    ]
                   },
-                  "pop"
-                ]
-              },
-              0
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "chiptext1",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
                   {
-                    "$var": "KF"
-                  },
-                  "lab"
+                    "$var": "k"
+                  }
                 ]
+              }
+            },
+            {
+              "block": "keyframes",
+              "ref": "chips",
+              "index": {
+                "$var": "k"
               },
-              0
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "lab1",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
+              "frames": {
+                "$at": [
                   {
-                    "$var": "KF"
+                    "$get": [
+                      {
+                        "$var": "KF"
+                      },
+                      "pop"
+                    ]
                   },
-                  "lab"
-                ]
-              },
-              0
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "thumbs",
-          "index": 1,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
                   {
-                    "$var": "KF"
-                  },
-                  "pop"
+                    "$var": "k"
+                  }
                 ]
+              }
+            },
+            {
+              "block": "keyframes",
+              "ref": "chiptext",
+              "index": {
+                "$var": "k"
               },
-              1
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "chips",
-          "index": 1,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
+              "frames": {
+                "$at": [
                   {
-                    "$var": "KF"
+                    "$get": [
+                      {
+                        "$var": "KF"
+                      },
+                      "lab"
+                    ]
                   },
-                  "pop"
-                ]
-              },
-              1
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "chiptext2",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
                   {
-                    "$var": "KF"
-                  },
-                  "lab"
+                    "$var": "k"
+                  }
                 ]
+              }
+            },
+            {
+              "block": "keyframes",
+              "ref": "lab",
+              "index": {
+                "$var": "k"
               },
-              1
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "lab2",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
+              "frames": {
+                "$at": [
                   {
-                    "$var": "KF"
+                    "$get": [
+                      {
+                        "$var": "KF"
+                      },
+                      "lab"
+                    ]
                   },
-                  "lab"
-                ]
-              },
-              1
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "thumbs",
-          "index": 2,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
                   {
-                    "$var": "KF"
-                  },
-                  "pop"
+                    "$var": "k"
+                  }
                 ]
-              },
-              2
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "chips",
-          "index": 2,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "pop"
-                ]
-              },
-              2
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "chiptext3",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "lab"
-                ]
-              },
-              2
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "lab3",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "lab"
-                ]
-              },
-              2
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "thumbs",
-          "index": 3,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "pop"
-                ]
-              },
-              3
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "chips",
-          "index": 3,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "pop"
-                ]
-              },
-              3
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "chiptext4",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "lab"
-                ]
-              },
-              3
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "lab4",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "lab"
-                ]
-              },
-              3
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "thumbs",
-          "index": 4,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "pop"
-                ]
-              },
-              4
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "chips",
-          "index": 4,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "pop"
-                ]
-              },
-              4
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "chiptext5",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "lab"
-                ]
-              },
-              4
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "lab5",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "lab"
-                ]
-              },
-              4
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "thumbs",
-          "index": 5,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "pop"
-                ]
-              },
-              5
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "chips",
-          "index": 5,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "pop"
-                ]
-              },
-              5
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "chiptext6",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "lab"
-                ]
-              },
-              5
-            ]
-          }
-        },
-        {
-          "block": "keyframes",
-          "ref": "lab6",
-          "index": 0,
-          "frames": {
-            "$at": [
-              {
-                "$get": [
-                  {
-                    "$var": "KF"
-                  },
-                  "lab"
-                ]
-              },
-              5
-            ]
-          }
+              }
+            }
+          ]
         },
         {
           "block": "preview",

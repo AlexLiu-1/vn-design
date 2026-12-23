@@ -35,4 +35,4 @@ The recipe of each variant is one file in `builds/`, made of vn-design's blocks.
 
 ## Status
 
-- Version 0.1, created 2026-12-23. Pictures inside the cards are still (the source plays a video in each card).
+- Version 0.1, created 2026-12-23. Pictures inside the cards are still (the source plays a video in each card). What is not checked yet and what could not be matched is in [verification.json](verification.json), [unrecovered.json](unrecovered.json) and [feasibility.json](feasibility.json).
