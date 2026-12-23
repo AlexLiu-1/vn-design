@@ -1,6 +1,7 @@
 """Linework stick-figure kit: a slender hand-drawn figure with expressive faces (standard library only).
 
-  python engine/linework_fig.py --out reusable/figure-library      # writes svg files and library.json; the contact sheets go to sheets/
+  python engine/linework_fig.py --out reusable/figure-library --lean   # what a project uses directly (this is what the pack ships): no still copies, no sheets
+  python engine/linework_fig.py --out <folder>                          # everything: still copies, poses/, and the contact sheets (svg) in <pack>/sheets (or --sheets <folder>)
   (macOS: python3; Windows: python or py -3)
 
 Design rules (see style-card.md):
@@ -13,10 +14,10 @@ Coordinates are design units on a 1920x1080 canvas (1 unit = 1 px at 1080p).
 from __future__ import annotations
 
 import argparse
-import os
 import hashlib
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -181,6 +182,10 @@ FACES = ["neutral", "happy", "grin", "laugh", "surprised", "excited", "worried",
          "skeptical", "smirk", "wink", "embarrassed", "bored", "sleepy", "dizzy", "scared", "scream", "disgusted",
          "hopeful", "bawling", "aha", "focused", "silly", "speechless", "speak", "speak-wide"]
 NEW_FACES = set(FACES[19:])
+
+
+def round1(v):
+    return round(float(v), 1)
 
 
 def _rnd(seed: str, i: int, amp: float) -> float:
@@ -1000,8 +1005,9 @@ def _taper_d(center, W, prof=TAPER, ncap=5):
     return "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in poly) + "Z"
 
 
-def _limb_d(pts, W, rad=26.0):
-    return _taper_d(_centerline(pts, rad), W)
+def _limb_d(pts, W, rad=26.0, kr=10, kf=6):
+    """Filled outline of a limb. kr / kf: samples per straight run / per rounded joint (fewer = smaller files)."""
+    return _taper_d(_centerline(pts, rad, kr=kr, kf=kf), W)
 
 
 def _rounded_unused(pts, rad=26.0, bow=0.035):
@@ -1673,8 +1679,10 @@ PRESETS.update(_BODY)
 PRESET_GROUPS = {"core": list(PRESETS)[:19], "more": list(PRESETS)[19:39], "emotions": list(_EMO), "gestures": list(_GEST), "bodies": list(_BODY)}
 
 
-def build_library(out: Path):
-    for d in ("faces", "poses", "presets", "marks", "turns"):
+def build_library(out: Path, lean: bool = False):
+    """Write the figure library. lean=True writes only what is used directly (faces, head turns and the animated figures,
+    marks, hands and actions) and puts pose data into library.json instead of one still SVG per pose; no contact sheets."""
+    for d in ("faces", "turns") + (() if lean else ("poses", "presets", "marks")):
         (out / d).mkdir(parents=True, exist_ok=True)
     lib = {"version": "1.1", "stroke_width": SW, "head_radius": HEAD_R, "canvas": "1920x1080",
            "faces": {}, "arms": {}, "legs": {}, "bodies": {}, "presets": {}, "marks": {}, "props": PROPS, "scenes": SCENES, "head_turn": TURNS}
@@ -1689,10 +1697,16 @@ def build_library(out: Path):
             svg, box = svg_doc(head_only(f"turn-{f}-{tname}", f, turn=tv), "group")
             (out / "turns" / f"{f}_{tname}.svg").write_text(svg, encoding='utf-8')
     for a in ARMS:                                     # poses: neutral face on every arms/legs pose
+        if lean:
+            lib["arms"][a] = {"elbow_hand": [[list(map(round1, q)) for q in arm] for arm in ARMS[a]]}   # near arm first, relative to the shoulder
+            continue
         svg, box = make("pose-arms-" + a, arms=a, legs="stand", face="neutral")
         (out / "poses" / f"arms_{a}.svg").write_text(svg, encoding='utf-8')
         lib["arms"][a] = {"file": f"poses/arms_{a}.svg"}
     for l in LEGS:
+        if lean:
+            lib["legs"][l] = {"knee_foot": [[list(map(round1, q)) for q in leg] for leg in LEGS[l]], "hip_drop": round1(LEG_DROP.get(l, 0.0))}
+            continue
         kw = dict(arms="down", legs=l, face="neutral")
         if l in ("sit",):
             kw["body"] = "sit"
@@ -1700,19 +1714,27 @@ def build_library(out: Path):
         (out / "poses" / f"legs_{l}.svg").write_text(svg, encoding='utf-8')
         lib["legs"][l] = {"file": f"poses/legs_{l}.svg"}
     for bn, kw in BODY_SHOW.items():                   # body types, each with a pose that suits it
+        if lean:
+            lib["bodies"][bn] = {"neck_shoulder_dir": {k: list(map(round1, v)) for k, v in BODIES[bn].items()}, "params": kw}
+            continue
         svg, box = make("pose-body-" + bn, face="neutral", **kw)
         (out / "poses" / f"body_{bn}.svg").write_text(svg, encoding='utf-8')
         lib["bodies"][bn] = {"file": f"poses/body_{bn}.svg", "params": kw}
     for name, p in PRESETS.items():
         kw = {k: v for k, v in p.items() if k != "note"}
         svg, box = make("preset-" + name, **kw)
-        (out / "presets" / f"{name}.svg").write_text(svg, encoding='utf-8')
-        lib["presets"][name] = {"file": f"presets/{name}.svg", "params": {k: (list(v) if isinstance(v, tuple) else v) for k, v in kw.items()},
-                                "use": p["note"], "bbox_at_hip_960_800": [round(v, 1) for v in box]}
+        info = {"params": {k: (list(v) if isinstance(v, tuple) else v) for k, v in kw.items()}, "use": p["note"],
+                "bbox_at_hip_960_800": [round(v, 1) for v in box]}
+        if not lean:
+            (out / "presets" / f"{name}.svg").write_text(svg, encoding='utf-8')
+            info = {"file": f"presets/{name}.svg", **info}
+        lib["presets"][name] = info
     for m in MARKS:
         svg, box = make_mark(m)
-        (out / "marks" / f"{m}.svg").write_text(svg, encoding='utf-8')
-        lib["marks"][m] = {"file": f"marks/{m}.svg", "size": [round(box[2] - box[0]), round(box[3] - box[1])]}
+        lib["marks"][m] = {"size": [round(box[2] - box[0]), round(box[3] - box[1])]}
+        if not lean:
+            (out / "marks" / f"{m}.svg").write_text(svg, encoding='utf-8')
+            lib["marks"][m] = {"file": f"marks/{m}.svg", **lib["marks"][m]}
     for d in ("presets-anim", "marks-anim"):
         (out / d).mkdir(exist_ok=True)
     for name, p in PRESETS.items():                    # animated copies (blink, head rock, arm swing, prop motion)
@@ -1724,19 +1746,22 @@ def build_library(out: Path):
         svg, box = make_mark(m, anim=True)
         (out / "marks-anim" / f"{m}.svg").write_text(svg, encoding='utf-8')
         lib["marks"][m]["file_anim"] = f"marks-anim/{m}.svg"
-    for d in ("hands", "hands-anim"):
+    for d in ("hands-anim",) + (() if lean else ("hands",)):
         (out / d).mkdir(exist_ok=True)
     lib["hands"] = {}
     for st in HAND_STYLES:
-        (out / "hands" / f"{st}.svg").write_text(make_hand(st)[0], encoding='utf-8')
         (out / "hands-anim" / f"{st}.svg").write_text(make_hand(st, anim=True)[0], encoding='utf-8')
-        lib["hands"][st] = {"file": f"hands/{st}.svg", "file_anim": f"hands-anim/{st}.svg"}
+        lib["hands"][st] = {"file_anim": f"hands-anim/{st}.svg"}
+        if not lean:
+            (out / "hands" / f"{st}.svg").write_text(make_hand(st)[0], encoding='utf-8')
+            lib["hands"][st]["file"] = f"hands/{st}.svg"
     lib["gaits"] = GAITS
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import linework_actions as _actions               # multi-keyframe actions and extra gaits (this module is its base)
-    _actions.build_actions(out, lib)
+    _actions.build_actions(out, lib, lean=lean)
     (out / "library.json").write_text(json.dumps(lib, indent=1), encoding='utf-8')
-    _sheets(out)
+    if not lean:
+        _sheets(out)
     return lib
 
 
@@ -1823,9 +1848,10 @@ def _sheets(out: Path):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
+    ap.add_argument("--lean", action="store_true", help="write only the files a project uses directly (no still copies, no contact sheets)")
     ap.add_argument("--sheets", help="folder for the contact sheets (default: <pack>/sheets next to reusable/, else <out>/sheets)")
     a = ap.parse_args()
     if a.sheets:
         os.environ["LINEWORK_SHEETS"] = a.sheets
-    lib = build_library(Path(a.out))
+    lib = build_library(Path(a.out), lean=a.lean)
     print(json.dumps({k: len(v) if isinstance(v, dict) else v for k, v in lib.items()}))

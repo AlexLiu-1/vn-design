@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Self-test: compile the worked example (example/knowledge-forgetting-curve) and fail if any acceptance gate fails;
-then rebuild the figure library and check its counts and that every SVG file is well-formed XML.
+then rebuild the figure library (lean build) and check its counts and that every SVG file is well-formed XML.
 
   python -I test/run_selftest.py        (macOS: python3; Windows: python or py -3)
 
@@ -33,7 +33,7 @@ import json
 import xml.etree.ElementTree as ET
 
 with tempfile.TemporaryDirectory() as tmp:
-    res = subprocess.run([sys.executable, "-I", str(PACK / "engine" / "linework_fig.py"), "--out", tmp], capture_output=True, text=True, encoding="utf-8")
+    res = subprocess.run([sys.executable, "-I", str(PACK / "engine" / "linework_fig.py"), "--out", tmp, "--lean"], capture_output=True, text=True, encoding="utf-8")
     if res.returncode != 0:
         print(res.stderr.strip())
         print("SELF-TEST FAILED: the figure library did not build")

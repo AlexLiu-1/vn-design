@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1
+Smaller package, same content in use.
+
+* The package shrinks from 9.8 MB to about 3.6 MB as a zip (the folder from 22 MB to 8 MB unpacked): the contact sheets are 48-colour PNG pictures in `sheets/` (no SVG copies), and the figure folder ships only the files a project uses directly.
+* New `--lean` build of `linework_fig.py` and `linework_actions.py` (the pack ships a lean build). It leaves out the still copies (`presets/`, `marks/`, `hands/`, `actions-still/`), the one-SVG-per-pose folder `poses/` and the contact sheets; arm, leg and body pose data is in `library.json` instead. A build without `--lean` still writes everything (the sheets as SVG go to `sheets/` or to `--sheets <folder>`).
+* Actions are sampled 15 times a second (at most 36 samples a loop) with a lighter limb outline, about 40 per cent smaller files with the same motion.
+* `tools/make_manifest.py` refreshes the asset list in `manifest.json` from the files on disk.
+* `verification.json` records the runs in VN that verified the pack.
+* Contact sheets are named `sheet-<name>.png` (no more `.svg.png`).
+
 ## 1.1.0
 
 In the vn-design repository: the contact sheets are written to `sheets/` and no longer to `reusable/figure-library/` (a pack's SVG check only accepts single elements there); `vn.min_version` names a version for each platform; the voice input has the type `text`.
