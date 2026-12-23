@@ -132,10 +132,10 @@ video is made the same way and others can use it. Click a preview to open the pa
 <td width="25%" align="center" valign="top"><sub><b>Blueprint</b></sub><br><sub>a camera wipes into a blueprint sheet</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="bottom"><a href="packs/effects/logo-stings"><img src="docs/assets/sample-effects-logo-stings-spotlight.webp" width="182" height="102" alt="A soft spotlight searches a dark stage, then lands on a white app icon with a name under it"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/effects/logo-stings"><img src="docs/assets/sample-effects-logo-stings-ink-bloom.webp" width="182" height="102" alt="A violet ink drop falls onto cream paper, blooms into a cloud and the logo with its name shows through it"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/effects/logo-stings"><img src="docs/assets/sample-effects-logo-stings-flood-sting.webp" width="182" height="102" alt="A ring hops across a row of five app tiles and picks the logo, then a violet flood fills the screen behind the logo and its name"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/effects/logo-stings"><img src="docs/assets/sample-effects-logo-stings-gravity-grid.webp" width="182" height="102" alt="A perspective grid sags into a well as an orange mass falls through it, then the logo and its name settle inside a glowing ring"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/logo-stings"><img src="docs/assets/sample-effects-logo-stings-spotlight.webp" width="182" height="102" alt="A soft spotlight searches a graphite stage, then lands on a white app icon with the name VN Video Editor and its slogan under it"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/logo-stings"><img src="docs/assets/sample-effects-logo-stings-ink-bloom.webp" width="182" height="102" alt="A blue ink drop falls onto cream paper, blooms into a cloud on a cool white page and the UniFi icon and wordmark with the line Rethinking IT show through it"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/logo-stings"><img src="docs/assets/sample-effects-logo-stings-flood-sting.webp" width="182" height="102" alt="A ring hops across a row of five app tiles and picks the logo, then a dark navy sky with a thin glowing blue arc opens behind the CawCut logo, its name and its slogan"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/logo-stings"><img src="docs/assets/sample-effects-logo-stings-gravity-grid.webp" width="182" height="102" alt="A blue perspective grid sags into a well as a light blue mass falls through it, then the CawPlan logo, its name and its slogan settle inside a glowing ring"></a></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="top"><sub><b>Spotlight</b></sub><br><sub>a spotlight lands on your logo</sub></td>
