@@ -4356,7 +4356,13 @@ var textEditBlock = {
     needAtLeastOne(
       ctx,
       "text_edit",
-      { ...a, font: a.font ?? void 0, color: a.color ?? void 0, glow: a.glow ?? void 0, curve: a.curve ?? void 0 },
+      {
+        ...a,
+        font: a.font ?? void 0,
+        color: a.color ?? void 0,
+        glow: a.glow ?? void 0,
+        curve: a.curve ?? void 0
+      },
       TEXT_EDIT_FIELDS
     );
     const { ref, index } = oneItem(ctx, a);

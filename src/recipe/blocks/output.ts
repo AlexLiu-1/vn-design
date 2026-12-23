@@ -472,7 +472,12 @@ export const titleTextBlock: BlockSpec = {
     // A text placed by its middle runs past the picture when its estimated width is wider than the room on either side (a little
     // over is the estimate's error, not a text cut off).
     const room =
-      edge === undefined && !template && !style && a.duration !== 0 && typeof content === "string" && typeof a.font_size === "number"
+      edge === undefined &&
+      !template &&
+      !style &&
+      a.duration !== 0 &&
+      typeof content === "string" &&
+      typeof a.font_size === "number"
         ? textRoom(content, a)
         : undefined;
     const { past, ...place } = edge === undefined ? { past: room } : placeByEdge(a, edge, content as string);

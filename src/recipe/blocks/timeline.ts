@@ -161,7 +161,13 @@ const textEditBlock: BlockSpec = {
     needAtLeastOne(
       ctx,
       "text_edit",
-      { ...a, font: a.font ?? undefined, color: a.color ?? undefined, glow: a.glow ?? undefined, curve: a.curve ?? undefined },
+      {
+        ...a,
+        font: a.font ?? undefined,
+        color: a.color ?? undefined,
+        glow: a.glow ?? undefined,
+        curve: a.curve ?? undefined,
+      },
       TEXT_EDIT_FIELDS,
     );
     const { ref, index } = oneItem(ctx, a);
