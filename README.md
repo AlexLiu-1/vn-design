@@ -227,6 +227,18 @@ video is made the same way and others can use it. Click a preview to open the pa
 
 <table width="100%">
 <tr>
+<td width="25%" align="center" valign="bottom"><a href="packs/talking-head/talk-lime"><img src="docs/assets/sample-talk-lime-chart-reel.webp" width="182" height="102" alt="A 16:9 talking-head sample in an orange-black look, four effects one after another: a line that draws itself and tags its peak next to a round speaker window, a five-row ranking beside the speaker, five bars that rise with a growth tag, and four counting percentages with progress bars"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/talking-head/talk-lime"><img src="docs/assets/sample-talk-lime-signals.webp" width="182" height="102" alt="A 16:9 talking-head sample in an orange-black look: the speaker in a rounded window on the left, a two-colour title, and four percentages that count up with progress bars, one of them in the accent colour"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/talking-head/talk-lime"><img src="docs/assets/sample-talk-lime-growth.webp" width="182" height="102" alt="A 16:9 talking-head sample in an orange-black look: five bars rise one after another from grey through sand and amber to orange, the last one with a plus 328 percent tag, and a round speaker window at the right"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/talking-head/talk-lime"><img src="docs/assets/sample-talk-lime-ranking.webp" width="182" height="102" alt="A 16:9 talking-head sample in an orange-black look: the speaker in a rounded window on the left and a five-row ranking with bars and scores sliding in, the first row highlighted"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>Talk Lime</b></sub><br><sub>four chart looks in one video: line, ranking, bars, signals</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Talk Lime</b></sub><br><sub>four counting percentages with progress bars</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Talk Lime</b></sub><br><sub>five bars rise, the last one gets a growth tag</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Talk Lime</b></sub><br><sub>a five-row ranking with a highlighted first row</sub></td>
+</tr>
+<tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/talking-head/talk-nametag-kit"><img src="docs/assets/sample-talk-nametag-kit.gif" width="102" height="182" alt="A vertical 24 second talking-head sample: a woman speaks to camera while eight different name cards slide in over the lower left one after another, from a thin accent line to a news bar, a rounded pill with a step number, a neon strip and an outlined frame, each showing a name and a job title"></a></td>
 </tr>
 <tr>
