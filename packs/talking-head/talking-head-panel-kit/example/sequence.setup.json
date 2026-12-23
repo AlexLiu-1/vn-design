@@ -1,0 +1,53 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "talking-head-panel-kit",
+  "packVersion": "1.0",
+  "flow": "talking-head-panel",
+  "stage": "setup",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "create_project",
+      "args": {
+        "title": "Talking Head Panel",
+        "aspectRatio": "9:16"
+      },
+      "saveAs": "project",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": false
+    },
+    {
+      "id": "s02",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "path": "<pack>/example/talker.mp4",
+            "trimStartSec": 0,
+            "trimEndSec": 12
+          }
+        ],
+        "scaleMode": "fill"
+      },
+      "saveAs": "talker",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    }
+  ],
+  "needsFacts": [
+    "items.talker",
+    "revision"
+  ],
+  "notes": []
+}
