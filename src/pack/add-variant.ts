@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { UsageError } from "../cli/errors.js";
+import { checkVerification } from "./check/data.js";
 import { readText, stripBom } from "./files.js";
 import { readManifest } from "./manifest.js";
 import { isObject, type Json } from "./types.js";
@@ -61,9 +62,15 @@ function checked(raw: unknown): VariantBundle {
   }
   if (raw.verification !== undefined) {
     const r = raw.verification;
-    if (!isObject(r) || typeof r.inputs !== "string" || r.inputs === "" || !Array.isArray(r.checked)) {
-      throw new UsageError("verification: needs inputs (text, what was built) and checked (a list)");
+    if (!isObject(r) || typeof r.inputs !== "string" || r.inputs === "") {
+      throw new UsageError("verification: needs inputs (text, what was built)");
     }
+    // the run goes into verification.json as pack check reads it
+    const found = checkVerification(true, { runs: [{ ...r, variant: v.id }] }, [v.id]);
+    if (found.length)
+      throw new UsageError(
+        found.map((p) => p.message.replace("verification.json: runs[0]", "verification")).join("; "),
+      );
   }
   if (raw.readme_row !== undefined && !(oneLine(raw.readme_row) && raw.readme_row.startsWith(`| \`${v.id}\` |`))) {
     throw new UsageError(`readme_row: must be one table row that starts with | \`${v.id}\` |`);

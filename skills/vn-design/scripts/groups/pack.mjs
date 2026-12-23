@@ -8,7 +8,9 @@ import {
   stillGroups,
   svgOfGroup
 } from "../chunks/pack-still-groups.mjs";
-import "../chunks/pack-data.mjs";
+import {
+  checkVerification
+} from "../chunks/pack-data.mjs";
 import {
   given,
   range
@@ -113,9 +115,14 @@ function checked(raw) {
   }
   if (raw.verification !== void 0) {
     const r = raw.verification;
-    if (!isObject(r) || typeof r.inputs !== "string" || r.inputs === "" || !Array.isArray(r.checked)) {
-      throw new UsageError("verification: needs inputs (text, what was built) and checked (a list)");
+    if (!isObject(r) || typeof r.inputs !== "string" || r.inputs === "") {
+      throw new UsageError("verification: needs inputs (text, what was built)");
     }
+    const found = checkVerification(true, { runs: [{ ...r, variant: v.id }] }, [v.id]);
+    if (found.length)
+      throw new UsageError(
+        found.map((p) => p.message.replace("verification.json: runs[0]", "verification")).join("; ")
+      );
   }
   if (raw.readme_row !== void 0 && !(oneLine(raw.readme_row) && raw.readme_row.startsWith(`| \`${v.id}\` |`))) {
     throw new UsageError(`readme_row: must be one table row that starts with | \`${v.id}\` |`);

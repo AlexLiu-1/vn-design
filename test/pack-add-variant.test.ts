@@ -129,6 +129,11 @@ describe("pack add-variant: one variant's files go into the shared files of the 
     await expect(bad({ assets: [{ path: "/evil.svg" }] })).rejects.toThrow("assets[0].path");
     await expect(bad({ inputs: [{ id: "x" }] })).rejects.toThrow("inputs[0]");
     await expect(bad({ verification: {} })).rejects.toThrow("verification");
+    const run = bundle("glow").verification;
+    await expect(bad({ verification: { ...run, result: "partial", not_checked: [] } })).rejects.toThrow(
+      "is partial: list what it did not check",
+    );
+    await expect(bad({ verification: { ...run, date: "yesterday" } })).rejects.toThrow("needs date (YYYY-MM-DD)");
     await expect(bad({ feasibility: { id: "glow" } })).rejects.toThrow("feasibility.name");
     await expect(bad({ readme_row: "| `glow` | a |\n# injected" })).rejects.toThrow("readme_row");
     await expect(bad({ style_card_line: "- `glow`: a\n# injected" })).rejects.toThrow("style_card_line");

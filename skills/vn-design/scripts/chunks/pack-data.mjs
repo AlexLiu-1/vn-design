@@ -340,5 +340,6 @@ async function checkDataFiles(packDir, m) {
 
 export {
   TOKEN_GROUPS,
+  checkVerification,
   checkDataFiles
 };
