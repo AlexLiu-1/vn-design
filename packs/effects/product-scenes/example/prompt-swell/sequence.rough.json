@@ -1,0 +1,346 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "product-scenes",
+  "packVersion": "0.1",
+  "flow": "prompt-swell",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "#FFF6E9",
+            "durationSec": 6
+          }
+        ]
+      },
+      "saveAs": "page",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/prompt-swell-ground.svg",
+            "atSec": 0,
+            "durationSec": 6,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "ground",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/prompt-swell-stage.svg",
+            "atSec": 0,
+            "durationSec": 6,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "stage",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Build a simple landing page",
+        "atSec": 0,
+        "durationSec": 1.7,
+        "font": "Inter-Regular",
+        "color": "#141226",
+        "x": 0.3363,
+        "y": 0.4431,
+        "fontSize": 9,
+        "alignment": "center"
+      },
+      "saveAs": "prompt_typed",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Build a simple\nlanding page",
+        "atSec": 0,
+        "durationSec": 6,
+        "font": "Inter-Regular",
+        "color": "#141226",
+        "x": 0.1431,
+        "y": 0.1889,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "bubble_text",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Your App",
+        "atSec": 0,
+        "durationSec": 6,
+        "opacity": 0.54,
+        "font": "Inter-Regular",
+        "color": "#141226",
+        "x": 0.1069,
+        "y": 0.2778,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "chat_name",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/mark-neutral.svg",
+            "atSec": 0,
+            "durationSec": 6,
+            "frame": {
+              "x": 0.0484,
+              "y": 0.2583,
+              "width": 0.0219,
+              "height": 0.0389
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "chat_logo",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/mark-neutral.svg",
+            "atSec": 0,
+            "durationSec": 6,
+            "frame": {
+              "x": 0.3234,
+              "y": 0.1556,
+              "width": 0.0188,
+              "height": 0.0333
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "nav_logo",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s09",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Your App",
+        "atSec": 0,
+        "durationSec": 6,
+        "font": "Inter-SemiBold",
+        "color": "#141226",
+        "x": 0.3773,
+        "y": 0.1722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "nav_name",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s10",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Welcome",
+        "atSec": 0,
+        "durationSec": 6,
+        "font": "Inter-Regular",
+        "color": "#141226",
+        "x": 0.6273,
+        "y": 0.3639,
+        "fontSize": 15,
+        "alignment": "center"
+      },
+      "saveAs": "hero_title",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s11",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Your App",
+        "atSec": 0,
+        "durationSec": 6,
+        "font": "Inter-Regular",
+        "color": "#141226",
+        "x": 0.6273,
+        "y": 0.7028,
+        "fontSize": 8,
+        "alignment": "center"
+      },
+      "saveAs": "wait_title",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s12",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.2,
+          0.9,
+          1.5,
+          2,
+          2.5,
+          3.3,
+          3.9,
+          5
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.page",
+    "items.ground",
+    "items.stage",
+    "items.prompt_typed",
+    "items.bubble_text",
+    "items.chat_name",
+    "items.chat_logo",
+    "items.nav_logo",
+    "items.nav_name",
+    "items.hero_title",
+    "items.wait_title",
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+  ]
+}

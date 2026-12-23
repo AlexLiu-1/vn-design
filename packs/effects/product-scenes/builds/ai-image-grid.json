@@ -1,0 +1,4066 @@
+{
+  "name": "ai-image-grid",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 8.8,
+    "page_color": "#0B0A1F",
+    "ink": "#FFF6E9",
+    "accent": "#6D4AFF",
+    "prompt": "Make a simple picture of hills at sunset",
+    "typed_at": 0.3333,
+    "typed_dur": 5.5,
+    "head_at": 5.8,
+    "head_dur": 3,
+    "full": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    }
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "AI image grid",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.ground",
+        "items.tiles",
+        "items.ui",
+        "items.typed",
+        "items.headline"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "ground",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/ai-image-grid-ground.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "tiles",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/ai-image-grid-tiles.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "ui",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/ai-image-grid-ui.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full"
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "typed",
+          "content": {
+            "$default": [
+              {
+                "$input": "prompt"
+              },
+              {
+                "$param": "prompt"
+              }
+            ]
+          },
+          "alignment": "left",
+          "at": {
+            "$param": "typed_at"
+          },
+          "duration": {
+            "$param": "typed_dur"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$if": [
+              {
+                "$gt": [
+                  {
+                    "$len": [
+                      {
+                        "$default": [
+                          {
+                            "$input": "prompt"
+                          },
+                          {
+                            "$param": "prompt"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  50
+                ]
+              },
+              5,
+              6
+            ]
+          },
+          "left": 0.2672,
+          "y": 0.7951
+        },
+        {
+          "block": "title_text",
+          "as": "headline",
+          "content": {
+            "$default": [
+              {
+                "$input": "prompt"
+              },
+              {
+                "$param": "prompt"
+              }
+            ]
+          },
+          "alignment": "left",
+          "at": {
+            "$param": "head_at"
+          },
+          "duration": {
+            "$param": "head_dur"
+          },
+          "font": "Inter-Light",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$if": [
+              {
+                "$lt": [
+                  {
+                    "$len": [
+                      {
+                        "$default": [
+                          {
+                            "$input": "prompt"
+                          },
+                          {
+                            "$param": "prompt"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  46
+                ]
+              },
+              11,
+              10
+            ]
+          },
+          "wrap": {
+            "$if": [
+              {
+                "$lt": [
+                  {
+                    "$len": [
+                      {
+                        "$default": [
+                          {
+                            "$input": "prompt"
+                          },
+                          {
+                            "$param": "prompt"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  46
+                ]
+              },
+              11,
+              12
+            ]
+          },
+          "line_spacing": -10,
+          "left": 0.6312,
+          "y": 0.3556,
+          "opacity": 0
+        },
+        {
+          "block": "preview",
+          "times": [
+            1,
+            3,
+            5,
+            7.5
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.tiles",
+        "items.ui",
+        "items.typed",
+        "items.headline"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "overlay_edit",
+          "ref": "tiles",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "ui",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#FFF6E9",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "animate_items",
+          "ref": "typed",
+          "count": 1,
+          "text_animation": "typewriter-cursor",
+          "text_duration": {
+            "$div": [
+              {
+                "$len": [
+                  {
+                    "$default": [
+                      {
+                        "$input": "prompt"
+                      },
+                      {
+                        "$param": "prompt"
+                      }
+                    ]
+                  }
+                ]
+              },
+              36
+            ]
+          }
+        },
+        {
+          "block": "keyframes",
+          "ref": "typed",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0.3333,
+              "opacity": 1,
+              "scale": 1.0717,
+              "y": 0.484,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          320.2427,
+                          {
+                            "$mul": [
+                              0.5358,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.4,
+              "opacity": 1,
+              "scale": 1.0744,
+              "y": 0.4787,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          319.3463,
+                          {
+                            "$mul": [
+                              0.5372,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.4667,
+              "opacity": 1,
+              "scale": 1.0762,
+              "y": 0.4751,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          318.7166,
+                          {
+                            "$mul": [
+                              0.5381,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.5333,
+              "opacity": 1,
+              "scale": 1.0775,
+              "y": 0.4726,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          318.2673,
+                          {
+                            "$mul": [
+                              0.5387,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.6,
+              "opacity": 1,
+              "scale": 1.0783,
+              "y": 0.471,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          317.9395,
+                          {
+                            "$mul": [
+                              0.5392,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.7333,
+              "opacity": 1,
+              "scale": 1.0792,
+              "y": 0.4691,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          317.5013,
+                          {
+                            "$mul": [
+                              0.5396,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 0.8667,
+              "opacity": 1,
+              "scale": 1.0797,
+              "y": 0.4683,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          317.2158,
+                          {
+                            "$mul": [
+                              0.5398,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 1.0667,
+              "opacity": 1,
+              "scale": 1.0799,
+              "y": 0.4678,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          316.9033,
+                          {
+                            "$mul": [
+                              0.5399,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.0667,
+              "opacity": 1,
+              "scale": 1.08,
+              "y": 0.4675,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          315.6658,
+                          {
+                            "$mul": [
+                              0.54,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.1333,
+              "opacity": 1,
+              "scale": 1.0676,
+              "y": 0.5188,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          319.319,
+                          {
+                            "$mul": [
+                              0.5338,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.2,
+              "opacity": 1,
+              "scale": 1.049,
+              "y": 0.5955,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          324.8282,
+                          {
+                            "$mul": [
+                              0.5245,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.2667,
+              "opacity": 1,
+              "scale": 1.0338,
+              "y": 0.6582,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          329.3107,
+                          {
+                            "$mul": [
+                              0.5169,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.3333,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.7032,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          332.5061,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.4,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.7341,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          334.6805,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.4667,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.7551,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          336.1288,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.5333,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.7692,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          337.0792,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.6,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.7788,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          337.693,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.6667,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.7852,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          338.0802,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.7333,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.7895,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          338.3153,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.8,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.7924,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          338.4485,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 2.8667,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.7944,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          338.5132,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 3,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.7967,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          338.5201,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 3.1333,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.7978,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          338.4412,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 3.5333,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.799,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          338.0463,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.4667,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.8012,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          335.891,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.5333,
+              "opacity": 0.995,
+              "scale": 1,
+              "y": 0.8017,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          335.8165,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.6,
+              "opacity": 0.9538,
+              "scale": 1,
+              "y": 0.8053,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          335.742,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.6667,
+              "opacity": 0.8651,
+              "scale": 1,
+              "y": 0.8129,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          335.6675,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.7333,
+              "opacity": 0.7124,
+              "scale": 1,
+              "y": 0.826,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          335.593,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.8,
+              "opacity": 0.4346,
+              "scale": 1,
+              "y": 0.8497,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          335.5185,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$len": [
+                                      {
+                                        "$default": [
+                                          {
+                                            "$input": "prompt"
+                                          },
+                                          {
+                                            "$param": "prompt"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$if": [
+                                      {
+                                        "$gt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          50
+                                        ]
+                                      },
+                                      7.77186188625,
+                                      9.32996625
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "headline",
+          "index": 0,
+          "frames": [
+            {
+              "at": 5.8,
+              "opacity": 0,
+              "scale": 1,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          811.654,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$min": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          20,
+                                          21.8
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$mul": [
+                                      17.101117499999997,
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          0.87,
+                                          0.7906970509383379
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "y": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          276.2165,
+                          {
+                            "$mul": [
+                              21.28,
+                              {
+                                "$if": [
+                                  {
+                                    "$lt": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      19
+                                    ]
+                                  },
+                                  1,
+                                  {
+                                    "$if": [
+                                      {
+                                        "$lt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          39
+                                        ]
+                                      },
+                                      2,
+                                      3
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      720
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.8667,
+              "opacity": 0.156,
+              "scale": 1,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          811.696,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$min": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          20,
+                                          21.8
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$mul": [
+                                      17.101117499999997,
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          0.87,
+                                          0.7906970509383379
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "y": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          272.6893,
+                          {
+                            "$mul": [
+                              21.28,
+                              {
+                                "$if": [
+                                  {
+                                    "$lt": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      19
+                                    ]
+                                  },
+                                  1,
+                                  {
+                                    "$if": [
+                                      {
+                                        "$lt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          39
+                                        ]
+                                      },
+                                      2,
+                                      3
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      720
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 5.9333,
+              "opacity": 0.6113,
+              "scale": 1,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          811.738,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$min": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          20,
+                                          21.8
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$mul": [
+                                      17.101117499999997,
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          0.87,
+                                          0.7906970509383379
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "y": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          262.4274,
+                          {
+                            "$mul": [
+                              21.28,
+                              {
+                                "$if": [
+                                  {
+                                    "$lt": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      19
+                                    ]
+                                  },
+                                  1,
+                                  {
+                                    "$if": [
+                                      {
+                                        "$lt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          39
+                                        ]
+                                      },
+                                      2,
+                                      3
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      720
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 6,
+              "opacity": 0.8595,
+              "scale": 1,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          811.78,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$min": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          20,
+                                          21.8
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$mul": [
+                                      17.101117499999997,
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          0.87,
+                                          0.7906970509383379
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "y": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          256.8209,
+                          {
+                            "$mul": [
+                              21.28,
+                              {
+                                "$if": [
+                                  {
+                                    "$lt": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      19
+                                    ]
+                                  },
+                                  1,
+                                  {
+                                    "$if": [
+                                      {
+                                        "$lt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          39
+                                        ]
+                                      },
+                                      2,
+                                      3
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      720
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 6.0667,
+              "opacity": 0.9346,
+              "scale": 1,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          811.822,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$min": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          20,
+                                          21.8
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$mul": [
+                                      17.101117499999997,
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          0.87,
+                                          0.7906970509383379
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "y": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          255.1051,
+                          {
+                            "$mul": [
+                              21.28,
+                              {
+                                "$if": [
+                                  {
+                                    "$lt": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      19
+                                    ]
+                                  },
+                                  1,
+                                  {
+                                    "$if": [
+                                      {
+                                        "$lt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          39
+                                        ]
+                                      },
+                                      2,
+                                      3
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      720
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 6.1333,
+              "opacity": 0.9692,
+              "scale": 1,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          811.864,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$min": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          20,
+                                          21.8
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$mul": [
+                                      17.101117499999997,
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          0.87,
+                                          0.7906970509383379
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "y": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          254.302,
+                          {
+                            "$mul": [
+                              21.28,
+                              {
+                                "$if": [
+                                  {
+                                    "$lt": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      19
+                                    ]
+                                  },
+                                  1,
+                                  {
+                                    "$if": [
+                                      {
+                                        "$lt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          39
+                                        ]
+                                      },
+                                      2,
+                                      3
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      720
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 6.3333,
+              "opacity": 0.9996,
+              "scale": 1,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          811.99,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$min": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          20,
+                                          21.8
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$mul": [
+                                      17.101117499999997,
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          0.87,
+                                          0.7906970509383379
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "y": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          253.5387,
+                          {
+                            "$mul": [
+                              21.28,
+                              {
+                                "$if": [
+                                  {
+                                    "$lt": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      19
+                                    ]
+                                  },
+                                  1,
+                                  {
+                                    "$if": [
+                                      {
+                                        "$lt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          39
+                                        ]
+                                      },
+                                      2,
+                                      3
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      720
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 8,
+              "opacity": 1,
+              "scale": 1,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          813.04,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$min": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          20,
+                                          21.8
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$mul": [
+                                      17.101117499999997,
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          0.87,
+                                          0.7906970509383379
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "y": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          252.88,
+                          {
+                            "$mul": [
+                              21.28,
+                              {
+                                "$if": [
+                                  {
+                                    "$lt": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      19
+                                    ]
+                                  },
+                                  1,
+                                  {
+                                    "$if": [
+                                      {
+                                        "$lt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          39
+                                        ]
+                                      },
+                                      2,
+                                      3
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      720
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            },
+            {
+              "at": 8.7333,
+              "opacity": 1,
+              "scale": 1,
+              "x": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          813.04,
+                          {
+                            "$mul": [
+                              0.5,
+                              {
+                                "$mul": [
+                                  {
+                                    "$min": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          20,
+                                          21.8
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$mul": [
+                                      17.101117499999997,
+                                      {
+                                        "$if": [
+                                          {
+                                            "$lt": [
+                                              {
+                                                "$len": [
+                                                  {
+                                                    "$default": [
+                                                      {
+                                                        "$input": "prompt"
+                                                      },
+                                                      {
+                                                        "$param": "prompt"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              46
+                                            ]
+                                          },
+                                          0.87,
+                                          0.7906970509383379
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1280
+                    ]
+                  },
+                  4
+                ]
+              },
+              "y": {
+                "$round": [
+                  {
+                    "$div": [
+                      {
+                        "$add": [
+                          252.88,
+                          {
+                            "$mul": [
+                              21.28,
+                              {
+                                "$if": [
+                                  {
+                                    "$lt": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "prompt"
+                                              },
+                                              {
+                                                "$param": "prompt"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      19
+                                    ]
+                                  },
+                                  1,
+                                  {
+                                    "$if": [
+                                      {
+                                        "$lt": [
+                                          {
+                                            "$len": [
+                                              {
+                                                "$default": [
+                                                  {
+                                                    "$input": "prompt"
+                                                  },
+                                                  {
+                                                    "$param": "prompt"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          39
+                                        ]
+                                      },
+                                      2,
+                                      3
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      720
+                    ]
+                  },
+                  4
+                ]
+              },
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.5,
+            1.5,
+            2.3,
+            3.2,
+            4.4,
+            5.4,
+            6,
+            7,
+            8.4
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            8.4
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,630 @@
+{
+  "name": "phone-scroll",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 4.8,
+    "page_color": "#FFF6E9",
+    "ink": "#141226",
+    "accent": "#6D4AFF",
+    "muted": "#6B6880",
+    "product": "Your App",
+    "tagline": "Your tagline goes here",
+    "head_a": "Your tagline",
+    "head_b": "goes here",
+    "sans": "Inter-Regular",
+    "light": "Inter-Light",
+    "serif": "PlayfairDisplay-Italic",
+    "head_left": 0.56,
+    "head_left_a": 0.5632,
+    "head_left_b": 0.5535,
+    "head_size": 19,
+    "head_b_size": 20,
+    "eyebrow_size": 6,
+    "eyebrow_y": 0.394,
+    "line_spacing": -14,
+    "letter_sp": -1,
+    "ya": 0.4838,
+    "yb": 0.5755,
+    "y1": 0.52,
+    "name_size": 3,
+    "name_left": 0.2637,
+    "name_y": 0.1478,
+    "logo_frame": {
+      "x": 0.2417,
+      "y": 0.1437,
+      "width": 0.0127,
+      "height": 0.0227
+    },
+    "full": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    },
+    "phone_frame": {
+      "x": 0,
+      "y": 0,
+      "width": 0.6,
+      "height": 1
+    }
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Phone scroll",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.ground",
+        "items.phone",
+        "items.logo",
+        "items.app_name",
+        "items.eyebrow",
+        "items.head_a",
+        "items.head_b"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "ground",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/phone-scroll-ground.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "phone",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/phone-scroll-phone.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "phone_frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlays",
+          "as": "logo",
+          "paths": {
+            "$default": [
+              {
+                "$input": "logo"
+              },
+              {
+                "$asset": "reusable/svg/mark-neutral.svg"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "fit": "fit",
+          "frame": {
+            "$param": "logo_frame"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "app_name",
+          "content": {
+            "$default": [
+              {
+                "$input": "product"
+              },
+              {
+                "$param": "product"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "alignment": "left",
+          "font": {
+            "$param": "sans"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "name_size"
+          },
+          "left": {
+            "$param": "name_left"
+          },
+          "y": {
+            "$param": "name_y"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "eyebrow",
+          "content": {
+            "$default": [
+              {
+                "$input": "product"
+              },
+              {
+                "$param": "product"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "alignment": "left",
+          "font": {
+            "$param": "sans"
+          },
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": {
+            "$param": "eyebrow_size"
+          },
+          "left": {
+            "$param": "head_left"
+          },
+          "y": {
+            "$param": "eyebrow_y"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "head_a",
+          "content": {
+            "$default": [
+              {
+                "$input": "tagline"
+              },
+              {
+                "$param": "head_a"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "alignment": "left",
+          "font": {
+            "$param": "light"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "head_size"
+          },
+          "left": {
+            "$param": "head_left_a"
+          },
+          "y": {
+            "$if": [
+              {
+                "$input": "tagline"
+              },
+              {
+                "$param": "y1"
+              },
+              {
+                "$param": "ya"
+              }
+            ]
+          },
+          "wrap": {
+            "$if": [
+              {
+                "$input": "tagline"
+              },
+              8,
+              99
+            ]
+          },
+          "line_spacing": {
+            "$param": "line_spacing"
+          },
+          "letter_spacing": {
+            "$param": "letter_sp"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "head_b",
+          "content": {
+            "$param": "head_b"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "alignment": "left",
+          "font": {
+            "$param": "serif"
+          },
+          "color": {
+            "$if": [
+              {
+                "$input": "tagline"
+              },
+              "#FFFFFF00",
+              {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "head_b_size"
+          },
+          "left": {
+            "$param": "head_left_b"
+          },
+          "y": {
+            "$param": "yb"
+          }
+        },
+        {
+          "block": "preview",
+          "times": [
+            1.2
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.phone",
+        "items.logo",
+        "items.app_name",
+        "items.eyebrow",
+        "items.head_a",
+        "items.head_b"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "overlay_edit",
+          "ref": "phone",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#141226",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "logo",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "x": 0.248,
+              "y": 0.155,
+              "scale": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.933,
+              "opacity": 0,
+              "x": 0.2463,
+              "y": 0.1526,
+              "scale": 1.007,
+              "easing": "linear"
+            },
+            {
+              "at": 1.2,
+              "opacity": 1,
+              "x": 0.2458,
+              "y": 0.1519,
+              "scale": 1.009,
+              "easing": "linear"
+            },
+            {
+              "at": 4,
+              "opacity": 1,
+              "x": 0.2405,
+              "y": 0.1447,
+              "scale": 1.03,
+              "easing": "linear"
+            },
+            {
+              "at": 4.8,
+              "opacity": 1,
+              "x": 0.2405,
+              "y": 0.1447,
+              "scale": 1.03,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "app_name",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "x": 0.2837,
+              "y": 0.1478,
+              "scale": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1,
+              "opacity": 0,
+              "x": 0.2821,
+              "y": 0.1452,
+              "scale": 1.0075,
+              "easing": "linear"
+            },
+            {
+              "at": 1.267,
+              "opacity": 1,
+              "x": 0.2816,
+              "y": 0.1445,
+              "scale": 1.0095,
+              "easing": "linear"
+            },
+            {
+              "at": 4,
+              "opacity": 1,
+              "x": 0.2772,
+              "y": 0.1373,
+              "scale": 1.03,
+              "easing": "linear"
+            },
+            {
+              "at": 4.8,
+              "opacity": 1,
+              "x": 0.2772,
+              "y": 0.1373,
+              "scale": 1.03,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "eyebrow",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.408
+            },
+            {
+              "at": 0.4,
+              "opacity": 0,
+              "y": 0.408
+            },
+            {
+              "at": 0.867,
+              "opacity": 1,
+              "y": 0.394,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "head_a",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": {
+                "$if": [
+                  {
+                    "$input": "tagline"
+                  },
+                  0.565,
+                  0.5288
+                ]
+              }
+            },
+            {
+              "at": 0.533,
+              "opacity": 0,
+              "y": {
+                "$if": [
+                  {
+                    "$input": "tagline"
+                  },
+                  0.565,
+                  0.5288
+                ]
+              }
+            },
+            {
+              "at": 1.067,
+              "opacity": 1,
+              "y": {
+                "$if": [
+                  {
+                    "$input": "tagline"
+                  },
+                  0.52,
+                  0.4838
+                ]
+              },
+              "easing": "cubic-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "head_b",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.6205
+            },
+            {
+              "at": 0.733,
+              "opacity": 0,
+              "y": 0.6205
+            },
+            {
+              "at": 1.267,
+              "opacity": 1,
+              "y": 0.5755,
+              "easing": "cubic-out"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.3,
+            0.7,
+            1.2,
+            1.5,
+            1.8,
+            2.4,
+            3.4,
+            4.6
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,488 @@
+{
+  "effects": [
+    {
+      "id": "layout-guides",
+      "name": "Layout Guides",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips, add_overlay (colour blocks, three SVGs), add_text, set_mask, set_keyframes",
+        "args": "page colour clip; window, cards, status strips, event blocks, buttons as rounded colour overlays; hairlines and outlines as one static SVG; guides, outlines, ruler and now line as two animated SVGs; labels as VN texts popped with opacity and scale keyframes"
+      },
+      "alternative": "Without the SVG overlays the guides can be thin colour overlays with opacity keyframes, with no drawing-on.",
+      "deviation": "Same calendar dashboard, grid, guides, column fill, ruler and now line, in our palette and neutral words. Static decoration (window, shadows, hairlines, real line glyphs, cards, event blocks) is one still SVG; guides, outlines, ruler, gutter band, now line, dot and ripples are two per-frame SVGs; only words are VN items. Differences from the reference: the day grid starts 12 px lower to make room for a larger label pill; labels are 20 px (reference 11.5 px at 1280 = 17 px at 1920) and pills are 34 px tall in Inter instead of a small mono; the ruler sits in the gutter between the 9 AM and 10 AM labels with a tinted gutter band so it measures something, and fades out at 1.93 s; the now line sits at 10:30 so it crosses no label, has a white halo, a dot with two ripples and a 12 px creep during the hold; the first guide drops at 0.1 s; Task 10 starts earlier than the reference; no slow camera push (VN texts cannot move with a still SVG group), the hold is carried by marching dashes, a breathing column outline, the ripples and the creeping now line; each pill is an SVG shape plus a VN text; the column fill is a colour fading in beside the traced outline."
+    },
+    {
+      "id": "phone-scroll",
+      "name": "Phone scroll",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay (two still SVGs), add_text, add_clips, set_keyframes",
+        "args": "the phone, its screen, the flick, blur, touch dot and slow push are SMIL inside one overlay (one value per frame); the ground is a second still SVG; the eyebrow, headline lines and the product name are texts with opacity and y keyframes; the logo is an overlay with linear keyframes that follow the push"
+      },
+      "alternative": "a screen recording of a real app played in a phone frame",
+      "deviation": "Same scene and order as the reference: a light phone rises tilted and levels, copy slides in, one flick to 930 points with momentum, overshoot, blur and a touch dot, a 3 percent push. The app is a feed of cards with our own drawn landscapes, icons, colours and neutral words. VN cannot clip moving texts or overlays to a window and judders when a big SVG is moved by keyframes, so the whole phone is one SVG with SMIL and the screen words are drawn in it (fixed words only); the product name in the pill and the logo are a VN text and overlay that fade in over a skeleton and follow the push with linear keyframes. The headline accent phrase is a second text in Playfair Display Italic (no Instrument Serif in VN); the headline and eyebrow do not push; with your own tagline the headline is one sans text without the accent phrase; the ground shader is a flat page with soft radial shading; media pictures are not used (drawn landscapes only)."
+    },
+    {
+      "id": "bento-build",
+      "name": "Bento Build",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "one animated SVG overlay for the grid (per-frame SMIL), the logo as an overlay and two VN texts, with set_keyframes for the logo (follows Card 1 and the camera) and the text entrances"
+      },
+      "alternative": "VN items for each tile with masks and keyframes (the first build: 29 overlays and about 90 keyframe and mask calls).",
+      "deviation": "Same layout (4 by 3 grid, a 2 by 2 tile, five more tiles), sizes, 18 px radius, spring beats, click ring, stagger, spotlight order 0, 1, 4 of 30 frames, lift and camera push as the reference; our own panels, icons, colours and neutral words (Card 1 to 6, Item A to F, Option A to C, Tag chips, weekdays, numbers). Differences: the tile blur at the start of the fly-in and the glass backdrop blur are not drawn (a filter cannot be animated; the glass is a white fill at 84 percent over a soft wash); the type is Inter Regular where the reference uses Geist light and regular; the heading and the eyebrow are not dimmed by the spotlight and do not follow the camera (the grid pushes in under a fixed heading column), and the spotlight dims the other tiles to 78 percent instead of 55 percent so the frame stays readable on a light page; the heading and eyebrow rise only 16 and 6 px from 85 and 90 percent opacity so frame 0 is not empty; the reference has no icon badges: we add them on the three wide tiles to fill their left half; a slow 2.2 percent push over the whole scene replaces the still hold; the eyebrow and heading are VN texts placed from their default width, so a product or tagline of another length shifts a little; words inside the SVG are fixed and cannot be edited in VN."
+    },
+    {
+      "id": "deploy-pipeline",
+      "name": "Deploy pipeline",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay (svg) + add_text + set_keyframes",
+        "args": "one full-canvas SVG overlay holds window, shadow, preview, dots, counters, spinner, check and button; 42 log texts and 11 labels with opacity, x, y keyframes; the neutral mark overlay"
+      },
+      "alternative": "a screen recording of a real build page",
+      "deviation": "Our own layout of the same page: header, summary with preview and a grid of fields, a log head and a scrolling mono log, with the reference beats and spring feel. The fields are Step 1 to 4 plus Item A, the log lines are neutral generic lines, Visit becomes a Publish button. No camera push (the texts are VN items and cannot follow it), no blur on the preview (scale and fade only), the shader ground is a flat paper page, fonts are Inter and JetBrains Mono at whole VN sizes (4 and 5), the log time column is a second text per line."
+    },
+    {
+      "id": "prompt-to-app",
+      "name": "Prompt to app",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_mask, set_keyframes, set_animation",
+        "args": "still and per-frame SVG overlays for the window shells, page sections, rows, popover and pointer; texts with typewriter-cursor, word-by-word and fade; keyframes for the dock, entrance, bubble, mark, button label and pointer"
+      },
+      "alternative": "leave out the pointer and swap the button state at 8.4 s",
+      "deviation": "Same order as the reference: request typed, send, chat docks left while the preview slides in, thinking mark, plan streamed, four files written with spinner to check, a done line, a built page with edit outlines, then a pointer presses the publish button and a card pops in. Neutral words and our palette. Left out: the gradient ground, the thought-for line, the start-up text and the 2.5 percent camera push (the texts are VN items, so a camera over the whole UI would need keyframes on every item); the end holds 0.75 s with a pulsing dot instead. Window shadows are an approximation; gradient stops of the card pictures do not follow the colour inputs; a request longer than two lines overflows the bubble."
+    },
+    {
+      "id": "roadmap-timeline",
+      "name": "Roadmap timeline",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay + add_text + set_keyframes + update_overlay",
+        "args": "colour overlays with rounded masks for the window, tooltip and toast; one small SVG per bar (wipe, progress, dot, avatar, hover ring); x keyframes on 1/15 s samples for the drag; svgColors for the accent parts"
+      },
+      "alternative": "none",
+      "deviation": "Follows the reference's own content and layout: the same kind of roadmap (Jul to Nov, six tasks with status icons, progress, avatars and dependencies, a milestone row, a today marker, a drag of 14 days with the dependent task shifting by the gap it needs, a tooltip, a toast), with our own colours, neutral task names (Task 1 to Task 6, Milestone 1), icon-only toolbar tabs and avatars drawn as shapes. VN forced: the slow camera push over the panel is dropped, the panel fades instead of rising, the row text and list dates change by cuts, the tooltip dates change in four steps, the row tint is an accent overlay at 7 percent, the bar's outline and hover ring are drawn inside its SVG (reason group). Connectors, the today marker, status icons and the cursor are SVG; words are never in an SVG; the toast shows the moved task and its new start with a check and an undo arrow instead of a sentence."
+    },
+    {
+      "id": "timeline-editor",
+      "name": "Timeline Editor",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_mask, set_keyframes, add_svg overlays",
+        "args": "colour overlays with rectangle masks; drag ghosts are picture overlays (masked) with a shadow overlay and a ring overlay that share x/y/scale/opacity keyframes; SMIL for the playhead counter, drop hints, ripples, flashes, badges, wave, slider knobs, drifting glow and the export ring"
+      },
+      "alternative": "A screen recording of a real editor.",
+      "deviation": "Layout, sizes, radii, borders, shadow, icons and the order and timing of every beat follow the reference source (1 reference px = 1.5 px); our palette and words (VN, Export, generic labels, file names, numbers). Fix round: the dragged clip is a lifted picture card (thumbnail, shadow, ring, plus badge) with a dashed drop slot on V1 instead of a morphing flat block; fixed labels are drawn in one per-frame SVG (so the ghost always draws above them); press ripples, a button dip, a filled inspector, an empty-monitor state, drifting glow and slider knobs. VN forced: no camera lean or push (it would need keyframes on every item), no spring window entrance, the progress ring is linear between three points, drawn pictures (or the user's own `media` pictures in the monitor, bin and drag card; V1 clips keep the drawn filmstrip) instead of animated scenes."
+    },
+    {
+      "id": "file-dropzone",
+      "name": "File dropzone (upload dialog)",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_keyframes, update_overlay",
+        "args": "two full-frame per-frame SVGs (stage, dialog) and a toast SVG that each carry the camera push, three card SVGs, a cursor SVG, keyframes (position, scale, opacity) for cards, cursor, the two product-name texts and the two logos"
+      },
+      "alternative": "Drop the cursor and let the cards fade into their rows.",
+      "deviation": "Layout, sizes, radii, shadows, row and dialog geometry, spring and easing values and the beats follow the reference source (camera push 1.035 over 0.27 to 2.07 s, pull back at the close); our colours, icons, card art and words differ. Changes in this fix round: the table header and title use real labels instead of grey bars; a pager band below six visible rows holds an item count and the toast, so the toast sits clear of the rows at the bottom centre and carries a check, 3 files uploaded and Open; the drop area shows a total percentage that equals the bars instead of a lagging count; rows open and push the old rows down smoothly under a clip; the dialog is gone before the rows move; the close cross is centred in the header; the cursor leaves to the right and fades out; the camera push is back and a slow drift keeps the end alive; length 6.6 s. All static decoration and the motion of the window, dialog, rows, bars, ring, button and toast are drawn in three per-frame SVGs (SMIL); the cards, cursor, two texts and two logos are VN items with keyframes that follow the camera. Not done: the blur of the window behind the dialog, a shader ground (soft glows instead), media pictures in the row thumbnails and table (colour card art only; media still works on the flying cards without rounded corners), the reference's words (replaced by neutral words). The camera follows the user-given product name by an Inter width estimate per character, so very long names shift by a few pixels."
+    },
+    {
+      "id": "redline-measure",
+      "name": "Redline Measure",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips, add_overlay (two SVGs, the logo, one colour layer), add_text, set_keyframes",
+        "args": "page colour clip; the dashboard (icons and words included) as one SVG; the redlines, arcs and value tags as one animated SVG (SMIL, absolute begins) at the same slow push; the dim as an ink colour overlay with opacity keyframes; only the product name is a VN text"
+      },
+      "alternative": "Without the SVG overlays the redlines can be thin colour overlays with opacity keyframes, with no drawing-on.",
+      "deviation": "Same calendar dashboard at the reference's version-1 spacing (padding 20, card gap 10, card padding 12, button 34, radius 6), the reference's seven rulers and one radius arc with its frame timing (ticks 6 + 5n, line over 12, value 7 frames after, arc over 12) and easing, in our palette, but the marks are 2x bigger (3.2 px lines, 12 px ticks, 24 px tags) and there are five more rulers and a second arc spread over the sidebar, cards, week grid and window edges, started every 4 frames instead of 5. The dim is a 26 percent dark scrim (not a fade toward the stage colour) so it reads; the words are drawn in the SVG so they dim with the shapes. A 4 percent push about the logo runs for the whole length (the reference holds still); the product name text is not scaled with it (a few pixels of drift). Words are neutral: Your App, Home, Search, Item A to E, Section A and B, Settings, Share, Help, Account, Week 12, Mon 2 to Fri 6, Card 1 to 4, Status A to D, Task 1 to 10, times and px numbers (the reference's pad, gap, h and radius prefixes are shortened to h 34 and r 6)."
+    },
+    {
+      "id": "graph-relayout",
+      "name": "Graph Relayout",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips, add_overlay (three SVGs), add_text, set_keyframes, update_overlay",
+        "args": "page colour clip; one still blurred-ground SVG; the dot grid and wires as one per-frame SVG (cubic curves, SMIL d values) and the nodes, note and cursor as another (translate, scale and opacity values on a 30 fps grid); kicker and titles as VN texts with opacity, y and push-in keyframes"
+      },
+      "alternative": "Without the per-frame SVGs each node could be a colour overlay with x and y keyframes and each wire a rotated thin overlay, which cannot bend or draw on.",
+      "deviation": "Same scene as the reference at its timings and positions: four layouts of 5, 8, 6 and 9 nodes in the same places, the spring moves, the cursor drag with handles, wires that retract and redraw, the note and the 3 percent push-in. Ours: palette, icons, words (stage names, VN item names, sizes and timecodes instead of the reference's labels and titles) and a flat ground of blurred blobs instead of the live shader. VN forced: the titles are VN texts that rise and fade (no clip and blur), the wire gradient is left to right across the wire's own extent, the node shadows are stacked low-opacity rounded rectangles, the spinner steps as a whole instead of lighting one spoke at a time, the dragged node is not lifted above the others, and the short rule that grows before the note is not drawn (VN ignores the width animation)."
+    },
+    {
+      "id": "node-trail",
+      "name": "Node trail",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_keyframes, set_animation, overlay_edit",
+        "args": "colour page, one still ground SVG, one world SVG with the camera and every node as per-frame motion, the prompt and the product label as VN texts with typewriter-cursor (prompt) and x/y/scale keyframes that follow the camera, the tagline as a VN text with opacity and y keyframes"
+      },
+      "alternative": "leave out the camera and show the board still while nodes pop in",
+      "deviation": "Same structure and beats as the reference: typed prompt, press, dotted lines drawn node to node with the camera riding along and a pop on each node, tiles popping in, pull back, board outline, headline. Our palette, neutral words (Your App, Step 1 to Step 4, Board 01, v1), icons, larger nodes and labels than the reference and a two-line prompt node. VN forced: the live shader ground is a still soft glow, the prompt and the product label are VN texts that follow the camera by keyframes and stay sharp during motion blur, the camera finishes with a slow drift in the SVG instead of the reference's drift beat."
+    },
+    {
+      "id": "sheet-formula",
+      "name": "Sheet formula",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_keyframes, set_mask, update_overlay",
+        "args": "page colour clip, three SVG overlays (shadow, sheet, live), the logo overlay, VN texts for the title and the three big lines"
+      },
+      "alternative": "Show the sheet as one still SVG and only type the formula with VN texts.",
+      "deviation": "Same structure and beat order as the reference (window rise, cells fill, click E2, typed formula with coloured references, fill-down drag, value landing, colour scale, chart with rising bars, three swapping lines, slow camera push). Our palette and words: Week/Units/Rate/Goal/Output, Week 1 to 8, Step 1 of 3, =B2*C2, E2:E9, Sum, Output by week. Typing is 4 frames a character with a 10-frame hold before enter; the click puts the box on E2 at once (the reference slides it from A1); the copy swaps one after the other, never cross-faded; the push is 4 % (reference 2.5 %) about the title corner, applied inside the SVG groups and to the logo, while the title text and the copy stay still (drift under 3 px). The window content is SVG (many cells, per-frame springs); the Chart button has an icon only; the big lines have no clipping box; the gradient ground is a flat page."
+    },
+    {
+      "id": "scan-fix",
+      "name": "Scan Fix",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips, add_overlay (five SVGs), add_text, update_overlay",
+        "args": "page colour clip; window shadow, both builds of the screen with their words and marks, the band and the chip as animated SVGs (per-frame clip and translate values); two VN texts for the product name"
+      },
+      "alternative": "Without the SVG clip animation two stills could swap with a hard wipe mask on overlays, at the cost of the band-edge accuracy.",
+      "deviation": "Same dashboard and beats as the reference (before and after builds, redline marks, band sweep, chip flip), with our layout, colours and neutral words. The drift between the builds is larger than in the reference so the fix reads at a glance, the band is thicker with a white core and an even pace, the redline set is thinned to eight marks that do not overlap words, and the screen ends with the marks fading out and a check badge. All fixed words live inside the two layer SVGs, so there is no half-swapped text at the band. VN limits: no camera push over the hold (the words are SVG, but the scene is one still overlay per layer and VN would judder a moved large overlay), the user's logo and product name are the only editable items, and the chip pill is placed for the default name Your App."
+    },
+    {
+      "id": "prompt-swell",
+      "name": "Prompt swell",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay (two SVGs), add_text, add_clips, set_keyframes",
+        "args": "the card, the swell, the camera, the cursor, the step cards, the page scroll, plan cards and toast are SMIL inside one overlay with a value per frame; the prompt, bubble, product name, tagline and the logos are VN texts and overlays with x, y, scale and opacity keyframes that follow the camera and the scroll"
+      },
+      "alternative": "a screen recording of a real builder",
+      "deviation": "Same order and rhythm as the reference (card settles, prompt types, send arms and is pressed, the card swells into a window while the camera pulls back, hero builds, steps tick as the page scrolls to the plans and the form, publish and a toast), our own light theme, layout details and words (a prompt card that swells into a builder and a plans page, filled with neutral words). Fix round: the card content leaves before the empty shell grows (a real size and corner morph instead of a cross-fade with a ghost text), the camera pull follows the swell so the window never leaves the frame, a cursor presses send and Publish, the scroll and the picture are sharp (no motion blur, no blur-in), the picture is drawn art, nav, hero and plans use neutral labels instead of grey bars, the step column has cards and a growing page thumbnail, the toast leaves and the camera keeps pushing so there is no still ending. VN cannot clip moving texts, so the fixed words of the window and page are drawn inside the SVG (rule R4) while words the user gives stay VN texts that fade at the viewport edge as the page scrolls past; the 3D tilt of the camera, the motion blur and the picture input (media) are dropped; the gradient ground is an SVG of soft glows with a slow drift."
+    },
+    {
+      "id": "audit-boxes",
+      "name": "Audit Boxes",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips, add_overlay (one SVG, one logo), add_text, overlay_edit",
+        "args": "page colour clip; the dashboard with its fixed words, the counter, seven boxes and seven note pills as one animated SVG (SMIL, absolute begins, dash-offset drawing, scale pops); the product name as the one VN text"
+      },
+      "alternative": "Without the SVG overlay each box could be four thin colour overlays and each note a colour overlay plus a text, popped with opacity and scale keyframes, with no clockwise tracing.",
+      "deviation": "Same calendar-style screen at the reference's version-1 spacing, the same seven off-spec elements (title size, strip radius, chevron hit, button shade, active-row radius, two event blocks) boxed 3 px outside with an outline traced clockwise from the top left over 14 frames, notes placed beside the box where no word or icon is covered (found by a collision check in the generator) popping 0.33 s later, a counter pill in the header ticking up with the notes and flashing when the seventh lands, frame timing and easing of the reference in our palette. Our words are neutral: px and version labels, Card 1, Item A, Task 1, weekdays and times; the counter word is shown as / 7. The reference's red becomes deep tangerine. The stage tone is the page colour; the box strokes are 3 px at 1080p with a soft glow under them (the reference has a thin outline), the Card 1 title box is as wide as its text, and a 3 percent push-in runs over the scene, which the reference does not have. The whole screen and its words are one SVG, so a word can only be changed by editing the file; JetBrains Mono ships only in Regular, so pill weight follows what VN resolves; the counter is a pill inside the header with a warning mark instead of the reference word issues, which is not an allowed word."
+    },
+    {
+      "id": "token-tags",
+      "name": "Token Tags",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips, add_overlay (two SVGs, the mark), add_text, set_keyframes",
+        "args": "page colour clip; the dashboard, its words, the feathered wash and the camera push as one per-frame SVG; targets, pins, leaders and chips (with their fixed token names) as one per-frame SVG with the same push; the product name and the mark as VN items with x, y, size and opacity keyframes that follow the push"
+      },
+      "alternative": "Without the SVGs the wash can be a full-frame colour overlay with opacity keyframes and the leaders thin colour overlays with opacity keyframes, with no camera.",
+      "deviation": "Same dashboard, wash around the tabs and card row, five tags in order with the same stagger and easing, in our palette. Changed on purpose: the chips sit on one rail in a band under the card row (the week grid is moved down to make room) and every leader is a straight vertical drop from a pin on an outlined target, so no leader crosses content; the wash edge is feathered; chips are 20 px mono; the chips spring in; a slow push and pulse rings keep the end alive and the hold is 0.73 s. Words are ours: neutral labels and neutral token names. The reference's two-segment leaders and text-overflow ellipsis are not reproduced."
+    },
+    {
+      "id": "flow-builder",
+      "name": "Flow builder",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay (svg) + add_text + set_keyframes",
+        "args": "a ground svg and a full-canvas per-frame scene svg overlay; the neutral mark overlay and three texts (product, slash, title) with opacity, x, y and scale keyframes that follow the rise and the push"
+      },
+      "alternative": "a screen recording of a real workflow tool",
+      "deviation": "The reference scene with our own look: same window, nodes in the same graph (one more card than the reference, so the canvas is full), wires, cursor path, run levels with rings and chips, packets, Publish and toast, with the reference springs (nodes a little bouncier), easings and frame times and the slow camera push (done as one group inside the svg, with a small extra drift so the end never freezes). Extras that make it read as an app: tool rail, zoom pill, minimap, run progress strip, toast exit. Colours are the paper page with violet, our own icon drawings, Inter and JetBrains Mono; all words are neutral (Item A, Card 1, v1, Published; \"running\" is a spinner and 0.0s). The ground shader is a soft glow svg, the Draft/Live pill sits left of Run (the title is a VN text of unknown width), light theme only, no tall variant."
+    },
+    {
+      "id": "wireframe-to-final",
+      "name": "Wireframe to Final",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips, add_overlay (two SVGs), add_text, set_keyframes",
+        "args": "page colour clip; the measuring grid as one still SVG with an opacity animation; the whole screen (drawing on, fill sweep, finished skeleton, glow, shadow, camera push) as one per-frame SVG (SMIL, absolute begins); the logo and product name as an overlay and a text with opacity, position and scale keyframes that follow the push; the caption pair as four texts with opacity and y keyframes"
+      },
+      "alternative": "Without the SVG overlays the wireframe can be a few outlined colour overlays and the sweep a mask on a still screen picture, with no per-shape drawing and no soft sweep edge.",
+      "deviation": "Same dashboard skeleton, proportions, element count, draw order (grid and crop marks, outline, dimension lines and ticks, long lines, cards, content, chart line), frame timing (outline 2-28, dimensions 12-36, lines 22, cards 30-62, content 42-90, sweep 104-152, push 96-230, caption swap 122-138) and easing, in our palette. Words are ours: the caption pair Draft and Final with the numbers 01 and 02, the numbers 1600, 1000 and 288 on the dimension lines, and the product name next to a neutral mark. The theme is the light one only and there is no user screenshot to sweep in (the reference's `src`); the second header button is filled with the accent colour where the reference keeps it grey; the sidebar tint #FBF6EE and the sky, violet and pink chart stops do not follow page_color or accent; the colour glow keeps a fixed angle drift (100 to 114 degrees) as one gradient animation; the caption letter spacing is not applied (VN texts cannot space by fractions of an em) and its size is 15 px against the reference's 16.5 px; the logo and the product name are VN items that follow the push with keyframes (a longer product name grows around its centre)."
+    },
+    {
+      "id": "table-filter",
+      "name": "Table filter (filter, sort, select, bulk bar)",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_keyframes, update_overlay, set_mask",
+        "args": "a colour page, a still ground SVG, a shadow SVG, a chrome SVG, a rows SVG, a top SVG (popover and bulk bar) and a cursor SVG, all full-frame with per-frame motion inside; a logo overlay and the product name as a VN text that follow the rise and the camera push by keyframes"
+      },
+      "alternative": "Drop the camera push and the row lift shadows; the rest is the same.",
+      "deviation": "Layout, sizes, radii, rows, spring and easing values and every beat follow the reference source (rows 38 px, header 34, sidebar 180, popover 236, bar 500 x 46; collapse over 9 frames, flip over 14, camera 1 to 1.07 between the filter and the first tick). Ours: the colours (paper, ink, violet and a mint, lemon, sky, tangerine status set), Inter instead of the reference font, our own icons, and neutral words (Item A to I, Status A to E, Group A to D, values, dates, Count, Sum, Share, Save, a 1 / 4 counter) instead of company, person, stage and money words. All static decoration and the moving rows, popover, bar and pointer are drawn in per-frame SVGs (window rise, row rise, fade, collapse, flip, ticks, popover, bar and pointer motion, camera push, all per frame); only the logo and the product name are VN items, which follow the rise and the camera by keyframes. The pointer targets the Value header (the reference lands on the neighbouring column). Not done: the gradient shader ground (soft white light instead), the tilt of the glide, the dark theme, the reference font. A product name longer than about 14 characters runs past the sidebar."
+    },
+    {
+      "id": "whats-new-modal",
+      "name": "What's new modal (feature slides)",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_keyframes, update_overlay",
+        "args": "two full-frame per-frame SVGs (stage, modal) plus the neutral mark overlay and the product name text with keyframes that follow the window and the camera"
+      },
+      "alternative": "Drop the camera push and the fanned cards.",
+      "deviation": "Layout, sizes, radii, springs, easings and every beat follow the reference source; our colours, icons, picture art, illustrations and words differ: the product name sits centred in a title bar (a robust place for any name), slide titles are Feature 1 to 3 with two neutral body lines, the v2 badge replaces the eyebrow, buttons read Back, Next and OK, the share row says Share. All static decoration, the blur (animated blur of the dashboard), the dim, the fan, the modal, the slides, the dots, the buttons and the cursor are drawn in two per-frame SVGs whose motion is SMIL inside the SVG (including the 3 percent camera push); only the neutral mark and the product name are VN items with keyframes (they follow the window rise, the shrink and the camera; their blur is replaced by a 30 percent fade). Not done: the shader ground (soft glows instead), the product name blurring with the dashboard, a media input (the pictures are our own art), 9:16. Added after review: the slide swap fades at the art-area edges (stacked white and ink gradient strips, animated on only while sliding; VN ignores SVG masks), the final press is visible (ripple, ring, check) and ends with the modal closing and the dashboard returning sharp (the reference ends on the press), and the dashboard has Task rows."
+    },
+    {
+      "id": "status-page",
+      "name": "Status Page",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips, add_overlay (four SVGs), add_text, set_keyframes, overlay_edit",
+        "args": "page colour clip; ground, card, bars and hover as SVG overlays whose card rise and camera are per-frame translate and scale values; the mark and the product name and a faint word as VN items keyframed to follow the card and the camera"
+      },
+      "alternative": "Without the SVG camera the card could stay still and only the hover layer move, at the cost of the push in and pull back.",
+      "deviation": "Same status page as the reference: one card of five rows with 90 bars each, the same sizes, radius, shadow, spring pops (bar by bar, 0.32 frames apart), spinner to check banner, cursor arcs, tooltip that glides and changes side, dimmed row and lifted bar, camera push and pull with a slow drift, same frames and easings; colours are ours (mint, tangerine and pink for the reference's green, amber and red, an ink tooltip) and every word is a neutral placeholder of ours (Item A to Item E, Status A, Status B, numbers, dates). VN limits: the live shader ground is a still mist with a slow drift, bars pop in groups of one frame instead of every 0.32 frames, texts in the card are drawn in the SVG, and the mark and the product name follow the camera by keyframes every 1/15 s."
+    },
+    {
+      "id": "live-activity",
+      "name": "Live activity",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay (two SVGs), add_text, add_clips, set_keyframes",
+        "args": "the phone, both screens, the island, the finger, the rolling countdown, the progress bar and the done check, and the camera zoom and push are SMIL inside one overlay (one value per frame); the ground is a second still SVG; the three copy lines and the product name are texts with opacity, y and scale keyframes; the logo is an overlay with linear keyframes that follow the lock card"
+      },
+      "alternative": "a screen recording of a real phone with a live activity",
+      "deviation": "Same scene and order as the reference: the phone rises, the island blooms into a pill with a countdown, the camera pushes in, the finger presses it open to a card with a three-step progress bar, taps it closed, the camera pulls back, the finger pulls the lock screen down, the card lands and the camera pushes to it, the countdown ends and the card turns to a check. Our own phone, wallpaper, icons, colours and neutral words (the reference's names and copy lines are gone). The whole phone is one SVG with SMIL because VN judders when a big SVG is moved by keyframes and cannot clip moving texts; the screen words are fixed words drawn in it, while the tagline, the product name and the logo are VN items (the product name and the logo sit on the lock card and follow the camera push with linear keyframes). Dropped: the live gradient shader (a flat page with soft glows), the light theme, the blur on the island content as it morphs, the digit roll is a 4-frame slide and fade, and the copy lines slide and fade without the reference's clip window (a masked text refuses y keyframes); media pictures are not used."
+    },
+    {
+      "id": "notification-avalanche",
+      "name": "Notification avalanche",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay (three SVGs), add_clips",
+        "args": "the phone, the lock screen, every notification row, the camera push, the buzz, the swipe and the clear check are SMIL inside one overlay (one value per frame); the counter, its caption and the OK headline are a second per-frame overlay; the ground is a third still SVG over a colour clip"
+      },
+      "alternative": "a screen recording of a real phone receiving notifications",
+      "deviation": "Same scene and order as the reference: the phone rises, the counter (0) and its caption come in, rows land faster and faster and the counter follows each landing (1 2 3 4, then runs up to 128 on the last row), the rows compress into a stack, the camera pushes in slowly and the phone buzzes, three layers are swiped off while the counter runs down to 0, the camera pulls back and a check and OK settle with a rule, a sub line and a soft ring that runs out of the mark. Re-timed to 6.7 s (the reference is 4.17 s) so that every landing, the 128 and the clear beat can be read. Our own phone, wallpaper, row icons, colours and neutral words (the reference's apps, names and copy are gone). Every row, the push, the buzz and the swipe are per-frame SMIL in one SVG because VN judders when a big SVG is moved by keyframes. Dropped: the live gradient shader (a flat page with soft glows), the light theme and the desktop surface, the backdrop blur on the rows (flat translucent fills), the blur on the counter while it fades, the tabular digit font (the digits sit on a fixed pitch), the inbox mark (a ring with a check) and the Hanken Grotesk face (Inter). Media pictures are not used."
+    },
+    {
+      "id": "calendar-booking",
+      "name": "Calendar booking (pick a day and a time, confirm, scheduled card)",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_keyframes, update_overlay, set_mask",
+        "args": "a colour page, a still ground SVG, a card SVG (shadow, box, host panel, month grid) and a panel SVG (slots, Confirm, confirmation view) and a cursor SVG, all full-frame with per-frame motion inside; a logo overlay and the product name as a VN text that follow the card by keyframes"
+      },
+      "alternative": "Drop the camera push and the slow morph; the rest is the same.",
+      "deviation": "Layout, sizes, radii, spring and easing values and every beat follow the reference source (card 792 x 488 widening to 1052, 56 px day cells, 212 x 42 slots, confirmation card 620 x 424, camera 1 to 1.03 to 1.045). Ours: the colours (paper, ink, violet), Inter (SemiBold for the title and headline) instead of the reference sans and serif, our own icons, skeleton lines for the description, weekday letters, a 24 hour time format and neutral words (Item A, Mon 12, 09:00, Place A, Day, Item, Place, OK) instead of host name, event title, place, invite and booking sentences. All static decoration and the moving card, cells, slots, button, confirmation view and pointer are drawn in per-frame SVGs; only the logo and the product name are VN items, which follow the card by keyframes. Not done: the gradient shader ground (soft haze instead), the dark theme, the 9:16 layout, the tilt of the glide. A product name longer than about 20 characters runs past the host panel."
+    },
+    {
+      "id": "feature-flag-rollout",
+      "name": "Feature Flag Rollout",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips, add_overlay (five SVGs), overlay_edit",
+        "args": "page colour clip; ground, window, live, charts and cursor as SVG overlays whose window rise, camera push, counts, toggle, slider, charts and pointer are per-frame SMIL values"
+      },
+      "alternative": "Without the SVG camera and counts the window could stay still with VN texts for the numbers, at the cost of the camera push and the live counting.",
+      "deviation": "Same flag page as the reference: one window with a header and toggle, a big percentage with a count, a slider with ticks, a log of three rows that push down, two scrolling guardrail charts with a dashed control line and markers, a cursor that clicks the toggle and drags the thumb twice, the same springs, easings and frames, a slow camera push and a pulse at 100%; colours are ours (violet, mint, ink) and every word is a neutral placeholder (Item A, v1, v2, Section 1, Card 1, times, numbers). VN limits: the live shader ground is a still mist with a slow drift, the lines are sampled every 2.5 frames and scroll as one static path, and all words are drawn inside the SVGs (fixed words only)."
+    },
+    {
+      "id": "analytics-funnel",
+      "name": "Analytics funnel (step bars, variant morph, tooltip)",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_keyframes, update_overlay, set_mask",
+        "args": "a colour page, a still ground SVG, a shadow SVG, a chrome SVG, a kpi SVG, a bars SVG, a tooltip SVG and a pointer SVG, all full-frame with per-frame motion inside; a logo overlay and the product name as a VN text that follow the rise and the camera push by keyframes"
+      },
+      "alternative": "Drop the camera push (3.5 percent) and the logo and name keyframes; the rest is the same.",
+      "deviation": "Layout, sizes, radii, spring and easing values and every beat follow the reference source (window 968 x 600, header 76, plot 852 x 232, bars 58 percent of the slot, tooltip 264 wide; bars on a card spring 3 frames apart, the morph on a critically damped spring, the badge on a chip spring, camera 1 to 1.035 from 0.67 s to 5.5 s). Ours: five steps and two tooltip rows (Group A, Group B) as the user asked (the reference has four and three), the tooltip sits next to the hovered bar instead of at the right edge, a logo and product name in the window header, the colours (paper, ink, violet, mint, sky glow), Inter (Regular only, no light weight) instead of the reference font, our own icons, and neutral words (Funnel, Variant A and B, Total, Step 1 to 5, Time, Group A and B, numbers) instead of the reference's titles, events, platforms and ranges. All static decoration and the moving window, bars, numbers, badge, tooltip and pointer are drawn in per-frame SVGs; only the logo and the product name are VN items, which follow the rise and the camera by keyframes. Not done: the gradient shader ground (soft glows instead), the glide drift of the camera, the dark theme and the tall 9:16 layout. A product name longer than about 14 characters runs into the header hairline."
+    },
+    {
+      "id": "home-widget",
+      "name": "Home widget",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay (five SVGs), add_clips, add_text, set_keyframes",
+        "args": "the phone, the gallery sheet and the dropped widget are three per-frame SVG overlays that carry the same camera (rise, push in, pull back, push to the widget), the copy lines are a fourth with a clip window per line, the ground is a still SVG; the logo overlay and the product name are VN items that follow the widget's header by linear keyframes"
+      },
+      "alternative": "a screen recording of a real phone home screen",
+      "deviation": "Same scene, order and rhythm as the reference: the phone rises, the finger holds the home screen and the tiles jiggle, the plus opens the widget gallery, the app row is tapped and its page pushes in, the previews are dragged to the medium size, Add flies the widget into its slot while the apps shuffle aside, Done stops the jiggle, the camera pushes to the widget and its number, ring and last bar run, with three copy lines changing beside the phone. Our own phone, wallpaper, icons, colours and neutral words (the reference's names, widget and lines are gone). The three phone layers are SMIL, one value per frame, because VN judders when a big SVG is moved by keyframes; the jiggle plays as a repeated seven-frame cycle. Fixed in this round: captions follow the beats, the island stays visible above the sheets, the count shows one whole number per frame, the finger ring has a dark rim, the camera drifts over the hold. Dropped: the live gradient shader (a paper page with soft washes), the dark theme, blur behind the glass dock and pills, the small size, the widget's own jiggle and the app name under the widget (the logo and name stay still while the apps wobble), the media pictures."
+    },
+    {
+      "id": "streak-reward",
+      "name": "Streak reward",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay (two still SVGs), add_text, add_clips, set_keyframes",
+        "args": "the phone with both screens, the flame, the rolling number, the week rings, the press, the screen swap (the old screen fades out completely), the medal, the counting stat cards and the slow push are SMIL inside one overlay (one value per frame, counting numbers as one text per value in its own set window); the ground is a second still SVG; the two lines beside the phone are texts with opacity and y keyframes"
+      },
+      "alternative": "a screen recording of a real habit app played in a phone frame",
+      "deviation": "Same scene and order as the reference: a light phone rises, a flame and a streak number appear beside a week row of seven rings that fill, today closes with a flare while the number rolls up, a touch presses the button, the screen swaps to a medal with a title and three stat badges that count up, under a slow camera push, with two copy lines beside the phone. Layout, sizes, springs, easings and beats are the reference's; the flame, medal, icons, colours (our palette) and all words (neutral: Day 7, Task 1, days, M T W T F S S, 6 / 7, 14 / 14, +25, 100%, 1:02, Next) are ours. VN cannot clip or blur moving texts, so the screen words are drawn inside the SVG (fixed words only), and the two copy lines beside the phone slide and fade without the reference's blur and clip window; the live shader ground is a flat page with soft radial shading; the font is Inter, not the reference's; the stats are three rounded cards with an icon where the reference has a hairline strip with labels; the medal is flat accent with white and black shading (a gradient stop would not recolour). The screen swap does not use the reference's very slow spring tail: the old screen is fully gone after about 0.4 s and the new one has landed after about 0.8 s, so no ghost stays. The phone is 0.93 of the frame height (0.9 in the reference), starts about 45 percent on screen, and keeps drifting through the holds; the scene is 5.9 s long."
+    },
+    {
+      "id": "macro-click",
+      "name": "Macro Click",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips, add_overlay (two SVGs and two logo copies), add_text, set_keyframes, overlay_edit",
+        "args": "page colour clip; ground and scene as SVG overlays, the scene holding the whole builder with the camera (translate and scale per frame), the focus pocket (a radial mask moving per frame over a blurred copy), the button states, cursor and toast; two logo overlays and the product text keyframed every 1/15 s to follow the camera"
+      },
+      "alternative": "Without the SVG camera the builder could stay at full size and only the button states and the toast would move, at the cost of the macro close-up and the pull-back.",
+      "deviation": "Same shot as the reference: the camera starts 3.3 x tight, pans along the toolbar, a cursor glides in and clicks the Publish button which spins and turns live, the address lands, the view pulls back to the whole builder, the cursor leaves and a toast pops, with the same frames, easings and springs, the same builder layout (toolbar, pages panel, settings panel, site preview with nav, headline and picture), a focus pocket with the rest blurred, and a slow 2 percent breathe. Colours are ours (a dark night and navy scene, paper words, violet accent, mint for the live state) and every word is a neutral placeholder (v1 and v2 for the Draft and Live states, Item A to Item D, Section, Card 1). VN limits: no 3D tilt (the reference turns the window 10 and 14 degrees and settles at 3 and 4 degrees), no motion blur during the pull (VN draws a ringing halo around a filtered group that large), the live shader ground is a still glow with a slow drift, the busy button shows a spinner without a word, the reference title is shown only in portrait so none is drawn, the hero photo is our own drawn picture, and the logos and the product name follow the camera by keyframes every 1/15 s."
+    },
+    {
+      "id": "chaos-to-order",
+      "name": "Chaos to order (a pile of windows becomes one tracker)",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_keyframes, overlay_edit",
+        "args": "fourteen still SVG overlays for the pile pieces and a small badge overlay, each moved by keyframes (x, y, scale, rotation, opacity) sampled from the reference's springs; one per-frame SVG for the tracker window (camera, pop and row springs inside the SVG); the neutral mark overlay and the product text with keyframes that follow the window"
+      },
+      "alternative": "Drop the unread counter and the camera push, and fade the tracker window in.",
+      "deviation": "Layout, sizes, radii, springs, easings and every beat follow the reference source; our colours, icons and words differ (neutral labels and skeleton lines instead of messages and titles, no emoji, our own icon strokes). VN forced: no blur on the pieces while they are pulled in (they only fade and shrink), the camera push applies to the pieces and the window through keyframes and the window's SVG, the shadows are blurred rectangles drawn once, the product name is a VN text that cannot be blurred and keeps its default centre when a longer name is typed, the dark scene takes the ink input as the dark surface colour and the paper words stay fixed."
+    },
+    {
+      "id": "tile-snake-loader",
+      "name": "Tile Snake Loader",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips, add_overlay (ground, snake and window SVGs, logo, five pictures, play icon), add_text, set_mask, set_keyframes, overlay_edit",
+        "args": "page colour clip; the tile snake with its Loading label and the skeleton-to-window growth as per-frame SVGs; the product name, headline and product line as texts; the pictures, the play disc and the logo as overlays keyframed every 1/15 s to follow the window's rise and push"
+      },
+      "alternative": "Without the SVG per-frame animation the tiles could be a dozen picture overlays popped in with keyframes, at the cost of the snake's exact path and the per-tile spring.",
+      "deviation": "Same scene as the reference: the product name stands on a dark ground, a snake of tiles pops in around the rounded loop while a percentage counts, the snake retracts, a skeleton bar grows into a window that settles, its content rises step by step, a hero card pops in and the window creeps in 3 percent, with the same frames, easings, springs, loop geometry (1080 x 520, radius 150, one tile per 146 px) and tile kinds. Colours are ours (night page, paper words, violet accent, tangerine lemon mint dots) and every word is a neutral placeholder (Your App, Loading, Home, Item A, Item B, Share, Get, Open, Card 1, 00:20). VN limits: the letters of the name break apart by a soft-edged wipe of one text instead of letter by letter, there is no blur on the fading label or rising content, the tiles are our own drawn pictures (media is used for the hero and the four bottom pictures only), the live shader ground is a still glow with a slow drift, and the sub line is two grey placeholder lines."
+    },
+    {
+      "id": "world-signups",
+      "name": "World signups (dotted map, pings, counter, feed)",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_keyframes, update_overlay, set_mask",
+        "args": "a colour page, nine full-frame SVGs (ground, shadow, chrome, dots, pings, chips, stats, counter, feed) with per-frame motion inside; a logo overlay and the product name as a VN text that follow the rise and the camera drift by keyframes"
+      },
+      "alternative": "Drop the camera drift (3 percent) and the logo and name keyframes; the rest is the same.",
+      "deviation": "Layout, sizes, radii, spring and easing values and every beat follow the reference source (window 1000 x 600, header 68, map 640 wide with a 120 x 44 dot grid, a side column with the counter and the feed, five country columns under the map, fifteen landings 7 to 12 frames apart, arcs, rings, chips, rows that slide down on a spring, camera 1 to 1.03). Ours: our own land outline on the dot grid, a logo and product name in the window header, the colours (paper, ink, violet, mint, sky glow), Inter (Regular and Light) instead of the reference font, generic round icons instead of avatars, and neutral words (Map, Dec 22, Total, +18.2%, Section 1 to 5, Feed, Item A to O, Task 1 to 15, ages) instead of the reference's title, names, cities, countries and plans. All static decoration and the moving parts are drawn in per-frame SVGs; only the logo and the product name are VN items, which follow the rise and the camera by keyframes. Not done: the gradient shader ground (soft glows instead), the dark theme and the tall 9:16 layout, the glide drift of the digits. A product name longer than about 16 characters runs into the header hairline."
+    },
+    {
+      "id": "phone-trio",
+      "name": "Phone trio",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay (two still SVGs), add_text, set_keyframes",
+        "args": "the three phones, their screens, rise, scrolls, flicks, step forward, banner, button pulse, blur, dimming and the push are SMIL inside one overlay (one value per frame, per phone group, to the last frame); the ground is a second still SVG; the headline (two texts) and the product name are VN texts: the headline rises with three keyframes, the name follows its phone with keyframes every 1/15 s (x, y, scale, rotation, opacity)"
+      },
+      "alternative": "three screen recordings played inside phone frames",
+      "deviation": "Same scene and order as the reference: three phones rise one after another with a fan tilt, the profile and the settings page scroll, the feed flicks, the middle phone steps forward while the sides dim, a banner drops onto the middle phone, a slow push runs underneath. Our own dark scheme (night page, violet accent, near-black phones), neutral words and drawn landscapes instead of photos. The reference puts its headline (bold words with one italic accent word) inside the right phone; we also put it above the phones as the page headline (the tagline input) and fill the right phone with neutral words. The stage is drawn at 1.24x instead of 1.5x to leave room for the headline. VN cannot do 3D, so the perspective tilt of the group (rotateX 4 to 2 degrees, rotateY 6 degrees on the side phones) and the 1.4 px blur of the side phones are left out (the dimming stays); the rise has no motion blur (VN's SVG blur tore the right phone in frame 0); the ground shader is flat glows; the glass blur behind the play buttons is a plain translucent disc. After the banner the scene keeps moving (a third flick, a second scroll of the left phone, a ring on the round button) and the push continues, so the last 0.6 s is not still. A product name or tagline typed by the user is a VN text: the name sits on the left phone and fades before the status bar, the tagline is one centred line above the phones (a very long one runs into the phones). The media input is not used (drawn pictures only)."
+    },
+    {
+      "id": "ai-image-grid",
+      "name": "AI image grid (prompt, a grid of images resolving, one picked and zoomed with details)",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_animation, set_keyframes, update_overlay",
+        "args": "a colour page, a still ground SVG, a per-frame tiles SVG (tiles with animated blur, the zoomed hero, slow push) and a per-frame UI SVG (card, chips, send button, details, pointer) over the whole frame; the typed prompt (typewriter-cursor) and the headline are VN texts that follow the card and the details by keyframes"
+      },
+      "alternative": "Drop the slow push and the keyframes that make the two texts follow it, or leave out the typing caret.",
+      "deviation": "Layout, sizes, radii, springs, easings and every beat follow the reference source (tiles 288 x 216, card 640 x 118, hero 664 x 498, 30 fps timeline). Ours: the palette (night page, ink card, paper words and buttons, violet ring), Inter and JetBrains Mono, our own drawn pictures and icons, and neutral words (v1, Type here, Make a simple picture of hills at sunset, Size 1024, Seed 12, Share, Open, Save) instead of the model name and its labels. The gradient shader ground is a still soft wash. VN forced: the film-grain noise over a resolving tile is left out, the typing caret is VN's typewriter-cursor, the two texts follow the card and the details by keyframes (their width is estimated, so a prompt very different from the default sits a few pixels off), and the user's own pictures (`media`) are not used: the tiles are always our drawn pictures. A prompt over 50 characters is set smaller. The headline is Inter Light (the reference uses a light weight). A light page colour is not a supported look: the card, tiles and ground stay dark."
+    },
+    {
+      "id": "live-dashboard",
+      "name": "Live Dashboard",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips, add_overlay (six SVGs), add_text, set_keyframes, overlay_edit",
+        "args": "page colour clip; ground, shell, stats, chart, feed and kpi as SVG overlays whose window rise, camera, counting numbers, rolling digits, chart growth and feed rows are per-frame values; the mark, the product name and four clock words as VN items keyframed to follow the window"
+      },
+      "alternative": "Without the SVG camera and counters the dashboard could be drawn with VN shapes and numbers as VN texts, at the cost of the count-ups and rolling digits.",
+      "deviation": "Same dashboard as the reference: a window with a rail, a header, a count-up total with its change line, a cumulative chart with a dashed earlier line, an activity feed, four stat tiles with sparklines, the live dot, the same sizes, radii, shadow, springs and easings, three live items that each extend the chart, roll the total, add a glowing feed row, roll the live count and a stat and move the clock, and the slow camera push. Colours are ours (violet accent, mint dot, ink words) and every word is a neutral placeholder (Item A to Item G, Task 1 to Task 3, OK, minutes, plain numbers, Mon and Sun). VN limits: the live shader ground is a still mist with a slow drift, Inter and JetBrains Mono are the faces, glass blur is not drawn, digits sit on a fixed pitch instead of a tabular font, and the product name and clock follow the window by keyframes every 1/15 s then every 0.2 s."
+    },
+    {
+      "id": "heat-drain-reveal",
+      "name": "Heat drain reveal (a hot calendar cools into a dithered glow, then a day chip)",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips, add_overlay, add_text, set_keyframes, update_overlay",
+        "args": "a colour page, a still ground SVG, the headline as a VN text on the overlay track, and one full-frame per-frame SVG for the tilted card with its heat layer, dark-ink twin of the calendar, halo, chip, spotlight and camera push"
+      },
+      "alternative": "Drop the tilt and the dithered edge: a flat card with a plain gradient wipe of the heat.",
+      "deviation": "Layout, sizes, radii, easing and spring values and the order of beats follow the reference source (card 717 x 577, 5 week rows, rise with a heavy spring, tilt 24 degrees to 0 in perspective, drain, halo, chip, push). Ours: the colours (night, paper, violet chip, heat in gold, amber, tangerine), Inter, a month of 2027 with neutral labels (Item A, Task 1, v2, Week 4) and weekday letters, the tagline input as the headline. Added to the reference for legibility and a live tail: the calendar is drawn a second time in dark ink that glows through the heat (the reference hides it at 15 percent under the heat), a bloom around the hot card, a slower drain (about 2 s with a wider dither edge), a dithered glow strip and a brighter halo under the card, the card sits 24 px higher so the halo shows, a spotlight on the launch week and violet pulse rings after the chip, and a push of 6 percent instead of 3 percent to the end. Forced by VN: the ground is blurred mist shapes instead of the live shader (no grain), the dither is a Bayer pattern of 3 px cells in a mask with sixteen threshold groups (binary cells; the reference quantises the alpha in five steps through an SVG filter), the perspective is exact for the card outline and linearised per row for the content, the headline rises and fades as a whole (no word by word clip, no blur) and the card rise starts at 0.47 s so the headline is gone before the card reaches it (a VN text cannot go under the SVG in the preview), the heat band gradients do not drift, the card has no hairline border or surface gradient, the chip has no gradient or inset highlight beyond a thin line. Not done: the portrait layout with the upcoming list, the light theme."
+    },
+    {
+      "id": "pr-merge",
+      "name": "PR merge (checks pass one by one, a pointer merges, the branch is offered for deletion)",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_keyframes, update_overlay",
+        "args": "a colour page, a still ground SVG, a left-block SVG, a card SVG (head, summary, rows, footer states) and a pointer SVG, all full-frame with per-frame motion inside; the product name as a VN text that follows the camera push by keyframes"
+      },
+      "alternative": "Drop the camera push; the rest is the same.",
+      "deviation": "Layout, sizes, radii, springs, easings and every beat follow the reference source (card 588 x 446 folding to 222, rows 54 px, buttons 44 px, camera 1 to 1.05 over the whole scene). Ours: the colours (paper, ink, violet, mint), Inter and JetBrains Mono instead of the reference sans and mono, our own icons and neutral words (Item A, Status A / B, v1 / v2, Review, Check 1 to 4, Merge, OK, Cancel, Delete, timecodes) instead of repository, author, commit and status sentences; the per-row workflow word is dropped, the running label is a counting timecode and the merging button shows only a spinner. All static decoration and the moving card, rows, buttons and pointer are drawn in per-frame SVGs; only the product name is a VN item. Not done: the shader ground (soft haze instead), the dark theme, the 9:16 layout, the tilt of the glide, the props. The pointer ends below the frame as in the source."
+    },
+    {
+      "id": "swipe-deck",
+      "name": "Swipe deck",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay (four SVGs), add_text, add_clips, set_keyframes",
+        "args": "the pager block, the phone with the deck, the drag, the flights, the stamps, the buttons, the touch dot, the modal and the push are SMIL inside two phone overlays (one value per frame, simplified); the ground is a third still SVG; the three lines beside the phone are texts with opacity and y keyframes"
+      },
+      "alternative": "a screen recording of a real swipe app played in a phone frame",
+      "deviation": "Same scene and order as the reference: a phone rises beside three lines, a finger drags the top card right, then left, then taps the star so the third card flies up, and a Match modal with two initial avatars, a heart badge, a field with a button and a Next link lands over the blurred deck under a slow push. Match screen rebuilt after the reference: italic title, A and B avatars (picture and accent), heart badge, line, field with button, link; in our version the tail does not freeze (heart beat with halo, floating avatars, rising small hearts, button shine, continued push). Layout, sizes, springs, easings and beats are the reference's; the pictures, icons, stamps (icons, no words), colours (our palette, dark scene) and all words (neutral) are ours. VN cannot blur or clip moving texts, so the screen words are drawn inside the SVG (fixed words only) and the lines beside the phone slide and fade without the blur; the live shader ground is a flat page with soft washes; the backdrop blur is a blurred copy of the resting deck cross-faded in; the finger eases back over 6 frames after a release instead of jumping; the serif and italic faces are Inter; the serif is Inter italic (a skew), the avatar picture is our own landscape under the letter A. The left block (pager and four chips) is our addition so the left half is not empty."
+    },
+    {
+      "id": "multiplayer-cursors",
+      "name": "Multiplayer cursors (several named cursors work on one shared board)",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_keyframes, update_overlay",
+        "args": "a colour page, a still ground SVG, a board SVG (window, dots, frame, cards, selection, shape, sticky, comment), a chrome SVG (breadcrumb, avatars, Share, toolbar) and a cursors SVG, all full-frame with per-frame motion inside; the product name as a VN text that follows the window rise by keyframes"
+      },
+      "alternative": "Drop the camera push; the rest is the same.",
+      "deviation": "Layout, sizes, radii, spring and easing values and every beat follow the reference source (window 1000 x 580, 200 x 96 cards, 168 x 148 sticky, 100 px shape, four cursors with the same hand-drawn arcs and idle wobble, marquee snapping onto a card with a slow spring, camera 1 to 1.05 over the whole run). Ours: the colours (paper, ink, violet, tangerine, mint, pink, sky, lemon), Inter instead of the reference light sans, our own tool icons and cursor arrow, letter tags A to D and neutral words (Task 1, Item A, Section 1, Home) instead of names, plan words and messages; the sticky types the neutral note Review the draft before Friday, the comment is a short typed neutral line (Can we move this down?) and B moves a card at the end, which the reference does not. All decoration and every moving part are drawn in per-frame SVGs; only the product name is a VN item. Not done: the gradient shader ground (soft haze instead), the dark theme, the 9:16 layout, the tilt of the glide. A product name longer than about 12 characters runs past the breadcrumb panel."
+    },
+    {
+      "id": "design-audit",
+      "name": "Design Audit",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_clips, add_overlay (four per-frame SVGs, the mark), add_text, set_keyframes",
+        "args": "page colour clip; v1 with its animated redlines; v2 with the band and the camera; the close-up and guide layer; the chip and step bar; the product name and mark fade with keyframes"
+      },
+      "alternative": "Without SVGs the redlines are thin colour overlays and texts with opacity keyframes; the camera push needs keyframes on every item and the scan split cannot clip words.",
+      "deviation": "Same dashboard in two builds, same beats and timing (332 reference frames: enter, redlines, issue boxes, scan with the chip flip, blue marks fading, push into the first card with specs then tokens, pull back, layout guides), in our palette. The whole screen, marks and every fixed word are drawn inside four per-frame SVGs (camera and split are per-frame values), the product name and the mark stay VN items and fade by keyframes. Words are ours: neutral labels, px values, v1 / v2, Step 1 to Step 4 and the tokens color-1, text-2, space-4, radius-2. The reference's sidebar name is a skeleton bar, the top bar gets the mark, pills use JetBrains Mono Regular at 15.75 px (no semibold), tab and event labels use Inter SemiBold where the reference uses weight 500, and a 0.8 s hold follows the last frame."
+    },
+    {
+      "id": "invite-team",
+      "name": "Invite team (type tokens into chips, change a level, send, avatars fly into the header, toast)",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_keyframes, update_overlay",
+        "args": "a colour page, six full-frame SVG overlays (ground, app, modal, fly, toast, cursor) with per-frame motion inside and the camera push in each; the product name as a VN text that follows the dialog by keyframes"
+      },
+      "alternative": "Drop the camera push and the avatar shadows; the rest is the same.",
+      "deviation": "Our own layout colours, icons, tile art and neutral words (Home, Item A, user1, Level 2, OK · 3) instead of the reference's emails, role names and copy; Inter instead of the reference sans; tokens are short, so the chips fit one row of the two-row field; the app window is not blurred behind the dialog (dimmed with an edge vignette); the dialog title is the product name only (one VN text, the word Share is not repeated); the toast sits on the window's bottom edge instead of over the tile labels; no dark theme, 9:16 layout, tile pictures from the user, or speed / delay props."
+    },
+    {
+      "id": "ride-tracking",
+      "name": "Ride tracking",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay (two still SVGs), add_text, add_clips, set_keyframes",
+        "args": "the phone with its map and sheet, the map camera, the route drawing, the pin, the car, the rolling ETA, the arrival swap, the pulses and the tail pull back are SMIL inside one overlay (one value per frame, reduced to the keys that keep the curve within a tolerance); the left pill and three-step tracker are a second per-frame SVG; the ground is a third still SVG; the three lines and the two captions beside the phone are texts with opacity and y keyframes"
+      },
+      "alternative": "a screen recording of a real map app played in a phone frame",
+      "deviation": "Same scene and order as the reference: a light phone rises with a trip sheet, a route draws on a map and a pin drops, the camera zooms in and follows a car along the route while the ETA counts down, then the car arrives, the sheet turns to a check and the pin pulses while the camera pulls back slowly, under a slow push, with three copy lines and a caption beside the phone. Layout, sizes, springs, easings and beats are the reference's; the map (blocks, buildings, roads, river, park, markers), the car, the avatar, the icons, the colours (our palette) and all words (neutral: Task 1, Task 2, OK, Item A to D, Card 1, 12 345, min, 9:41) are ours; the map has no street, place or river names. VN cannot clip or blur moving texts, so the screen words are drawn inside the SVG (fixed words only), and the copy lines beside the phone slide and fade without the reference's clip window; the live shader ground is a flat page with soft radial shading; the font is Inter, not the reference's; the car shadow and the sheet shadow are stacked low-opacity shapes; the title, subtitle and ETA do not cross-fade: the old words leave in 8 frames and the new ones arrive after them, and the big lines leave before the next one rises (no double exposure; the reference overlaps them); the car is a yellow top-view taxi of ours; the left half has a pill with a countdown, a three-step tracker and faint rings that the reference does not have (to fill the frame); after the arrival the map camera slowly pulls back and the push keeps going to the end; the zero-length dash of the reference's route at rest is not reproduced exactly; light theme only."
+    },
+    {
+      "id": "now-playing",
+      "name": "Now playing",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay (three SVGs), add_text, add_clips, set_keyframes",
+        "args": "the phone, the player, the finger, the morph and the lyrics are SMIL inside one overlay (one value per frame); the status dot, the time row, the sound bars and the Next card are a second per-frame overlay; the ground is a still overlay; the status line, the title block and the eight big two-row lyric lines are texts with opacity and y keyframes on a 1/15 s grid"
+      },
+      "alternative": "a screen recording of a real music player",
+      "deviation": "Same scene and order as the reference: the phone rises, the finger taps play (the triangle morphs to pause, the art grows, the dot pops), taps the heart (outline to filled with rays), the player scrolls to the lyrics, the lyric list scrolls with exactly one line lit at a time while the big line beside the phone changes with each, one at a time with no overlap. Our own phone, album art, icons, tangerine tint, violet accent and neutral words (Item A, Playlist 1, eight neutral two-row lyric lines made of Item names and number words; the reference's track, artist, playlist and lyric words are gone). The live gradient shader ground is a flat night page with soft glows; the big line swaps rise and fade without the reference's clip window (VN cannot clip a moving text); the mini variant, the cover-art input, the tint input and the media input are not built; the timecodes start at 0:00 of 0:20."
+    },
+    {
+      "id": "device-grows-around",
+      "name": "Device grows around",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay (three SVGs), add_text, set_animation, set_keyframes",
+        "args": "the device, the camera and every moving part of the screen are SMIL in one overlay (one value per frame); the ground is a second still SVG; the name, the tagline and the version word are texts with typewriter-cursor and x, y, scale, colour keyframes; the logo and the version pill are overlays with linear keyframes that follow the camera"
+      },
+      "alternative": "a screen recording of a real app",
+      "deviation": "Same scene and order as the reference: a name and tagline type in beside an avatar on a flat page, a phone bezel and screen grow around them as the camera pulls back with a spring, the status bar, back and two round buttons, a counter with a delta, a chart that draws, range tabs and a glass counter card fill in, the screen floods to a light beam ground, the camera pushes in to the card, the bezel fades and a slow drift follows. Our own layout details, colours and neutral words (the reference name, subtitle, units, labels and numbers are gone; six tabs 1D to 1Y, Status A, Item A and Item B stats); our own icons (bookmark, three dots), avatar and noise-free chart curve. The device, camera and every moving part of the screen are one SMIL overlay because VN judders when a big SVG is moved by keyframes; the name, tagline and version word are VN texts (the first two typewriter-cursor) and the logo and version pill are overlays with linear keyframes that follow the camera. Dropped or changed: the live gradient shader (a still beam SVG), the motion blur of the camera and the blur of the rising rows, the film grain, the per-letter accent tint (the whole word is accent while typing, then ink), the thin caret (VN block cursor), the Top sources list under the card (the side card List stands in for it), the theme switch, the portrait layout and the 60 fps timeline (30 fps, 7.0 s)."
+    }
+  ]
+}

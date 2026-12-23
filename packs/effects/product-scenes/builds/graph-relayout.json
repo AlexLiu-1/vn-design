@@ -1,0 +1,4683 @@
+{
+  "name": "graph-relayout",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 6.1,
+    "page_color": "#FFF6E9",
+    "ink": "#141226",
+    "muted": "#6B6880",
+    "accent": "#6D4AFF"
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Graph relayout",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.mist",
+        "items.wires",
+        "items.nodes",
+        "items.product",
+        "items.counter_1",
+        "items.title_1",
+        "items.counter_2",
+        "items.title_2",
+        "items.counter_3",
+        "items.title_3",
+        "items.counter_4",
+        "items.title_4"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": 6.1
+        },
+        {
+          "block": "overlay_items",
+          "as": "mist",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/graph-relayout-mist.svg"
+              },
+              "at": 0,
+              "duration": 6.1,
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "wires",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/graph-relayout-wires.svg"
+              },
+              "at": 0,
+              "duration": 6.1,
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "nodes",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/graph-relayout-nodes.svg"
+              },
+              "at": 0,
+              "duration": 6.1,
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "product",
+          "content": {
+            "$default": [
+              {
+                "$input": "product"
+              },
+              "VN Design"
+            ]
+          },
+          "at": 0,
+          "duration": 6.1,
+          "font": "JetBrainsMono-Regular",
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": 5,
+          "y": 0.1133,
+          "em": 0.00155,
+          "monospaced": true,
+          "left": 0.075
+        },
+        {
+          "block": "title_text",
+          "as": "counter_1",
+          "content": "01 / 04",
+          "at": 0,
+          "duration": 1.4333,
+          "font": "JetBrainsMono-Regular",
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": 5,
+          "y": 0.1133,
+          "em": 0.00155,
+          "monospaced": true,
+          "left": {
+            "$add": [
+              0.075,
+              {
+                "$mul": [
+                  {
+                    "$add": [
+                      {
+                        "$len": [
+                          {
+                            "$default": [
+                              {
+                                "$input": "product"
+                              },
+                              "VN Design"
+                            ]
+                          }
+                        ]
+                      },
+                      1
+                    ]
+                  },
+                  0.0078
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "title_1",
+          "content": "Plan",
+          "at": 0,
+          "duration": 1.4333,
+          "font": "Inter-Regular",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": 14,
+          "y": 0.1811,
+          "em": 0.00265,
+          "left": 0.075
+        },
+        {
+          "block": "title_text",
+          "as": "counter_2",
+          "content": "02 / 04",
+          "at": 1.4,
+          "duration": 1.1667,
+          "font": "JetBrainsMono-Regular",
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": 5,
+          "y": 0.1133,
+          "em": 0.00155,
+          "monospaced": true,
+          "left": {
+            "$add": [
+              0.075,
+              {
+                "$mul": [
+                  {
+                    "$add": [
+                      {
+                        "$len": [
+                          {
+                            "$default": [
+                              {
+                                "$input": "product"
+                              },
+                              "VN Design"
+                            ]
+                          }
+                        ]
+                      },
+                      1
+                    ]
+                  },
+                  0.0078
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "title_2",
+          "content": "Rough cut",
+          "at": 1.4,
+          "duration": 1.1667,
+          "font": "Inter-Regular",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": 14,
+          "y": 0.1811,
+          "em": 0.00265,
+          "left": 0.075
+        },
+        {
+          "block": "title_text",
+          "as": "counter_3",
+          "content": "03 / 04",
+          "at": 2.5333,
+          "duration": 1.0333,
+          "font": "JetBrainsMono-Regular",
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": 5,
+          "y": 0.1133,
+          "em": 0.00155,
+          "monospaced": true,
+          "left": {
+            "$add": [
+              0.075,
+              {
+                "$mul": [
+                  {
+                    "$add": [
+                      {
+                        "$len": [
+                          {
+                            "$default": [
+                              {
+                                "$input": "product"
+                              },
+                              "VN Design"
+                            ]
+                          }
+                        ]
+                      },
+                      1
+                    ]
+                  },
+                  0.0078
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "title_3",
+          "content": "Style",
+          "at": 2.5333,
+          "duration": 1.0333,
+          "font": "Inter-Regular",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": 14,
+          "y": 0.1811,
+          "em": 0.00265,
+          "left": 0.075
+        },
+        {
+          "block": "title_text",
+          "as": "counter_4",
+          "content": "04 / 04",
+          "at": 3.5333,
+          "duration": 2.5667,
+          "font": "JetBrainsMono-Regular",
+          "color": {
+            "$param": "muted"
+          },
+          "font_size": 5,
+          "y": 0.1133,
+          "em": 0.00155,
+          "monospaced": true,
+          "left": {
+            "$add": [
+              0.075,
+              {
+                "$mul": [
+                  {
+                    "$add": [
+                      {
+                        "$len": [
+                          {
+                            "$default": [
+                              {
+                                "$input": "product"
+                              },
+                              "VN Design"
+                            ]
+                          }
+                        ]
+                      },
+                      1
+                    ]
+                  },
+                  0.0078
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "title_4",
+          "content": "Export",
+          "at": 3.5333,
+          "duration": 2.5667,
+          "font": "Inter-Regular",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": 14,
+          "y": 0.1811,
+          "em": 0.00265,
+          "left": 0.075
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.5,
+            1.5,
+            2.2,
+            3.1,
+            4.2,
+            5.6
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.title_1",
+        "items.counter_1",
+        "items.title_2",
+        "items.counter_2",
+        "items.title_3",
+        "items.counter_3",
+        "items.title_4",
+        "items.counter_4",
+        "items.product",
+        "items.mist",
+        "items.wires",
+        "items.nodes"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "keyframes",
+          "ref": "title_1",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0.9848,
+              "scale": 1,
+              "x": 0.1125,
+              "y": 0.1816,
+              "easing": "linear"
+            },
+            {
+              "at": 0.0667,
+              "opacity": 0.9969,
+              "scale": 1.0004,
+              "x": 0.1124,
+              "y": 0.181,
+              "easing": "linear"
+            },
+            {
+              "at": 0.1333,
+              "opacity": 1,
+              "scale": 1.0007,
+              "x": 0.1122,
+              "y": 0.1808,
+              "easing": "linear"
+            },
+            {
+              "at": 0.2,
+              "opacity": 1,
+              "scale": 1.0011,
+              "x": 0.1121,
+              "y": 0.1806,
+              "easing": "linear"
+            },
+            {
+              "at": 0.2667,
+              "opacity": 1,
+              "scale": 1.0014,
+              "x": 0.1119,
+              "y": 0.1805,
+              "easing": "linear"
+            },
+            {
+              "at": 0.3333,
+              "opacity": 1,
+              "scale": 1.0018,
+              "x": 0.1118,
+              "y": 0.1803,
+              "easing": "linear"
+            },
+            {
+              "at": 0.4,
+              "opacity": 1,
+              "scale": 1.0021,
+              "x": 0.1117,
+              "y": 0.1802,
+              "easing": "linear"
+            },
+            {
+              "at": 0.4667,
+              "opacity": 1,
+              "scale": 1.0025,
+              "x": 0.1115,
+              "y": 0.18,
+              "easing": "linear"
+            },
+            {
+              "at": 0.8,
+              "opacity": 1,
+              "scale": 1.0043,
+              "x": 0.1108,
+              "y": 0.1793,
+              "easing": "linear"
+            },
+            {
+              "at": 1.0667,
+              "opacity": 1,
+              "scale": 1.0057,
+              "x": 0.1103,
+              "y": 0.1787,
+              "easing": "linear"
+            },
+            {
+              "at": 1.1333,
+              "opacity": 1,
+              "scale": 1.0061,
+              "x": 0.1101,
+              "y": 0.1785,
+              "easing": "linear"
+            },
+            {
+              "at": 1.2,
+              "opacity": 1,
+              "scale": 1.0064,
+              "x": 0.11,
+              "y": 0.1784,
+              "easing": "linear"
+            },
+            {
+              "at": 1.2667,
+              "opacity": 0.9582,
+              "scale": 1.0068,
+              "x": 0.1099,
+              "y": 0.1769,
+              "easing": "linear"
+            },
+            {
+              "at": 1.3333,
+              "opacity": 0.8194,
+              "scale": 1.0071,
+              "x": 0.1097,
+              "y": 0.1721,
+              "easing": "linear"
+            },
+            {
+              "at": 1.4,
+              "opacity": 0.5135,
+              "scale": 1.0075,
+              "x": 0.1096,
+              "y": 0.1618,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "counter_1",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0.9848,
+              "scale": 1,
+              "x": {
+                "$add": [
+                  0,
+                  {
+                    "$mul": [
+                      1,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1136,
+              "easing": "linear"
+            },
+            {
+              "at": 0.0667,
+              "opacity": 0.9969,
+              "scale": 1.0004,
+              "x": {
+                "$add": [
+                  -0.0002,
+                  {
+                    "$mul": [
+                      1.0004,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1132,
+              "easing": "linear"
+            },
+            {
+              "at": 0.1333,
+              "opacity": 1,
+              "scale": 1.0007,
+              "x": {
+                "$add": [
+                  -0.0004,
+                  {
+                    "$mul": [
+                      1.0007,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.113,
+              "easing": "linear"
+            },
+            {
+              "at": 0.2,
+              "opacity": 1,
+              "scale": 1.0011,
+              "x": {
+                "$add": [
+                  -0.0005,
+                  {
+                    "$mul": [
+                      1.0011,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1128,
+              "easing": "linear"
+            },
+            {
+              "at": 0.2667,
+              "opacity": 1,
+              "scale": 1.0014,
+              "x": {
+                "$add": [
+                  -0.0007,
+                  {
+                    "$mul": [
+                      1.0014,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1126,
+              "easing": "linear"
+            },
+            {
+              "at": 0.3333,
+              "opacity": 1,
+              "scale": 1.0018,
+              "x": {
+                "$add": [
+                  -0.0009,
+                  {
+                    "$mul": [
+                      1.0018,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1125,
+              "easing": "linear"
+            },
+            {
+              "at": 0.4,
+              "opacity": 1,
+              "scale": 1.0021,
+              "x": {
+                "$add": [
+                  -0.0011,
+                  {
+                    "$mul": [
+                      1.0021,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1123,
+              "easing": "linear"
+            },
+            {
+              "at": 0.4667,
+              "opacity": 1,
+              "scale": 1.0025,
+              "x": {
+                "$add": [
+                  -0.0012,
+                  {
+                    "$mul": [
+                      1.0025,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1121,
+              "easing": "linear"
+            },
+            {
+              "at": 0.8,
+              "opacity": 1,
+              "scale": 1.0043,
+              "x": {
+                "$add": [
+                  -0.0021,
+                  {
+                    "$mul": [
+                      1.0043,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1112,
+              "easing": "linear"
+            },
+            {
+              "at": 1.0667,
+              "opacity": 1,
+              "scale": 1.0057,
+              "x": {
+                "$add": [
+                  -0.0029,
+                  {
+                    "$mul": [
+                      1.0057,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1106,
+              "easing": "linear"
+            },
+            {
+              "at": 1.1333,
+              "opacity": 1,
+              "scale": 1.0061,
+              "x": {
+                "$add": [
+                  -0.003,
+                  {
+                    "$mul": [
+                      1.0061,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1104,
+              "easing": "linear"
+            },
+            {
+              "at": 1.2,
+              "opacity": 1,
+              "scale": 1.0064,
+              "x": {
+                "$add": [
+                  -0.0032,
+                  {
+                    "$mul": [
+                      1.0064,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1102,
+              "easing": "linear"
+            },
+            {
+              "at": 1.2667,
+              "opacity": 0.9582,
+              "scale": 1.0068,
+              "x": {
+                "$add": [
+                  -0.0034,
+                  {
+                    "$mul": [
+                      1.0068,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1094,
+              "easing": "linear"
+            },
+            {
+              "at": 1.3333,
+              "opacity": 0.8194,
+              "scale": 1.0071,
+              "x": {
+                "$add": [
+                  -0.0036,
+                  {
+                    "$mul": [
+                      1.0071,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.107,
+              "easing": "linear"
+            },
+            {
+              "at": 1.4,
+              "opacity": 0.5135,
+              "scale": 1.0075,
+              "x": {
+                "$add": [
+                  -0.0038,
+                  {
+                    "$mul": [
+                      1.0075,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1021,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "title_2",
+          "index": 0,
+          "frames": [
+            {
+              "at": 1.4,
+              "opacity": 0,
+              "scale": 1.0075,
+              "x": 0.1615,
+              "y": 0.2112,
+              "easing": "linear"
+            },
+            {
+              "at": 1.4667,
+              "opacity": 0.5274,
+              "scale": 1.0079,
+              "x": 0.1614,
+              "y": 0.1935,
+              "easing": "linear"
+            },
+            {
+              "at": 1.5333,
+              "opacity": 0.8773,
+              "scale": 1.0082,
+              "x": 0.1613,
+              "y": 0.1817,
+              "easing": "linear"
+            },
+            {
+              "at": 1.6,
+              "opacity": 0.9548,
+              "scale": 1.0086,
+              "x": 0.1612,
+              "y": 0.179,
+              "easing": "linear"
+            },
+            {
+              "at": 1.6667,
+              "opacity": 0.9848,
+              "scale": 1.0089,
+              "x": 0.1611,
+              "y": 0.1779,
+              "easing": "linear"
+            },
+            {
+              "at": 1.7333,
+              "opacity": 0.9969,
+              "scale": 1.0093,
+              "x": 0.1609,
+              "y": 0.1773,
+              "easing": "linear"
+            },
+            {
+              "at": 1.8,
+              "opacity": 1,
+              "scale": 1.0096,
+              "x": 0.1608,
+              "y": 0.1771,
+              "easing": "linear"
+            },
+            {
+              "at": 1.8667,
+              "opacity": 1,
+              "scale": 1.01,
+              "x": 0.1607,
+              "y": 0.1769,
+              "easing": "linear"
+            },
+            {
+              "at": 2,
+              "opacity": 1,
+              "scale": 1.0107,
+              "x": 0.1605,
+              "y": 0.1766,
+              "easing": "linear"
+            },
+            {
+              "at": 2.2,
+              "opacity": 1,
+              "scale": 1.0118,
+              "x": 0.1601,
+              "y": 0.1762,
+              "easing": "linear"
+            },
+            {
+              "at": 2.2667,
+              "opacity": 1,
+              "scale": 1.0121,
+              "x": 0.16,
+              "y": 0.176,
+              "easing": "linear"
+            },
+            {
+              "at": 2.3333,
+              "opacity": 1,
+              "scale": 1.0125,
+              "x": 0.1599,
+              "y": 0.1759,
+              "easing": "linear"
+            },
+            {
+              "at": 2.4,
+              "opacity": 0.9582,
+              "scale": 1.0129,
+              "x": 0.1597,
+              "y": 0.1743,
+              "easing": "linear"
+            },
+            {
+              "at": 2.4667,
+              "opacity": 0.8194,
+              "scale": 1.0132,
+              "x": 0.1596,
+              "y": 0.1695,
+              "easing": "linear"
+            },
+            {
+              "at": 2.5333,
+              "opacity": 0.5135,
+              "scale": 1.0136,
+              "x": 0.1595,
+              "y": 0.1591,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "counter_2",
+          "index": 0,
+          "frames": [
+            {
+              "at": 1.4,
+              "opacity": 0,
+              "scale": 1.0075,
+              "x": {
+                "$add": [
+                  -0.0038,
+                  {
+                    "$mul": [
+                      1.0075,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1254,
+              "easing": "linear"
+            },
+            {
+              "at": 1.4667,
+              "opacity": 0.5274,
+              "scale": 1.0079,
+              "x": {
+                "$add": [
+                  -0.0039,
+                  {
+                    "$mul": [
+                      1.0079,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1169,
+              "easing": "linear"
+            },
+            {
+              "at": 1.5333,
+              "opacity": 0.8773,
+              "scale": 1.0082,
+              "x": {
+                "$add": [
+                  -0.0041,
+                  {
+                    "$mul": [
+                      1.0082,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1113,
+              "easing": "linear"
+            },
+            {
+              "at": 1.6,
+              "opacity": 0.9548,
+              "scale": 1.0086,
+              "x": {
+                "$add": [
+                  -0.0043,
+                  {
+                    "$mul": [
+                      1.0086,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1099,
+              "easing": "linear"
+            },
+            {
+              "at": 1.6667,
+              "opacity": 0.9848,
+              "scale": 1.0089,
+              "x": {
+                "$add": [
+                  -0.0045,
+                  {
+                    "$mul": [
+                      1.0089,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1092,
+              "easing": "linear"
+            },
+            {
+              "at": 1.7333,
+              "opacity": 0.9969,
+              "scale": 1.0093,
+              "x": {
+                "$add": [
+                  -0.0046,
+                  {
+                    "$mul": [
+                      1.0093,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1089,
+              "easing": "linear"
+            },
+            {
+              "at": 1.8,
+              "opacity": 1,
+              "scale": 1.0096,
+              "x": {
+                "$add": [
+                  -0.0048,
+                  {
+                    "$mul": [
+                      1.0096,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1086,
+              "easing": "linear"
+            },
+            {
+              "at": 1.8667,
+              "opacity": 1,
+              "scale": 1.01,
+              "x": {
+                "$add": [
+                  -0.005,
+                  {
+                    "$mul": [
+                      1.01,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1085,
+              "easing": "linear"
+            },
+            {
+              "at": 2,
+              "opacity": 1,
+              "scale": 1.0107,
+              "x": {
+                "$add": [
+                  -0.0054,
+                  {
+                    "$mul": [
+                      1.0107,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1081,
+              "easing": "linear"
+            },
+            {
+              "at": 2.2,
+              "opacity": 1,
+              "scale": 1.0118,
+              "x": {
+                "$add": [
+                  -0.0059,
+                  {
+                    "$mul": [
+                      1.0118,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1076,
+              "easing": "linear"
+            },
+            {
+              "at": 2.2667,
+              "opacity": 1,
+              "scale": 1.0121,
+              "x": {
+                "$add": [
+                  -0.0061,
+                  {
+                    "$mul": [
+                      1.0121,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1074,
+              "easing": "linear"
+            },
+            {
+              "at": 2.3333,
+              "opacity": 1,
+              "scale": 1.0125,
+              "x": {
+                "$add": [
+                  -0.0062,
+                  {
+                    "$mul": [
+                      1.0125,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1073,
+              "easing": "linear"
+            },
+            {
+              "at": 2.4,
+              "opacity": 0.9582,
+              "scale": 1.0129,
+              "x": {
+                "$add": [
+                  -0.0064,
+                  {
+                    "$mul": [
+                      1.0129,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1064,
+              "easing": "linear"
+            },
+            {
+              "at": 2.4667,
+              "opacity": 0.8194,
+              "scale": 1.0132,
+              "x": {
+                "$add": [
+                  -0.0066,
+                  {
+                    "$mul": [
+                      1.0132,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1041,
+              "easing": "linear"
+            },
+            {
+              "at": 2.5333,
+              "opacity": 0.5135,
+              "scale": 1.0136,
+              "x": {
+                "$add": [
+                  -0.0068,
+                  {
+                    "$mul": [
+                      1.0136,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.0991,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "title_3",
+          "index": 0,
+          "frames": [
+            {
+              "at": 2.5333,
+              "opacity": 0,
+              "scale": 1.0136,
+              "x": 0.114,
+              "y": 0.2089,
+              "easing": "linear"
+            },
+            {
+              "at": 2.6,
+              "opacity": 0.5274,
+              "scale": 1.0139,
+              "x": 0.1138,
+              "y": 0.1911,
+              "easing": "linear"
+            },
+            {
+              "at": 2.6667,
+              "opacity": 0.8773,
+              "scale": 1.0143,
+              "x": 0.1137,
+              "y": 0.1792,
+              "easing": "linear"
+            },
+            {
+              "at": 2.7333,
+              "opacity": 0.9548,
+              "scale": 1.0146,
+              "x": 0.1136,
+              "y": 0.1765,
+              "easing": "linear"
+            },
+            {
+              "at": 2.8,
+              "opacity": 0.9848,
+              "scale": 1.015,
+              "x": 0.1134,
+              "y": 0.1753,
+              "easing": "linear"
+            },
+            {
+              "at": 2.8667,
+              "opacity": 0.9969,
+              "scale": 1.0154,
+              "x": 0.1133,
+              "y": 0.1748,
+              "easing": "linear"
+            },
+            {
+              "at": 2.9333,
+              "opacity": 1,
+              "scale": 1.0157,
+              "x": 0.1131,
+              "y": 0.1745,
+              "easing": "linear"
+            },
+            {
+              "at": 3,
+              "opacity": 1,
+              "scale": 1.0161,
+              "x": 0.113,
+              "y": 0.1744,
+              "easing": "linear"
+            },
+            {
+              "at": 3.2,
+              "opacity": 1,
+              "scale": 1.0171,
+              "x": 0.1126,
+              "y": 0.1739,
+              "easing": "linear"
+            },
+            {
+              "at": 3.2667,
+              "opacity": 1,
+              "scale": 1.0175,
+              "x": 0.1125,
+              "y": 0.1738,
+              "easing": "linear"
+            },
+            {
+              "at": 3.3333,
+              "opacity": 1,
+              "scale": 1.0179,
+              "x": 0.1123,
+              "y": 0.1736,
+              "easing": "linear"
+            },
+            {
+              "at": 3.4,
+              "opacity": 0.9582,
+              "scale": 1.0182,
+              "x": 0.1122,
+              "y": 0.1721,
+              "easing": "linear"
+            },
+            {
+              "at": 3.4667,
+              "opacity": 0.8194,
+              "scale": 1.0186,
+              "x": 0.1121,
+              "y": 0.1672,
+              "easing": "linear"
+            },
+            {
+              "at": 3.5333,
+              "opacity": 0.5135,
+              "scale": 1.0189,
+              "x": 0.1119,
+              "y": 0.1568,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "counter_3",
+          "index": 0,
+          "frames": [
+            {
+              "at": 2.5333,
+              "opacity": 0,
+              "scale": 1.0136,
+              "x": {
+                "$add": [
+                  -0.0068,
+                  {
+                    "$mul": [
+                      1.0136,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1225,
+              "easing": "linear"
+            },
+            {
+              "at": 2.6,
+              "opacity": 0.5274,
+              "scale": 1.0139,
+              "x": {
+                "$add": [
+                  -0.007,
+                  {
+                    "$mul": [
+                      1.0139,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.114,
+              "easing": "linear"
+            },
+            {
+              "at": 2.6667,
+              "opacity": 0.8773,
+              "scale": 1.0143,
+              "x": {
+                "$add": [
+                  -0.0071,
+                  {
+                    "$mul": [
+                      1.0143,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1083,
+              "easing": "linear"
+            },
+            {
+              "at": 2.7333,
+              "opacity": 0.9548,
+              "scale": 1.0146,
+              "x": {
+                "$add": [
+                  -0.0073,
+                  {
+                    "$mul": [
+                      1.0146,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1069,
+              "easing": "linear"
+            },
+            {
+              "at": 2.8,
+              "opacity": 0.9848,
+              "scale": 1.015,
+              "x": {
+                "$add": [
+                  -0.0075,
+                  {
+                    "$mul": [
+                      1.015,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1063,
+              "easing": "linear"
+            },
+            {
+              "at": 2.8667,
+              "opacity": 0.9969,
+              "scale": 1.0154,
+              "x": {
+                "$add": [
+                  -0.0077,
+                  {
+                    "$mul": [
+                      1.0154,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1059,
+              "easing": "linear"
+            },
+            {
+              "at": 2.9333,
+              "opacity": 1,
+              "scale": 1.0157,
+              "x": {
+                "$add": [
+                  -0.0079,
+                  {
+                    "$mul": [
+                      1.0157,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1057,
+              "easing": "linear"
+            },
+            {
+              "at": 3,
+              "opacity": 1,
+              "scale": 1.0161,
+              "x": {
+                "$add": [
+                  -0.008,
+                  {
+                    "$mul": [
+                      1.0161,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1055,
+              "easing": "linear"
+            },
+            {
+              "at": 3.2,
+              "opacity": 1,
+              "scale": 1.0171,
+              "x": {
+                "$add": [
+                  -0.0086,
+                  {
+                    "$mul": [
+                      1.0171,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.105,
+              "easing": "linear"
+            },
+            {
+              "at": 3.2667,
+              "opacity": 1,
+              "scale": 1.0175,
+              "x": {
+                "$add": [
+                  -0.0088,
+                  {
+                    "$mul": [
+                      1.0175,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1048,
+              "easing": "linear"
+            },
+            {
+              "at": 3.3333,
+              "opacity": 1,
+              "scale": 1.0179,
+              "x": {
+                "$add": [
+                  -0.0089,
+                  {
+                    "$mul": [
+                      1.0179,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1046,
+              "easing": "linear"
+            },
+            {
+              "at": 3.4,
+              "opacity": 0.9582,
+              "scale": 1.0182,
+              "x": {
+                "$add": [
+                  -0.0091,
+                  {
+                    "$mul": [
+                      1.0182,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1038,
+              "easing": "linear"
+            },
+            {
+              "at": 3.4667,
+              "opacity": 0.8194,
+              "scale": 1.0186,
+              "x": {
+                "$add": [
+                  -0.0093,
+                  {
+                    "$mul": [
+                      1.0186,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1014,
+              "easing": "linear"
+            },
+            {
+              "at": 3.5333,
+              "opacity": 0.5135,
+              "scale": 1.0189,
+              "x": {
+                "$add": [
+                  -0.0095,
+                  {
+                    "$mul": [
+                      1.0189,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.0964,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "title_4",
+          "index": 0,
+          "frames": [
+            {
+              "at": 3.5333,
+              "opacity": 0,
+              "scale": 1.0189,
+              "x": 0.1252,
+              "y": 0.2068,
+              "easing": "linear"
+            },
+            {
+              "at": 3.6,
+              "opacity": 0.5274,
+              "scale": 1.0193,
+              "x": 0.125,
+              "y": 0.1889,
+              "easing": "linear"
+            },
+            {
+              "at": 3.6667,
+              "opacity": 0.8773,
+              "scale": 1.0196,
+              "x": 0.1249,
+              "y": 0.177,
+              "easing": "linear"
+            },
+            {
+              "at": 3.7333,
+              "opacity": 0.9548,
+              "scale": 1.02,
+              "x": 0.1248,
+              "y": 0.1742,
+              "easing": "linear"
+            },
+            {
+              "at": 3.8,
+              "opacity": 0.9848,
+              "scale": 1.0204,
+              "x": 0.1246,
+              "y": 0.1731,
+              "easing": "linear"
+            },
+            {
+              "at": 3.8667,
+              "opacity": 0.9969,
+              "scale": 1.0207,
+              "x": 0.1245,
+              "y": 0.1725,
+              "easing": "linear"
+            },
+            {
+              "at": 3.9333,
+              "opacity": 1,
+              "scale": 1.0211,
+              "x": 0.1244,
+              "y": 0.1723,
+              "easing": "linear"
+            },
+            {
+              "at": 4,
+              "opacity": 1,
+              "scale": 1.0214,
+              "x": 0.1243,
+              "y": 0.1721,
+              "easing": "linear"
+            },
+            {
+              "at": 4.4,
+              "opacity": 1,
+              "scale": 1.0236,
+              "x": 0.1235,
+              "y": 0.1712,
+              "easing": "linear"
+            },
+            {
+              "at": 4.8,
+              "opacity": 1,
+              "scale": 1.0257,
+              "x": 0.1227,
+              "y": 0.1703,
+              "easing": "linear"
+            },
+            {
+              "at": 5.2,
+              "opacity": 1,
+              "scale": 1.0279,
+              "x": 0.1219,
+              "y": 0.1694,
+              "easing": "linear"
+            },
+            {
+              "at": 5.6,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": 0.1211,
+              "y": 0.1685,
+              "easing": "linear"
+            },
+            {
+              "at": 5.7333,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": 0.1211,
+              "y": 0.1685,
+              "easing": "linear"
+            },
+            {
+              "at": 5.8,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": 0.1211,
+              "y": 0.1685,
+              "easing": "linear"
+            },
+            {
+              "at": 5.8667,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": 0.1211,
+              "y": 0.1685,
+              "easing": "linear"
+            },
+            {
+              "at": 5.9333,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": 0.1211,
+              "y": 0.1685,
+              "easing": "linear"
+            },
+            {
+              "at": 6,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": 0.1211,
+              "y": 0.1685,
+              "easing": "linear"
+            },
+            {
+              "at": 6.0667,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": 0.1211,
+              "y": 0.1685,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "counter_4",
+          "index": 0,
+          "frames": [
+            {
+              "at": 3.5333,
+              "opacity": 0,
+              "scale": 1.0189,
+              "x": {
+                "$add": [
+                  -0.0095,
+                  {
+                    "$mul": [
+                      1.0189,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.12,
+              "easing": "linear"
+            },
+            {
+              "at": 3.6,
+              "opacity": 0.5274,
+              "scale": 1.0193,
+              "x": {
+                "$add": [
+                  -0.0096,
+                  {
+                    "$mul": [
+                      1.0193,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1114,
+              "easing": "linear"
+            },
+            {
+              "at": 3.6667,
+              "opacity": 0.8773,
+              "scale": 1.0196,
+              "x": {
+                "$add": [
+                  -0.0098,
+                  {
+                    "$mul": [
+                      1.0196,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1057,
+              "easing": "linear"
+            },
+            {
+              "at": 3.7333,
+              "opacity": 0.9548,
+              "scale": 1.02,
+              "x": {
+                "$add": [
+                  -0.01,
+                  {
+                    "$mul": [
+                      1.02,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1043,
+              "easing": "linear"
+            },
+            {
+              "at": 3.8,
+              "opacity": 0.9848,
+              "scale": 1.0204,
+              "x": {
+                "$add": [
+                  -0.0102,
+                  {
+                    "$mul": [
+                      1.0204,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1037,
+              "easing": "linear"
+            },
+            {
+              "at": 3.8667,
+              "opacity": 0.9969,
+              "scale": 1.0207,
+              "x": {
+                "$add": [
+                  -0.0104,
+                  {
+                    "$mul": [
+                      1.0207,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1033,
+              "easing": "linear"
+            },
+            {
+              "at": 3.9333,
+              "opacity": 1,
+              "scale": 1.0211,
+              "x": {
+                "$add": [
+                  -0.0105,
+                  {
+                    "$mul": [
+                      1.0211,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1031,
+              "easing": "linear"
+            },
+            {
+              "at": 4,
+              "opacity": 1,
+              "scale": 1.0214,
+              "x": {
+                "$add": [
+                  -0.0107,
+                  {
+                    "$mul": [
+                      1.0214,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1029,
+              "easing": "linear"
+            },
+            {
+              "at": 4.4,
+              "opacity": 1,
+              "scale": 1.0236,
+              "x": {
+                "$add": [
+                  -0.0118,
+                  {
+                    "$mul": [
+                      1.0236,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1019,
+              "easing": "linear"
+            },
+            {
+              "at": 4.8,
+              "opacity": 1,
+              "scale": 1.0257,
+              "x": {
+                "$add": [
+                  -0.0129,
+                  {
+                    "$mul": [
+                      1.0257,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1008,
+              "easing": "linear"
+            },
+            {
+              "at": 5.2,
+              "opacity": 1,
+              "scale": 1.0279,
+              "x": {
+                "$add": [
+                  -0.0139,
+                  {
+                    "$mul": [
+                      1.0279,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.0998,
+              "easing": "linear"
+            },
+            {
+              "at": 5.6,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": {
+                "$add": [
+                  -0.015,
+                  {
+                    "$mul": [
+                      1.03,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.0987,
+              "easing": "linear"
+            },
+            {
+              "at": 5.7333,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": {
+                "$add": [
+                  -0.015,
+                  {
+                    "$mul": [
+                      1.03,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.0987,
+              "easing": "linear"
+            },
+            {
+              "at": 5.8,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": {
+                "$add": [
+                  -0.015,
+                  {
+                    "$mul": [
+                      1.03,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.0987,
+              "easing": "linear"
+            },
+            {
+              "at": 5.8667,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": {
+                "$add": [
+                  -0.015,
+                  {
+                    "$mul": [
+                      1.03,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.0987,
+              "easing": "linear"
+            },
+            {
+              "at": 5.9333,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": {
+                "$add": [
+                  -0.015,
+                  {
+                    "$mul": [
+                      1.03,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.0987,
+              "easing": "linear"
+            },
+            {
+              "at": 6,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": {
+                "$add": [
+                  -0.015,
+                  {
+                    "$mul": [
+                      1.03,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.0987,
+              "easing": "linear"
+            },
+            {
+              "at": 6.0667,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": {
+                "$add": [
+                  -0.015,
+                  {
+                    "$mul": [
+                      1.03,
+                      {
+                        "$add": [
+                          {
+                            "$add": [
+                              0.075,
+                              {
+                                "$mul": [
+                                  {
+                                    "$add": [
+                                      {
+                                        "$len": [
+                                          {
+                                            "$default": [
+                                              {
+                                                "$input": "product"
+                                              },
+                                              "VN Design"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      1
+                                    ]
+                                  },
+                                  0.0078
+                                ]
+                              }
+                            ]
+                          },
+                          0.0271
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.0987,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "product",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0.9848,
+              "scale": 1,
+              "x": {
+                "$add": [
+                  0,
+                  {
+                    "$mul": [
+                      1,
+                      {
+                        "$add": [
+                          0.075,
+                          {
+                            "$mul": [
+                              {
+                                "$len": [
+                                  {
+                                    "$default": [
+                                      {
+                                        "$input": "product"
+                                      },
+                                      "VN Design"
+                                    ]
+                                  }
+                                ]
+                              },
+                              0.0039
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1136,
+              "easing": "linear"
+            },
+            {
+              "at": 0.0667,
+              "opacity": 0.9969,
+              "scale": 1.0004,
+              "x": {
+                "$add": [
+                  -0.0002,
+                  {
+                    "$mul": [
+                      1.0004,
+                      {
+                        "$add": [
+                          0.075,
+                          {
+                            "$mul": [
+                              {
+                                "$len": [
+                                  {
+                                    "$default": [
+                                      {
+                                        "$input": "product"
+                                      },
+                                      "VN Design"
+                                    ]
+                                  }
+                                ]
+                              },
+                              0.0039
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1132,
+              "easing": "linear"
+            },
+            {
+              "at": 0.1333,
+              "opacity": 1,
+              "scale": 1.0007,
+              "x": {
+                "$add": [
+                  -0.0004,
+                  {
+                    "$mul": [
+                      1.0007,
+                      {
+                        "$add": [
+                          0.075,
+                          {
+                            "$mul": [
+                              {
+                                "$len": [
+                                  {
+                                    "$default": [
+                                      {
+                                        "$input": "product"
+                                      },
+                                      "VN Design"
+                                    ]
+                                  }
+                                ]
+                              },
+                              0.0039
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.113,
+              "easing": "linear"
+            },
+            {
+              "at": 0.2,
+              "opacity": 1,
+              "scale": 1.0011,
+              "x": {
+                "$add": [
+                  -0.0005,
+                  {
+                    "$mul": [
+                      1.0011,
+                      {
+                        "$add": [
+                          0.075,
+                          {
+                            "$mul": [
+                              {
+                                "$len": [
+                                  {
+                                    "$default": [
+                                      {
+                                        "$input": "product"
+                                      },
+                                      "VN Design"
+                                    ]
+                                  }
+                                ]
+                              },
+                              0.0039
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1128,
+              "easing": "linear"
+            },
+            {
+              "at": 0.4,
+              "opacity": 1,
+              "scale": 1.0021,
+              "x": {
+                "$add": [
+                  -0.0011,
+                  {
+                    "$mul": [
+                      1.0021,
+                      {
+                        "$add": [
+                          0.075,
+                          {
+                            "$mul": [
+                              {
+                                "$len": [
+                                  {
+                                    "$default": [
+                                      {
+                                        "$input": "product"
+                                      },
+                                      "VN Design"
+                                    ]
+                                  }
+                                ]
+                              },
+                              0.0039
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1123,
+              "easing": "linear"
+            },
+            {
+              "at": 0.8,
+              "opacity": 1,
+              "scale": 1.0043,
+              "x": {
+                "$add": [
+                  -0.0021,
+                  {
+                    "$mul": [
+                      1.0043,
+                      {
+                        "$add": [
+                          0.075,
+                          {
+                            "$mul": [
+                              {
+                                "$len": [
+                                  {
+                                    "$default": [
+                                      {
+                                        "$input": "product"
+                                      },
+                                      "VN Design"
+                                    ]
+                                  }
+                                ]
+                              },
+                              0.0039
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1112,
+              "easing": "linear"
+            },
+            {
+              "at": 1.6,
+              "opacity": 1,
+              "scale": 1.0086,
+              "x": {
+                "$add": [
+                  -0.0043,
+                  {
+                    "$mul": [
+                      1.0086,
+                      {
+                        "$add": [
+                          0.075,
+                          {
+                            "$mul": [
+                              {
+                                "$len": [
+                                  {
+                                    "$default": [
+                                      {
+                                        "$input": "product"
+                                      },
+                                      "VN Design"
+                                    ]
+                                  }
+                                ]
+                              },
+                              0.0039
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1092,
+              "easing": "linear"
+            },
+            {
+              "at": 2.4,
+              "opacity": 1,
+              "scale": 1.0129,
+              "x": {
+                "$add": [
+                  -0.0064,
+                  {
+                    "$mul": [
+                      1.0129,
+                      {
+                        "$add": [
+                          0.075,
+                          {
+                            "$mul": [
+                              {
+                                "$len": [
+                                  {
+                                    "$default": [
+                                      {
+                                        "$input": "product"
+                                      },
+                                      "VN Design"
+                                    ]
+                                  }
+                                ]
+                              },
+                              0.0039
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1071,
+              "easing": "linear"
+            },
+            {
+              "at": 3.2,
+              "opacity": 1,
+              "scale": 1.0171,
+              "x": {
+                "$add": [
+                  -0.0086,
+                  {
+                    "$mul": [
+                      1.0171,
+                      {
+                        "$add": [
+                          0.075,
+                          {
+                            "$mul": [
+                              {
+                                "$len": [
+                                  {
+                                    "$default": [
+                                      {
+                                        "$input": "product"
+                                      },
+                                      "VN Design"
+                                    ]
+                                  }
+                                ]
+                              },
+                              0.0039
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.105,
+              "easing": "linear"
+            },
+            {
+              "at": 4,
+              "opacity": 1,
+              "scale": 1.0214,
+              "x": {
+                "$add": [
+                  -0.0107,
+                  {
+                    "$mul": [
+                      1.0214,
+                      {
+                        "$add": [
+                          0.075,
+                          {
+                            "$mul": [
+                              {
+                                "$len": [
+                                  {
+                                    "$default": [
+                                      {
+                                        "$input": "product"
+                                      },
+                                      "VN Design"
+                                    ]
+                                  }
+                                ]
+                              },
+                              0.0039
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1029,
+              "easing": "linear"
+            },
+            {
+              "at": 4.8,
+              "opacity": 1,
+              "scale": 1.0257,
+              "x": {
+                "$add": [
+                  -0.0129,
+                  {
+                    "$mul": [
+                      1.0257,
+                      {
+                        "$add": [
+                          0.075,
+                          {
+                            "$mul": [
+                              {
+                                "$len": [
+                                  {
+                                    "$default": [
+                                      {
+                                        "$input": "product"
+                                      },
+                                      "VN Design"
+                                    ]
+                                  }
+                                ]
+                              },
+                              0.0039
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.1008,
+              "easing": "linear"
+            },
+            {
+              "at": 5.6,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": {
+                "$add": [
+                  -0.015,
+                  {
+                    "$mul": [
+                      1.03,
+                      {
+                        "$add": [
+                          0.075,
+                          {
+                            "$mul": [
+                              {
+                                "$len": [
+                                  {
+                                    "$default": [
+                                      {
+                                        "$input": "product"
+                                      },
+                                      "VN Design"
+                                    ]
+                                  }
+                                ]
+                              },
+                              0.0039
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.0987,
+              "easing": "linear"
+            },
+            {
+              "at": 6.0667,
+              "opacity": 1,
+              "scale": 1.03,
+              "x": {
+                "$add": [
+                  -0.015,
+                  {
+                    "$mul": [
+                      1.03,
+                      {
+                        "$add": [
+                          0.075,
+                          {
+                            "$mul": [
+                              {
+                                "$len": [
+                                  {
+                                    "$default": [
+                                      {
+                                        "$input": "product"
+                                      },
+                                      "VN Design"
+                                    ]
+                                  }
+                                ]
+                              },
+                              0.0039
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "y": 0.0987,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "mist",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "wires",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#141226",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "nodes",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#141226",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.3,
+            1.2,
+            1.9,
+            2.4,
+            3,
+            3.4,
+            4.2,
+            5.2,
+            5.9
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId",
+        "items.title_1",
+        "items.counter_1",
+        "items.title_2",
+        "items.counter_2",
+        "items.title_3",
+        "items.counter_3",
+        "items.title_4",
+        "items.counter_4",
+        "items.product",
+        "items.mist",
+        "items.wires",
+        "items.nodes"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

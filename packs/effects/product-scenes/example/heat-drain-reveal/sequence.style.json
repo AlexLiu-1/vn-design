@@ -1,0 +1,163 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "product-scenes",
+  "packVersion": "0.1",
+  "flow": "heat-drain-reveal",
+  "stage": "style",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "set_keyframes",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "headline",
+          "index": 0
+        },
+        "keyframes": [
+          {
+            "atSec": 0,
+            "opacity": 0.7,
+            "scale": 1,
+            "y": 0.5044
+          },
+          {
+            "atSec": 0.2,
+            "opacity": 1,
+            "scale": 1,
+            "y": 0.485,
+            "easing": "ease-out"
+          },
+          {
+            "atSec": 0.4,
+            "opacity": 1,
+            "scale": 1,
+            "y": 0.485,
+            "easing": "linear"
+          },
+          {
+            "atSec": 0.467,
+            "opacity": 0.667,
+            "scale": 0.993,
+            "y": 0.4823,
+            "easing": "linear"
+          },
+          {
+            "atSec": 0.533,
+            "opacity": 0.333,
+            "scale": 0.969,
+            "y": 0.4729,
+            "easing": "linear"
+          },
+          {
+            "atSec": 0.6,
+            "opacity": 0,
+            "scale": 0.88,
+            "y": 0.4379,
+            "easing": "linear"
+          },
+          {
+            "atSec": 4.9,
+            "opacity": 0,
+            "scale": 0.88,
+            "y": 0.4379,
+            "easing": "linear"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "headline",
+          "index": 0
+        }
+      ],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "update_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "card",
+          "index": 0
+        },
+        "svgColors": [
+          {
+            "original": "#FFF6E9",
+            "color": "#FFF6E9"
+          },
+          {
+            "original": "#6D4AFF",
+            "color": "#6D4AFF"
+          },
+          {
+            "original": "#B8A6FF",
+            "color": "#B8A6FF"
+          },
+          {
+            "original": "#0B0A1F",
+            "color": "#0B0A1F"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "card",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.1,
+          0.5,
+          0.9,
+          1.4,
+          1.9,
+          2.4,
+          2.9,
+          3.6,
+          4.4,
+          4.9
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "styled",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "keyframes: a clip with keyframes refuses most of set_clip_appearance (opacity, rotation, border, blur; adjust only with overwriteKeyframes once the user chose the whole clip), the volume and mute of set_clip_audio and set_mask, and with x, y or scale keyframes also set_crop; run those first.",
+    "overlay_edit: a frame on an overlay with keyframes is refused (use keyframes); change its length with trim_clip and its look with clip_look."
+  ]
+}

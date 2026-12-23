@@ -1,0 +1,257 @@
+{
+  "name": "audit-boxes",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 2.67,
+    "page_color": "#FFF6E9",
+    "ink_c": "#141226",
+    "accent_c": "#6D4AFF",
+    "audit_c": "#E5521C",
+    "product_default": "Your App"
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Audit boxes",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.scene",
+        "items.logo",
+        "items.brand"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "scene",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/audit-boxes-scene.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo",
+          "items": [
+            {
+              "path": {
+                "$default": [
+                  {
+                    "$input": "logo"
+                  },
+                  {
+                    "$asset": "reusable/svg/mark-neutral.svg"
+                  }
+                ]
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0.07656,
+                "y": 0.11389,
+                "width": 0.01719,
+                "height": 0.03056
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "brand",
+          "content": {
+            "$default": [
+              {
+                "$input": "product"
+              },
+              {
+                "$param": "product_default"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "em": 0.00265,
+          "y": 0.12917,
+          "alignment": "left",
+          "left": 0.10156
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.1,
+            0.3,
+            0.6,
+            0.85,
+            1.1,
+            1.5,
+            2,
+            2.7
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.scene"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "overlay_edit",
+          "ref": "scene",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent_c"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#141226",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink_c"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#E5521C",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "audit"
+                  },
+                  {
+                    "$param": "audit_c"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.1,
+            0.3,
+            0.6,
+            0.85,
+            1.1,
+            1.5,
+            2,
+            2.7
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

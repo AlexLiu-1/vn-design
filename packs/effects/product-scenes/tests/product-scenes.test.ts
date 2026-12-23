@@ -1,0 +1,56 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describeEffectsPack } from "../../../../test/helpers/effects-pack.js";
+
+const VARIANTS = [
+  "layout-guides",
+  "phone-scroll",
+  "bento-build",
+  "deploy-pipeline",
+  "prompt-to-app",
+  "roadmap-timeline",
+  "timeline-editor",
+  "file-dropzone",
+  "redline-measure",
+  "graph-relayout",
+  "node-trail",
+  "sheet-formula",
+  "scan-fix",
+  "prompt-swell",
+  "audit-boxes",
+  "token-tags",
+  "flow-builder",
+  "wireframe-to-final",
+  "table-filter",
+  "whats-new-modal",
+  "status-page",
+  "live-activity",
+  "notification-avalanche",
+  "calendar-booking",
+  "feature-flag-rollout",
+  "analytics-funnel",
+  "home-widget",
+  "streak-reward",
+  "macro-click",
+  "chaos-to-order",
+  "tile-snake-loader",
+  "world-signups",
+  "phone-trio",
+  "ai-image-grid",
+  "live-dashboard",
+  "heat-drain-reveal",
+  "pr-merge",
+  "swipe-deck",
+  "multiplayer-cursors",
+  "design-audit",
+  "invite-team",
+  "ride-tracking",
+  "now-playing",
+  "device-grows-around",
+];
+
+// Rules R4: fixed screen content may be drawn inside per-frame SVGs. Every scene says in its verification what it did not check.
+describeEffectsPack(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), VARIANTS, {
+  allowPartial: true,
+  fixedWordsInSvg: true,
+});

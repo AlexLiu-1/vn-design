@@ -1,0 +1,928 @@
+{
+  "name": "ride-tracking",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 9.8,
+    "page_color": "#FFF6E9",
+    "ink": "#141226",
+    "accent": "#6D4AFF",
+    "line_a": "Task 1",
+    "line_b": "Task 2",
+    "line_c": "OK",
+    "note_a": "Item A",
+    "note_b": "Item B · 12 345",
+    "light": "Inter-Light",
+    "regular": "Inter-Regular",
+    "line_size": 21,
+    "line_left": 0.0688,
+    "line_y": 0.425,
+    "letter_sp": -1,
+    "note_size": 6,
+    "note_y": 0.555,
+    "full": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    },
+    "steps_frame": {
+      "x": 0,
+      "y": 0,
+      "width": 0.4,
+      "height": 1
+    },
+    "phone_frame": {
+      "x": 0.3333,
+      "y": 0,
+      "width": 0.6667,
+      "height": 1
+    }
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Ride tracking",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.ground",
+        "items.steps",
+        "items.phone",
+        "items.line_a",
+        "items.line_b",
+        "items.line_c",
+        "items.note_a",
+        "items.note_b"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "ground",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/ride-tracking-ground.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "steps",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/ride-tracking-steps.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "steps_frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "phone",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/ride-tracking-phone.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "phone_frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "line_a",
+          "content": {
+            "$default": [
+              {
+                "$input": "ride_line_a"
+              },
+              {
+                "$param": "line_a"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "alignment": "left",
+          "wrap": 24,
+          "left": {
+            "$param": "line_left"
+          },
+          "font": {
+            "$param": "light"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "line_size"
+          },
+          "y": {
+            "$param": "line_y"
+          },
+          "letter_spacing": {
+            "$param": "letter_sp"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "line_b",
+          "content": {
+            "$default": [
+              {
+                "$input": "ride_line_b"
+              },
+              {
+                "$param": "line_b"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "alignment": "left",
+          "wrap": 24,
+          "left": {
+            "$param": "line_left"
+          },
+          "font": {
+            "$param": "light"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "line_size"
+          },
+          "y": {
+            "$param": "line_y"
+          },
+          "letter_spacing": {
+            "$param": "letter_sp"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "line_c",
+          "content": {
+            "$default": [
+              {
+                "$input": "ride_line_c"
+              },
+              {
+                "$param": "line_c"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "alignment": "left",
+          "wrap": 24,
+          "left": {
+            "$param": "line_left"
+          },
+          "font": {
+            "$param": "light"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "line_size"
+          },
+          "y": {
+            "$param": "line_y"
+          },
+          "letter_spacing": {
+            "$param": "letter_sp"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "note_a",
+          "content": {
+            "$default": [
+              {
+                "$input": "ride_note"
+              },
+              {
+                "$param": "note_a"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "alignment": "left",
+          "wrap": 24,
+          "left": {
+            "$param": "line_left"
+          },
+          "font": {
+            "$param": "regular"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "note_size"
+          },
+          "y": {
+            "$param": "note_y"
+          },
+          "letter_spacing": 0
+        },
+        {
+          "block": "title_text",
+          "as": "note_b",
+          "content": {
+            "$default": [
+              {
+                "$input": "ride_note_done"
+              },
+              {
+                "$param": "note_b"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "alignment": "left",
+          "wrap": 24,
+          "left": {
+            "$param": "line_left"
+          },
+          "font": {
+            "$param": "regular"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "note_size"
+          },
+          "y": {
+            "$param": "note_y"
+          },
+          "letter_spacing": 0
+        },
+        {
+          "block": "preview",
+          "times": [
+            1.5
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.phone",
+        "items.steps",
+        "items.line_a",
+        "items.line_b",
+        "items.line_c",
+        "items.note_a",
+        "items.note_b"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "overlay_edit",
+          "ref": "phone",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#141226",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "steps",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#141226",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "line_a",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.4958,
+              "easing": "linear"
+            },
+            {
+              "at": 0.267,
+              "opacity": 0,
+              "y": 0.4958,
+              "easing": "linear"
+            },
+            {
+              "at": 0.333,
+              "opacity": 0.428,
+              "y": 0.4655,
+              "easing": "linear"
+            },
+            {
+              "at": 0.4,
+              "opacity": 0.831,
+              "y": 0.4369,
+              "easing": "linear"
+            },
+            {
+              "at": 0.467,
+              "opacity": 0.931,
+              "y": 0.4299,
+              "easing": "linear"
+            },
+            {
+              "at": 0.533,
+              "opacity": 0.971,
+              "y": 0.4271,
+              "easing": "linear"
+            },
+            {
+              "at": 0.6,
+              "opacity": 0.99,
+              "y": 0.4257,
+              "easing": "linear"
+            },
+            {
+              "at": 0.667,
+              "opacity": 0.998,
+              "y": 0.4252,
+              "easing": "linear"
+            },
+            {
+              "at": 0.733,
+              "opacity": 1,
+              "y": 0.425,
+              "easing": "linear"
+            },
+            {
+              "at": 1.267,
+              "opacity": 1,
+              "y": 0.425,
+              "easing": "linear"
+            },
+            {
+              "at": 1.333,
+              "opacity": 0.968,
+              "y": 0.4234,
+              "easing": "linear"
+            },
+            {
+              "at": 1.4,
+              "opacity": 0.865,
+              "y": 0.4182,
+              "easing": "linear"
+            },
+            {
+              "at": 1.467,
+              "opacity": 0.66,
+              "y": 0.4078,
+              "easing": "linear"
+            },
+            {
+              "at": 1.533,
+              "opacity": 0,
+              "y": 0.3744,
+              "easing": "linear"
+            },
+            {
+              "at": 1.6,
+              "opacity": 0,
+              "y": 0.3744,
+              "easing": "linear"
+            },
+            {
+              "at": 9.8,
+              "opacity": 0,
+              "y": 0.3744,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "line_b",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.4958,
+              "easing": "linear"
+            },
+            {
+              "at": 1.667,
+              "opacity": 0,
+              "y": 0.4958,
+              "easing": "linear"
+            },
+            {
+              "at": 1.733,
+              "opacity": 0.428,
+              "y": 0.4655,
+              "easing": "linear"
+            },
+            {
+              "at": 1.8,
+              "opacity": 0.831,
+              "y": 0.4369,
+              "easing": "linear"
+            },
+            {
+              "at": 1.867,
+              "opacity": 0.931,
+              "y": 0.4299,
+              "easing": "linear"
+            },
+            {
+              "at": 1.933,
+              "opacity": 0.971,
+              "y": 0.4271,
+              "easing": "linear"
+            },
+            {
+              "at": 2,
+              "opacity": 0.99,
+              "y": 0.4257,
+              "easing": "linear"
+            },
+            {
+              "at": 2.067,
+              "opacity": 0.998,
+              "y": 0.4252,
+              "easing": "linear"
+            },
+            {
+              "at": 2.133,
+              "opacity": 1,
+              "y": 0.425,
+              "easing": "linear"
+            },
+            {
+              "at": 6.8,
+              "opacity": 1,
+              "y": 0.425,
+              "easing": "linear"
+            },
+            {
+              "at": 6.867,
+              "opacity": 0.968,
+              "y": 0.4234,
+              "easing": "linear"
+            },
+            {
+              "at": 6.933,
+              "opacity": 0.865,
+              "y": 0.4182,
+              "easing": "linear"
+            },
+            {
+              "at": 7,
+              "opacity": 0.66,
+              "y": 0.4078,
+              "easing": "linear"
+            },
+            {
+              "at": 7.067,
+              "opacity": 0,
+              "y": 0.3744,
+              "easing": "linear"
+            },
+            {
+              "at": 7.133,
+              "opacity": 0,
+              "y": 0.3744,
+              "easing": "linear"
+            },
+            {
+              "at": 9.8,
+              "opacity": 0,
+              "y": 0.3744,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "line_c",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.4958,
+              "easing": "linear"
+            },
+            {
+              "at": 7.2,
+              "opacity": 0,
+              "y": 0.4958,
+              "easing": "linear"
+            },
+            {
+              "at": 7.267,
+              "opacity": 0.428,
+              "y": 0.4655,
+              "easing": "linear"
+            },
+            {
+              "at": 7.333,
+              "opacity": 0.831,
+              "y": 0.4369,
+              "easing": "linear"
+            },
+            {
+              "at": 7.4,
+              "opacity": 0.931,
+              "y": 0.4299,
+              "easing": "linear"
+            },
+            {
+              "at": 7.467,
+              "opacity": 0.971,
+              "y": 0.4271,
+              "easing": "linear"
+            },
+            {
+              "at": 7.533,
+              "opacity": 0.99,
+              "y": 0.4257,
+              "easing": "linear"
+            },
+            {
+              "at": 7.6,
+              "opacity": 0.998,
+              "y": 0.4252,
+              "easing": "linear"
+            },
+            {
+              "at": 7.667,
+              "opacity": 1,
+              "y": 0.425,
+              "easing": "linear"
+            },
+            {
+              "at": 9.8,
+              "opacity": 1,
+              "y": 0.425,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "note_a",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.5772,
+              "easing": "linear"
+            },
+            {
+              "at": 0.6,
+              "opacity": 0,
+              "y": 0.5772,
+              "easing": "linear"
+            },
+            {
+              "at": 0.667,
+              "opacity": 0,
+              "y": 0.5772,
+              "easing": "linear"
+            },
+            {
+              "at": 0.733,
+              "opacity": 0.172,
+              "y": 0.5713,
+              "easing": "linear"
+            },
+            {
+              "at": 0.8,
+              "opacity": 0.413,
+              "y": 0.563,
+              "easing": "linear"
+            },
+            {
+              "at": 0.867,
+              "opacity": 0.46,
+              "y": 0.5577,
+              "easing": "linear"
+            },
+            {
+              "at": 0.933,
+              "opacity": 0.46,
+              "y": 0.5554,
+              "easing": "linear"
+            },
+            {
+              "at": 1,
+              "opacity": 0.46,
+              "y": 0.5547,
+              "easing": "linear"
+            },
+            {
+              "at": 1.067,
+              "opacity": 0.46,
+              "y": 0.5547,
+              "easing": "linear"
+            },
+            {
+              "at": 1.133,
+              "opacity": 0.46,
+              "y": 0.5548,
+              "easing": "linear"
+            },
+            {
+              "at": 1.2,
+              "opacity": 0.46,
+              "y": 0.5549,
+              "easing": "linear"
+            },
+            {
+              "at": 1.267,
+              "opacity": 0.46,
+              "y": 0.555,
+              "easing": "linear"
+            },
+            {
+              "at": 1.333,
+              "opacity": 0.46,
+              "y": 0.555,
+              "easing": "linear"
+            },
+            {
+              "at": 1.4,
+              "opacity": 0.46,
+              "y": 0.555,
+              "easing": "linear"
+            },
+            {
+              "at": 1.467,
+              "opacity": 0.46,
+              "y": 0.555,
+              "easing": "linear"
+            },
+            {
+              "at": 1.533,
+              "opacity": 0.46,
+              "y": 0.555,
+              "easing": "linear"
+            },
+            {
+              "at": 6.8,
+              "opacity": 0.46,
+              "y": 0.555,
+              "easing": "linear"
+            },
+            {
+              "at": 7.067,
+              "opacity": 0,
+              "y": 0.555,
+              "easing": "linear"
+            },
+            {
+              "at": 9.8,
+              "opacity": 0,
+              "y": 0.555,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "note_b",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.555,
+              "easing": "linear"
+            },
+            {
+              "at": 7.2,
+              "opacity": 0,
+              "y": 0.5661,
+              "easing": "linear"
+            },
+            {
+              "at": 7.533,
+              "opacity": 0.46,
+              "y": 0.555,
+              "easing": "linear"
+            },
+            {
+              "at": 9.8,
+              "opacity": 0.46,
+              "y": 0.555,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.5,
+            1.2,
+            2,
+            3,
+            5,
+            7,
+            8,
+            9.4
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            9.4
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

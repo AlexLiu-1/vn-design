@@ -1,0 +1,178 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "product-scenes",
+  "packVersion": "0.1",
+  "flow": "feature-flag-rollout",
+  "stage": "style",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "update_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "window",
+          "index": 0
+        },
+        "svgColors": [
+          {
+            "original": "#141226",
+            "color": "#141226"
+          },
+          {
+            "original": "#6D4AFF",
+            "color": "#6D4AFF"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "window",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "update_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "live",
+          "index": 0
+        },
+        "svgColors": [
+          {
+            "original": "#141226",
+            "color": "#141226"
+          },
+          {
+            "original": "#6D4AFF",
+            "color": "#6D4AFF"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "live",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "update_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "charts",
+          "index": 0
+        },
+        "svgColors": [
+          {
+            "original": "#141226",
+            "color": "#141226"
+          },
+          {
+            "original": "#6D4AFF",
+            "color": "#6D4AFF"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "charts",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "update_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "cursor",
+          "index": 0
+        },
+        "svgColors": [
+          {
+            "original": "#141226",
+            "color": "#141226"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "cursor",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.3,
+          1.1,
+          2,
+          2.8,
+          3.8,
+          4.8,
+          5.9,
+          6.9
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "styled",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "overlay_edit: a frame on an overlay with keyframes is refused (use keyframes); change its length with trim_clip and its look with clip_look."
+  ]
+}

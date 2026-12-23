@@ -1,0 +1,2951 @@
+{
+  "pack": "product-scenes",
+  "version": "0.1",
+  "spec_version": "2.1",
+  "kind": [
+    "effects"
+  ],
+  "created": "2026-12-22",
+  "summary": "Short product scenes built from VN items and animated SVG, inspired by the product-scenes category of an open-source Remotion library: the same kinds of scene, with the layout, beats and proportions of the original and our own colours and words (true words only: the product, the slogan, the prompt, the stages, VN item and tool names, neutral labels and numbers): a calendar dashboard with column guides, a phone that scrolls beside the slogan, a bento grid, a build page, a prompt that becomes a video frame, a roadmap with a dragged bar, an editor timeline that ends in an export, files dropped into an upload dialog, spacing redlines, a node graph that rearranges itself, a prompt node that trails to workflow nodes, a spreadsheet that fills a formula down a column, a scan band that leaves the fixed build behind it and a prompt card that swells into a builder window, plus a wireframe that fills in, a workflow canvas that runs, a filtered and sorted table, an uptime status page, a phone live activity, a what's-new modal, audit boxes and design-token tags, and, in the next batch, a calendar booking, a pile of windows that snaps into a tracker, a macro click that publishes, a home-screen widget, a streak reward, a notification avalanche, an analytics funnel and a feature-flag rollout; and, in the last two batches, a picture-grid generator, three phones side by side, a swipe deck, a device that grows around a counter, a live dashboard, a dotted world map, a tile snake loader, a glowing calendar, a route tracker, a music player, a merge request, a full design audit, shared-board cursors and an invite dialog.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.7.0.298",
+      "macos": "1.9.0"
+    },
+    "verified_on": null,
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "logo",
+      "role": "your app or product icon as a picture (png, jpg or svg, a transparent ground works best), shown in the window or phone chrome; leave it out for the scene's own (a neutral mark, or the VN logo in the scenes themed on VN)",
+      "type": "image",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "product",
+      "role": "the product name shown in the app header, at most 24 characters; leave it out for the scene's own (\"Your App\", or \"VN\" in timeline-editor, or \"VN Design\" in the scenes themed on making a video)",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 24
+      }
+    },
+    {
+      "id": "tagline",
+      "role": "one line shown where the scene has a headline, at most 40 characters; leave it out for \"AI-made video that stays editable in VN\"",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 40
+      }
+    },
+    {
+      "id": "prompt",
+      "role": "the request typed where the scene has a prompt, at most 60 characters; leave it out for \"Make a 20 second launch video for VN Design\"",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 60
+      }
+    },
+    {
+      "id": "media",
+      "role": "your own pictures shown as clips, files or tiles where the scene has them (png or jpg, up to six); leave them out for the pack's own colour tiles",
+      "type": "image",
+      "count": 6,
+      "optional": true
+    },
+    {
+      "id": "accent",
+      "role": "the accent colour of the scene (buttons, highlights, progress); leave it out for the scene's own",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "ink",
+      "role": "the colour of the words and lines; leave it out for the scene's own",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "page_color",
+      "role": "the colour behind the window or phone; leave it out for the scene's own",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "redline",
+      "role": "the colour of the redlines, arcs and value tags; leave it out for #E5521C",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "audit",
+      "role": "the colour of the boxes, fix-label pills and counter pill; leave it out for #E5521C",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "line_a",
+      "role": "the first line beside the phone (the first swipe), at most 24 characters; leave it out for \"Item A\"",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 24
+      }
+    },
+    {
+      "id": "line_b",
+      "role": "the second line beside the phone (the second swipe), at most 24 characters; leave it out for \"Item B\"",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 24
+      }
+    },
+    {
+      "id": "line_c",
+      "role": "the third line beside the phone (the modal), at most 24 characters; leave it out for \"Match\"",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 24
+      }
+    },
+    {
+      "id": "ride_line_a",
+      "role": "the first line beside the phone (the route beat), at most 24 characters; leave it out for \"Task 1\"",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 24
+      }
+    },
+    {
+      "id": "ride_line_b",
+      "role": "the second line beside the phone (the drive beat), at most 24 characters; leave it out for \"Task 2\"",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 24
+      }
+    },
+    {
+      "id": "ride_line_c",
+      "role": "the third line beside the phone (the arrival beat), at most 24 characters; leave it out for \"OK\"",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 24
+      }
+    },
+    {
+      "id": "ride_note",
+      "role": "the small line under the big line before the arrival, at most 24 characters; leave it out for \"Item A\"",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 24
+      }
+    },
+    {
+      "id": "ride_note_done",
+      "role": "the small line under the big line after the arrival, at most 24 characters; leave it out for \"Item B · 12 345\"",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 24
+      }
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "reusable/images/vn-logo.png",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the logo shown when the user gives no logo of their own"
+      ],
+      "shows": "the VN app icon: a white rounded square with a black VN",
+      "origin": "VN (VlogNow), the VN app icon",
+      "license": "VN trademark, included with the permission of VN"
+    },
+    {
+      "path": "reusable/svg/layout-guides-marks.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "layout-guides: six dashed column guides (dashes keep marching), column and header outlines (the column outline breathes), a gutter band, the gutter ruler and two label pills; the ruler and its pill leave at 1.93 s"
+      ],
+      "shows": "dashed guides dropping, a traced day-column outline and header box, a gutter band, a ruler with tall end ticks and two pills (violet)",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/layout-guides-now.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "layout-guides: the now line (white halo under it) that slides across the week grid with a dot on its tip that ripples twice, its time pill, and a slow drift down during the hold"
+      ],
+      "shows": "a tangerine horizontal line with a halo that grows to the right, a dot with two ripples and a pill at its left end",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/phone-scroll-phone.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the phone with its scrolling app screen, one still overlay over the left 60 percent of the frame (the rise, the tilt, the flick, the blur, the touch dot and the slow push play inside it)"
+      ],
+      "shows": "a light grey phone with a black island and side keys, a white app screen with a status bar, a search pill, five item icons, five cards with drawn landscapes, a notice and a five-tab bar",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/fonts/JetBrainsMono-Regular.ttf",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "monospaced face of the tool-call lines (import into VN only with the user's consent)"
+      ],
+      "shows": "JetBrains Mono Regular, unchanged",
+      "origin": "JetBrains Mono Project Authors, https://github.com/JetBrains/JetBrainsMono",
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "reusable/fonts/OFL.txt",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the licence of the font above, kept with it"
+      ],
+      "shows": "the SIL Open Font License 1.1 with the copyright line",
+      "origin": "JetBrains Mono Project Authors",
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "reusable/svg/prompt-to-app-rows.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "file glyphs, row rules and status marks of the four file rows (spinner then check) and the check mark of the done line"
+      ],
+      "shows": "four spinner-to-check marks",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/prompt-to-app-cursor.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "mouse pointer that presses Publish, then slides away and fades"
+      ],
+      "shows": "a white arrow pointer with an ink outline",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/roadmap-timeline-grid.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the static frame and status icons of the roadmap window"
+      ],
+      "shows": "the roadmap frame: hairlines, month lines, Monday ticks and dashed lines, toolbar icon tabs, header avatars and link button, and the status icon of each row fading in",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/roadmap-timeline-links.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the dependency connectors"
+      ],
+      "shows": "two elbow connectors between dependent tasks that draw themselves and follow the dragged task",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/roadmap-timeline-today.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the today marker"
+      ],
+      "shows": "a vertical marker line with a pill that sweeps in from the left edge of the grid",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/roadmap-timeline-cursor.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the cursor that drags a bar"
+      ],
+      "shows": "a white mouse arrow with an ink outline and a soft shadow",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/roadmap-timeline-check.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the confirmation icon of the toast"
+      ],
+      "shows": "a mint circle with a check mark that draws itself",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-chrome.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "VN-editor frame: toolbar, inspector tiles, lanes, ticks, icons"
+      ],
+      "shows": "the static frame of the editor: window hairline border and highlight, top bar rule and two size pills, undo, redo, split and delete icons, bin header rule, three track lanes, dividers, inspector header rule and four stat tiles, timeline rule, one-second ticks and the back, play and forward icons",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-btnicon.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "Export button icon"
+      ],
+      "shows": "a download arrow that becomes a check mark at 10.4 s",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-timecode.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "playhead timecode"
+      ],
+      "shows": "00:00 to 00:10 counting with the playhead (18 px words)",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-wave.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "audio clip wave"
+      ],
+      "shows": "mint wave drawn left to right on the A1 clip",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-playhead.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "playhead"
+      ],
+      "shows": "violet playhead line with a handle",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-cursor.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "cursor arrow"
+      ],
+      "shows": "white pointer with a soft shadow and its tip at the centre of the picture",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-ring.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "export ring"
+      ],
+      "shows": "progress ring counting 0 to 100 % that ends on a mint check mark",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/file-dropzone-cursor.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the cursor that carries the files"
+      ],
+      "shows": "a pointer arrow with a violet badge 3",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/layout-guides-chrome.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "layout-guides: the window with soft shadow, hairlines, real line glyphs (home, search, grid, folder, document, tag, bookmark, chart, user, star, layers, calendar, gear, inbox, clock, flag, check, archive), buttons, cards with chevrons and status strips, event blocks, drawn once and held"
+      ],
+      "shows": "window ring, sidebar and header rules, tab underline, line glyphs, card and button outlines, calendar column and day-header rules",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/roadmap-timeline-shadow.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the window shadow"
+      ],
+      "shows": "a soft two-layer drop shadow of the window",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/roadmap-timeline-undo.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the icon button at the end of the toast"
+      ],
+      "shows": "a small outlined square button with a turn-back arrow",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/roadmap-timeline-bar-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the bar of task 1"
+      ],
+      "shows": "the bar of task 1: a light rounded bar with a darker progress part, a colour dot, an avatar and a wipe-in; task 2 also has a hover ring with handles, task 3 a flash ring",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/roadmap-timeline-bar-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the bar of task 2"
+      ],
+      "shows": "the bar of task 2: a light rounded bar with a darker progress part, a colour dot, an avatar and a wipe-in; task 2 also has a hover ring with handles, task 3 a flash ring",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/roadmap-timeline-bar-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the bar of task 3"
+      ],
+      "shows": "the bar of task 3: a light rounded bar with a darker progress part, a colour dot, an avatar and a wipe-in; task 2 also has a hover ring with handles, task 3 a flash ring",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/roadmap-timeline-bar-4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the bar of task 4"
+      ],
+      "shows": "the bar of task 4: a light rounded bar with a darker progress part, a colour dot, an avatar and a wipe-in; task 2 also has a hover ring with handles, task 3 a flash ring",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/roadmap-timeline-bar-5.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the bar of task 5"
+      ],
+      "shows": "the bar of task 5: a light rounded bar with a darker progress part, a colour dot, an avatar and a wipe-in; task 2 also has a hover ring with handles, task 3 a flash ring",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/roadmap-timeline-bar-6.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the bar of task 6"
+      ],
+      "shows": "the bar of task 6: a light rounded bar with a darker progress part, a colour dot, an avatar and a wipe-in; task 2 also has a hover ring with handles, task 3 a flash ring",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/phone-scroll-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "soft shading over the page colour (a white glow, a pink and a sky wash, a light vignette)"
+      ],
+      "shows": "four soft radial washes, no solid ground",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-tile1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip picture 1 (monitor, bin)"
+      ],
+      "shows": "a drawn landscape: sky, sun, hills",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-tile2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip picture 2 (monitor, bin)"
+      ],
+      "shows": "a drawn portrait: head and shoulders on a warm ground",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-tile3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip picture 3 (monitor, bin)"
+      ],
+      "shows": "a drawn still life: vase, fruit, table",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-clipdecor.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip bands, filmstrips, rings and icons"
+      ],
+      "shows": "dark name band, drawn filmstrip and ring of each V1 clip, plus the Text and Audio clip rings and icons, fading in at each drop",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-popdecor.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "export panel ring and hairline"
+      ],
+      "shows": "hairline border, top highlight and divider of the export panel",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/bento-build-grid.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the whole bento grid of the bento-build scene: tiles, panels, chips, icons and their motion"
+      ],
+      "shows": "six glass tiles on a soft colour wash with their panels (a counting number, a growing line with weekday labels, toggles, a typed code line, tag chips, avatars), icon badges and every motion of the scene in SMIL",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/redline-measure-ui.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "redline-measure: the whole dashboard drawn once with real icon glyphs, neutral words and a slow camera push: window with soft shadow, sidebar, header, tabs, cards, week grid and ten task blocks"
+      ],
+      "shows": "a white rounded window with a soft shadow, a sidebar of outlined icons with neutral labels, a header with two buttons, five tabs with icons and counts, four cards with status strips and a week grid with ten task blocks (violet parts recolour with the accent, ink words with the ink input)",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/redline-measure-marks.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "redline-measure: twelve rulers (end ticks, a 3 px line growing from its middle) and two radius arcs with value tags, drawn on in sequence under the same slow push"
+      ],
+      "shows": "twelve tangerine-red redlines with end ticks, two quarter arcs and fourteen value tags, each hidden until its beat",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/file-dropzone-stage.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the still backdrop and table of the scene"
+      ],
+      "shows": "soft colour glows, a window with shadow, a Files label, an Upload button, the column labels Name Type Size Week, a table of file rows with type icons that three new rows enter, a pager band with an item count, and a slow camera push",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/file-dropzone-dialog.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the dialog of the scene"
+      ],
+      "shows": "the dim (following the window), the upload dialog that grows, a centred close cross, the dashed drop area with a progress ring and total percentage, three rows with progress, percentages and checks, the footer buttons with a press ripple, and the camera push",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/file-dropzone-toast.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the confirmation toast"
+      ],
+      "shows": "an ink toast with a mint check, 3 files uploaded and an Open button, springing in over the pager band",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/file-dropzone-card-photo.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the first file card"
+      ],
+      "shows": "a file card that is a sky picture with sun and hills",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/prompt-to-app-chat-shell.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the chat window with shadow, header rule, composer box and send button; it rises in, then glides left (per-frame motion inside the file)"
+      ],
+      "shows": "a white chat card with soft shadow, a composer box, a paperclip, three suggestion chips (fade out at send) and a round send button that becomes a stop square",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/prompt-to-app-preview-shell.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the preview window with shadow, warm page area, bar, ring dots, address pill with a lock, Publish button states and the start-up spinner"
+      ],
+      "shows": "a white browser-like card that rises in, with a Publish button that becomes a spinner and then an outlined button with a check",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/prompt-to-app-site-nav.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "navigation strip of the built page: skeleton, then rule and button (the button fades out under the Publish card), with the edit outline and a small tab"
+      ],
+      "shows": "timed skeleton to real art",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/prompt-to-app-site-hero.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "hero of the built page (290 px tall so the Open and Share buttons sit whole inside it): skeleton, buttons and a picture panel, with the edit outline"
+      ],
+      "shows": "timed skeleton to real art",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/prompt-to-app-site-cards.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "three cards of the built page (142 px tall each) with gradient panels, with the edit outline"
+      ],
+      "shows": "timed skeleton to real cards",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/prompt-to-app-export-card.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "small card under the Publish button with a check mark, a well, a pulsing mint dot and a dark button"
+      ],
+      "shows": "a white card that pops in at 8.45 s",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/graph-relayout-mist.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "graph-relayout: a soft ground of blurred colour blobs (violet, sky, lemon, pink, mint) over the page"
+      ],
+      "shows": "the soft gradient ground behind the graph",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/graph-relayout-wires.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "graph-relayout: the dot grid and the dashed gradient wires (cubic curves) that follow the nodes, draw on, retract and redraw, one frame at a time"
+      ],
+      "shows": "the dot grid and every wire between nodes",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/graph-relayout-nodes.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "graph-relayout: twelve graph nodes (a field node and tile nodes with labels, ports and drag handles), their springs, one note and the cursor with its name tag, one frame at a time"
+      ],
+      "shows": "the nodes, the note beside a node and the dragging cursor",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/node-trail-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the soft violet and navy mist behind the board (blurred shapes, still)"
+      ],
+      "shows": "a night ground with two navy and two violet soft glows",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/node-trail-world.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the whole node board in one file: dot grid, the prompt node with its press ring, four step nodes (Step 1 to Step 4) with tiles, ports and selection handles, four dotted edges with a travelling tip, the board outline and its two neutral labels (Board 01, v1); the camera push, ride, pull back and the slow end drift are per-frame motion inside the file"
+      ],
+      "shows": "a dark workflow board whose camera starts close on the prompt node, rides to each node, eases back to the whole board and keeps drifting in",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/sheet-formula-shadow.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "window shadow"
+      ],
+      "shows": "a soft two-layer drop shadow of the spreadsheet window",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/sheet-formula-sheet.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "spreadsheet window"
+      ],
+      "shows": "the window with toolbar, formula bar, avatars, column letters A to I, row numbers, grid, header and number cells that rise in, the tab bar, all under a slow camera push",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/sheet-formula-live.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "moving parts of the sheet"
+      ],
+      "shows": "typed formula with coloured references, selection with a press ring, fill handle, dashed drag box, value cells with colour scale, bar chart, cursor with press rings, the readout line and three step marks",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/scan-fix-base.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scan-fix: the white window with its soft shadow and the two hairlines both builds share"
+      ],
+      "shows": "window with ring and drop shadow, sidebar and header rules",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/scan-fix-before.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scan-fix: the v1 build of the screen (14 px padding, 7 px gaps, 3 px card radius, a 38 px button) with its words, icons and eight tangerine redline marks that fade in one by one, clipped to the part below the band"
+      ],
+      "shows": "sidebar with line icons, header, buttons, tabs, four cards with status strips, week grid with ten event blocks, tangerine rulers, arc and two issue boxes with px labels",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/scan-fix-after.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scan-fix: the v2 build of the same screen (24 px padding, 16 px gaps, 12 px card radius, a 32 px button) with blue redlines that fade out at 3.0 s, clipped to the part above the band"
+      ],
+      "shows": "the same layout with fixed spacing and radii, five blue rulers and an arc with px labels",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/scan-fix-band.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scan-fix: the scan band, a 4 px accent line with a white core, a bloom ahead of it and a 100 px wash trailing above it, moving down per frame at an even pace and fading out at the bottom"
+      ],
+      "shows": "accent line, blurred glow, gradient-masked wash and leading bloom",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/scan-fix-chip.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "scan-fix: the version chip (v1 on tangerine until 0.6 s, v2 on blue after, with a pop and a ring) and the mint check badge that pops in at 3.1 s"
+      ],
+      "shows": "two pills with words, a ring pulse and a check badge",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/prompt-swell-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the soft peach, lilac, blue and tangerine glow behind the card, one overlay over the page colour that drifts slowly"
+      ],
+      "shows": "four blurred colour glows on transparent, each drifting on a slow loop",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/prompt-swell-stage.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the whole card and window (shadow, swell, chrome, step cards with a page thumbnail, scrolling page with its own picture, plan cards, form, toast, cursor) as one overlay over the frame; the swell, the camera, the scroll and every entrance play inside it frame by frame"
+      ],
+      "shows": "a white prompt card that swells into a browser-like window with step cards, a page thumbnail and a page of hero picture, three plan cards and a form, neutral words Page, Home, Plans, Settings, v1, 100%, Item A to C, notes.txt, report.pdf, photo-01.jpg, Publish, Get, Open, OK, Plan A to C, 10 20 30, GB",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/deploy-pipeline-scene.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the deploy-pipeline scene"
+      ],
+      "shows": "the whole still and moving drawing of the deploy window: soft shadow, window, rules, preview ground with skeleton bars and shimmer, the finished video frame, status dots with pulse, seconds counters, log-head spinner and check, the Export button, all timed with SMIL; the window rise is inside it",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/mark-neutral.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the neutral app mark shown when a scene has no logo of the user"
+      ],
+      "shows": "a violet rounded square with a white ring and a lemon dot",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/file-dropzone-card-pdf.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the second file card"
+      ],
+      "shows": "a white file card with a tangerine band, a title bar and text lines",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/file-dropzone-card-txt.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the third file card"
+      ],
+      "shows": "a white file card with text lines",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-bezel.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "rounded corners over the monitor and the bin tiles"
+      ],
+      "shows": "body-coloured corner patches and hairlines that round the monitor and the three bin tiles",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "navy glow and window shadow"
+      ],
+      "shows": "a still ground: soft navy radial glow and a blurred window shadow",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-audthumb.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "audio bin tile wave"
+      ],
+      "shows": "mint bars and a baseline of the audio file tile",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-badges.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "bin check badges"
+      ],
+      "shows": "four violet check badges that pop in when each file is placed",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-flashes.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "drop flashes"
+      ],
+      "shows": "thin violet lines flashing at the left edge of each placed clip",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/audit-boxes-scene.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "audit-boxes: the whole screen drawn once (window with soft shadow, sidebar, header and buttons, tabs, four cards, week grid with ten events, fixed words included) and over it the counter, seven boxes that trace themselves clockwise and seven fix-label pills, each hidden until its beat; the whole screen pushes in by 3 percent over the scene"
+      ],
+      "shows": "neutral calendar-style dashboard in v1 spacing, counter pill in the header (warning mark, chip with 0 to 7, / 7), seven tangerine-red boxes with soft glow and pills",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/token-tags-chrome.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "token-tags: the dashboard window with soft shadow, hairlines, outlined glyphs, buttons, cards, status strips, event blocks and every fixed word, with the feathered wash, all under the per-frame camera push"
+      ],
+      "shows": "window ring, sidebar, header, tabs, four cards, a chip rail gap, week grid with ten event blocks and all their words (Inter), a ten-ring feathered wash in the page colour that fades in over 0.6 s, one slow push of 4 percent over the scene",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/token-tags-tags.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "token-tags: five tags, each an accent outlined target, a white pin dot on it, a vertical leader that draws and a dark chip with a colour swatch and a mono token name that springs in, then a soft pulse ring, under the same camera push"
+      ],
+      "shows": "five targets (a status dot ring, a label box, the gap between two cards, a corner radius sector, a dashed card outline), five pin dots, five leaders, five chips with JetBrains Mono names (fixed words, per-frame because of the camera)",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/flow-builder-scene.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the flow-builder scene"
+      ],
+      "shows": "the whole window as one per-frame drawing: soft shadow, rising window with the slow camera push, header rule with a run progress strip and status pill, dot canvas with a tool rail, a zoom pill and a minimap, six node cards with icons, five wires that draw and light up, packets, run chips with spinner and check, the Run and Publish buttons with their pressed states, the toast and the cursor, all timed with SMIL at 30 steps a second",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/flow-builder-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the flow-builder page glow"
+      ],
+      "shows": "soft violet, sky, pink and lemon glows behind the window, still",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/wireframe-to-final-grid.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "wireframe-to-final: the measuring grid behind the scene, faded toward the edges, dimmed once the screen is finished"
+      ],
+      "shows": "a fine and a major line grid in the ink colour at low opacity, centred, with a radial fade to the page",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/wireframe-to-final-scene.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "wireframe-to-final: the whole screen drawn once frame by frame: blueprint outlines drawing on, crop marks, dimension lines with ticks and numbers, the diagonal fill sweep with its front line, the finished skeleton dashboard with a chart, the colour glow and the contact shadow, all inside one camera push"
+      ],
+      "shows": "an accent-coloured blueprint of a dashboard (window, sidebar, header, three cards, a chart card, a list card, a table) that is replaced by a white skeleton screen with a sky to violet to pink chart, with a soft shadow and colour glow",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/table-filter-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the soft white light and ink vignette behind the window (still)"
+      ],
+      "shows": "a paper-toned ground: one white glow and a faint ink edge",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/table-filter-shadow.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the window shadow, rising with the window"
+      ],
+      "shows": "two blurred ink shadows under the window, with the window's rise, fade and camera push",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/table-filter-chrome.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the window, sidebar, headers, Sort and Filter buttons, the Status chip and the column header"
+      ],
+      "shows": "a white window (radius 14) with a sidebar (search, Home Files Reports Settings, Section A, Section B), an Items header, an All items pill, View and Export buttons, a Sort button that narrows, a Filter button that lights, a chip Status is Status D and the column header with the Value arrow; per-frame motion inside the file",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/table-filter-rows.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the nine table rows and the footer"
+      ],
+      "shows": "nine rows (checkbox, tile, name, Status pill, value, group, date) that rise in, fade and collapse when filtered, flip into value order and tick with a violet check, and a footer with Count and Sum that follows",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/table-filter-top.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the filter popover and the bulk-action bar"
+      ],
+      "shows": "a popover (Status is, Search, five statuses with a hover) and an ink bar with a violet check, 1 / 4 to 3 / 4, a violet Share button, Save and a trash icon that slides up",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/table-filter-cursor.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the pointer"
+      ],
+      "shows": "a white pointer arrow with an ink outline that glides with arcs and presses with a small dip",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/whats-new-modal-stage.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the ground glows and the dashboard window of the scene"
+      ],
+      "shows": "soft colour glows, a white window with shadow, a title bar with skeleton pills, Thursday, 23, Home, three Item cards with numbers, Section A and three picture cards; the content blurs as the dim comes in",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/whats-new-modal-modal.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the dim, fanned cards, modal and cursor of the scene"
+      ],
+      "shows": "the dim over the window, two fanned cards, the modal with three sliding slide illustrations (cards with chips, a timeline panel, a progress card with a Share row), the v2 badge, Feature 1 to 3, Section A to C, progress dots, Back and Next / OK buttons, a close button and a cursor that presses OK",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/status-page-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "status-page: the soft mint, sky and lemon mist behind the card, drifting a little"
+      ],
+      "shows": "four radial-gradient blobs with a slow translate",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/status-page-card.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "status-page: the white card with its shadow, the header week label and Share button, the banner (spinner, check, 0 / 5 to 5 / 5, 14:02), the list header and five rows of names and counting percentages, with the card rise and the camera push, hold and drift per frame"
+      ],
+      "shows": "card shell and shadow, button, banner icon and two cross-fading lines, row names, percentages that count up, dividers",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/status-page-bars.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "status-page: 450 uptime bars, 90 for each of five rows, popping one after another with a spring and turning from grey to mint, tangerine or pink, inside the same card rise and camera"
+      ],
+      "shows": "five rows of 90 rounded bars in groups of one frame",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/status-page-hover.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "status-page: the dimmed row, the lifted bar, the dark tooltip with its date, status, minutes and item, and the cursor, moving per frame under the same camera"
+      ],
+      "shows": "row dim, two lifted bars, tooltip with two cross-fading contents and an arrow that changes side, cursor arrow with press",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/live-activity-phone.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the phone, its home and lock screens, the island and the finger, one overlay over the right 60 percent of the frame (the rise, the camera zoom and push, the island morph, the rolling countdown, the progress bar and the done check play inside it)"
+      ],
+      "shows": "a light grey phone with a dark island, a home screen of thirteen app tiles on a dusk wallpaper, a lock screen with a date, a clock and a glass card, and the live activity in the island and on the card",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/live-activity-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "soft glows over the night page colour (an accent glow behind the phone, a pink and a sky wash, a dark vignette)"
+      ],
+      "shows": "stacked soft ellipses and three radial washes, no solid ground",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/notification-avalanche-phone.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the phone, its lock screen, the stack of notification cards, the swipe and the clear check, one overlay over the right 60 percent of the frame (the rise, the camera push, the buzz, every card, the swipe and the check play inside it)"
+      ],
+      "shows": "a dark phone with an island, a dusk wallpaper, a date and a clock, fourteen notification rows (Item A to Item H with Task 1 to Task 8 and 3 min to 12 min) that arrive one after the other, compress into a three-layer stack and are swiped off, and a ring with a check",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/notification-avalanche-copy.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the counter beside the phone: a big number that starts at 0, follows every row that lands (1 2 3 4, then runs up to 128 on the last row), runs down to 0 with the swipe, its caption, then the OK headline, an accent rule and a sub line, one overlay over the left 40 percent of the frame"
+      ],
+      "shows": "the digits 0 to 128 on a fixed pitch with a punch at each arrival, the word Unread, then OK, an accent rule and Unread 0",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/notification-avalanche-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "soft glows over the night page colour (an accent glow behind the phone, a pink and a sky wash, a dark vignette)"
+      ],
+      "shows": "stacked soft ellipses and radial washes, no solid ground",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/calendar-booking-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the soft white light, violet haze and ink vignette behind the card (still)"
+      ],
+      "shows": "a paper-toned ground: one white glow, two blurred accent hazes and a faint ink edge",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/calendar-booking-card.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the card shadow and box, the host panel and the month grid"
+      ],
+      "shows": "a white card (radius 22) that rises, widens and morphs, with its shadow, a host panel (avatar tile, Item A, four skeleton lines, 30 min, Place A, UTC+0), a month header with two chevrons, weekday letters S M T W T F S and the day cells of October 2026 that appear in a wave, the picked day filling ink; per-frame motion inside the file",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/calendar-booking-panel.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the slot column, the Confirm button and the confirmation view"
+      ],
+      "shows": "a divider and the label Mon 12, seven time slots (07:30 to 10:30) that slide in, the 09:00 slot splitting into time and a violet Confirm button, and the confirmation view with a check disc, OK, the headline Item A, Mon 12, 09:00 and three rows (Day, Item, Place); per-frame motion inside the file",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/calendar-booking-cursor.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the pointer"
+      ],
+      "shows": "a white pointer arrow with an ink outline that glides in arcs between the day, the slot and Confirm, presses with a small dip and fades out",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/feature-flag-rollout-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "feature-flag-rollout: the soft violet, sky, pink and lemon mist behind the window, drifting a little"
+      ],
+      "shows": "four radial-gradient blobs with a slow translate",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/feature-flag-rollout-window.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "feature-flag-rollout: the white window with its shadow, the header words, the headings, the slider track with its ticks and the log whose rows push down, with the window rise and the camera push per frame"
+      ],
+      "shows": "window shell and shadow, header, track and ticks, five log rows with a mark, change and time",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/feature-flag-rollout-live.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "feature-flag-rollout: the toggle and its knob, the status chip, the big percentage with its count, the slider fill and thumb, under the same rise and camera"
+      ],
+      "shows": "toggle that switches, status chip Off to On, one text per shown percentage, count of 42,800, fill and thumb",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/feature-flag-rollout-charts.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "feature-flag-rollout: the two guardrail cards with a live value, a control value, scrolling control and live lines, area, head dot and 5%, 25%, 100% markers, under the same rise and camera"
+      ],
+      "shows": "two scrolling line charts with a dashed control line, a mint live line and dashed markers",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/feature-flag-rollout-cursor.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "feature-flag-rollout: the pointer that clicks the toggle, drags the thumb twice and drifts away, under the camera"
+      ],
+      "shows": "white arrow with an ink outline, press dip, shadow",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/analytics-funnel-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the soft ground behind the window (still)"
+      ],
+      "shows": "a paper-toned ground: a white glow, a faint violet glow at the top left, a faint sky glow at the bottom right and a faint ink edge",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/analytics-funnel-shadow.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the window shadow, rising with the window"
+      ],
+      "shows": "two blurred ink shadows under the window, with the window's rise, fade and camera push",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/analytics-funnel-chrome.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the window, header, Variant B toggle, legend and chart grid"
+      ],
+      "shows": "a white window (radius 16) with a header (Funnel, a calendar and Dec 1 - Dec 22, a toggle Variant B that presses and switches on), a divider, a legend (Variant A, then Variant B with a dashed Variant A) and 0, 50 and 100 percent gridlines; per-frame motion inside the file",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/analytics-funnel-kpi.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the total, the uplift badge and the three stats"
+      ],
+      "shows": "a Total label with a percentage that rises in and counts from 10.8 to 13.7 percent, a mint +27% badge that pops, and three stats (Step 1 12,000, Step 5 1,300 to 1,650, Time 06:12 to 04:48) that rise in 0.1 s apart",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/analytics-funnel-bars.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the five funnel bars with labels"
+      ],
+      "shows": "five violet bars (Step 1 to Step 5) that grow on a spring, a light violet block for each drop, percentage labels that follow the bar tops, Step and count labels underneath, dashed control lines and a hover track behind Step 3; counts and percentages morph per frame",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/analytics-funnel-tip.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the tooltip of Step 3"
+      ],
+      "shows": "a white tooltip (Step 3, a count with its share of Step 2, Group A and Group B rows with violet bars and numbers) that pops in and fills its rows",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/analytics-funnel-cursor.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the pointer"
+      ],
+      "shows": "a white pointer arrow with an ink outline and a soft shadow that glides with arcs from the bottom right to the toggle and to Step 3, with a press dip",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/home-widget-phone.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the phone body and its home screen: sixteen app tiles that jiggle with edit badges, the dock, the plus and Done pills, the rise and the camera moves (all play inside it)"
+      ],
+      "shows": "a light grey phone on the right of the frame, a daytime wallpaper with ridges, sixteen tiles labelled App 1 to App 16 (App 12 in the accent colour), a Search pill and four dock tiles",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/home-widget-sheet.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the widget gallery sheet that slides up over the home screen, the app list, the detail page with the two size previews, the dots and the Add button"
+      ],
+      "shows": "a sheet with a Search field, three gallery cards (Widget A with a ring, Widget B with a date, Widget C with a picture), seven app rows, and a detail page for App 12 with a small and a medium widget preview",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/home-widget-top.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the dropped widget (it flies into its slot, its counter, ring and last bar run), the island, the home bar and the finger"
+      ],
+      "shows": "a white medium widget with a counter, a ring percentage, seven bars and the letters M T W T F S S, a black island and a finger circle",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/home-widget-copy.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the three copy lines beside the phone (Step 1 from the first frame, Step 2 at 3.33 s, Step 3 at 5.67 s), each rising in a clip window and leaving upward (recolour the ink #141226 with the ink input)"
+      ],
+      "shows": "Step 1 Edit, Step 2 Pick a size, Step 3 Glance in Inter Light",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/home-widget-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "soft washes over the paper page (a glow behind the phone that follows the accent, a lemon, a pink and a sky wash, a warm vignette)"
+      ],
+      "shows": "stacked soft ellipses and radial washes, no solid ground",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/streak-reward-phone.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the phone with its two screens, one still overlay over the right two thirds of the frame (the rise, the flame, the number roll, the week rings, the touch, the screen swap, the medal, the counting stat cards and the slow push all play inside it)"
+      ],
+      "shows": "a light grey phone with a black island and side keys; a streak screen with a flame, a big number, days, a week row of seven rings with weekday letters M T W T F S S and a note; a reward screen with a violet medal, Task 1 done, 14 / 14, three equal stat cards with a medal, a target and a clock icon, Day 7 with a flame icon, and a Next button",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/streak-reward-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "soft warm shading over the page colour (a white glow, tangerine, lemon and pink washes, a light vignette)"
+      ],
+      "shows": "five soft radial washes, no solid ground",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/macro-click-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "macro-click: the dark navy and violet glow behind the builder, drifting a little"
+      ],
+      "shows": "four radial-gradient glows with a slow translate",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/macro-click-scene.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "macro-click: the builder window (toolbar, pages panel, settings panel, site preview with its picture), the Publish button states, the address pill, the v1 to v2 chip, the cursor and the toast, with the camera pan, push, pull-back, focus blur and motion blur per frame"
+      ],
+      "shows": "whole builder window drawn once, camera and states as per-frame transforms",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the dot grid behind the pile"
+      ],
+      "shows": "a faint dot grid that fades out toward the edges",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-window.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the tracker window that springs up after the pull"
+      ],
+      "shows": "a dark 880 x 530 window with a sidebar (Home, Tasks, Section A, Items, Cards, Section B, Group A, Tasks, List 1, List 2), a tab row (List 1 to List 3) and twelve rows (Status A to C with Task 1 to Task 9, skeleton titles, label pills, avatars, dates) whose camera, pop and row springs are per-frame",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-badge.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the unread counter on the chat rail"
+      ],
+      "shows": "a tangerine pill that counts per frame from 2 to 99+",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-chat.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the dark chat window of the pile"
+      ],
+      "shows": "a dark window with a rail and the neutral mark, channel list (Section A to E), a header and three messages with avatars, skeleton lines and two reaction chips",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-sheet.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the sheet window of the pile"
+      ],
+      "shows": "a light spreadsheet window data-01.csv with a formula bar, columns Task, Item, Status, Date, Value, status pills and sheet tabs",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-mail.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the list window of the pile"
+      ],
+      "shows": "a light window Tasks with a header (214, List 1, List 2) and three rows with unread dots, Item A to D, times and skeleton lines",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-doc.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the document window of the pile"
+      ],
+      "shows": "a light window Section A with a breadcrumb, a title, Item and Date rows, skeleton lines with a highlight, Section B with three checkboxes and a comment bubble",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-browser.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the browser window of the pile"
+      ],
+      "shows": "a light window with six tabs, an address pill and three cards Card 1 to Card 3 with 12, 24, 36 and Get, Open, Share",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-sticky-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "a sticky note of the pile"
+      ],
+      "shows": "a tinted sticky note with a tape strip and the words Task 1 and a date or count",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-sticky-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "a sticky note of the pile"
+      ],
+      "shows": "a tinted sticky note with a tape strip and the words Task 2 and a date or count",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-sticky-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "a sticky note of the pile"
+      ],
+      "shows": "a tinted sticky note with a tape strip and the words Task 3 and a date or count",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-sticky-4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "a sticky note of the pile"
+      ],
+      "shows": "a tinted sticky note with a tape strip and the words Task 4 and a date or count",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-toast-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "a toast banner of the pile"
+      ],
+      "shows": "a banner with a coloured icon tile, a title, a time and a second line",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-toast-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "a toast banner of the pile"
+      ],
+      "shows": "a banner with a coloured icon tile, a title, a time and a second line",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-toast-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "a toast banner of the pile"
+      ],
+      "shows": "a banner with a coloured icon tile, a title, a time and a second line",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-toast-4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "a toast banner of the pile"
+      ],
+      "shows": "a banner with a coloured icon tile, a title, a time and a second line",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/chaos-to-order-toast-5.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "a toast banner of the pile"
+      ],
+      "shows": "a banner with a coloured icon tile, a title, a time and a second line",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/tile-snake-loader-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "tile-snake-loader: the dark navy and violet glow behind the loader, drifting a little"
+      ],
+      "shows": "four radial-gradient glows with a slow translate",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/tile-snake-loader-snake.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "tile-snake-loader: the snake of picture tiles around the loader (27 tiles that pop in and out) and the Loading label with a percentage, per frame"
+      ],
+      "shows": "twelve drawn tile kinds (pictures, chart, list, phone, toggles, player), each popping in with a spring and shrinking out, plus the scrambling label and the 0 to 100 percent pill",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/tile-snake-loader-window.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "tile-snake-loader: the skeleton bar that grows into the landing window, with its top bar, rail, placeholder lines, buttons, hero card and picture slots, the settle and the final push per frame"
+      ],
+      "shows": "a growing rounded box, a window with a nav pill and a Share button, a four-icon rail, two grey lines, Get and Open buttons, a hero card with Card 1 and 00:20, four picture slots, camera scale per frame",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/tile-snake-loader-play.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "tile-snake-loader: the round play icon over the hero card picture"
+      ],
+      "shows": "a white disc with a dark play triangle",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/tile-snake-loader-art-hero.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "tile-snake-loader: our own picture for the hero card when no media is given"
+      ],
+      "shows": "a drawn sky, sun and hills picture, 310 x 234",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/tile-snake-loader-art-1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "tile-snake-loader: our own picture for the first thumbnail when no media is given"
+      ],
+      "shows": "a drawn blue sky, sun and hills picture, 205 x 88",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/tile-snake-loader-art-2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "tile-snake-loader: our own picture for the second thumbnail"
+      ],
+      "shows": "a drawn violet and pink picture, 205 x 88",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/tile-snake-loader-art-3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "tile-snake-loader: our own picture for the third thumbnail"
+      ],
+      "shows": "a drawn green picture, 205 x 88",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/tile-snake-loader-art-4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "tile-snake-loader: our own picture for the fourth thumbnail"
+      ],
+      "shows": "a drawn sunset picture, 205 x 88",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/world-signups-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the soft ground behind the window (still)"
+      ],
+      "shows": "a paper-toned ground: a white glow, a violet glow at the top left, a sky glow at the bottom right, a faint pink glow and a faint ink edge",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/world-signups-shadow.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the window shadow, rising with the window"
+      ],
+      "shows": "two blurred ink shadows under the window, with the window's rise, fade and camera drift",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/world-signups-chrome.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the window, its header and the divider"
+      ],
+      "shows": "a white window (radius 16) with a hairline under the header, a vertical hairline, the title Map and the date Dec 22; per-frame motion inside the file",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/world-signups-dots.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the dotted map and its heat"
+      ],
+      "shows": "1,668 grey dots in the shape of the continents that fade in from west to east, and violet dots near each landing that heat up in six strengths",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/world-signups-pings.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the arcs, rings and landing dots"
+      ],
+      "shows": "a violet arc that runs from the previous landing to the next, an expanding ring and a violet dot with a white edge for each of fifteen landings",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/world-signups-chips.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the chips above the landings"
+      ],
+      "shows": "fifteen white pill chips (a round generic icon, Item A to Item O, Task 1 to Task 15) that pop in above each landing, hold and fade out",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/world-signups-stats.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the five section columns"
+      ],
+      "shows": "five columns (Section 1 to Section 5, a count and a violet bar) that rise in 0.1 s apart, count up and flash violet when a landing adds to them",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/world-signups-counter.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the blinking dot, the rolling counter and the delta"
+      ],
+      "shows": "a mint blinking dot with the label Total, a 60 px light number (12,847 and up) whose last digits slide up on each landing, and a mint +18.2%",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/world-signups-feed.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the feed rows"
+      ],
+      "shows": "the label Feed and rows (a round generic icon, Item A, Task 1 · OK, 3 s) that fade in at the top, flash a violet tint and slide down one slot for each new row, fading out at the bottom",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/phone-trio-stage.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the three phones with their screens, one still overlay over the whole frame (the rise, tilt, scrolls, flicks, step forward, banner drop, button pulse, blur, dimming and the push play inside it, one value per frame, to the last frame)"
+      ],
+      "shows": "three near-black phones with a profile page (avatar ring, three counts, two buttons, a nine-picture grid, a five-icon tab bar), a feed page (a heading, four chips, five picture cards with a play button, a round play button, a banner with a check mark and an Open pill) and a settings page (a heading with an italic accent word, three lines of words, three list rows, a round action button), with our own drawn landscapes",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/phone-trio-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "soft glows over the page colour (navy low right, violet high left, a pink hint, a dark vignette)"
+      ],
+      "shows": "stacked flat ellipses forming three soft glows and a vignette, no solid ground",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/ai-image-grid-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the dark sunset shading behind the scene (still)"
+      ],
+      "shows": "three soft warm washes (tangerine, pink, lemon) and a dark centre vignette on the night page colour",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/ai-image-grid-tiles.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the four picture tiles and the zoomed hero, one full-frame per-frame SVG (pop in, blur resolving into the picture, shimmer, percent pill, hover ring, fade of the other tiles, zoom of the picked one, slow push)"
+      ],
+      "shows": "four drawn pictures (dusk hills, sea with a boat, night mountains and a lake, a poster of shapes) on dark tiles with a rounded edge, a hairline and a soft shadow; the picked picture (sea) zooms to 664 x 498 of 1280 x 720",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/ai-image-grid-ui.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the prompt card with its chips and send button, the details (2 of 4, Size 1024, Seed 12, v1, Share, Open, Save) and the pointer, one full-frame per-frame SVG over the tiles"
+      ],
+      "shows": "a dark card (radius 20, hairline, shadow) with a placeholder, an image icon, v1, 4:3, 4 images and a round paper send button that becomes a spinner while the tiles resolve; mono detail line and row, two ghost buttons and a paper Save button; a white pointer arrow that glides in arcs and presses",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/live-dashboard-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "live-dashboard: the soft violet, sky, pink and lemon mist behind the window, drifting a little"
+      ],
+      "shows": "five radial-gradient blobs with a slow translate",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/live-dashboard-shell.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "live-dashboard: the white window with its shadow, the rail icons, the Overview title, the live dot and count, the rule, the Total and Activity labels, with the window rise and the slow camera per frame"
+      ],
+      "shows": "window shell and shadow, five rail icons and a sliders icon, header words, pulsing dot, rolling visitor count",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/live-dashboard-stats.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "live-dashboard: the big total counting up and rolling digit by digit when a live item lands, and the change line"
+      ],
+      "shows": "per-frame number strings on a fixed digit pitch, rolling digits in clipped slots, +15.1% and the vs line counting",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/live-dashboard-chart.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "live-dashboard: the chart grid, the dashed earlier line, the accent area and line growing with the dot, the drop line, the pulse, the amount chips and the weekday words"
+      ],
+      "shows": "chart with a clip that grows per frame",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/live-dashboard-feed.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "live-dashboard: six activity rows whose live ones land on top, glow and push the older ones down"
+      ],
+      "shows": "rows with an icon, a name and a value, a soft glow, a divider",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/live-dashboard-kpi.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "live-dashboard: four stat tiles with a label, change, counting value and a sparkline that draws itself"
+      ],
+      "shows": "four tiles with dividers, count-up numbers, one rolling value, four sparklines",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/heat-drain-reveal-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the warm night mist behind the card (still shading with a slow drift)"
+      ],
+      "shows": "a dark ground with blurred red, tangerine, pink and amber mist and an edge shadow; the mist drifts a little over the scene",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/heat-drain-reveal-card.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the calendar card, its rows in light ink and in dark hot ink, the heat layer with a dithered edge, the halo with a dithered strip, the chip, rings, spotlight and the camera push"
+      ],
+      "shows": "a night card (radius 27, hairline border, soft shadow) tilted back in perspective that rises and flattens; header 2027 / 01 with a Week 4 pill and two chevrons, weekday letters M T W T F S S, five week rows of day numbers (28 to 31, 1 to 31, 1 to 3) with event labels Item A, Item B, Task 1, v2 and Item C; sixteen blurred heat bands that drain down through a Bayer-cell dithered edge and a light band; a warm halo and a dithered glow strip under the card; the day 21 chip with a v2 label, pulse rings and a week-row spotlight; per-frame motion inside the file",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/pr-merge-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the soft white light, violet haze and ink vignette behind the card (still)"
+      ],
+      "shows": "a paper-toned ground: one white glow, two blurred accent hazes and a faint ink edge",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/pr-merge-left.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the title block left of the card, with the slow camera push"
+      ],
+      "shows": "the number #12, the title Item A, a status row (Status A turning into Status B), a branch chip v2 with an arrow to v1, a hairline and three counts with a file icon and a commit icon; the lines rise in 3 frames apart; per-frame motion inside the file",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/pr-merge-card.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the white card: head, summary, four check rows, the footer with its three states"
+      ],
+      "shows": "a white card (radius 22, soft shadow) with a head (a round commit icon, Review, a check and OK, 00:18), a summary (spinner then a check disc, 0 / 4 to 4 / 4, a check and v1), four rows Check 1 to Check 4 (ring, spinner, check disc, a counting timecode), and a footer that changes from v2 to v1 with a Merge button, to Cancel and OK (a spinner while merging), to a merged view with a Delete button; the list folds and the card recentres; per-frame motion inside the file",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/pr-merge-cursor.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the pointer"
+      ],
+      "shows": "a white pointer arrow with an ink outline that glides in arcs to Merge, then OK, presses with a small dip and fades out while drifting off below the card",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/swipe-deck-back.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the phone shell, screen, header, four picture cards with their icon stamps and the three round buttons, one still overlay over the right two thirds of the frame (the rise, the drag, the stamps, the flights and the push all play inside it)"
+      ],
+      "shows": "a dark phone with a black island; a header Home with a sliders icon; four cards drawn as landscapes with neutral shapes and words (Card 1 to Card 4, Item A to Item F, numbers); three round buttons (x, star, check)",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/swipe-deck-front.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the layer over the deck: a blurred copy of the resting screen, the dark tint, the modal (Match in italic, avatars A and B, a heart badge with a beating halo and rising small hearts, Item A . Item B, a field v1 . v2 . v3 . v4 with a Get button and a shine, Next), the status bar, the touch dot, the home bar and the island, same phone motion as the back layer"
+      ],
+      "shows": "the Match modal and the touch dot over the deck, alive to the last frame",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/swipe-deck-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "soft dark shading over the page colour (navy, violet, pink and tangerine washes, a vignette)"
+      ],
+      "shows": "five soft radial washes, no solid ground",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/multiplayer-cursors-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the soft white light, violet haze and ink vignette behind the window (still)"
+      ],
+      "shows": "a paper-toned ground: one white glow, two blurred accent hazes and a faint ink edge",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/multiplayer-cursors-board.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the window, its dotted board and everything on it"
+      ],
+      "shows": "a white window (radius 18, soft shadow) that rises and fades in, a dotted canvas under a slow 5 percent camera push, an accent-tinted section frame with Section 1 to Section 4, six white cards (Task 1 to Task 6 with Item A to Item F), B's marquee that snaps into a selection box with handles, a round mint shape (Item A) that C drags, a lemon sticky note that A drops and types Review the draft before Friday on, the card Task 2 that B lifts and moves down while Task 3 slides up, and D's comment pin and bubble with a typed comment and a count; per-frame motion inside the file",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/multiplayer-cursors-chrome.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the breadcrumb, the collaborators and the toolbar"
+      ],
+      "shows": "a breadcrumb panel (Home /), a panel with the avatars A to E that join one by one and a violet Share button, and a bottom toolbar of eight tools whose select and sticky highlights swap; per-frame motion inside the file",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/multiplayer-cursors-cursors.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the four cursors"
+      ],
+      "shows": "four large coloured pointer arrows with letter pills that glide in arcs, keep their pill clear of text, press with a small dip, idle in a slow wobble and fly off the board at the end; per-frame motion inside the file",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/design-audit-v1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "design-audit: the v1 build of the dashboard (tight spacing, small radii, lighter button) with its seven tangerine redlines, corner arc and seven issue boxes drawn in turn, clipped to the part below the scan band"
+      ],
+      "shows": "window, sidebar, header, tabs, four cards, week grid and every fixed word (Inter) of v1, rulers, arc, issue boxes and px label pills (JetBrains Mono)",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/design-audit-v2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "design-audit: the v2 build of the same dashboard (24 px padding, 16 px gaps, larger radii) with blue redlines that fade before the push, clipped to the part above the band, the scan band, and the camera push and pull back as per-frame transforms"
+      ],
+      "shows": "the fixed dashboard with every fixed word, blue rulers and arc, the violet scan band with glow and wash, camera translate and scale values for each frame",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/design-audit-focus.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "design-audit: the close-up layer: a page-colour wash with a rounded hole around the first card, blue specs, four dark token chips with leaders, and later the layout guides with a highlighted column, a ruler and a now line; it moves with the same camera as v2"
+      ],
+      "shows": "wash, four rulers and an arc with px pills, four token dots, leaders and chips with colour swatches, dashed column guides, highlight boxes, a 56 px ruler and a violet now line with a pill",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/design-audit-topbar.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "design-audit: the version chip (v1 on tangerine, v2 on blue from 1.0 s) and the four-step bar that lights Step 1 to Step 4 in turn, fading out while the camera is pushed in"
+      ],
+      "shows": "chip pill pair and four step states, each with four dots and words",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/invite-team-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the soft white light and violet hazes behind the window (still)"
+      ],
+      "shows": "a paper-toned ground: one white glow, two blurred accent hazes and a faint ink edge",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/invite-team-app.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the project window: shadow, header, avatars, two buttons, six tiles and the dim layer with a soft vignette"
+      ],
+      "shows": "a white window (radius 18) with the heading Home and 6 items, two header avatars, a ghost Share button and an ink Upload button, six 16:9 gradient tiles (Item A to Item F, dates, timecode badges) and an ink dim layer (flat 9 percent plus a blurred edge vignette) that fades in and out; per-frame motion inside the file (rise, fade, camera, slow push over the final hold)",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/invite-team-modal.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the share dialog: field with typing and chips, level select with list, Send button"
+      ],
+      "shows": "a white dialog (520 x 368, radius 20; its title is the product name, a VN text) with a Users field with a focus ring, typed tokens user1 user2 user3 that pop into chips, a Role row with a Level select and its opaque list (Level 1 to Level 4), a Cancel action and a violet Send button that shows a spinner and then OK; per-frame motion inside the file",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/invite-team-fly.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "three avatars that fly from the chips into the header pile"
+      ],
+      "shows": "three round person avatars (tangerine, sky and violet tints) that grow from 24 to 34 px along an arc with a soft shadow and settle with a small pop; per-frame motion inside the file",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/invite-team-toast.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the confirmation toast"
+      ],
+      "shows": "an ink toast (440 x 48) with a check, OK · 3 and Level 2 at the right that rises over the window's bottom edge, fades in, and leaves at 6.4 s; per-frame motion inside the file",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/invite-team-cursor.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the pointer"
+      ],
+      "shows": "a white pointer arrow with an ink outline that glides in arcs between the field, the select, the list and Send, presses with a small dip, hides while typing, exits to the lower right and fades out at 5.5 s",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/ride-tracking-phone.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the phone with its map and trip sheet, one still overlay over the right two thirds of the frame (the rise, the map camera, the route drawing, the pin drop, the car, the rolling ETA, the arrival check and the pulses all play inside it)"
+      ],
+      "shows": "a light grey phone with a dark island and side keys; a drawn map of blocks, buildings, roads, a river, a park and round place markers with no labels; a dark route with a white casing, a violet pin and a dotted rider dot, a yellow top-view car with a roof, windscreen, mirrors, lights and tyres, a pin label (Item A, then OK), a back button, and a white trip sheet with Task 1, Item A, a rolling number with min that ends on a check, a progress bar, a row with an avatar, Item B, Card 1, a car and a plate chip, and a row with a field and two round buttons",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/ride-tracking-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "soft shading over the page colour (a white glow, sky, lemon and violet washes, a light vignette) with faint rings and a dot grid beside the phone"
+      ],
+      "shows": "five soft radial washes, four faint concentric rings behind the left half and a small dot grid, no solid ground",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/now-playing-phone.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the phone and its player screen as one overlay over the left 60 percent of the frame (the rise, the slow drift, the finger, the play and pause morph, the heart burst, the progress bar, the timecodes, the scroll to the lyrics and the lighting lyric lines all play inside it)"
+      ],
+      "shows": "a dark phone with a light rim, a drawn album art (night sky, striped sun, grid horizon), the track title Item A, the controls, a tinted lyrics card whose list of two-row neutral lyric lines scrolls under a soft edge, with one lit line",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/now-playing-copy.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the status dot, the time row (0:00 to 0:20 with a progress bar), 36 sound bars that dance from the play tap and fill with the accent as the track plays, and a glass Next card with two rows, all beside the phone under the big words"
+      ],
+      "shows": "an accent dot that pops at play, a counting timecode, a thin progress bar and 0:20, a sound bar, a Next card with Item C 0:18 and Item D 0:22",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/now-playing-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "soft sunset glows over the night page colour (tangerine, pink and lemon, a violet and a pink glow behind the words, a dark vignette)"
+      ],
+      "shows": "radial glows only, no solid ground",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/device-grows-around-device.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the whole device, one full-frame overlay (the camera pull back and push, the bezel growing, the screen flood, the status bar, buttons, counter, chart, range tabs and the glass card with its counting numbers play inside it)"
+      ],
+      "shows": "a dark phone frame and screen with a status bar, a counter with a delta, a line chart, six range tabs and a glass card with two counting numbers and two delta stats",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/device-grows-around-ground.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "slanted blurred beams of light (accent plus white tints) seen through the screen and behind the card"
+      ],
+      "shows": "seven blurred slanted bars and a dark vignette, no solid ground",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/device-grows-around-badge.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the small pill behind the version word next to the name"
+      ],
+      "shows": "a rounded pill in the accent colour with a hairline border",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/swipe-deck-left.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the block under the copy line beside the phone: a three-segment pager with a counter 01 / 03 and four round icon chips (check, x, star, heart) that light on the swipes and the match, per-frame SMIL"
+      ],
+      "shows": "three pager segments that fill in turn, the counter 01 / 03 to 03 / 03, and four round chips (check mint, x tangerine, star accent, heart pink)",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-labels.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "fixed screen words of the editor (per-frame: dragged rows dim, a lane label lights up when its first clip lands)"
+      ],
+      "shows": "Files, file names and lengths of the bin, V2, V1 and A1, the 0 to 11s ruler, the total length, Settings, four stat tiles (Length 00:11, Rate 30, Tracks 3, Files 4) and the 1080p and 16:9 pills",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-insp.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "inspector sliders whose knobs drift slowly (per-frame)"
+      ],
+      "shows": "five labelled sliders (Scale, X, Y, Opacity, Volume) with violet fills and white knobs that move gently for the whole scene",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-drift.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "slow drifting glow behind the window"
+      ],
+      "shows": "a soft blue radial glow that slides sideways over the whole scene so the holds never freeze",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-monempty.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "empty monitor state"
+      ],
+      "shows": "a faint dashed frame and a picture icon in the black monitor before the first clip is dropped",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-ghostshadow.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "drag ghost shadow"
+      ],
+      "shows": "a soft double shadow under the dragged clip picture",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-ghosttop1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "drag ghost ring and badges (clip 1)"
+      ],
+      "shows": "white ring, a small play pill and a violet plus badge over the dragged picture",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-ghosttop2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "drag ghost ring and badges (clip 2)"
+      ],
+      "shows": "white ring, a small play pill and a violet plus badge over the dragged picture",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-ghosttop3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "drag ghost ring and badges (clip 3)"
+      ],
+      "shows": "white ring, a small play pill and a violet plus badge over the dragged picture",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-drophint.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "V1 drop target while dragging"
+      ],
+      "shows": "a dashed violet slot with an insertion bar that shows on V1 while a clip is dragged over it",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/timeline-editor-ripples.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "press ripples"
+      ],
+      "shows": "expanding rings at each cursor press: the three bin pictures, the playhead grab and the Export button",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/ride-tracking-steps.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "the left panel beside the big lines: a white pill with a pulse dot and a rolling countdown (4 3 2 1 with min, then OK) and a three-step tracker (1, 2, 3) whose bars fill with the route and the drive, whose steps turn to check marks, with pulse rings around the last step (all plays inside it)"
+      ],
+      "shows": "a white pill with a violet pulse dot and the number 4 with min that rolls down to 1 and becomes OK with a check badge, and under it three round steps joined by two bars: the first violet with a check, the second filling as the car drives, the third turning violet at the arrival and then a check",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    }
+  ],
+  "variants": [
+    {
+      "id": "layout-guides",
+      "use": "a calendar dashboard (sidebar, header, tabs, four cards, a week grid with event blocks): dashed column guides drop in one after another, one day column fills with the accent and a label, a gutter is measured and a now line slides across",
+      "build": "builds/layout-guides.json"
+    },
+    {
+      "id": "phone-scroll",
+      "use": "A light phone rises and levels, its feed of cards flicks 930 points under a touch dot with momentum and blur, and the tagline slides in beside it with an italic accent line.",
+      "build": "builds/phone-scroll.json"
+    },
+    {
+      "id": "bento-build",
+      "use": "A bento grid of six glass tiles (a card with a counting number and a growing line, a toggle panel, a typed code line, tag chips, a chip card) flies in with a stagger and a click ring each, then three tiles are spotlit one at a time while the rest dim gently and the camera keeps pushing in to the end.",
+      "build": "builds/bento-build.json"
+    },
+    {
+      "id": "deploy-pipeline",
+      "use": "A deployment page: steps run one after another with status dots and seconds counting while a mono log streams neutral lines and scrolls, then everything turns mint and a Publish button pops in.",
+      "build": "builds/deploy-pipeline.json"
+    },
+    {
+      "id": "prompt-to-app",
+      "use": "A chat types a neutral request, streams a plan and four file rows that tick off while a landing page builds in a browser-like preview, then a pointer presses Publish, the address pill shows the product name and a small card pops in.",
+      "build": "builds/prompt-to-app.json"
+    },
+    {
+      "id": "roadmap-timeline",
+      "use": "A light project-roadmap window with a Jul to Nov time scale and six tasks with progress, avatars and dependency connectors: the bars draw in, a cursor drags one task two weeks later, the task that depends on it shifts after it and a toast confirms.",
+      "build": "builds/roadmap-timeline.json"
+    },
+    {
+      "id": "timeline-editor",
+      "use": "A dark VN-style editor window (toolbar, media bin, preview monitor, inspector, V2, V1 and A1 timeline) drags three picture clips from the bin onto V1, drops a Text clip onto V2 and an Audio clip onto A1, scrubs the playhead, then Export runs a progress panel from 0 to 100 % to a check mark.",
+      "build": "builds/timeline-editor.json"
+    },
+    {
+      "id": "file-dropzone",
+      "use": "An upload dialog over a file table: a cursor brings three file cards, the drop area shrinks as they fall into rows with progress bars and a matching total, the dialog closes, three new rows push into the table and a toast over the pager band confirms the upload.",
+      "build": "builds/file-dropzone.json"
+    },
+    {
+      "id": "redline-measure",
+      "use": "a calendar dashboard (sidebar, header, tabs, four cards, a week grid) dims back, then twelve spacing and size redlines spread over it and two radius arcs draw on one by one, each with a value tag popping on, under a slow push",
+      "build": "builds/redline-measure.json"
+    },
+    {
+      "id": "graph-relayout",
+      "use": "A node graph on a dot grid rearranges itself through four layouts (Plan, Rough cut, Style, Export): a cursor drags one node at a time, the nodes spring to new places, leave or pop in, and the dashed gradient wires retract and redraw between them.",
+      "build": "builds/graph-relayout.json"
+    },
+    {
+      "id": "node-trail",
+      "use": "A prompt node types a neutral request and is pressed, dotted lines draw out to Step 1 to Step 4 nodes one by one with the camera riding along, then the camera eases back to the whole board, the tagline rises in and the board keeps a slow push to the end.",
+      "build": "builds/node-trail.json"
+    },
+    {
+      "id": "sheet-formula",
+      "use": "A light spreadsheet window fills its cells, types =B2*C2 into E2, fills it down the column with a dragged handle, colours the values and drops a bar chart while the camera pushes in slowly; Step 1 of 3 to Step 3 of 3 change beside it.",
+      "build": "builds/sheet-formula.json"
+    },
+    {
+      "id": "scan-fix",
+      "use": "a calendar-style app screen built twice (a drifted v1 with tangerine redlines, a fixed v2 with blue redlines), swept top to bottom by a violet scan band that leaves the fixed screen behind it while the version chip flips from v1 to v2 and a check pops up",
+      "build": "builds/scan-fix.json"
+    },
+    {
+      "id": "prompt-swell",
+      "use": "A prompt card types the prompt and is sent with a cursor press, its content leaves, the empty card swells into a builder window that builds a hero, scrolls to three plan cards and a form, then a toast confirms and leaves.",
+      "build": "builds/prompt-swell.json"
+    },
+    {
+      "id": "audit-boxes",
+      "use": "a calendar-style app screen whose seven off-spec elements get traced one after another by tangerine-red boxes, each with a px or version fix label popping on, and a counter pill in the header that ticks up from 1 to 7 and flashes when it is done",
+      "build": "builds/audit-boxes.json"
+    },
+    {
+      "id": "token-tags",
+      "use": "a calendar dashboard that washes out softly around its tabs and card row while five tags (outlined target, pin dot, straight leader, dark chip on one rail) name neutral design tokens (color-1, text-2, space-4, radius-2, size-3), under one slow camera push",
+      "build": "builds/token-tags.json"
+    },
+    {
+      "id": "flow-builder",
+      "use": "A workflow canvas: six nodes drop in and wire up, a cursor presses Run, a packet passes level by level with timings appearing, then Publish is pressed, a toast confirms and leaves, under a slow camera push.",
+      "build": "builds/flow-builder.json"
+    },
+    {
+      "id": "wireframe-to-final",
+      "use": "a blueprint wireframe of a dashboard draws itself with dimension lines on a measuring grid, then a diagonal sweep fills in the finished screen while the caption swaps from Draft to Final and the camera pushes in",
+      "build": "builds/wireframe-to-final.json"
+    },
+    {
+      "id": "table-filter",
+      "use": "A table window rises, a filter popover picks Status D so the other rows fade and collapse, the cursor sorts by Value so the rows flip into order, ticks three rows and a bulk-action bar slides up with a Share button the cursor hovers and presses; the camera pushes in while the table is filtered.",
+      "build": "builds/table-filter.json"
+    },
+    {
+      "id": "whats-new-modal",
+      "use": "A dashboard dims and blurs behind a modal that pages through three feature slides with fanned cards behind it, ends on a cursor that clicks OK (the button ripples, rings and turns its arrow into a check), then the modal closes and the dashboard comes back sharp, while the camera creeps closer.",
+      "build": "builds/whats-new-modal.json"
+    },
+    {
+      "id": "status-page",
+      "use": "a status page whose five rows of 90 uptime bars build left to right, the banner turns from a spinner and 0 / 5 into a check and 5 / 5, then a cursor arcs in, hovers an incident bar, slides to a second one and leaves while the camera pushes in and pulls back",
+      "build": "builds/status-page.json"
+    },
+    {
+      "id": "live-activity",
+      "use": "A phone island blooms into a live activity with a progress bar and a minutes:seconds countdown, expands, collapses, and the pulled-down lock screen shows the card finishing with a check.",
+      "build": "builds/live-activity.json"
+    },
+    {
+      "id": "notification-avalanche",
+      "use": "Notification rows drop onto a phone lock screen faster and faster while an unread counter runs away, a swipe groups them into one stack, then the screen clears to a check mark and a calm OK.",
+      "build": "builds/notification-avalanche.json"
+    },
+    {
+      "id": "calendar-booking",
+      "use": "A booking card rises with a month grid, the pointer picks a day, a time slot splits into a Confirm button, and the card morphs into a confirmation card (Item A, Mon 12, 09:00); the camera pushes in twice.",
+      "build": "builds/calendar-booking.json"
+    },
+    {
+      "id": "feature-flag-rollout",
+      "use": "a flag window rises in, a toggle switches on and a cursor drags the rollout slider through 5%, 25% and 100% while two guardrail charts scroll and a log adds a row per step, with a slow camera push",
+      "build": "builds/feature-flag-rollout.json"
+    },
+    {
+      "id": "analytics-funnel",
+      "use": "A funnel chart window rises and its five step bars grow one after another, a pointer flips a Variant B toggle so every bar morphs to the new counts with dashed control lines and a +27% badge, then a tooltip with Group A and Group B opens on Step 3 while the camera pushes in.",
+      "build": "builds/analytics-funnel.json"
+    },
+    {
+      "id": "home-widget",
+      "use": "A phone home screen jiggles, a widget is picked from the gallery sheet and dropped in, the apps shuffle aside and the widget's numbers count up.",
+      "build": "builds/home-widget.json"
+    },
+    {
+      "id": "streak-reward",
+      "use": "A light phone rises with a flame and a streak number that rolls from 6 to 7 beside a week row of seven rings, a touch presses Next, the streak screen leaves, and a medal, a title and three counting stat cards arrive centred, under a slow push.",
+      "build": "builds/streak-reward.json"
+    },
+    {
+      "id": "macro-click",
+      "use": "a macro close-up of a builder toolbar: a cursor glides to the Publish button, clicks it, the button spins and turns into v2 with a check, then the view pulls back to the whole builder and a toast pops",
+      "build": "builds/macro-click.json"
+    },
+    {
+      "id": "chaos-to-order",
+      "use": "Windows, notes and toasts drop onto the screen while an unread counter races up, then the pile is pulled to the centre and a tracker window springs up and fills its rows.",
+      "build": "builds/chaos-to-order.json"
+    },
+    {
+      "id": "tile-snake-loader",
+      "use": "neutral picture tiles snake around a loader (name, Loading and a percentage), retract, and a skeleton bar grows into a landing window with a headline, buttons, a hero card and a row of pictures",
+      "build": "builds/tile-snake-loader.json"
+    },
+    {
+      "id": "world-signups",
+      "use": "A window rises and a dotted map fades in from west to east; pings land one by one with arcs from the last one, rings and small chips, a counter rolls up its last digits beside a feed of rows that slide down, and five section bars fill while the camera drifts in.",
+      "build": "builds/world-signups.json"
+    },
+    {
+      "id": "phone-trio",
+      "use": "A headline on top, then three dark phones rise side by side (a profile, a photo feed that flicks three times, a settings page), the middle one steps forward, a banner drops onto it and the camera keeps pushing in to the last frame.",
+      "build": "builds/phone-trio.json"
+    },
+    {
+      "id": "ai-image-grid",
+      "use": "A prompt card rises and the request types in, the pointer presses send and the card docks under a grid of four tiles that resolve from blur into drawn pictures one after another, then the pointer picks one tile, the others fall away and it zooms into a detail view (2 of 4, Size 1024, Seed 12, v1, Share, Open, Save).",
+      "build": "builds/ai-image-grid.json"
+    },
+    {
+      "id": "live-dashboard",
+      "use": "a dashboard window rises and its total counts up while the chart draws and the activity feed and four stat tiles fill in, then three live items land one by one, each bumping the chart, the total, the feed and a stat",
+      "build": "builds/live-dashboard.json"
+    },
+    {
+      "id": "heat-drain-reveal",
+      "use": "A glowing, readable month calendar rises and tilts flat after the headline, its heat drains down the grid over about 2 s through a dithered edge, a warm halo lights under the card, and a chip with pulse rings and a spotlight highlights one day (21, v2); the camera pushes in to the end.",
+      "build": "builds/heat-drain-reveal.json"
+    },
+    {
+      "id": "pr-merge",
+      "use": "A request card (Item A, v2 to v1) rises with four checks that spin and turn green one by one, a pointer presses Merge and then OK, the check list folds away and the card offers to Delete the branch; the camera pushes in slowly all the way to the end.",
+      "build": "builds/pr-merge.json"
+    },
+    {
+      "id": "swipe-deck",
+      "use": "A dark phone rises beside three short lines, a touch swipes a card deck right, left and up with icon stamps, then a Match modal (heart badge, two initial avatars, a field with a Get button, a Next link) lands over a blurred deck and keeps moving to the end under a slow push, while a pager and four icon chips beside the phone follow the beats.",
+      "build": "builds/swipe-deck.json"
+    },
+    {
+      "id": "multiplayer-cursors",
+      "use": "Four collaborator cursors work on one shared board: A drops a sticky note from the toolbar and types on it, B marquee-selects a card, C drags a round shape, D drops a comment pin with a skeleton line and a count, under a slow camera push; the cursors leave at the end.",
+      "build": "builds/multiplayer-cursors.json"
+    },
+    {
+      "id": "design-audit",
+      "use": "a full design review in one scene: tangerine redlines and issue boxes on a drifted v1 screen, a violet scan that ships the v2 fix, a push into one card with blue specs and dark token chips (color-1, text-2, space-4, radius-2), a pull back and blue layout guides, under a version chip and a four-step bar",
+      "build": "builds/design-audit.json"
+    },
+    {
+      "id": "invite-team",
+      "use": "A project list sits behind a share dialog; a pointer clicks the field, three typed tokens (user1, user2, user3) pop into chips, the level select changes, Send runs a spinner and becomes OK, the dialog sinks away, three avatars fly into the header pile, a toast reads OK · 3 and leaves, and the pointer fades out.",
+      "build": "builds/invite-team.json"
+    },
+    {
+      "id": "ride-tracking",
+      "use": "A light phone rises over a drawn city map, a route draws and a pin drops, the camera zooms in and follows a yellow top-view car along the route while the ETA in the sheet counts down from 4 min, and an arrival check lands with pulses on the pin and a slow pull back, beside three short lines, a countdown pill and a three-step tracker.",
+      "build": "builds/ride-tracking.json"
+    },
+    {
+      "id": "now-playing",
+      "use": "A phone rises showing a music player: a finger taps play, then the heart, the player scrolls to the lyrics, the lyric list scrolls so exactly one line is lit at a time, and the big line beside the phone changes with it above a dancing sound bar and a next card.",
+      "build": "builds/now-playing.json"
+    },
+    {
+      "id": "device-grows-around",
+      "use": "A name and tagline type in, a phone frame grows around them as the camera pulls back, the screen fills with a counter, a chart and range tabs, then the camera pushes in to the dashboard (number, chart, tabs, glass card) between four side cards.",
+      "build": "builds/device-grows-around.json"
+    }
+  ]
+}

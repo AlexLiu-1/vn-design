@@ -1,0 +1,1611 @@
+{
+  "name": "layout-guides",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 2.4,
+    "page_color": "#FFF6E9",
+    "ink_c": "#141226",
+    "accent_c": "#6D4AFF",
+    "sub": "#5B5870",
+    "soft": "#9A98A8",
+    "skyink": "#0E7A92",
+    "orangeink": "#B9400F",
+    "product_default": "Your App"
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Layout guides",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.logo",
+        "items.chrome",
+        "items.marks",
+        "items.now",
+        "items.t_col",
+        "items.t_gap",
+        "items.t_now"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "chrome",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/layout-guides-chrome.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "logo",
+          "items": [
+            {
+              "path": {
+                "$default": [
+                  {
+                    "$input": "logo"
+                  },
+                  {
+                    "$asset": "reusable/svg/mark-neutral.svg"
+                  }
+                ]
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0.07656,
+                "y": 0.11389,
+                "width": 0.01719,
+                "height": 0.03056
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "marks",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/layout-guides-marks.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "now",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/layout-guides-now.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "brand",
+          "content": {
+            "$default": [
+              {
+                "$input": "product"
+              },
+              {
+                "$param": "product_default"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.12917,
+          "alignment": "left",
+          "left": 0.10156
+        },
+        {
+          "block": "title_text",
+          "as": "side_0",
+          "content": "Home",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.20417,
+          "alignment": "left",
+          "left": 0.09688
+        },
+        {
+          "block": "title_text",
+          "as": "side_1",
+          "content": "Search",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.24583,
+          "alignment": "left",
+          "left": 0.09688
+        },
+        {
+          "block": "title_text",
+          "as": "side_2",
+          "content": "SECTION",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 3,
+          "y": 0.28889,
+          "alignment": "left",
+          "left": 0.07813
+        },
+        {
+          "block": "title_text",
+          "as": "side_3",
+          "content": "Item A",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.32917,
+          "alignment": "left",
+          "left": 0.09688
+        },
+        {
+          "block": "title_text",
+          "as": "side_4",
+          "content": "Item B",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.37083,
+          "alignment": "left",
+          "left": 0.09688
+        },
+        {
+          "block": "title_text",
+          "as": "side_5",
+          "content": "Item C",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.4125,
+          "alignment": "left",
+          "left": 0.09688
+        },
+        {
+          "block": "title_text",
+          "as": "side_6",
+          "content": "Item D",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.45417,
+          "alignment": "left",
+          "left": 0.09688
+        },
+        {
+          "block": "title_text",
+          "as": "side_7",
+          "content": "Item E",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.49583,
+          "alignment": "left",
+          "left": 0.09688
+        },
+        {
+          "block": "title_text",
+          "as": "side_8",
+          "content": "Item F",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.5375,
+          "alignment": "left",
+          "left": 0.09688
+        },
+        {
+          "block": "title_text",
+          "as": "side_9",
+          "content": "SECTION",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 3,
+          "y": 0.58056,
+          "alignment": "left",
+          "left": 0.07813
+        },
+        {
+          "block": "title_text",
+          "as": "side_10",
+          "content": "Item G",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.62083,
+          "alignment": "left",
+          "left": 0.09688
+        },
+        {
+          "block": "title_text",
+          "as": "side_11",
+          "content": "Item H",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.6625,
+          "alignment": "left",
+          "left": 0.09688
+        },
+        {
+          "block": "title_text",
+          "as": "side_12",
+          "content": "Item I",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.70417,
+          "alignment": "left",
+          "left": 0.09688
+        },
+        {
+          "block": "title_text",
+          "as": "who",
+          "content": "Settings",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.9,
+          "alignment": "left",
+          "left": 0.10469
+        },
+        {
+          "block": "title_text",
+          "as": "date",
+          "content": "Monday, March 9",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.12778,
+          "alignment": "left",
+          "left": 0.27187
+        },
+        {
+          "block": "title_text",
+          "as": "spec",
+          "content": "Week 11",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 4,
+          "y": 0.12778,
+          "alignment": "left",
+          "left": 0.37969
+        },
+        {
+          "block": "title_text",
+          "as": "btn_out",
+          "content": "Cancel",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.12778,
+          "alignment": "center",
+          "x": 0.77344
+        },
+        {
+          "block": "title_text",
+          "as": "btn_txt",
+          "content": "Save",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": "#FFFFFF",
+          "font_size": 4,
+          "y": 0.12778,
+          "alignment": "center",
+          "x": 0.86875
+        },
+        {
+          "block": "title_text",
+          "as": "tab_0",
+          "content": "Item A",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.21111,
+          "alignment": "left",
+          "left": 0.26641
+        },
+        {
+          "block": "title_text",
+          "as": "tab_c0",
+          "content": "15",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": "#FFFFFF",
+          "font_size": 3,
+          "y": 0.21111,
+          "alignment": "center",
+          "x": 0.3148
+        },
+        {
+          "block": "title_text",
+          "as": "tab_1",
+          "content": "Item B",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.21111,
+          "alignment": "left",
+          "left": 0.36828
+        },
+        {
+          "block": "title_text",
+          "as": "tab_c1",
+          "content": "12",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 3,
+          "y": 0.21111,
+          "alignment": "left",
+          "left": 0.40727
+        },
+        {
+          "block": "title_text",
+          "as": "tab_2",
+          "content": "Item C",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.21111,
+          "alignment": "left",
+          "left": 0.44984
+        },
+        {
+          "block": "title_text",
+          "as": "tab_c2",
+          "content": "3",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 3,
+          "y": 0.21111,
+          "alignment": "left",
+          "left": 0.48883
+        },
+        {
+          "block": "title_text",
+          "as": "tab_3",
+          "content": "Item D",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.21111,
+          "alignment": "left",
+          "left": 0.53141
+        },
+        {
+          "block": "title_text",
+          "as": "tab_c3",
+          "content": "2",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 3,
+          "y": 0.21111,
+          "alignment": "left",
+          "left": 0.57039
+        },
+        {
+          "block": "title_text",
+          "as": "tab_4",
+          "content": "Item E",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.21111,
+          "alignment": "left",
+          "left": 0.61297
+        },
+        {
+          "block": "title_text",
+          "as": "tab_c4",
+          "content": "1",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 3,
+          "y": 0.21111,
+          "alignment": "left",
+          "left": 0.65195
+        },
+        {
+          "block": "title_text",
+          "as": "card_0_t",
+          "content": "Card 1",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.29028,
+          "alignment": "left",
+          "left": 0.2625
+        },
+        {
+          "block": "title_text",
+          "as": "card_0_m",
+          "content": "3:00 – 4:30 PM",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.31806,
+          "alignment": "left",
+          "left": 0.2625
+        },
+        {
+          "block": "title_text",
+          "as": "card_0_s",
+          "content": "Task 1",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.34583,
+          "alignment": "left",
+          "left": 0.27656
+        },
+        {
+          "block": "title_text",
+          "as": "card_0_a",
+          "content": "Open",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.34583,
+          "alignment": "right",
+          "right": 0.39219
+        },
+        {
+          "block": "title_text",
+          "as": "card_1_t",
+          "content": "Card 2",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.29028,
+          "alignment": "left",
+          "left": 0.43281
+        },
+        {
+          "block": "title_text",
+          "as": "card_1_m",
+          "content": "11:00 AM – 12:30 PM",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.31806,
+          "alignment": "left",
+          "left": 0.43281
+        },
+        {
+          "block": "title_text",
+          "as": "card_1_s",
+          "content": "Task 2",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.34583,
+          "alignment": "left",
+          "left": 0.44688
+        },
+        {
+          "block": "title_text",
+          "as": "card_1_a",
+          "content": "Mar 10",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.34583,
+          "alignment": "right",
+          "right": 0.5625
+        },
+        {
+          "block": "title_text",
+          "as": "card_2_t",
+          "content": "Card 3",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.29028,
+          "alignment": "left",
+          "left": 0.60313
+        },
+        {
+          "block": "title_text",
+          "as": "card_2_m",
+          "content": "10:00 AM – 1:00 PM",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.31806,
+          "alignment": "left",
+          "left": 0.60313
+        },
+        {
+          "block": "title_text",
+          "as": "card_2_s",
+          "content": "Task 3",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.34583,
+          "alignment": "left",
+          "left": 0.61719
+        },
+        {
+          "block": "title_text",
+          "as": "card_2_a",
+          "content": "Mar 11",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.34583,
+          "alignment": "right",
+          "right": 0.73281
+        },
+        {
+          "block": "title_text",
+          "as": "card_3_t",
+          "content": "Card 4",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.29028,
+          "alignment": "left",
+          "left": 0.77344
+        },
+        {
+          "block": "title_text",
+          "as": "card_3_m",
+          "content": "2:30 – 4:00 PM",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.31806,
+          "alignment": "left",
+          "left": 0.77344
+        },
+        {
+          "block": "title_text",
+          "as": "card_3_s",
+          "content": "Task 4",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.34583,
+          "alignment": "left",
+          "left": 0.7875
+        },
+        {
+          "block": "title_text",
+          "as": "card_3_a",
+          "content": "Mar 12",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.34583,
+          "alignment": "right",
+          "right": 0.90312
+        },
+        {
+          "block": "title_text",
+          "as": "day_0",
+          "content": "Mon 9",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.45139,
+          "alignment": "center",
+          "x": 0.35625
+        },
+        {
+          "block": "title_text",
+          "as": "day_1",
+          "content": "Tue 10",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 4,
+          "y": 0.45139,
+          "alignment": "center",
+          "x": 0.48125
+        },
+        {
+          "block": "title_text",
+          "as": "day_2",
+          "content": "Wed 11",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 4,
+          "y": 0.45139,
+          "alignment": "center",
+          "x": 0.60625
+        },
+        {
+          "block": "title_text",
+          "as": "day_3",
+          "content": "Thu 12",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 4,
+          "y": 0.45139,
+          "alignment": "center",
+          "x": 0.73125
+        },
+        {
+          "block": "title_text",
+          "as": "day_4",
+          "content": "Fri 13",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 4,
+          "y": 0.45139,
+          "alignment": "center",
+          "x": 0.85625
+        },
+        {
+          "block": "title_text",
+          "as": "hour_0",
+          "content": "9 AM",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 4,
+          "y": 0.48194,
+          "alignment": "right",
+          "right": 0.2875
+        },
+        {
+          "block": "title_text",
+          "as": "hour_1",
+          "content": "10 AM",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 4,
+          "y": 0.59444,
+          "alignment": "right",
+          "right": 0.2875
+        },
+        {
+          "block": "title_text",
+          "as": "hour_2",
+          "content": "11 AM",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 4,
+          "y": 0.70694,
+          "alignment": "right",
+          "right": 0.2875
+        },
+        {
+          "block": "title_text",
+          "as": "hour_3",
+          "content": "12 PM",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-Regular",
+          "color": {
+            "$param": "soft"
+          },
+          "font_size": 4,
+          "y": 0.81944,
+          "alignment": "right",
+          "right": 0.2875
+        },
+        {
+          "block": "title_text",
+          "as": "ev_0",
+          "content": "Task 1",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.49722,
+          "alignment": "left",
+          "left": 0.30312
+        },
+        {
+          "block": "title_text",
+          "as": "ev_1",
+          "content": "Task 2",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.5591,
+          "alignment": "left",
+          "left": 0.30312
+        },
+        {
+          "block": "title_text",
+          "as": "ev_2",
+          "content": "Task 3",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$param": "skyink"
+          },
+          "font_size": 4,
+          "y": 0.49722,
+          "alignment": "left",
+          "left": 0.42812
+        },
+        {
+          "block": "title_text",
+          "as": "ev_3",
+          "content": "Task 4",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$param": "skyink"
+          },
+          "font_size": 4,
+          "y": 0.61535,
+          "alignment": "left",
+          "left": 0.42812
+        },
+        {
+          "block": "title_text",
+          "as": "ev_4",
+          "content": "Task 5",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$param": "skyink"
+          },
+          "font_size": 4,
+          "y": 0.55347,
+          "alignment": "left",
+          "left": 0.55312
+        },
+        {
+          "block": "title_text",
+          "as": "ev_5",
+          "content": "Task 6",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$default": [
+              {
+                "$input": "accent"
+              },
+              {
+                "$param": "accent_c"
+              }
+            ]
+          },
+          "font_size": 4,
+          "y": 0.78972,
+          "alignment": "left",
+          "left": 0.55312
+        },
+        {
+          "block": "title_text",
+          "as": "ev_6",
+          "content": "Task 7",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$param": "skyink"
+          },
+          "font_size": 4,
+          "y": 0.49722,
+          "alignment": "left",
+          "left": 0.67812
+        },
+        {
+          "block": "title_text",
+          "as": "ev_7",
+          "content": "Task 8",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$param": "orangeink"
+          },
+          "font_size": 4,
+          "y": 0.74472,
+          "alignment": "left",
+          "left": 0.67812
+        },
+        {
+          "block": "title_text",
+          "as": "ev_8",
+          "content": "Task 9",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$param": "orangeink"
+          },
+          "font_size": 4,
+          "y": 0.77847,
+          "alignment": "left",
+          "left": 0.30312
+        },
+        {
+          "block": "title_text",
+          "as": "ev_9",
+          "content": "Task 10",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": {
+            "$param": "sub"
+          },
+          "font_size": 4,
+          "y": 0.58722,
+          "alignment": "left",
+          "left": 0.80312
+        },
+        {
+          "block": "title_text",
+          "as": "t_col",
+          "content": "Mon 9",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": "#FFFFFF",
+          "font_size": 4,
+          "y": 0.41343,
+          "alignment": "center",
+          "x": 0.35625
+        },
+        {
+          "block": "title_text",
+          "as": "t_gap",
+          "content": "56 px",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": "#FFFFFF",
+          "font_size": 4,
+          "y": 0.53785,
+          "alignment": "center",
+          "x": 0.27187
+        },
+        {
+          "block": "title_text",
+          "as": "t_now",
+          "content": "10:30",
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "font": "Inter-SemiBold",
+          "color": "#FFFFFF",
+          "font_size": 4,
+          "y": 0.64097,
+          "alignment": "center",
+          "x": 0.27187
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.2,
+            0.7,
+            1,
+            1.3,
+            1.6,
+            2.3
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.page",
+        "items.logo",
+        "items.chrome",
+        "items.marks",
+        "items.now",
+        "items.t_col",
+        "items.t_gap",
+        "items.t_now"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "overlay_edit",
+          "ref": "chrome",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent_c"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "marks",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent_c"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "t_col",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "scale": 0.7
+            },
+            {
+              "at": 0.967,
+              "opacity": 0,
+              "scale": 0.7
+            },
+            {
+              "at": 1.167,
+              "opacity": 1,
+              "scale": 1,
+              "easing": "ease-out"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "t_gap",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "scale": 0.7
+            },
+            {
+              "at": 1.133,
+              "opacity": 0,
+              "scale": 0.7
+            },
+            {
+              "at": 1.333,
+              "opacity": 1,
+              "scale": 1,
+              "easing": "ease-out"
+            },
+            {
+              "at": 1.933,
+              "opacity": 1,
+              "scale": 1
+            },
+            {
+              "at": 2.133,
+              "opacity": 0,
+              "scale": 1,
+              "easing": "ease-in"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "t_now",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "scale": 0.7,
+              "y": 0.64097
+            },
+            {
+              "at": 1.1,
+              "opacity": 0,
+              "scale": 0.7,
+              "y": 0.64097
+            },
+            {
+              "at": 1.3,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.64097,
+              "easing": "ease-out"
+            },
+            {
+              "at": 1.7,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.64097
+            },
+            {
+              "at": 2.3,
+              "opacity": 1,
+              "scale": 1,
+              "y": 0.65049
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.2,
+            0.5,
+            0.8,
+            1,
+            1.2,
+            1.4,
+            1.6,
+            2.3
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

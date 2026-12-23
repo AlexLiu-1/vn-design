@@ -1,0 +1,1790 @@
+{
+  "name": "phone-trio",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 5,
+    "page_color": "#0B0A1F",
+    "ink": "#FFF6E9",
+    "accent": "#6D4AFF",
+    "product": "Your App",
+    "tagline": "Your tagline goes here",
+    "head_a": "Your tagline",
+    "head_b": "goes here",
+    "sans": "Inter-Regular",
+    "head_font": "Inter-SemiBold",
+    "serif": "PlayfairDisplay-Italic",
+    "name_size": 4,
+    "head_size": 13,
+    "head_b_size": 13,
+    "name_x": 0.2354,
+    "name_y": 0.4437,
+    "name_x_c": 0.2869,
+    "ha_x": 0.4299,
+    "hb_x": 0.6088,
+    "h_y": 0.0907,
+    "full": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    }
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Phone trio",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.ground",
+        "items.stage",
+        "items.name",
+        "items.head_a",
+        "items.head_b"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "ground",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/phone-trio-ground.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "stage",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/phone-trio-stage.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full"
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "name",
+          "content": {
+            "$default": [
+              {
+                "$input": "product"
+              },
+              {
+                "$param": "product"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "alignment": "left",
+          "font": {
+            "$param": "sans"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "name_size"
+          },
+          "x": {
+            "$if": [
+              {
+                "$input": "product"
+              },
+              {
+                "$param": "name_x_c"
+              },
+              {
+                "$param": "name_x"
+              }
+            ]
+          },
+          "y": {
+            "$param": "name_y"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "head_a",
+          "content": {
+            "$default": [
+              {
+                "$input": "tagline"
+              },
+              {
+                "$param": "head_a"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "alignment": "center",
+          "font": {
+            "$param": "head_font"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "head_size"
+          },
+          "x": {
+            "$if": [
+              {
+                "$input": "tagline"
+              },
+              0.5,
+              {
+                "$param": "ha_x"
+              }
+            ]
+          },
+          "y": {
+            "$param": "h_y"
+          },
+          "wrap": {
+            "$if": [
+              {
+                "$input": "tagline"
+              },
+              40,
+              99
+            ]
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "head_b",
+          "content": {
+            "$param": "head_b"
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "alignment": "center",
+          "font": {
+            "$param": "serif"
+          },
+          "color": {
+            "$if": [
+              {
+                "$input": "tagline"
+              },
+              "#FFFFFF00",
+              {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "head_b_size"
+          },
+          "x": {
+            "$param": "hb_x"
+          },
+          "y": {
+            "$param": "h_y"
+          }
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.1
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.stage",
+        "items.ground",
+        "items.name",
+        "items.head_a",
+        "items.head_b"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "overlay_edit",
+          "ref": "stage",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#FFF6E9",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#0B0A1F",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "page_color"
+                  },
+                  {
+                    "$param": "page_color"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "ground",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "name",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2869,
+                  0.2354
+                ]
+              },
+              "y": 0.4437,
+              "scale": 1.0358,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.067,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2867,
+                  0.2352
+                ]
+              },
+              "y": 0.4479,
+              "scale": 1.0365,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.133,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2866,
+                  0.2351
+                ]
+              },
+              "y": 0.4514,
+              "scale": 1.0372,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.2,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2864,
+                  0.2349
+                ]
+              },
+              "y": 0.4532,
+              "scale": 1.0378,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.267,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2863,
+                  0.2347
+                ]
+              },
+              "y": 0.4538,
+              "scale": 1.0385,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.333,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2862,
+                  0.2345
+                ]
+              },
+              "y": 0.4539,
+              "scale": 1.0392,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.4,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.286,
+                  0.2344
+                ]
+              },
+              "y": 0.4537,
+              "scale": 1.0399,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.467,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2859,
+                  0.2342
+                ]
+              },
+              "y": 0.4535,
+              "scale": 1.0406,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.533,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2857,
+                  0.234
+                ]
+              },
+              "y": 0.4531,
+              "scale": 1.0413,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.6,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2856,
+                  0.2338
+                ]
+              },
+              "y": 0.4527,
+              "scale": 1.042,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.667,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2855,
+                  0.2336
+                ]
+              },
+              "y": 0.4521,
+              "scale": 1.0427,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.733,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2853,
+                  0.2335
+                ]
+              },
+              "y": 0.4515,
+              "scale": 1.0434,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.8,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2852,
+                  0.2333
+                ]
+              },
+              "y": 0.4507,
+              "scale": 1.0441,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.867,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.285,
+                  0.2331
+                ]
+              },
+              "y": 0.4497,
+              "scale": 1.0447,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 0.933,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2849,
+                  0.2329
+                ]
+              },
+              "y": 0.4486,
+              "scale": 1.0454,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2847,
+                  0.2328
+                ]
+              },
+              "y": 0.4472,
+              "scale": 1.0461,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.067,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2846,
+                  0.2326
+                ]
+              },
+              "y": 0.4457,
+              "scale": 1.0468,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.133,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2845,
+                  0.2324
+                ]
+              },
+              "y": 0.4439,
+              "scale": 1.0475,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.2,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2843,
+                  0.2322
+                ]
+              },
+              "y": 0.4418,
+              "scale": 1.0482,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.267,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2842,
+                  0.2321
+                ]
+              },
+              "y": 0.4394,
+              "scale": 1.0489,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.333,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.284,
+                  0.2319
+                ]
+              },
+              "y": 0.4367,
+              "scale": 1.0496,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.4,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2839,
+                  0.2317
+                ]
+              },
+              "y": 0.4335,
+              "scale": 1.0503,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.467,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2837,
+                  0.2315
+                ]
+              },
+              "y": 0.4299,
+              "scale": 1.051,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.533,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2836,
+                  0.2314
+                ]
+              },
+              "y": 0.4258,
+              "scale": 1.0517,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.6,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2835,
+                  0.2312
+                ]
+              },
+              "y": 0.4211,
+              "scale": 1.0523,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.667,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2833,
+                  0.231
+                ]
+              },
+              "y": 0.4157,
+              "scale": 1.053,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.733,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2832,
+                  0.2308
+                ]
+              },
+              "y": 0.4096,
+              "scale": 1.0537,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.8,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.283,
+                  0.2306
+                ]
+              },
+              "y": 0.4028,
+              "scale": 1.0544,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.867,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2829,
+                  0.2305
+                ]
+              },
+              "y": 0.3954,
+              "scale": 1.0551,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 1.933,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2828,
+                  0.2303
+                ]
+              },
+              "y": 0.3877,
+              "scale": 1.0558,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 2,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2826,
+                  0.2301
+                ]
+              },
+              "y": 0.38,
+              "scale": 1.0565,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 2.067,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2825,
+                  0.2299
+                ]
+              },
+              "y": 0.3726,
+              "scale": 1.0572,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 2.133,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2823,
+                  0.2298
+                ]
+              },
+              "y": 0.3658,
+              "scale": 1.0579,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 2.2,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2822,
+                  0.2296
+                ]
+              },
+              "y": 0.3596,
+              "scale": 1.0586,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 2.267,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.282,
+                  0.2294
+                ]
+              },
+              "y": 0.3542,
+              "scale": 1.0592,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 2.333,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2819,
+                  0.2292
+                ]
+              },
+              "y": 0.3493,
+              "scale": 1.0599,
+              "rotation": 0,
+              "opacity": 1,
+              "easing": "linear"
+            },
+            {
+              "at": 2.4,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2795,
+                  0.2275
+                ]
+              },
+              "y": 0.3501,
+              "scale": 1.0474,
+              "rotation": 0,
+              "opacity": 0.941,
+              "easing": "linear"
+            },
+            {
+              "at": 2.467,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.276,
+                  0.2249
+                ]
+              },
+              "y": 0.354,
+              "scale": 1.0284,
+              "rotation": 0,
+              "opacity": 0.853,
+              "easing": "linear"
+            },
+            {
+              "at": 2.533,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2731,
+                  0.2227
+                ]
+              },
+              "y": 0.3571,
+              "scale": 1.0129,
+              "rotation": 0,
+              "opacity": 0.781,
+              "easing": "linear"
+            },
+            {
+              "at": 2.6,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2709,
+                  0.2211
+                ]
+              },
+              "y": 0.3588,
+              "scale": 1.002,
+              "rotation": 0,
+              "opacity": 0.729,
+              "easing": "linear"
+            },
+            {
+              "at": 2.667,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2694,
+                  0.22
+                ]
+              },
+              "y": 0.3596,
+              "scale": 0.9947,
+              "rotation": 0,
+              "opacity": 0.693,
+              "easing": "linear"
+            },
+            {
+              "at": 2.733,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2683,
+                  0.2192
+                ]
+              },
+              "y": 0.3597,
+              "scale": 0.99,
+              "rotation": 0,
+              "opacity": 0.669,
+              "easing": "linear"
+            },
+            {
+              "at": 2.8,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2676,
+                  0.2185
+                ]
+              },
+              "y": 0.3594,
+              "scale": 0.987,
+              "rotation": 0,
+              "opacity": 0.653,
+              "easing": "linear"
+            },
+            {
+              "at": 2.867,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.267,
+                  0.2181
+                ]
+              },
+              "y": 0.3588,
+              "scale": 0.9852,
+              "rotation": 0,
+              "opacity": 0.642,
+              "easing": "linear"
+            },
+            {
+              "at": 2.933,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2666,
+                  0.2177
+                ]
+              },
+              "y": 0.3581,
+              "scale": 0.9842,
+              "rotation": 0,
+              "opacity": 0.635,
+              "easing": "linear"
+            },
+            {
+              "at": 3,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2662,
+                  0.2174
+                ]
+              },
+              "y": 0.3574,
+              "scale": 0.9837,
+              "rotation": 0,
+              "opacity": 0.63,
+              "easing": "linear"
+            },
+            {
+              "at": 3.067,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.266,
+                  0.2171
+                ]
+              },
+              "y": 0.3567,
+              "scale": 0.9836,
+              "rotation": 0,
+              "opacity": 0.627,
+              "easing": "linear"
+            },
+            {
+              "at": 3.133,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2657,
+                  0.2168
+                ]
+              },
+              "y": 0.3561,
+              "scale": 0.9838,
+              "rotation": 0,
+              "opacity": 0.624,
+              "easing": "linear"
+            },
+            {
+              "at": 3.2,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2655,
+                  0.2166
+                ]
+              },
+              "y": 0.3555,
+              "scale": 0.9841,
+              "rotation": 0,
+              "opacity": 0.623,
+              "easing": "linear"
+            },
+            {
+              "at": 3.267,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2653,
+                  0.2164
+                ]
+              },
+              "y": 0.3551,
+              "scale": 0.9845,
+              "rotation": 0,
+              "opacity": 0.622,
+              "easing": "linear"
+            },
+            {
+              "at": 3.333,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2651,
+                  0.2162
+                ]
+              },
+              "y": 0.3547,
+              "scale": 0.985,
+              "rotation": 0,
+              "opacity": 0.621,
+              "easing": "linear"
+            },
+            {
+              "at": 3.4,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.265,
+                  0.216
+                ]
+              },
+              "y": 0.3542,
+              "scale": 0.9855,
+              "rotation": 0,
+              "opacity": 0.621,
+              "easing": "linear"
+            },
+            {
+              "at": 3.467,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2648,
+                  0.2158
+                ]
+              },
+              "y": 0.3535,
+              "scale": 0.9861,
+              "rotation": 0,
+              "opacity": 0.621,
+              "easing": "linear"
+            },
+            {
+              "at": 3.533,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2646,
+                  0.2156
+                ]
+              },
+              "y": 0.3526,
+              "scale": 0.9867,
+              "rotation": 0,
+              "opacity": 0.62,
+              "easing": "linear"
+            },
+            {
+              "at": 3.6,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2645,
+                  0.2154
+                ]
+              },
+              "y": 0.3513,
+              "scale": 0.9873,
+              "rotation": 0,
+              "opacity": 0.62,
+              "easing": "linear"
+            },
+            {
+              "at": 3.667,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2643,
+                  0.2153
+                ]
+              },
+              "y": 0.3494,
+              "scale": 0.9879,
+              "rotation": 0,
+              "opacity": 0.62,
+              "easing": "linear"
+            },
+            {
+              "at": 3.733,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2642,
+                  0.2151
+                ]
+              },
+              "y": 0.3468,
+              "scale": 0.9885,
+              "rotation": 0,
+              "opacity": 0.62,
+              "easing": "linear"
+            },
+            {
+              "at": 3.8,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.264,
+                  0.2149
+                ]
+              },
+              "y": 0.3434,
+              "scale": 0.9891,
+              "rotation": 0,
+              "opacity": 0.62,
+              "easing": "linear"
+            },
+            {
+              "at": 3.867,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2639,
+                  0.2147
+                ]
+              },
+              "y": 0.3387,
+              "scale": 0.9898,
+              "rotation": 0,
+              "opacity": 0.442,
+              "easing": "linear"
+            },
+            {
+              "at": 3.933,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2637,
+                  0.2145
+                ]
+              },
+              "y": 0.3325,
+              "scale": 0.9904,
+              "rotation": 0,
+              "opacity": 0.177,
+              "easing": "linear"
+            },
+            {
+              "at": 4,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2636,
+                  0.2143
+                ]
+              },
+              "y": 0.3243,
+              "scale": 0.991,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 4.067,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2634,
+                  0.2142
+                ]
+              },
+              "y": 0.3145,
+              "scale": 0.9917,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 4.133,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2633,
+                  0.214
+                ]
+              },
+              "y": 0.3047,
+              "scale": 0.9923,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 4.2,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2631,
+                  0.2138
+                ]
+              },
+              "y": 0.2964,
+              "scale": 0.9929,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 4.267,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.263,
+                  0.2136
+                ]
+              },
+              "y": 0.2901,
+              "scale": 0.9936,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 4.333,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2628,
+                  0.2134
+                ]
+              },
+              "y": 0.2854,
+              "scale": 0.9942,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 4.4,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2627,
+                  0.2132
+                ]
+              },
+              "y": 0.2819,
+              "scale": 0.9948,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 4.467,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2625,
+                  0.2131
+                ]
+              },
+              "y": 0.2793,
+              "scale": 0.9955,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 4.533,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2624,
+                  0.2129
+                ]
+              },
+              "y": 0.2773,
+              "scale": 0.9961,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 4.6,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2622,
+                  0.2127
+                ]
+              },
+              "y": 0.2759,
+              "scale": 0.9967,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 4.667,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2621,
+                  0.2125
+                ]
+              },
+              "y": 0.275,
+              "scale": 0.9974,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 4.733,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2619,
+                  0.2123
+                ]
+              },
+              "y": 0.2743,
+              "scale": 0.998,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 4.8,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2618,
+                  0.2121
+                ]
+              },
+              "y": 0.274,
+              "scale": 0.9986,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 4.867,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2616,
+                  0.212
+                ]
+              },
+              "y": 0.2739,
+              "scale": 0.9993,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 4.933,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2615,
+                  0.2118
+                ]
+              },
+              "y": 0.2737,
+              "scale": 0.9999,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            },
+            {
+              "at": 5,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "product"
+                  },
+                  0.2613,
+                  0.2116
+                ]
+              },
+              "y": 0.2735,
+              "scale": 1.0006,
+              "rotation": 0,
+              "opacity": 0,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "head_a",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "tagline"
+                  },
+                  0.5,
+                  0.4299
+                ]
+              },
+              "y": 0.1307,
+              "opacity": 0
+            },
+            {
+              "at": 0.6,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "tagline"
+                  },
+                  0.5,
+                  0.4299
+                ]
+              },
+              "y": 0.0907,
+              "opacity": 1,
+              "easing": "cubic-out"
+            },
+            {
+              "at": 4.9,
+              "x": {
+                "$if": [
+                  {
+                    "$input": "tagline"
+                  },
+                  0.5,
+                  0.4299
+                ]
+              },
+              "y": 0.0767,
+              "opacity": 1,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "head_b",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "x": 0.6088,
+              "y": 0.1307,
+              "opacity": 0
+            },
+            {
+              "at": 0.6,
+              "x": 0.6088,
+              "y": 0.0907,
+              "opacity": 1,
+              "easing": "cubic-out"
+            },
+            {
+              "at": 4.9,
+              "x": 0.6088,
+              "y": 0.0767,
+              "opacity": 1,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0,
+            0.2,
+            0.5,
+            1,
+            1.8,
+            2.6,
+            3.2,
+            4
+          ],
+          "checkpoint": "styled"
+        },
+        {
+          "block": "preview",
+          "times": [
+            2.5,
+            2.8,
+            3,
+            3.3,
+            3.6,
+            4.4,
+            4.9
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}
