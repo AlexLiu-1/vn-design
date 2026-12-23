@@ -202,8 +202,9 @@ describe("layoutCaptionWords stack", () => {
     expect(lines.every((w, i) => i === 0 || (w?.y ?? 0) > (lines[i - 1]?.y ?? 0))).toBe(true);
     const first = lines[0]?.y ?? 0;
     const last = lines[3]?.y ?? 0;
-    const heights = lines.map((w) => w?.height ?? 0);
-    expect((first - heights[0]! / 2 + (last + heights[3]! / 2)) / 2).toBeCloseTo(look.y, 3);
+    const firstHeight = lines[0]?.height ?? 0;
+    const lastHeight = lines[3]?.height ?? 0;
+    expect((first - firstHeight / 2 + (last + lastHeight / 2)) / 2).toBeCloseTo(look.y, 3);
   });
 
   it("gives the large keyword its own width and the words after it their own lines", () => {
