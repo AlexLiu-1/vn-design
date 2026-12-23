@@ -1,0 +1,403 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "talking-head-panel-kit",
+  "packVersion": "1.0",
+  "flow": "talking-head-panel",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "set_clip_audio",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "talker",
+          "index": 0
+        },
+        "muted": true
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "talker",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#F5F3EF",
+            "atSec": 0,
+            "durationSec": 12,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 0.466
+            }
+          }
+        ]
+      },
+      "saveAs": "panel_bg",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/panel_grid.svg",
+            "atSec": 0,
+            "durationSec": 12,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 0.466
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "panel_grid",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/card_base.svg",
+            "atSec": 0,
+            "durationSec": 12,
+            "frame": {
+              "x": 0.05,
+              "y": 0.0705,
+              "width": 0.9,
+              "height": 0.2969
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "card_base",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/example/card1.mp4",
+            "atSec": 0,
+            "durationSec": 3,
+            "frame": {
+              "x": 0.125,
+              "y": 0.095,
+              "width": 0.75,
+              "height": 0.25
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<pack>/example/card2.mp4",
+            "atSec": 3,
+            "durationSec": 3,
+            "frame": {
+              "x": 0.125,
+              "y": 0.095,
+              "width": 0.75,
+              "height": 0.25
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<pack>/example/card3.mp4",
+            "atSec": 6,
+            "durationSec": 3,
+            "frame": {
+              "x": 0.125,
+              "y": 0.095,
+              "width": 0.75,
+              "height": 0.25
+            },
+            "fit": "fill"
+          },
+          {
+            "path": "<pack>/example/card4.mp4",
+            "atSec": 9,
+            "durationSec": 3,
+            "frame": {
+              "x": 0.125,
+              "y": 0.095,
+              "width": 0.75,
+              "height": 0.25
+            },
+            "fit": "fill"
+          }
+        ]
+      },
+      "saveAs": "cards",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/example/talker.mp4",
+            "atSec": 0,
+            "trimStartSec": 0,
+            "trimEndSec": 12,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fill"
+          }
+        ]
+      },
+      "saveAs": "person",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Same prompt",
+        "atSec": 0,
+        "durationSec": 3,
+        "font": "Inter-Regular",
+        "color": "#1A1A1A",
+        "x": 0.5,
+        "y": 0.383,
+        "fontSize": 27
+      },
+      "saveAs": "phrase0",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Now it's designed",
+        "atSec": 3,
+        "durationSec": 3,
+        "font": "Inter-Regular",
+        "color": "#1A1A1A",
+        "x": 0.5,
+        "y": 0.383,
+        "fontSize": 27
+      },
+      "saveAs": "phrase1",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s09",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Free fonts",
+        "atSec": 6,
+        "durationSec": 3,
+        "font": "Inter-Regular",
+        "color": "#1A1A1A",
+        "x": 0.5,
+        "y": 0.383,
+        "fontSize": 27
+      },
+      "saveAs": "phrase2",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s10",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Icons in my style",
+        "atSec": 9,
+        "durationSec": 3,
+        "font": "Inter-Regular",
+        "color": "#1A1A1A",
+        "x": 0.5,
+        "y": 0.383,
+        "fontSize": 27
+      },
+      "saveAs": "phrase3",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s11",
+      "tool": "import_srt",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "srtPaths": [
+          "<pack>/example/captions.srt"
+        ],
+        "atSec": 0,
+        "color": "#FFFFFF",
+        "fontSize": 34,
+        "shadowBlur": 40,
+        "shadowColor": "#000000AA"
+      },
+      "saveAs": "caption_items",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s12",
+      "tool": "add_audio",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "atSec": 0,
+        "durationSec": 12,
+        "kind": "music",
+        "path": "<pack>/example/narration.m4a",
+        "volume": 0.85
+      },
+      "saveAs": "narration_track",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s13",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.6,
+          3.6,
+          6.6,
+          9.6
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.talker",
+    "items.panel_bg",
+    "items.panel_grid",
+    "items.card_base",
+    "items.cards",
+    "items.person",
+    "items.phrase0",
+    "items.phrase1",
+    "items.phrase2",
+    "items.phrase3",
+    "items.caption_items",
+    "revision"
+  ],
+  "notes": [
+    "overlays: without VN's Sub-Track Extension an overlay must start inside the main track, so add the main-track clips first.",
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+  ]
+}

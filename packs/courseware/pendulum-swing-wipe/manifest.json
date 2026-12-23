@@ -1,0 +1,135 @@
+{
+  "pack": "pendulum-swing-wipe",
+  "version": "0.2",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-12-22",
+  "summary": "A pendulum swings from above the frame and its string wipes one phrase away and the next one in, every 1.2 seconds, on a still colour card.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.7.0.298",
+      "macos": "1.8.0"
+    },
+    "verified_on": "1.9.0",
+    "pro_required": [],
+    "credit_steps": [
+      "ink-dark: text to speech of the six phrases and the closing word (set_text_voice), 0.008 credits per character, about 0.8 credits for the example",
+      "ink-dark: cloud captions (cloud recognition with word times) of the exported voice audio, about 0.3 credits for 16 s"
+    ],
+    "uploads_user_media": [
+      "ink-dark: the phrase and closing texts are sent to VN's server to be voiced (text to speech)",
+      "ink-dark: the exported voice-only audio (m4a, no picture) is uploaded for cloud recognition to get word times"
+    ]
+  },
+  "inputs": [
+    {
+      "id": "answer_text",
+      "role": "the one word or short line the pendulum keeps uncovering (ink-dark: one word; lime-glow: two short lines)",
+      "type": "text",
+      "constraints": {
+        "minChars": 4,
+        "maxChars": 12
+      }
+    },
+    {
+      "id": "question_texts",
+      "role": "six question phrases, one for each swing pair, two lines each (use a line break); keep each close to the length of the example",
+      "type": "text",
+      "count": 6,
+      "constraints": {
+        "minCount": 6,
+        "maxCount": 6,
+        "maxCharsEach": [
+          14,
+          18,
+          17,
+          16,
+          22,
+          17
+        ]
+      }
+    },
+    {
+      "id": "closing_text",
+      "role": "the closing word of ink-dark, 5 letters about as wide as the example so the dot lands on its full stop (lime-glow ignores it)",
+      "type": "text",
+      "constraints": {
+        "minChars": 5,
+        "maxChars": 5
+      }
+    },
+    {
+      "id": "brand_name",
+      "role": "ink-dark: footer title; lime-glow: wordmark at the top",
+      "type": "text",
+      "constraints": {
+        "maxChars": 16
+      }
+    },
+    {
+      "id": "tagline",
+      "role": "one small line of services in capitals under the brand",
+      "type": "text",
+      "constraints": {
+        "maxChars": 40
+      }
+    },
+    {
+      "id": "music",
+      "role": "lime-glow: optional music of your own, about 100 BPM so its beat meets the swing (the sound effects already mark every half swing); it is not analysed and nothing is uploaded; ink-dark ignores it",
+      "type": "audio",
+      "optional": true
+    },
+    {
+      "id": "link_text",
+      "role": "lime-glow: web address under the tagline (ink-dark ignores it)",
+      "type": "text",
+      "constraints": {
+        "maxChars": 20
+      }
+    }
+  ],
+  "variants": [
+    {
+      "id": "ink-dark",
+      "use": "a dark card with grey question phrases, one big pale answer word, a red dot that lands as a full stop and a 16 s ending",
+      "build": "builds/ink-dark.json"
+    },
+    {
+      "id": "lime-glow",
+      "use": "a green glow card with dark heavy phrases, a white answer and a rounded tile on the string; 12 s, no ending move",
+      "build": "builds/lime-glow.json"
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "assets": [
+    {
+      "path": "reusable/pendulum-line-dot.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "drawn by the pack authors",
+      "license": "CC0-1.0",
+      "use": "ink-dark pendulum: string and dot, one rigid body"
+    },
+    {
+      "path": "reusable/pendulum-tile.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "drawn by the pack authors",
+      "license": "CC0-1.0",
+      "use": "lime-glow pendulum: string and rounded tile, one rigid body"
+    }
+  ]
+}

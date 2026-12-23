@@ -55,7 +55,7 @@ Fonts: ShortStack for Latin headings and captions (in VN's library). Chinese: Ts
 
 ## VN feasibility (see `feasibility.json`)
 
-Native VN items: paper, headings, notes, underline, tick, stars, captions, sound. Thin hand-drawn arrows, curved underlines, circles, ticks and question or exclamation marks come from the figure kit (`reusable/figure-library/marks/`, reason `steps`) because VN's library arrow sticker is too chunky for this look. SVG with reason: faint grid (`steps`), figures (`group`), mountain and stairs outlines (`undrawable`).
+Native VN items: paper, headings, notes, underline, tick, stars, captions, sound. Thin hand-drawn arrows, curved underlines, circles, ticks and question or exclamation marks come from the figure kit (`reusable/figure-library/marks-anim/`, reason `steps`) because VN's library arrow sticker is too chunky for this look. SVG with reason: faint grid (`steps`), figures (`group`), mountain and stairs outlines (`undrawable`).
 
 ## Not included
 

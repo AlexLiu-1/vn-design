@@ -1,0 +1,717 @@
+{
+  "format": "pendulum-device-reveal.layout/1",
+  "canvas": {
+    "aspect": "9:16",
+    "referencePx": [
+      720,
+      1280
+    ],
+    "note": "Every pixel number is on a 720 x 1280 canvas. Frames are fractions of the canvas (the units of a VN overlay frame)."
+  },
+  "pendulum": {
+    "minSwingSec": 0.9,
+    "maxSwingSec": 6,
+    "xMin": 100,
+    "xMax": 560,
+    "ropeSourcePx": 300,
+    "ropeSource": "a colour block 0.003 wide and 0.234 high (300 px); its scale sets the visible rope length",
+    "continuous": true,
+    "startAtZero": true
+  },
+  "devices": {
+    "desktop": {
+      "pivot": [
+        317,
+        -30
+      ],
+      "length": 700,
+      "topY": 433,
+      "textY": 600,
+      "visibleLength": 246,
+      "logoSizePx": 56,
+      "xRange": [
+        100,
+        560
+      ],
+      "bounds": [
+        26,
+        627,
+        433,
+        808
+      ],
+      "centerX": 326
+    },
+    "phone": {
+      "pivot": [
+        518,
+        115
+      ],
+      "length": 790,
+      "topY": 650,
+      "textY": 829,
+      "visibleLength": 235,
+      "logoSizePx": 43,
+      "xRange": [
+        445,
+        600
+      ],
+      "bounds": [
+        408,
+        629,
+        650,
+        1100
+      ],
+      "centerX": 518,
+      "bezelScale": 1.02
+    }
+  },
+  "type": {
+    "charWidthEm": 1.03,
+    "headlinePx": {
+      "desktop": 31,
+      "phone": 15
+    }
+  },
+  "roles": {
+    "old_bg": {
+      "content": "old",
+      "margin": 250,
+      "devices": [
+        "desktop",
+        "phone"
+      ],
+      "box": {
+        "desktop": {
+          "L0": 26,
+          "W0": 601
+        },
+        "phone": {
+          "L0": 408,
+          "W0": 221
+        }
+      },
+      "centerY": {
+        "desktop": 620.7,
+        "phone": 853.8
+      }
+    },
+    "old_head": {
+      "content": "old",
+      "margin": 60,
+      "text": true,
+      "devices": [
+        "desktop",
+        "phone"
+      ],
+      "centerY": "textY"
+    },
+    "new_head": {
+      "content": "new",
+      "margin": 60,
+      "text": true,
+      "devices": [
+        "desktop",
+        "phone"
+      ],
+      "centerY": "textY"
+    }
+  },
+  "stage": {
+    "title_block": [
+      {
+        "id": "kicker",
+        "type": "text",
+        "y": 0.173,
+        "x": 0.5,
+        "font": "Barlow-SemiBold",
+        "size": 19,
+        "color": "$text_muted",
+        "animation": "reveal-from-bottom"
+      },
+      {
+        "id": "headline",
+        "type": "text",
+        "y": 0.223,
+        "x": 0.5,
+        "font": "Barlow-Bold",
+        "size": 39,
+        "color": "$ink",
+        "stroke": 2,
+        "animation": "reveal-from-bottom"
+      }
+    ],
+    "desktop": [
+      {
+        "id": "shadow",
+        "type": "color",
+        "color": "#000000",
+        "opacity": 0.3,
+        "frame": {
+          "x": 0.02,
+          "y": 0.33,
+          "width": 0.9,
+          "height": 0.36
+        },
+        "layer": 1,
+        "note": "feather it in VN with a blur or use the shadow preset"
+      },
+      {
+        "id": "window",
+        "type": "color",
+        "color": "$chrome",
+        "frame": {
+          "x": 0.036,
+          "y": 0.316,
+          "width": 0.835,
+          "height": 0.315
+        },
+        "layer": 2,
+        "mask": {
+          "shape": "rectangle",
+          "cornerRadius": 6
+        }
+      },
+      {
+        "id": "page_new",
+        "type": "color",
+        "color": "$scene_after",
+        "frame": {
+          "x": 0.036,
+          "y": 0.338,
+          "width": 0.835,
+          "height": 0.293
+        },
+        "layer": 3,
+        "per": "swing"
+      },
+      {
+        "id": "page_old",
+        "type": "color",
+        "color": "$scene_before",
+        "frame": {
+          "x": 0.036,
+          "y": 0.338,
+          "width": 0.835,
+          "height": 0.293
+        },
+        "layer": 4,
+        "per": "swing",
+        "role": "old_bg"
+      },
+      {
+        "id": "corner_top",
+        "type": "color",
+        "color": "$chrome",
+        "frame": {
+          "x": 0.036,
+          "y": 0.338,
+          "width": 0.835,
+          "height": 0.031
+        },
+        "layer": 81,
+        "mask": {
+          "shape": "rectangle",
+          "invert": true,
+          "cornerRadius": 28,
+          "x": 0.5,
+          "y": 1,
+          "width": 1,
+          "height": 2
+        }
+      },
+      {
+        "id": "corner_bottom",
+        "type": "color",
+        "color": "$backdrop_of_scene",
+        "frame": {
+          "x": 0.033,
+          "y": 0.6,
+          "width": 0.841,
+          "height": 0.033
+        },
+        "layer": 8,
+        "per": "swing",
+        "mask": {
+          "shape": "rectangle",
+          "invert": true,
+          "cornerRadius": 28,
+          "x": 0.5,
+          "y": -0.049,
+          "width": 0.993,
+          "height": 2
+        },
+        "note": "colour = the page backdrop tint of that swing; it hides the square corners of the page blocks"
+      },
+      {
+        "id": "traffic_lights",
+        "type": "text",
+        "text": "\u25cf \u25cf \u25cf",
+        "x": 0.092,
+        "y": 0.325,
+        "font": "Inter-ExtraBold",
+        "size": 4,
+        "color": "#CFCBC6",
+        "layer": 15
+      },
+      {
+        "id": "address",
+        "type": "text",
+        "x": 0.4535,
+        "y": 0.325,
+        "font": "Inter-SemiBoldItalic",
+        "size": 5,
+        "color": "#6B6762",
+        "background": "#E3E0DC",
+        "layer": 16
+      },
+      {
+        "id": "brand",
+        "type": "text",
+        "x": 0.124,
+        "y": 0.354,
+        "font": "Inter-ExtraBold",
+        "size": 4.6,
+        "color": "$nav_text",
+        "layer": 19
+      },
+      {
+        "id": "nav_bar",
+        "type": "color",
+        "color": "#1B1B1B",
+        "frame": {
+          "x": 0.226,
+          "y": 0.349,
+          "width": 0.454,
+          "height": 0.012
+        },
+        "layer": 5,
+        "mask": {
+          "shape": "rectangle",
+          "cornerRadius": 100
+        }
+      },
+      {
+        "id": "nav_chips",
+        "type": "text",
+        "font": "Inter-ExtraBold",
+        "size": 2.6,
+        "color": "$nav_text",
+        "layer": "48-55",
+        "note": "one text per chip, fixed slots across the bar"
+      },
+      {
+        "id": "cta_pill",
+        "type": "color",
+        "color": "#3A3A3A",
+        "frame": {
+          "x": 0.751,
+          "y": 0.349,
+          "width": 0.086,
+          "height": 0.012
+        },
+        "layer": 7,
+        "mask": {
+          "shape": "rectangle",
+          "cornerRadius": 100
+        }
+      },
+      {
+        "id": "footer",
+        "type": "text",
+        "x": 0.435,
+        "y": 0.606,
+        "font": "Inter-ExtraBold",
+        "size": 3.2,
+        "layer": 25,
+        "note": "follows the window; two lines: tagline, address"
+      }
+    ],
+    "phone": [
+      {
+        "id": "shadow",
+        "type": "color",
+        "color": "#000000",
+        "opacity": 0.3,
+        "frame": {
+          "x": 0.535,
+          "y": 0.46,
+          "width": 0.4,
+          "height": 0.44
+        },
+        "layer": 26
+      },
+      {
+        "id": "bezel",
+        "type": "color",
+        "color": "#0E0E0E",
+        "frame": {
+          "x": 0.556,
+          "y": 0.469,
+          "width": 0.329,
+          "height": 0.397
+        },
+        "layer": 27,
+        "mask": {
+          "shape": "rectangle",
+          "cornerRadius": 28
+        }
+      },
+      {
+        "id": "screen_new",
+        "type": "color",
+        "color": "$scene_after",
+        "frame": {
+          "x": 0.567,
+          "y": 0.475,
+          "width": 0.307,
+          "height": 0.384
+        },
+        "layer": 28,
+        "per": "swing",
+        "mask": {
+          "shape": "rectangle",
+          "cornerRadius": 17
+        }
+      },
+      {
+        "id": "screen_old",
+        "type": "color",
+        "color": "$scene_before",
+        "frame": {
+          "x": 0.567,
+          "y": 0.475,
+          "width": 0.307,
+          "height": 0.384
+        },
+        "layer": 29,
+        "per": "swing",
+        "role": "old_bg"
+      },
+      {
+        "id": "corner_patch",
+        "type": "color",
+        "color": "#0E0E0E",
+        "frame": {
+          "x": 0.567,
+          "y": 0.475,
+          "width": 0.307,
+          "height": 0.384
+        },
+        "layer": 35,
+        "mask": {
+          "shape": "rectangle",
+          "invert": true,
+          "cornerRadius": 17
+        }
+      },
+      {
+        "id": "island",
+        "type": "color",
+        "color": "#050505",
+        "frame": {
+          "x": 0.671,
+          "y": 0.481,
+          "width": 0.094,
+          "height": 0.016
+        },
+        "layer": 33,
+        "mask": {
+          "shape": "rectangle",
+          "cornerRadius": 100
+        }
+      },
+      {
+        "id": "status_time",
+        "type": "text",
+        "text": "9:41",
+        "font": "Inter-ExtraBold",
+        "size": 5,
+        "layer": 42
+      },
+      {
+        "id": "customise_pill",
+        "type": "color",
+        "color": "#151515",
+        "frame": {
+          "x": 0.745,
+          "y": 0.832,
+          "width": 0.122,
+          "height": 0.021
+        },
+        "layer": 36,
+        "mask": {
+          "shape": "rectangle",
+          "cornerRadius": 100
+        }
+      },
+      {
+        "id": "footer",
+        "type": "text",
+        "x": 0.72,
+        "y": 0.79,
+        "font": "Inter-ExtraBold",
+        "size": 2,
+        "layer": 44
+      }
+    ],
+    "pendulum": [
+      {
+        "id": "rope_desktop",
+        "type": "color",
+        "color": "$rope",
+        "layer": 23,
+        "note": "0.003 x 0.234 colour block; keyframes from geometry.json"
+      },
+      {
+        "id": "logo_desktop",
+        "type": "image-or-mark",
+        "layer": 24,
+        "mask": {
+          "shape": "rectangle",
+          "cornerRadius": 22
+        }
+      },
+      {
+        "id": "rope_phone",
+        "type": "color",
+        "color": "$rope",
+        "layer": 45
+      },
+      {
+        "id": "logo_phone",
+        "type": "image-or-mark",
+        "layer": 71,
+        "mask": {
+          "shape": "rectangle",
+          "cornerRadius": 22
+        }
+      }
+    ],
+    "_layers": "Layer numbers in this file are only the relative stacking order (low = under). VN allows a layer at most one above the highest in use, so `pendulum-engine plan` gives each item a named layer in bottom-to-top order; assign dense numbers in that order."
+  },
+  "entry": {
+    "note": "Window transform: the window is shown larger and lower (first keyframe) and settles into its resting place (last keyframe) while the phone rises. Every desktop item follows it: centre = (x, y) + scale * (rest centre - (0.454, 0.474)). Times are seconds from the start of the phone's first swing.",
+    "keyframes": [
+      {
+        "t": 0.0,
+        "x": 0.501,
+        "y": 0.583,
+        "scale": 1.088
+      },
+      {
+        "t": 0.1,
+        "x": 0.495,
+        "y": 0.57,
+        "scale": 1.077
+      },
+      {
+        "t": 0.2,
+        "x": 0.492,
+        "y": 0.562,
+        "scale": 1.071
+      },
+      {
+        "t": 0.3,
+        "x": 0.487,
+        "y": 0.552,
+        "scale": 1.063
+      },
+      {
+        "t": 0.4,
+        "x": 0.48,
+        "y": 0.536,
+        "scale": 1.05
+      },
+      {
+        "t": 0.5,
+        "x": 0.473,
+        "y": 0.52,
+        "scale": 1.037
+      },
+      {
+        "t": 0.6,
+        "x": 0.467,
+        "y": 0.506,
+        "scale": 1.026
+      },
+      {
+        "t": 0.7,
+        "x": 0.459,
+        "y": 0.487,
+        "scale": 1.011
+      },
+      {
+        "t": 0.8,
+        "x": 0.455,
+        "y": 0.477,
+        "scale": 1.002
+      },
+      {
+        "t": 0.9,
+        "x": 0.454,
+        "y": 0.474,
+        "scale": 1
+      }
+    ]
+  },
+  "phoneEntry": {
+    "note": "The phone rises from the bottom of the frame: every phone item (stage.phone, rope_phone, logo_phone) starts dy lower than its resting y and moves up with ease-out. dy is a fraction of the frame height; times are seconds from the start of the phone's first swing.",
+    "steps": [
+      {
+        "t": 0,
+        "dy": 0.333
+      },
+      {
+        "t": 0.07,
+        "dy": 0.248
+      },
+      {
+        "t": 0.13,
+        "dy": 0.176
+      },
+      {
+        "t": 0.2,
+        "dy": 0.125
+      },
+      {
+        "t": 0.3,
+        "dy": 0.077
+      },
+      {
+        "t": 0.4,
+        "dy": 0.043
+      },
+      {
+        "t": 0.5,
+        "dy": 0.017
+      },
+      {
+        "t": 0.6,
+        "dy": 0.006
+      },
+      {
+        "t": 0.7,
+        "dy": 0
+      }
+    ],
+    "entrySec": 0.7
+  },
+  "controls": {
+    "chips": [
+      "Edit",
+      "Build",
+      "Remake",
+      "Style",
+      "Share",
+      "Try"
+    ],
+    "colors": {
+      "chip": "#E9E1DB",
+      "prefix": "#B9ADA3",
+      "selPill": "#FFFFFF",
+      "selText": "#1A1816",
+      "bar": "#1B1B1B",
+      "pill": "#3A3A3A",
+      "pillText": "#FFFFFF",
+      "brand": "#1A1816"
+    },
+    "desktop": {
+      "bar": {
+        "x": 0.226,
+        "y": 0.346,
+        "width": 0.454,
+        "height": 0.018
+      },
+      "prefix": {
+        "text": "Try it for",
+        "x": 0.262
+      },
+      "chipX0": 0.322,
+      "chipStep": 0.062,
+      "chipY": 0.355,
+      "chipSize": 2.6,
+      "chipCount": 6,
+      "brand": {
+        "x": 0.1,
+        "y": 0.355,
+        "size": 4.6
+      },
+      "ctaPill": {
+        "x": 0.751,
+        "y": 0.346,
+        "width": 0.086,
+        "height": 0.018
+      },
+      "cta": {
+        "x": 0.794,
+        "y": 0.355,
+        "size": 2.6
+      },
+      "selPill": {
+        "width": 0.056,
+        "height": 0.0145
+      }
+    },
+    "phone": {
+      "time": {
+        "x": 0.605,
+        "y": 0.487,
+        "size": 5
+      },
+      "icons": {
+        "text": "\u25aa\u25aa\u25aa 5G",
+        "x": 0.83,
+        "y": 0.487,
+        "size": 3.6
+      },
+      "brand": {
+        "x": 0.64,
+        "y": 0.522,
+        "size": 5
+      },
+      "ctaPill": {
+        "x": 0.775,
+        "y": 0.512,
+        "width": 0.09,
+        "height": 0.02
+      },
+      "cta": {
+        "x": 0.82,
+        "y": 0.522,
+        "size": 3
+      },
+      "bar": {
+        "x": 0.575,
+        "y": 0.545,
+        "width": 0.29,
+        "height": 0.02
+      },
+      "chipX0": 0.62,
+      "chipStep": 0.065,
+      "chipY": 0.555,
+      "chipSize": 2.8,
+      "chipCount": 4,
+      "selPill": {
+        "width": 0.06,
+        "height": 0.0155
+      },
+      "bottomPill": {
+        "x": 0.745,
+        "y": 0.832,
+        "width": 0.122,
+        "height": 0.021
+      },
+      "bottomText": {
+        "text": "Customise",
+        "x": 0.806,
+        "y": 0.8425,
+        "size": 2.8
+      },
+      "footer": {
+        "x": 0.72,
+        "y": 0.79,
+        "size": 3.2
+      }
+    }
+  }
+}

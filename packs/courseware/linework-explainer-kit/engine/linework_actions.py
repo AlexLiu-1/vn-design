@@ -11,16 +11,16 @@ it moves between key poses:
 
 The standing foot is put on the floor automatically (the hip follows), so a key pose only says what the limbs do.
 
-  python engine/linework_actions.py --out reusable/figure-library        (macOS: python3; Windows: python or py -3)
+  python engine/linework_actions.py --out reusable/figure-library [--lean] [--sheets <folder>]        (macOS: python3; Windows: python or py -3)
 
 `linework_fig.py --out ...` calls this module as the last step of the library build.
 """
 from __future__ import annotations
 
 import argparse
-import os
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -28,7 +28,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import linework_fig as F  # noqa: E402
 
 INK, PAPER, RED, BLUE, YEL, GREY = F.INK, F.PAPER, F.RED, F.BLUE, F.YEL, F.GREY
-FPS = 20
+FPS = 15                  # key-pose samples per second of loop; the player interpolates between them
+SAMPLES = (12, 36)        # fewest and most samples in one loop
 
 DN = ((28, 6), (-28, -6))          # arms hanging
 REST_FAR = (-30, -34)              # far arm hanging loosely
@@ -202,7 +203,7 @@ def track(pen, ctx, pos, rot, vis, draw, pad=40.0):
 
 def limb(pen, ctx, pts_frames, sw, col, rad=26.0):
     """A filled limb outline that morphs through the frames."""
-    ds = [F._limb_d(pts, sw, rad) for pts in pts_frames]
+    ds = [F._limb_d(pts, sw, rad, kr=6, kf=4) for pts in pts_frames]          # lighter outline than a still figure: smaller files
     allp = [q for pts in pts_frames for q in pts]
     inner = f'<animate attributeName="d" values="{_fmt(ds)}" dur="{ctx.dur}s" repeatCount="indefinite"/>' if len(ds) > 1 else ""
     pen.path(ds[0], allp, 0.6, col, col, inner=inner)
@@ -274,7 +275,7 @@ def render(name, x=960.0, y=800.0, s=1.0, flip=False, anim=True, u=None, sw=F.SW
     sg = -1 if flip else 1
     k = s * F.BK
     r = F.HEAD_R * s
-    n = max(16, min(40, int(round(a["dur"] * FPS))))
+    n = max(SAMPLES[0], min(SAMPLES[1], int(round(a["dur"] * FPS))))
     hero = a.get("hero", 0.5) if u is None else u
     us = [i / n for i in range(n + 1)] if anim else [hero]
     ps = [pose_at(a, v) for v in us]
@@ -299,7 +300,7 @@ def render(name, x=960.0, y=800.0, s=1.0, flip=False, anim=True, u=None, sw=F.SW
         track(pen, ctx, fpos, _unwrap(frot), [1.0] * len(gs),
               lambda p_: p_.ellipse((20 * sg * s, 6 * s), 36 * s, 9.5 * s, 0, sw=sw * 0.8, col=col), 46 * s)
     # torso
-    ds = [F._taper_d(F._bezier_line(g["hip"], g["mid"], g["neck"]), sw, (0.72, 0.5)) for g in gs]
+    ds = [F._taper_d(F._bezier_line(g["hip"], g["mid"], g["neck"], 12), sw, (0.72, 0.5)) for g in gs]
     inner = f'<animate attributeName="d" values="{_fmt(ds)}" dur="{a["dur"]}s" repeatCount="indefinite"/>' if len(ds) > 1 else ""
     pen.path(ds[0], [q for g in gs for q in (g["hip"], g["mid"], g["neck"])], 0.6, col, col, inner=inner)
     # arms, hands, props
@@ -720,22 +721,25 @@ define("skip", "gait", 0.9, "skipping: alternate hops with a high knee, arms swi
                   K(1.0, "lin", arms=_A(-45, -55, 80, 90), legs=((68, 78), (-6, -6)), air=6)]))
 
 
-def build_actions(out, lib=None):
-    """Write actions/<name>.svg (animated loop), actions-still/<name>.svg (hero pose) and the strip sheets."""
+def build_actions(out, lib=None, lean=False):
+    """Write actions/<name>.svg (animated loop). Unless lean: also actions-still/<name>.svg (hero pose) and the strip sheets."""
     out = Path(out)
-    for d in ("actions", "actions-still"):
+    for d in ("actions",) + (() if lean else ("actions-still",)):
         (out / d).mkdir(parents=True, exist_ok=True)
     meta = {}
     for name, a in ACTIONS.items():
         svg, box = render(name, anim=True)
         (out / "actions" / f"{name}.svg").write_text(svg, encoding="utf-8")
-        svg_s, box_s = render(name, anim=False)
-        (out / "actions-still" / f"{name}.svg").write_text(svg_s, encoding="utf-8")
-        meta[name] = {"file": f"actions/{name}.svg", "still": f"actions-still/{name}.svg", "group": a["group"], "loop_seconds": a["dur"],
+        meta[name] = {"file": f"actions/{name}.svg", "group": a["group"], "loop_seconds": a["dur"],
                       "use": a["note"], "bbox_at_hip_960_800": [round(v, 1) for v in box]}
+        if not lean:
+            svg_s, box_s = render(name, anim=False)
+            (out / "actions-still" / f"{name}.svg").write_text(svg_s, encoding="utf-8")
+            meta[name]["still"] = f"actions-still/{name}.svg"
     if lib is not None:
         lib["actions"] = meta
-    _strips(out)
+    if not lean:
+        _strips(out)
     return meta
 
 
@@ -768,6 +772,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", help="comma-separated action names")
+    ap.add_argument("--lean", action="store_true", help="animated loops only (no still copies, no strip sheets)")
     ap.add_argument("--sheets", help="folder for the contact sheets (default: <pack>/sheets next to reusable/, else <out>/sheets)")
     args = ap.parse_args()
     if args.sheets:
@@ -776,5 +781,5 @@ if __name__ == "__main__":
         for nm in list(ACTIONS):
             if nm not in args.only.split(","):
                 del ACTIONS[nm]
-    build_actions(Path(args.out))
+    build_actions(Path(args.out), lean=args.lean)
     print(json.dumps({"actions": len(ACTIONS)}))

@@ -30,7 +30,7 @@ Python commands below use `python3` on macOS; on Windows use `python` or `py -3`
 3. Compile a plan: `python3 -I engine/linework_plan.py compile --storyboard storyboard.json --drawscript drawscript.json --words words.json --out build/`.
    It writes SVG assets, `captions.srt`, `timeline.json`, `vn_steps.json` and `report.md` with eight acceptance gates (G1-G8).
 4. Build the project in VN from `build/vn_steps.json`, then check it with `preview_frames` and an export.
-5. Try the self-test: `python3 -I test/run_selftest.py` compiles the worked example, rebuilds the figure library and fails if a gate or a count is wrong.
+5. Try the self-test: `python3 -I test/run_selftest.py` compiles the worked example, rebuilds the figure library (lean build, in a temporary folder) and fails if a gate or a count is wrong.
 6. Pick a figure for each shot from the contact sheets in `sheets/` (expressions, poses, presets and actions). An action is one animated SVG overlay; add it with `add_svg`.
 
 ## What is in the pack
@@ -43,13 +43,15 @@ Python commands below use `python3` on macOS; on Windows use `python` or `py -3`
 | `pitfalls.md` | VN behaviours and drawing rules learned while building the samples |
 | `workflow/` | production workflow, JSON schemas (script, words, storyboard, draw script) and templates |
 | `engine/` | `linework_fig.py` (figures, faces, hands, marks), `linework_actions.py` (multi-keyframe actions and extra gaits), `linework_charts.py` (hand-drawn charts), `linework_plan.py` (compiler and gates) |
-| `reusable/figure-library/` | 37 faces (35 expressions and 2 lip-sync mouths), head turns, 51 arm poses, 24 leg poses, 9 body types, 88 acting presets (still and animated), 30 actions and 5 extra gaits (animated loops), 21 marks, 11 hands, contact sheets; see its `README.md` |
+| `reusable/figure-library/` | the animated figure files (37 faces, head turns, 88 acting presets, 30 actions and 5 extra gaits, 21 marks, 11 hands) and `library.json` (parameters and pose data for 51 arm poses, 24 leg poses and 9 body types); see its `README.md` |
+| `sheets/` | 21 PNG contact sheets: every face, pose, preset and action on one picture with its name |
 | `reusable/svg/` | faint grid, mountain and stairs outlines (still and self-drawing) |
 | `example/` | the 30 s knowledge explainer (script, word times, storyboard, draw script), a 15 s sample with motion-preview scripts, and `sample/gen_action_preview.py` (a 38 s reel of every expression and action) |
 | `tokens/` | design tokens (`tokens.json`) and design values (`design-values.json`) |
 | `feasibility.json`, `checklist.json` | how each effect is made in VN, and the acceptance checklist |
 | `manifest.json` | asset index, cost and privacy declaration (`vn`), replaceable inputs (`inputs`) |
-| `tools/make_zip.py` | packages the pack as a clean zip (macOS and Windows) |
+| `tools/make_manifest.py`, `tools/make_zip.py` | refresh the asset list in `manifest.json`; package the pack as a clean zip (both work on macOS and Windows) |
+| `verification.json` | the runs in VN that verified the pack, and what they did not check |
 | `LICENSE.md`, `CHANGELOG.md` | terms of use and release notes |
 
 ## Rules
@@ -61,4 +63,4 @@ Python commands below use `python3` on macOS; on Windows use `python` or `py -3`
 
 ## Status
 
-Version 1.1.0. Built and checked with VN 1.9.0: a 15 s sample and a 30 s knowledge explainer were built in VN, exported (1080p, 30 fps) and checked frame by frame at the beats; loudness and silences were measured with VN's audio analysis. Version 1.1 added expressions, poses and actions; a 38 s reel of all of them was built in VN, checked frame by frame and exported (no voice, no credits). Not checked: the sound mix by ear, a native 9:16 version, cold starts by someone other than the authors, and a run on a Windows machine (the scripts use only portable Python: UTF-8 file access, `pathlib`, no shell calls). Word times are estimated unless you buy cloud word-level recognition (see the workflow).
+Version 1.1.1. Built and checked with VN 1.9.0: a 15 s sample and a 30 s knowledge explainer were built in VN, exported (1080p, 30 fps) and checked frame by frame at the beats; loudness and silences were measured with VN's audio analysis. Version 1.1 added expressions, poses and actions; a 38 s reel of all of them was built in VN, checked frame by frame and exported (no voice, no credits). Not checked: the sound mix by ear, a native 9:16 version, cold starts by someone other than the authors, and a run on a Windows machine (the scripts use only portable Python: UTF-8 file access, `pathlib`, no shell calls). Word times are estimated unless you buy cloud word-level recognition (see the workflow).
