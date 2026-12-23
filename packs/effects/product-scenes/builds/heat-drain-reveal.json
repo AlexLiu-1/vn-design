@@ -1,0 +1,332 @@
+{
+ "name": "heat-drain-reveal",
+ "params": {
+  "aspect": "16:9",
+  "export_resolution": 1080,
+  "total_sec": 5,
+  "page_color": "#0B0A1F",
+  "ink": "#FFF6E9",
+  "accent": "#6D4AFF",
+  "tagline": "Your tagline goes here"
+ },
+ "expect": {
+  "duration_sec": {
+   "$param": "total_sec"
+  },
+  "aspect": "16:9",
+  "resolution": 1080
+ },
+ "stages": {
+  "setup": {
+   "requires": [],
+   "record": [
+    "projectId"
+   ],
+   "blocks": [
+    {
+     "block": "create_project",
+     "title": "Heat drain reveal scene",
+     "aspect": {
+      "$param": "aspect"
+     }
+    }
+   ]
+  },
+  "rough": {
+   "requires": [
+    "projectId"
+   ],
+   "record": [
+    "items.page",
+    "items.ground",
+    "items.headline",
+    "items.card"
+   ],
+   "blocks": [
+    {
+     "block": "color_clip",
+     "as": "page",
+     "color": {
+      "$default": [
+       {
+        "$input": "page_color"
+       },
+       {
+        "$param": "page_color"
+       }
+      ]
+     },
+     "duration": 5
+    },
+    {
+     "block": "overlay_items",
+     "as": "ground",
+     "items": [
+      {
+       "path": {
+        "$asset": "reusable/svg/heat-drain-reveal-ground.svg"
+       },
+       "at": 0,
+       "duration": 5,
+       "fit": "fit",
+       "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+       }
+      }
+     ]
+    },
+    {
+     "block": "title_text",
+     "as": "headline",
+     "content": {
+      "$default": [
+       {
+        "$input": "tagline"
+       },
+       {
+        "$param": "tagline"
+       }
+      ]
+     },
+     "at": 0,
+     "duration": 5,
+     "font": "Inter-Light",
+     "color": {
+      "$default": [
+       {
+        "$input": "ink"
+       },
+       {
+        "$param": "ink"
+       }
+      ]
+     },
+     "font_size": 18,
+     "x": 0.5,
+     "y": 0.485,
+     "alignment": "center",
+     "letter_spacing": -1,
+     "wrap": {
+      "$if": [
+       {
+        "$input": "tagline"
+       },
+       20,
+       99
+      ]
+     },
+     "track": "overlay",
+     "em": 0.00265
+    },
+    {
+     "block": "overlay_items",
+     "as": "card",
+     "items": [
+      {
+       "path": {
+        "$asset": "reusable/svg/heat-drain-reveal-card.svg"
+       },
+       "at": 0,
+       "duration": 5,
+       "fit": "fit",
+       "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+       }
+      }
+     ]
+    },
+    {
+     "block": "preview",
+     "times": [
+      0.1,
+      0.5,
+      0.9,
+      1.4,
+      1.9,
+      2.4,
+      2.9,
+      3.6,
+      4.4,
+      4.9
+     ],
+     "checkpoint": "rough_cut"
+    }
+   ]
+  },
+  "style": {
+   "requires": [
+    "projectId",
+    "items.headline",
+    "items.card"
+   ],
+   "record": [],
+   "blocks": [
+    {
+     "block": "keyframes",
+     "ref": "headline",
+     "index": 0,
+     "frames": [
+      {
+       "at": 0,
+       "opacity": 0.7,
+       "y": 0.5044,
+       "scale": 1
+      },
+      {
+       "at": 0.2,
+       "opacity": 1,
+       "y": 0.485,
+       "scale": 1,
+       "easing": "ease-out"
+      },
+      {
+       "at": 0.4,
+       "opacity": 1,
+       "y": 0.485,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.467,
+       "opacity": 0.667,
+       "y": 0.4823,
+       "scale": 0.993,
+       "easing": "linear"
+      },
+      {
+       "at": 0.533,
+       "opacity": 0.333,
+       "y": 0.4729,
+       "scale": 0.969,
+       "easing": "linear"
+      },
+      {
+       "at": 0.6,
+       "opacity": 0,
+       "y": 0.4379,
+       "scale": 0.88,
+       "easing": "linear"
+      },
+      {
+       "at": 4.9,
+       "opacity": 0,
+       "y": 0.4379,
+       "scale": 0.88,
+       "easing": "linear"
+      }
+     ]
+    },
+    {
+     "block": "overlay_edit",
+     "ref": "card",
+     "index": 0,
+     "svg_colors": [
+      {
+       "original": "#FFF6E9",
+       "color": {
+        "$default": [
+         {
+          "$input": "ink"
+         },
+         {
+          "$param": "ink"
+         }
+        ]
+       }
+      },
+      {
+       "original": "#6D4AFF",
+       "color": {
+        "$default": [
+         {
+          "$input": "accent"
+         },
+         {
+          "$param": "accent"
+         }
+        ]
+       }
+      },
+      {
+       "original": "#B8A6FF",
+       "color": {
+        "$if": [
+         {
+          "$input": "accent"
+         },
+         {
+          "$default": [
+           {
+            "$input": "accent"
+           },
+           {
+            "$param": "accent"
+           }
+          ]
+         },
+         "#B8A6FF"
+        ]
+       }
+      },
+      {
+       "original": "#0B0A1F",
+       "color": {
+        "$default": [
+         {
+          "$input": "page_color"
+         },
+         {
+          "$param": "page_color"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "block": "preview",
+     "times": [
+      0.1,
+      0.5,
+      0.9,
+      1.4,
+      1.9,
+      2.4,
+      2.9,
+      3.6,
+      4.4,
+      4.9
+     ],
+     "checkpoint": "styled"
+    }
+   ]
+  },
+  "export": {
+   "requires": [
+    "projectId"
+   ],
+   "record": [],
+   "blocks": [
+    {
+     "block": "preview",
+     "times": [
+      4.9
+     ],
+     "checkpoint": "pre_export"
+    },
+    {
+     "block": "export_video",
+     "resolution": {
+      "$param": "export_resolution"
+     }
+    }
+   ]
+  }
+ }
+}

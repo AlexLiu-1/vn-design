@@ -1,0 +1,261 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "product-scenes",
+  "packVersion": "0.1",
+  "flow": "device-grows-around",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "#0B0A1F",
+            "durationSec": 7
+          }
+        ]
+      },
+      "saveAs": "page",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/device-grows-around-ground.svg",
+            "atSec": 0,
+            "durationSec": 7,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "ground",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/device-grows-around-device.svg",
+            "atSec": 0,
+            "durationSec": 7,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "device",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/mark-neutral.svg",
+            "atSec": 0,
+            "durationSec": 4.4667,
+            "frame": {
+              "x": 0.2669,
+              "y": 0.4539,
+              "width": 0.0456,
+              "height": 0.081
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "logo",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/device-grows-around-badge.svg",
+            "atSec": 0.666,
+            "durationSec": 3.8007,
+            "frame": {
+              "x": 0.5,
+              "y": 0.5,
+              "width": 0.0663,
+              "height": 0.0884
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "badge_pill",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Your App",
+        "atSec": 0.133,
+        "durationSec": 4.3337,
+        "font": "Inter-Regular",
+        "color": "#FFF6E9",
+        "y": 0.4482,
+        "fontSize": 17,
+        "alignment": "left",
+        "x": 0.47
+      },
+      "saveAs": "name",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "v2",
+        "atSec": 0.666,
+        "durationSec": 3.8007,
+        "font": "Inter-Regular",
+        "color": "#FFFFFF",
+        "y": 0.5,
+        "fontSize": 10,
+        "alignment": "left",
+        "x": 0.515
+      },
+      "saveAs": "badge_text",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Your tagline goes here",
+        "atSec": 1,
+        "durationSec": 3.4667,
+        "font": "Inter-Light",
+        "color": "#FFF6E9",
+        "y": 0.5599,
+        "fontSize": 12,
+        "alignment": "left",
+        "x": 0.526
+      },
+      "saveAs": "tagline",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s09",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1.2
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.page",
+    "items.ground",
+    "items.device",
+    "items.logo",
+    "items.badge_pill",
+    "items.badge_text",
+    "items.name",
+    "items.tagline",
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other.",
+    "overlays: without VN's Sub-Track Extension an overlay must start inside the main track, so add the main-track clips first."
+  ]
+}

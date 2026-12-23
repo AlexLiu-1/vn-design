@@ -1,0 +1,1317 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "product-scenes",
+  "packVersion": "0.1",
+  "flow": "deploy-pipeline",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "#FFF6E9",
+            "durationSec": 5.4
+          }
+        ]
+      },
+      "saveAs": "page",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/deploy-pipeline-scene.svg",
+            "atSec": 0,
+            "durationSec": 5.4,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "scene",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/mark-neutral.svg",
+            "atSec": 0,
+            "durationSec": 5.4,
+            "frame": {
+              "x": 0.1297,
+              "y": 0.1097,
+              "width": 0.0156,
+              "height": 0.0278
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "logo",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Your App",
+        "atSec": 0,
+        "durationSec": 5.4,
+        "font": "Inter-Regular",
+        "color": "#141226",
+        "x": 0.176392,
+        "y": 0.1236,
+        "fontSize": 4,
+        "alignment": "left"
+      },
+      "saveAs": "product",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "/  Home  /  v1",
+        "atSec": 0,
+        "durationSec": 5.4,
+        "font": "Inter-Regular",
+        "color": "#6F6A85",
+        "x": 0.240379,
+        "y": 0.1236,
+        "fontSize": 4,
+        "alignment": "left"
+      },
+      "saveAs": "crumbs",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "v2",
+        "atSec": 0,
+        "durationSec": 5.4,
+        "font": "JetBrainsMono-Regular",
+        "color": "#6F6A85",
+        "x": 0.7135,
+        "y": 0.3343,
+        "fontSize": 4,
+        "alignment": "left"
+      },
+      "saveAs": "aud_a",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:20",
+        "atSec": 0,
+        "durationSec": 5.4,
+        "font": "JetBrainsMono-Regular",
+        "color": "#6F6A85",
+        "x": 0.7622,
+        "y": 0.3343,
+        "fontSize": 4,
+        "alignment": "left"
+      },
+      "saveAs": "aud_t",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:00.073",
+        "atSec": 0.333,
+        "durationSec": 5.067,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.5204,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_1",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s09",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Step 1  start",
+        "atSec": 0.333,
+        "durationSec": 5.067,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.2824,
+        "y": 0.5204,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_1",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s10",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:00.609",
+        "atSec": 0.467,
+        "durationSec": 4.933,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.5556,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_2",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s11",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Item A  3 files",
+        "atSec": 0.467,
+        "durationSec": 4.933,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.2907,
+        "y": 0.5556,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_2",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s12",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:01.272",
+        "atSec": 0.533,
+        "durationSec": 4.867,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.5907,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_3",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s13",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Item B  12 KB",
+        "atSec": 0.533,
+        "durationSec": 4.867,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.2824,
+        "y": 0.5907,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_3",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s14",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:02.656",
+        "atSec": 0.8,
+        "durationSec": 4.6,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.6259,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_4",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s15",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "photo-01.jpg  3 MB",
+        "atSec": 0.8,
+        "durationSec": 4.6,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.3031,
+        "y": 0.6259,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_4",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s16",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:03.270",
+        "atSec": 0.867,
+        "durationSec": 4.533,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.6611,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_5",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s17",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "notes.txt  1 KB",
+        "atSec": 0.867,
+        "durationSec": 4.533,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.2907,
+        "y": 0.6611,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_5",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s18",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:03.850",
+        "atSec": 1,
+        "durationSec": 4.4,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.6963,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_6",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s19",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "report.pdf  2 MB",
+        "atSec": 1,
+        "durationSec": 4.4,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.2948,
+        "y": 0.6963,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_6",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s20",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:04.488",
+        "atSec": 1.067,
+        "durationSec": 4.333,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.7315,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_7",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s21",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Item C  0 of 3",
+        "atSec": 1.067,
+        "durationSec": 4.333,
+        "font": "JetBrainsMono-Regular",
+        "color": "#B8501F",
+        "x": 0.2865,
+        "y": 0.7315,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_7",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s22",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:05.282",
+        "atSec": 1.2,
+        "durationSec": 4.2,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.7667,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_8",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s23",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Step 2  start",
+        "atSec": 1.2,
+        "durationSec": 4.2,
+        "font": "JetBrainsMono-Regular",
+        "color": "#6F6A85",
+        "x": 0.2824,
+        "y": 0.7667,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_8",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s24",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:07.474",
+        "atSec": 1.6,
+        "durationSec": 3.8,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.8019,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_9",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s25",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Task 1  40%",
+        "atSec": 1.6,
+        "durationSec": 3.8,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.2741,
+        "y": 0.8019,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_9",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s26",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:08.085",
+        "atSec": 1.667,
+        "durationSec": 3.733,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.837,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_10",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s27",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Task 2  55%",
+        "atSec": 1.667,
+        "durationSec": 3.733,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.2741,
+        "y": 0.837,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_10",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s28",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:08.867",
+        "atSec": 1.8,
+        "durationSec": 3.6,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_11",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s29",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Task 3  70%",
+        "atSec": 1.8,
+        "durationSec": 3.6,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.2741,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_11",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s30",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:11.458",
+        "atSec": 2.267,
+        "durationSec": 3.133,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_12",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s31",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Step 2  OK",
+        "atSec": 2.267,
+        "durationSec": 3.133,
+        "font": "JetBrainsMono-Regular",
+        "color": "#1B9A83",
+        "x": 0.27,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_12",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s32",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:12.618",
+        "atSec": 2.467,
+        "durationSec": 2.933,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_13",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s33",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Step 3  OK",
+        "atSec": 2.467,
+        "durationSec": 2.933,
+        "font": "JetBrainsMono-Regular",
+        "color": "#1B9A83",
+        "x": 0.27,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_13",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s34",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:13.684",
+        "atSec": 2.6,
+        "durationSec": 2.8,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_14",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s35",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Section   Size   Count",
+        "atSec": 2.6,
+        "durationSec": 2.8,
+        "font": "JetBrainsMono-Regular",
+        "color": "#6F6A85",
+        "x": 0.3196,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_14",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s36",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:14.010",
+        "atSec": 2.667,
+        "durationSec": 2.733,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_15",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s37",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Card 1   5 KB   3",
+        "atSec": 2.667,
+        "durationSec": 2.733,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.2989,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_15",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s38",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:14.474",
+        "atSec": 2.733,
+        "durationSec": 2.667,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_16",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s39",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Card 2   3 KB   2",
+        "atSec": 2.733,
+        "durationSec": 2.667,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.2989,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_16",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s40",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:14.815",
+        "atSec": 2.8,
+        "durationSec": 2.6,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_17",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s41",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Card 3   4 KB   5",
+        "atSec": 2.8,
+        "durationSec": 2.6,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.2989,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_17",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s42",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:15.206",
+        "atSec": 2.867,
+        "durationSec": 2.533,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_18",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s43",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Card 4   2 KB   1",
+        "atSec": 2.867,
+        "durationSec": 2.533,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.2989,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_18",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s44",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:16.485",
+        "atSec": 3.067,
+        "durationSec": 2.333,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_19",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s45",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Step 4  start",
+        "atSec": 3.067,
+        "durationSec": 2.333,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.2824,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_19",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s46",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:17.417",
+        "atSec": 3.267,
+        "durationSec": 2.133,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_20",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s47",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Task 4  100%",
+        "atSec": 3.267,
+        "durationSec": 2.133,
+        "font": "JetBrainsMono-Regular",
+        "color": "#141226",
+        "x": 0.2783,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_20",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s48",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "00:19.465",
+        "atSec": 3.6,
+        "durationSec": 1.8,
+        "font": "JetBrainsMono-Regular",
+        "color": "#A9A4BB",
+        "x": 0.1669,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "tc_21",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s49",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Step 4  OK",
+        "atSec": 3.6,
+        "durationSec": 1.8,
+        "font": "JetBrainsMono-Regular",
+        "color": "#1B9A83",
+        "x": 0.27,
+        "y": 0.8722,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "ln_21",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s50",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.2,
+          3
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.page",
+    "items.scene",
+    "items.logo",
+    "items.product",
+    "items.crumbs",
+    "items.aud_a",
+    "items.aud_t",
+    "items.tc_1",
+    "items.ln_1",
+    "items.tc_2",
+    "items.ln_2",
+    "items.tc_3",
+    "items.ln_3",
+    "items.tc_4",
+    "items.ln_4",
+    "items.tc_5",
+    "items.ln_5",
+    "items.tc_6",
+    "items.ln_6",
+    "items.tc_7",
+    "items.ln_7",
+    "items.tc_8",
+    "items.ln_8",
+    "items.tc_9",
+    "items.ln_9",
+    "items.tc_10",
+    "items.ln_10",
+    "items.tc_11",
+    "items.ln_11",
+    "items.tc_12",
+    "items.ln_12",
+    "items.tc_13",
+    "items.ln_13",
+    "items.tc_14",
+    "items.ln_14",
+    "items.tc_15",
+    "items.ln_15",
+    "items.tc_16",
+    "items.ln_16",
+    "items.tc_17",
+    "items.ln_17",
+    "items.tc_18",
+    "items.ln_18",
+    "items.tc_19",
+    "items.ln_19",
+    "items.tc_20",
+    "items.ln_20",
+    "items.tc_21",
+    "items.ln_21",
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+  ]
+}

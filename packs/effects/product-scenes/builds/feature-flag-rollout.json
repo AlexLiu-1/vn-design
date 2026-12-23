@@ -1,0 +1,358 @@
+{
+  "name": "feature-flag-rollout",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 6.8,
+    "page_color": "#FFF6E9",
+    "ink_c": "#141226",
+    "accent_c": "#6D4AFF"
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Feature flag rollout",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.ground",
+        "items.window",
+        "items.live",
+        "items.charts",
+        "items.cursor"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "ground",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/feature-flag-rollout-ground.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "window",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/feature-flag-rollout-window.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "live",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/feature-flag-rollout-live.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "charts",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/feature-flag-rollout-charts.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "cursor",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/feature-flag-rollout-cursor.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.3,
+            1.1,
+            2,
+            2.8,
+            3.8,
+            4.8,
+            5.6,
+            6.7
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.window",
+        "items.live",
+        "items.charts",
+        "items.cursor"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "overlay_edit",
+          "ref": "window",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#141226",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink_c"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent_c"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "live",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#141226",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink_c"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent_c"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "charts",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#141226",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink_c"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent_c"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_edit",
+          "ref": "cursor",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#141226",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink_c"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.3,
+            1.1,
+            2,
+            2.8,
+            3.8,
+            4.8,
+            5.6,
+            6.7
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            1
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}

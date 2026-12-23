@@ -1,0 +1,208 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "product-scenes",
+  "packVersion": "0.1",
+  "flow": "ai-image-grid",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "#0B0A1F",
+            "durationSec": 8
+          }
+        ]
+      },
+      "saveAs": "page",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/ai-image-grid-ground.svg",
+            "atSec": 0,
+            "durationSec": 8,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "ground",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/ai-image-grid-tiles.svg",
+            "atSec": 0,
+            "durationSec": 8,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "tiles",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/ai-image-grid-ui.svg",
+            "atSec": 0,
+            "durationSec": 8,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "ui",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "A simple picture of a sailboat on the sea",
+        "atSec": 0.1333,
+        "durationSec": 4.3667,
+        "font": "Inter-Regular",
+        "color": "#FFF6E9",
+        "y": 0.7951,
+        "fontSize": 6,
+        "alignment": "left",
+        "x": 0.417
+      },
+      "saveAs": "typed",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "A simple picture of\na sailboat on the\nsea",
+        "atSec": 4.8,
+        "durationSec": 3.2,
+        "opacity": 0,
+        "font": "Inter-Light",
+        "color": "#FFF6E9",
+        "y": 0.3556,
+        "fontSize": 11,
+        "alignment": "left",
+        "lineSpacing": -10,
+        "x": 0.752
+      },
+      "saveAs": "headline",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.5,
+          2.5,
+          4.5,
+          7
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.page",
+    "items.ground",
+    "items.tiles",
+    "items.ui",
+    "items.typed",
+    "items.headline",
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+  ]
+}

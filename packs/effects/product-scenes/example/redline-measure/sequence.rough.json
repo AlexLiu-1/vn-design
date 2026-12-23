@@ -1,0 +1,213 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "product-scenes",
+  "packVersion": "0.1",
+  "flow": "redline-measure",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "#FFF6E9",
+            "durationSec": 3.33
+          }
+        ]
+      },
+      "saveAs": "page",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/redline-measure-ui.svg",
+            "atSec": 0,
+            "durationSec": 3.33,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "ui",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/mark-neutral.svg",
+            "atSec": 0,
+            "durationSec": 3.33,
+            "frame": {
+              "x": 0.07656,
+              "y": 0.11389,
+              "width": 0.01719,
+              "height": 0.03056
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "logo",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "color": "#141226",
+            "atSec": 0,
+            "durationSec": 3.33,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            }
+          }
+        ]
+      },
+      "saveAs": "dim",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/redline-measure-marks.svg",
+            "atSec": 0,
+            "durationSec": 3.33,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "marks",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Your App",
+        "atSec": 0,
+        "durationSec": 3.33,
+        "font": "Inter-SemiBold",
+        "color": "#141226",
+        "y": 0.12917,
+        "fontSize": 4,
+        "alignment": "left",
+        "x": 0.126
+      },
+      "saveAs": "brand",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.04,
+          0.5,
+          1,
+          1.5,
+          2,
+          2.5,
+          3,
+          3.28
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.page",
+    "items.ui",
+    "items.logo",
+    "items.dim",
+    "items.marks",
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+  ]
+}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { checkVerification } from "../src/pack/check/data.js";
 import { checkPack } from "../src/pack/check/index.js";
 import { baseManifest, type MakePackOptions, makePack } from "./helpers/pack.js";
 
@@ -285,5 +286,56 @@ describe.each(cases)("rule $rule", (c) => {
   it(`reports: ${c.message}`, async () => {
     const r = await checkPack(await makePack(c.pack), { public: c.public ?? false });
     expect(r.problems).toContainEqual({ rule: c.rule, message: c.message });
+  });
+});
+
+describe("verification.json runs", () => {
+  const run = (patch: Record<string, unknown> = {}) => ({
+    date: "2026-12-05",
+    platform: "windows",
+    vn_version: "0.7.0.300",
+    inputs: "defaults",
+    checked: ["built in VN"],
+    not_checked: ["a long product name"],
+    result: "pass",
+    ...patch,
+  });
+  const messages = (runs: unknown[], variants: string[] = []) =>
+    checkVerification(true, { runs }, variants).map((p) => p.message);
+  const at = (i: number, d: string) => `verification.json: runs[${i}]${d}`;
+
+  it("accepts runs that name a variant of the pack once each, and a pass with nothing left unchecked", () => {
+    expect(messages([run({ variant: "a" }), run({ variant: "b" })], ["a", "b"])).toEqual([]);
+    expect(messages([run({ not_checked: [] })])).toEqual([]);
+  });
+
+  it.each([
+    [
+      "a partial run that lists nothing unchecked",
+      [run({ result: "partial", not_checked: [] })],
+      [],
+      [at(0, " is partial: list what it did not check in not_checked")],
+    ],
+    [
+      "a variant the pack does not have",
+      [run({ variant: "x" })],
+      ["a", "b"],
+      [at(0, ".variant: x is not a variant of this pack (a, b)")],
+    ],
+    [
+      "a variant in a pack without variants",
+      [run({ variant: "x" })],
+      [],
+      [at(0, ".variant: x is not a variant of this pack (it has no variants)")],
+    ],
+    ["a variant that is not a name", [run({ variant: 3 })], ["a"], [at(0, ".variant: must be the id of a variant")]],
+    [
+      "two runs for one variant",
+      [run({ variant: "a" }), run({ variant: "a" })],
+      ["a"],
+      [at(1, ".variant: a already has a run (runs[0]); keep one run for each variant")],
+    ],
+  ])("refuses %s", (_name, runs, variants, expected) => {
+    expect(messages(runs, variants)).toEqual(expected);
   });
 });

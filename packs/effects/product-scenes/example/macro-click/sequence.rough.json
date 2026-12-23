@@ -1,0 +1,226 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "product-scenes",
+  "packVersion": "0.1",
+  "flow": "macro-click",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "#0B0A1F",
+            "durationSec": 5.8
+          }
+        ]
+      },
+      "saveAs": "page",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/macro-click-ground.svg",
+            "atSec": 0,
+            "durationSec": 5.8,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "ground",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/macro-click-scene.svg",
+            "atSec": 0,
+            "durationSec": 5.8,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "scene",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/mark-neutral.svg",
+            "atSec": 0,
+            "durationSec": 5.8,
+            "frame": {
+              "x": 0.0156,
+              "y": 0.0257,
+              "width": 0.0117,
+              "height": 0.0208
+            },
+            "fit": "fit"
+          },
+          {
+            "path": "<pack>/reusable/svg/mark-neutral.svg",
+            "atSec": 0,
+            "durationSec": 5.8,
+            "frame": {
+              "x": 0.2266,
+              "y": 0.1625,
+              "width": 0.0109,
+              "height": 0.0194
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "logo",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Your App",
+        "atSec": 0,
+        "durationSec": 5.8,
+        "font": "Inter-Regular",
+        "color": "#FFF6E9",
+        "x": 0.422503,
+        "y": 0.0361,
+        "fontSize": 5,
+        "alignment": "left"
+      },
+      "saveAs": "product",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Your tagline goes here",
+        "atSec": 0,
+        "durationSec": 5.8,
+        "opacity": 0,
+        "font": "Inter-SemiBold",
+        "color": "#FFF6E9",
+        "x": 0.5,
+        "y": 0.8969,
+        "fontSize": 10,
+        "alignment": "center",
+        "shadowBlur": 24,
+        "shadowColor": "#000000"
+      },
+      "saveAs": "tagline_title",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.3,
+          0.9,
+          1.4,
+          2.2,
+          2.7,
+          3.1,
+          3.5,
+          4.2,
+          5.3
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.page",
+    "items.ground",
+    "items.scene",
+    "items.logo",
+    "items.product",
+    "items.tagline_title",
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other."
+  ]
+}

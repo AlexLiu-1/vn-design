@@ -1,0 +1,81 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "product-scenes",
+  "packVersion": "0.1",
+  "flow": "audit-boxes",
+  "stage": "style",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "update_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "itemId": {
+          "$ref": "scene",
+          "index": 0
+        },
+        "svgColors": [
+          {
+            "original": "#6D4AFF",
+            "color": "#6D4AFF"
+          },
+          {
+            "original": "#141226",
+            "color": "#141226"
+          },
+          {
+            "original": "#E5521C",
+            "color": "#E5521C"
+          }
+        ]
+      },
+      "saveAs": null,
+      "targets": [
+        {
+          "$ref": "scene",
+          "index": 0
+        }
+      ],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          0.1,
+          0.3,
+          0.6,
+          0.85,
+          1.1,
+          1.5,
+          2,
+          2.7
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "styled",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "revision"
+  ],
+  "notes": [
+    "overlay_edit: a frame on an overlay with keyframes is refused (use keyframes); change its length with trim_clip and its look with clip_look."
+  ]
+}

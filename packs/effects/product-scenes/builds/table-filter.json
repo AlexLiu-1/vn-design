@@ -1,0 +1,2338 @@
+{
+ "name": "table-filter",
+ "params": {
+  "aspect": "16:9",
+  "export_resolution": 1080,
+  "total_sec": 7.8,
+  "page_color": "#FFF6E9",
+  "ink": "#141226",
+  "accent": "#6D4AFF",
+  "product": "Your App"
+ },
+ "expect": {
+  "duration_sec": {
+   "$param": "total_sec"
+  },
+  "aspect": "16:9",
+  "resolution": 1080
+ },
+ "stages": {
+  "setup": {
+   "requires": [],
+   "record": [
+    "projectId"
+   ],
+   "blocks": [
+    {
+     "block": "create_project",
+     "title": "Table filter scene",
+     "aspect": {
+      "$param": "aspect"
+     }
+    }
+   ]
+  },
+  "rough": {
+   "requires": [
+    "projectId"
+   ],
+   "record": [
+    "items.page",
+    "items.ground",
+    "items.shadow",
+    "items.chrome",
+    "items.logo",
+    "items.rows",
+    "items.top",
+    "items.cursor",
+    "items.name"
+   ],
+   "blocks": [
+    {
+     "block": "color_clip",
+     "as": "page",
+     "color": {
+      "$default": [
+       {
+        "$input": "page_color"
+       },
+       {
+        "$param": "page_color"
+       }
+      ]
+     },
+     "duration": 7.8
+    },
+    {
+     "block": "overlay_items",
+     "as": "ground",
+     "items": [
+      {
+       "path": {
+        "$asset": "reusable/svg/table-filter-ground.svg"
+       },
+       "at": 0,
+       "duration": 7.8,
+       "fit": "fit",
+       "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+       }
+      }
+     ]
+    },
+    {
+     "block": "overlay_items",
+     "as": "shadow",
+     "items": [
+      {
+       "path": {
+        "$asset": "reusable/svg/table-filter-shadow.svg"
+       },
+       "at": 0,
+       "duration": 7.8,
+       "fit": "fit",
+       "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+       }
+      }
+     ]
+    },
+    {
+     "block": "overlay_items",
+     "as": "chrome",
+     "items": [
+      {
+       "path": {
+        "$asset": "reusable/svg/table-filter-chrome.svg"
+       },
+       "at": 0,
+       "duration": 7.8,
+       "fit": "fit",
+       "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+       }
+      }
+     ]
+    },
+    {
+     "block": "overlay_items",
+     "as": "logo",
+     "items": [
+      {
+       "path": {
+        "$default": [
+         {
+          "$input": "logo"
+         },
+         {
+          "$asset": "reusable/svg/mark-neutral.svg"
+         }
+        ]
+       },
+       "at": 0,
+       "duration": 7.8,
+       "fit": "fit",
+       "frame": {
+        "x": 0.1297,
+        "y": 0.1292,
+        "width": 0.0156,
+        "height": 0.0278
+       }
+      }
+     ]
+    },
+    {
+     "block": "overlay_items",
+     "as": "rows",
+     "items": [
+      {
+       "path": {
+        "$asset": "reusable/svg/table-filter-rows.svg"
+       },
+       "at": 0,
+       "duration": 7.8,
+       "fit": "fit",
+       "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+       }
+      }
+     ]
+    },
+    {
+     "block": "overlay_items",
+     "as": "top",
+     "items": [
+      {
+       "path": {
+        "$asset": "reusable/svg/table-filter-top.svg"
+       },
+       "at": 0,
+       "duration": 7.8,
+       "fit": "fit",
+       "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+       }
+      }
+     ]
+    },
+    {
+     "block": "overlay_items",
+     "as": "cursor",
+     "items": [
+      {
+       "path": {
+        "$asset": "reusable/svg/table-filter-cursor.svg"
+       },
+       "at": 0,
+       "duration": 7.8,
+       "fit": "fit",
+       "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+       }
+      }
+     ]
+    },
+    {
+     "block": "title_text",
+     "as": "name",
+     "content": {
+      "$default": [
+       {
+        "$input": "product"
+       },
+       {
+        "$param": "product"
+       }
+      ]
+     },
+     "at": 0,
+     "duration": 7.8,
+     "font": "Inter-Regular",
+     "color": {
+      "$default": [
+       {
+        "$input": "ink"
+       },
+       {
+        "$param": "ink"
+       }
+      ]
+     },
+     "font_size": 4,
+     "y": 0.1431,
+     "em": 0.00265,
+     "alignment": "left",
+     "x": {
+      "$add": [
+       0.1516,
+       {
+        "$mul": [
+         {
+          "$len": [
+           {
+            "$default": [
+             {
+              "$input": "product"
+             },
+             {
+              "$param": "product"
+             }
+            ]
+           }
+          ]
+         },
+         0.0029
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "block": "preview",
+     "times": [
+      0.3,
+      1,
+      2.2,
+      3,
+      4.2,
+      5.2,
+      6.2,
+      7.4
+     ],
+     "checkpoint": "rough_cut"
+    }
+   ]
+  },
+  "style": {
+   "requires": [
+    "projectId",
+    "items.logo",
+    "items.name",
+    "items.chrome",
+    "items.rows",
+    "items.top",
+    "items.shadow",
+    "items.cursor",
+    "items.ground"
+   ],
+   "record": [],
+   "blocks": [
+    {
+     "block": "clip_mask",
+     "ref": "logo",
+     "count": 1,
+     "shape": "rectangle",
+     "x": 0.5,
+     "y": 0.5,
+     "width": 1,
+     "height": 1,
+     "corner_radius": 40
+    },
+    {
+     "block": "keyframes",
+     "ref": "logo",
+     "index": 0,
+     "frames": [
+      {
+       "at": 0,
+       "opacity": 0,
+       "x": 0.1375,
+       "y": 0.1903,
+       "scale": 1
+      },
+      {
+       "at": 0.067,
+       "opacity": 0.249,
+       "x": 0.1375,
+       "y": 0.1829,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.133,
+       "opacity": 0.621,
+       "x": 0.1375,
+       "y": 0.172,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.2,
+       "opacity": 0.924,
+       "x": 0.1375,
+       "y": 0.163,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.267,
+       "opacity": 1,
+       "x": 0.1375,
+       "y": 0.1566,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.333,
+       "opacity": 1,
+       "x": 0.1375,
+       "y": 0.1522,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.4,
+       "opacity": 1,
+       "x": 0.1375,
+       "y": 0.1492,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.467,
+       "opacity": 1,
+       "x": 0.1375,
+       "y": 0.1472,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.533,
+       "opacity": 1,
+       "x": 0.1375,
+       "y": 0.1458,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.6,
+       "opacity": 1,
+       "x": 0.1375,
+       "y": 0.1449,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.667,
+       "opacity": 1,
+       "x": 0.1375,
+       "y": 0.1443,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.733,
+       "opacity": 1,
+       "x": 0.1375,
+       "y": 0.1439,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.8,
+       "opacity": 1,
+       "x": 0.1375,
+       "y": 0.1436,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 2.6,
+       "opacity": 1,
+       "x": 0.1375,
+       "y": 0.1431,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 2.7,
+       "opacity": 1,
+       "x": 0.1375,
+       "y": 0.143,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 2.8,
+       "opacity": 1,
+       "x": 0.1373,
+       "y": 0.143,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 2.9,
+       "opacity": 1,
+       "x": 0.1371,
+       "y": 0.1429,
+       "scale": 1.001,
+       "easing": "linear"
+      },
+      {
+       "at": 3,
+       "opacity": 1,
+       "x": 0.1368,
+       "y": 0.1428,
+       "scale": 1.002,
+       "easing": "linear"
+      },
+      {
+       "at": 3.1,
+       "opacity": 1,
+       "x": 0.1363,
+       "y": 0.1427,
+       "scale": 1.003,
+       "easing": "linear"
+      },
+      {
+       "at": 3.2,
+       "opacity": 1,
+       "x": 0.1356,
+       "y": 0.1424,
+       "scale": 1.004,
+       "easing": "linear"
+      },
+      {
+       "at": 3.3,
+       "opacity": 1,
+       "x": 0.1346,
+       "y": 0.1421,
+       "scale": 1.007,
+       "easing": "linear"
+      },
+      {
+       "at": 3.4,
+       "opacity": 1,
+       "x": 0.1331,
+       "y": 0.1416,
+       "scale": 1.01,
+       "easing": "linear"
+      },
+      {
+       "at": 3.5,
+       "opacity": 1,
+       "x": 0.1309,
+       "y": 0.1409,
+       "scale": 1.015,
+       "easing": "linear"
+      },
+      {
+       "at": 3.6,
+       "opacity": 1,
+       "x": 0.1272,
+       "y": 0.1397,
+       "scale": 1.024,
+       "easing": "linear"
+      },
+      {
+       "at": 3.7,
+       "opacity": 1,
+       "x": 0.118,
+       "y": 0.1367,
+       "scale": 1.045,
+       "easing": "linear"
+      },
+      {
+       "at": 3.8,
+       "opacity": 1,
+       "x": 0.1089,
+       "y": 0.1338,
+       "scale": 1.066,
+       "easing": "linear"
+      },
+      {
+       "at": 3.9,
+       "opacity": 1,
+       "x": 0.1051,
+       "y": 0.1326,
+       "scale": 1.075,
+       "easing": "linear"
+      },
+      {
+       "at": 4,
+       "opacity": 1,
+       "x": 0.1029,
+       "y": 0.1319,
+       "scale": 1.08,
+       "easing": "linear"
+      },
+      {
+       "at": 4.1,
+       "opacity": 1,
+       "x": 0.1015,
+       "y": 0.1314,
+       "scale": 1.083,
+       "easing": "linear"
+      },
+      {
+       "at": 4.2,
+       "opacity": 1,
+       "x": 0.1005,
+       "y": 0.1311,
+       "scale": 1.086,
+       "easing": "linear"
+      },
+      {
+       "at": 4.3,
+       "opacity": 1,
+       "x": 0.0998,
+       "y": 0.1308,
+       "scale": 1.087,
+       "easing": "linear"
+      },
+      {
+       "at": 4.4,
+       "opacity": 1,
+       "x": 0.0993,
+       "y": 0.1307,
+       "scale": 1.088,
+       "easing": "linear"
+      },
+      {
+       "at": 4.5,
+       "opacity": 1,
+       "x": 0.0989,
+       "y": 0.1306,
+       "scale": 1.089,
+       "easing": "linear"
+      },
+      {
+       "at": 4.6,
+       "opacity": 1,
+       "x": 0.0987,
+       "y": 0.1305,
+       "scale": 1.09,
+       "easing": "linear"
+      },
+      {
+       "at": 4.7,
+       "opacity": 1,
+       "x": 0.0986,
+       "y": 0.1304,
+       "scale": 1.09,
+       "easing": "linear"
+      },
+      {
+       "at": 4.8,
+       "opacity": 1,
+       "x": 0.0985,
+       "y": 0.1304,
+       "scale": 1.09,
+       "easing": "linear"
+      },
+      {
+       "at": 5.1,
+       "opacity": 1,
+       "x": 0.0983,
+       "y": 0.1303,
+       "scale": 1.091,
+       "easing": "linear"
+      },
+      {
+       "at": 5.4,
+       "opacity": 1,
+       "x": 0.0974,
+       "y": 0.1301,
+       "scale": 1.093,
+       "easing": "linear"
+      },
+      {
+       "at": 5.7,
+       "opacity": 1,
+       "x": 0.096,
+       "y": 0.1296,
+       "scale": 1.096,
+       "easing": "linear"
+      },
+      {
+       "at": 6,
+       "opacity": 1,
+       "x": 0.0942,
+       "y": 0.129,
+       "scale": 1.1,
+       "easing": "linear"
+      },
+      {
+       "at": 6.3,
+       "opacity": 1,
+       "x": 0.0921,
+       "y": 0.1283,
+       "scale": 1.105,
+       "easing": "linear"
+      },
+      {
+       "at": 6.6,
+       "opacity": 1,
+       "x": 0.0899,
+       "y": 0.1276,
+       "scale": 1.11,
+       "easing": "linear"
+      },
+      {
+       "at": 6.9,
+       "opacity": 1,
+       "x": 0.0881,
+       "y": 0.127,
+       "scale": 1.114,
+       "easing": "linear"
+      },
+      {
+       "at": 7.2,
+       "opacity": 1,
+       "x": 0.0867,
+       "y": 0.1266,
+       "scale": 1.117,
+       "easing": "linear"
+      },
+      {
+       "at": 7.5,
+       "opacity": 1,
+       "x": 0.0858,
+       "y": 0.1263,
+       "scale": 1.119,
+       "easing": "linear"
+      },
+      {
+       "at": 7.8,
+       "opacity": 1,
+       "x": 0.0856,
+       "y": 0.1262,
+       "scale": 1.12,
+       "easing": "linear"
+      }
+     ]
+    },
+    {
+     "block": "keyframes",
+     "ref": "name",
+     "index": 0,
+     "frames": [
+      {
+       "at": 0,
+       "opacity": 0,
+       "x": {
+        "$add": [
+         0.1516,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1903,
+       "scale": 1
+      },
+      {
+       "at": 0.067,
+       "opacity": 0.249,
+       "x": {
+        "$add": [
+         0.1516,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1829,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.133,
+       "opacity": 0.621,
+       "x": {
+        "$add": [
+         0.1516,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.172,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.2,
+       "opacity": 0.924,
+       "x": {
+        "$add": [
+         0.1516,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.163,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.267,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1516,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1566,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.333,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1516,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1522,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.4,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1516,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1492,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.467,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1516,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1472,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.533,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1516,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1458,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.6,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1516,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1449,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.667,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1516,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1443,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.733,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1516,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1439,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 0.8,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1516,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1436,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 2.6,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1516,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1431,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 2.7,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1515,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.143,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 2.8,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1514,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.143,
+       "scale": 1,
+       "easing": "linear"
+      },
+      {
+       "at": 2.9,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1512,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1429,
+       "scale": 1.001,
+       "easing": "linear"
+      },
+      {
+       "at": 3,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1509,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1428,
+       "scale": 1.002,
+       "easing": "linear"
+      },
+      {
+       "at": 3.1,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1504,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1427,
+       "scale": 1.003,
+       "easing": "linear"
+      },
+      {
+       "at": 3.2,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1497,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1424,
+       "scale": 1.004,
+       "easing": "linear"
+      },
+      {
+       "at": 3.3,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1487,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1421,
+       "scale": 1.007,
+       "easing": "linear"
+      },
+      {
+       "at": 3.4,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1473,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0029
+          ]
+         }
+        ]
+       },
+       "y": 0.1416,
+       "scale": 1.01,
+       "easing": "linear"
+      },
+      {
+       "at": 3.5,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1452,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.003
+          ]
+         }
+        ]
+       },
+       "y": 0.1409,
+       "scale": 1.015,
+       "easing": "linear"
+      },
+      {
+       "at": 3.6,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1416,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.003
+          ]
+         }
+        ]
+       },
+       "y": 0.1397,
+       "scale": 1.024,
+       "easing": "linear"
+      },
+      {
+       "at": 3.7,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1327,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.003
+          ]
+         }
+        ]
+       },
+       "y": 0.1367,
+       "scale": 1.045,
+       "easing": "linear"
+      },
+      {
+       "at": 3.8,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1239,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0031
+          ]
+         }
+        ]
+       },
+       "y": 0.1338,
+       "scale": 1.066,
+       "easing": "linear"
+      },
+      {
+       "at": 3.9,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1202,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0031
+          ]
+         }
+        ]
+       },
+       "y": 0.1326,
+       "scale": 1.075,
+       "easing": "linear"
+      },
+      {
+       "at": 4,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1181,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0031
+          ]
+         }
+        ]
+       },
+       "y": 0.1319,
+       "scale": 1.08,
+       "easing": "linear"
+      },
+      {
+       "at": 4.1,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1167,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.1314,
+       "scale": 1.083,
+       "easing": "linear"
+      },
+      {
+       "at": 4.2,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1158,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.1311,
+       "scale": 1.086,
+       "easing": "linear"
+      },
+      {
+       "at": 4.3,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1151,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.1308,
+       "scale": 1.087,
+       "easing": "linear"
+      },
+      {
+       "at": 4.4,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1146,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.1307,
+       "scale": 1.088,
+       "easing": "linear"
+      },
+      {
+       "at": 4.5,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1142,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.1306,
+       "scale": 1.089,
+       "easing": "linear"
+      },
+      {
+       "at": 4.6,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.114,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.1305,
+       "scale": 1.09,
+       "easing": "linear"
+      },
+      {
+       "at": 4.7,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1139,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.1304,
+       "scale": 1.09,
+       "easing": "linear"
+      },
+      {
+       "at": 4.8,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1139,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.1304,
+       "scale": 1.09,
+       "easing": "linear"
+      },
+      {
+       "at": 5.1,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1136,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.1303,
+       "scale": 1.091,
+       "easing": "linear"
+      },
+      {
+       "at": 5.4,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1128,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.1301,
+       "scale": 1.093,
+       "easing": "linear"
+      },
+      {
+       "at": 5.7,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1114,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.1296,
+       "scale": 1.096,
+       "easing": "linear"
+      },
+      {
+       "at": 6,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1096,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.129,
+       "scale": 1.1,
+       "easing": "linear"
+      },
+      {
+       "at": 6.3,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1076,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.1283,
+       "scale": 1.105,
+       "easing": "linear"
+      },
+      {
+       "at": 6.6,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1055,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.1276,
+       "scale": 1.11,
+       "easing": "linear"
+      },
+      {
+       "at": 6.9,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1038,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.127,
+       "scale": 1.114,
+       "easing": "linear"
+      },
+      {
+       "at": 7.2,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1024,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0032
+          ]
+         }
+        ]
+       },
+       "y": 0.1266,
+       "scale": 1.117,
+       "easing": "linear"
+      },
+      {
+       "at": 7.5,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1016,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0033
+          ]
+         }
+        ]
+       },
+       "y": 0.1263,
+       "scale": 1.119,
+       "easing": "linear"
+      },
+      {
+       "at": 7.8,
+       "opacity": 1,
+       "x": {
+        "$add": [
+         0.1013,
+         {
+          "$mul": [
+           {
+            "$len": [
+             {
+              "$default": [
+               {
+                "$input": "product"
+               },
+               {
+                "$param": "product"
+               }
+              ]
+             }
+            ]
+           },
+           0.0033
+          ]
+         }
+        ]
+       },
+       "y": 0.1262,
+       "scale": 1.12,
+       "easing": "linear"
+      }
+     ]
+    },
+    {
+     "block": "overlay_edit",
+     "ref": "chrome",
+     "index": 0,
+     "svg_colors": [
+      {
+       "original": "#6D4AFF",
+       "color": {
+        "$default": [
+         {
+          "$input": "accent"
+         },
+         {
+          "$param": "accent"
+         }
+        ]
+       }
+      },
+      {
+       "original": "#141226",
+       "color": {
+        "$default": [
+         {
+          "$input": "ink"
+         },
+         {
+          "$param": "ink"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "block": "overlay_edit",
+     "ref": "rows",
+     "index": 0,
+     "svg_colors": [
+      {
+       "original": "#6D4AFF",
+       "color": {
+        "$default": [
+         {
+          "$input": "accent"
+         },
+         {
+          "$param": "accent"
+         }
+        ]
+       }
+      },
+      {
+       "original": "#141226",
+       "color": {
+        "$default": [
+         {
+          "$input": "ink"
+         },
+         {
+          "$param": "ink"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "block": "overlay_edit",
+     "ref": "top",
+     "index": 0,
+     "svg_colors": [
+      {
+       "original": "#6D4AFF",
+       "color": {
+        "$default": [
+         {
+          "$input": "accent"
+         },
+         {
+          "$param": "accent"
+         }
+        ]
+       }
+      },
+      {
+       "original": "#141226",
+       "color": {
+        "$default": [
+         {
+          "$input": "ink"
+         },
+         {
+          "$param": "ink"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "block": "overlay_edit",
+     "ref": "shadow",
+     "index": 0,
+     "svg_colors": [
+      {
+       "original": "#141226",
+       "color": {
+        "$default": [
+         {
+          "$input": "ink"
+         },
+         {
+          "$param": "ink"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "block": "overlay_edit",
+     "ref": "cursor",
+     "index": 0,
+     "svg_colors": [
+      {
+       "original": "#6D4AFF",
+       "color": {
+        "$default": [
+         {
+          "$input": "accent"
+         },
+         {
+          "$param": "accent"
+         }
+        ]
+       }
+      },
+      {
+       "original": "#141226",
+       "color": {
+        "$default": [
+         {
+          "$input": "ink"
+         },
+         {
+          "$param": "ink"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "block": "overlay_edit",
+     "ref": "ground",
+     "index": 0,
+     "svg_colors": [
+      {
+       "original": "#6D4AFF",
+       "color": {
+        "$default": [
+         {
+          "$input": "accent"
+         },
+         {
+          "$param": "accent"
+         }
+        ]
+       }
+      },
+      {
+       "original": "#141226",
+       "color": {
+        "$default": [
+         {
+          "$input": "ink"
+         },
+         {
+          "$param": "ink"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "block": "preview",
+     "times": [
+      0.3,
+      1,
+      2.2,
+      3,
+      4.2,
+      5.2,
+      6.2,
+      7.4
+     ],
+     "checkpoint": "styled"
+    }
+   ]
+  },
+  "export": {
+   "requires": [
+    "projectId"
+   ],
+   "record": [],
+   "blocks": [
+    {
+     "block": "preview",
+     "times": [
+      7.4
+     ],
+     "checkpoint": "pre_export"
+    },
+    {
+     "block": "export_video",
+     "resolution": {
+      "$param": "export_resolution"
+     }
+    }
+   ]
+  }
+ }
+}

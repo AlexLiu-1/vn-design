@@ -1,0 +1,262 @@
+{
+  "format": "vn-design.sequence/1",
+  "pack": "product-scenes",
+  "packVersion": "0.1",
+  "flow": "live-activity",
+  "stage": "rough",
+  "steps": [
+    {
+      "id": "s01",
+      "tool": "add_clips",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "clips": [
+          {
+            "color": "#0B0A1F",
+            "durationSec": 10.3
+          }
+        ]
+      },
+      "saveAs": "page",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s02",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/live-activity-ground.svg",
+            "atSec": 0,
+            "durationSec": 10.3,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "ground",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s03",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/live-activity-phone.svg",
+            "atSec": 0,
+            "durationSec": 10.3,
+            "frame": {
+              "x": 0.4,
+              "y": 0,
+              "width": 0.6,
+              "height": 1
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "phone",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s04",
+      "tool": "add_overlay",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "overlays": [
+          {
+            "path": "<pack>/reusable/svg/mark-neutral.svg",
+            "atSec": 6.6,
+            "durationSec": 3.7,
+            "frame": {
+              "x": 0.5976,
+              "y": 0.6675,
+              "width": 0.0285,
+              "height": 0.0507
+            },
+            "fit": "fit"
+          }
+        ]
+      },
+      "saveAs": "logo",
+      "targets": [],
+      "rebase": "bound",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s05",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Your App",
+        "atSec": 6.6,
+        "durationSec": 3.7,
+        "font": "Inter-Regular",
+        "color": "#EBEAF799",
+        "y": 0.6803,
+        "fontSize": 4,
+        "alignment": "left",
+        "x": 0.657
+      },
+      "saveAs": "app_name",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s06",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Your tagline\ngoes here",
+        "atSec": 0,
+        "durationSec": 2.0667,
+        "font": "Inter-Light",
+        "color": "#FFF6E9",
+        "y": 0.5,
+        "fontSize": 18,
+        "alignment": "left",
+        "letterSpacing": -1,
+        "lineSpacing": -14,
+        "x": 0.19
+      },
+      "saveAs": "line_a",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s07",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Task 1\n3 steps",
+        "atSec": 2.0667,
+        "durationSec": 6,
+        "font": "Inter-Light",
+        "color": "#FFF6E9",
+        "y": 0.5,
+        "fontSize": 18,
+        "alignment": "left",
+        "letterSpacing": -1,
+        "lineSpacing": -14,
+        "x": 0.139
+      },
+      "saveAs": "line_b",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s08",
+      "tool": "add_text",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "content": "Task 1\nDone",
+        "atSec": 8.0667,
+        "durationSec": 2.2333,
+        "font": "Inter-Light",
+        "color": "#FFF6E9",
+        "y": 0.5,
+        "fontSize": 18,
+        "alignment": "left",
+        "letterSpacing": -1,
+        "lineSpacing": -14,
+        "x": 0.137
+      },
+      "saveAs": "line_c",
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": null,
+      "quote": false,
+      "upload": false,
+      "revision": true
+    },
+    {
+      "id": "s09",
+      "tool": "preview_frames",
+      "args": {
+        "projectId": {
+          "$ref": "project"
+        },
+        "timesSec": [
+          1.2
+        ],
+        "maxSize": 480
+      },
+      "saveAs": null,
+      "targets": [],
+      "rebase": "safe",
+      "checkpoint": "rough_cut",
+      "quote": false,
+      "upload": false,
+      "revision": false
+    }
+  ],
+  "needsFacts": [
+    "items.page",
+    "items.ground",
+    "items.phone",
+    "items.logo",
+    "items.app_name",
+    "items.line_a",
+    "items.line_b",
+    "items.line_c",
+    "revision"
+  ],
+  "notes": [
+    "overlay_items: VN puts the overlays of one call on rows without looking at the others that call adds: give overlays that must stack in a set order their own overlay_items, one after the other.",
+    "overlays: without VN's Sub-Track Extension an overlay must start inside the main track, so add the main-track clips first."
+  ]
+}

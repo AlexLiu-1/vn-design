@@ -316,11 +316,14 @@ Kind modules:
   Its commands, and what VN cannot do for it (so a pack must not promise it), are in
   [Explainer files](../formats/explain-files.md); the sample pack `science-explainer` is the model.
   The narration is the user's recording (free) or VN's voice (quoted first).
-- **effects**: one category of effects, each entry a short scene of its own. `feasibility.json` lists every entry
-  of the category the pack follows, each with its status (`supported`, `approximate`, `impossible`, `untested`) and
-  what differs; every entry that works is a variant with its own build file in `builds/` (`--variant` picks it);
+- **effects**: one category of effects, each entry a short scene of its own. `feasibility.json` lists only the
+  entries the pack ships, each `supported` or `approximate`, with what differs; an entry VN cannot make is left out,
+  not listed. Every entry is a variant with its own build file in `builds/` (`--variant` picks it);
   ways of making a move that several entries share go in `reusable/`. These are conventions: `pack check` does not
-  require `builds/` or variants for this kind. The sample pack `ai` is the model.
+  require `builds/` or variants for this kind. A variant's run in `verification.json` names it in `variant` (one run for each; a `partial` run
+  says what it did not check in `not_checked`). A per-frame SVG may draw counters, and
+  fixed words only when the pack's `rules.json` allows it; words the user gives stay VN texts. The sample pack `ai` is
+  the model.
 - **cover**: a still cover or thumbnail made as a one-frame VN project. `layouts/layouts.json` holds each layout as
   fractions of the frame (the units of a VN overlay `frame`), with the safe zones; the style card says what makes the
   style (headline size, accent colour rules, photo look), which parts of the photo VN cannot make (the photo

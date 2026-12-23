@@ -217,7 +217,10 @@ Runs that verified the pack.
 
 `platform`: `windows` or `macos`. `result`: `pass`, `partial` or `fail`. `inputs`: the path of the
 inputs file the run used, or a short description when it used the user's own files (never their
-file names or paths). A run whose acceptance items nobody has looked at is `partial` at best.
+file names or paths). A run whose acceptance items nobody has looked at is `partial` at best, and a `partial`
+run lists what it did not check in `not_checked`. A run may name the variant it verified in `variant` (a pack with
+variants keeps one run for each, and `pack add-variant` writes it); `pack check` refuses a `variant` the pack does not
+have and a second run for the same one.
 `pack check` warns when the file is missing: a recipe is not done until it has been built once in VN.
 
 ## SVG files in `reusable/`

@@ -164,13 +164,14 @@ function perVariant(items: unknown[], variants: string[]): Array<[string | null,
   return variants.length === 0 ? [[null, items.length]] : variants.map((v) => [v, general + own(v)]);
 }
 
+/** The variants a pack has, for a message that says a name is not one of them. */
+const knownVariants = (variants: string[]) => (variants.length ? `(${variants.join(", ")})` : "(it has no variants)");
+
 /** Items that name a style the pack does not have: they would never show. */
 function unknownStyles(items: unknown[], variants: string[]): string[] {
   return items.flatMap((item, i) =>
     isObject(item) && typeof item.variant === "string" && !variants.includes(item.variant)
-      ? [
-          `items[${i}].variant: ${item.variant} is not a style of this pack${variants.length ? ` (${variants.join(", ")})` : " (it has no variants)"}`,
-        ]
+      ? [`items[${i}].variant: ${item.variant} is not a style of this pack ${knownVariants(variants)}`]
       : [],
   );
 }
@@ -236,26 +237,47 @@ function checkExample(m: Json, data: unknown, file = "example/inputs.json"): Pro
     .map((k) => e(`unknown input ${k}`));
 }
 
-function checkVerification(present: boolean, data: unknown): Problem[] {
+/** A verification run with its shape: a date, a platform, the VN version, what was and was not checked, and the result. */
+const isRun = (r: unknown): r is Json & { not_checked: unknown[] } =>
+  isObject(r) &&
+  typeof r.date === "string" &&
+  /^\d{4}-\d{2}-\d{2}$/.test(r.date) &&
+  includes(VN_PLATFORMS, r.platform) &&
+  nonEmpty(r.vn_version) &&
+  Array.isArray(r.checked) &&
+  Array.isArray(r.not_checked) &&
+  includes(VERIFICATION_RESULTS, r.result);
+
+/**
+ * verification.json: every run needs its shape; a `partial` run says what it did not check; a run may name the variant it
+ * verified (`variant`), which must be one the pack has, once each.
+ */
+export function checkVerification(present: boolean, data: unknown, variants: string[] = []): Problem[] {
   if (!present) {
     return [p("verification.missing", "verification.json: missing: build the recipe once in VN and record the run")];
   }
   const v = (d: string) => p("verification.invalid", `verification.json: ${d}`);
   if (data === undefined) return [v("not valid JSON")];
   if (!isObject(data) || !Array.isArray(data.runs)) return [v("runs must be a list")];
+  const runs: unknown[] = data.runs;
   const need = `needs date (YYYY-MM-DD), platform (${VN_PLATFORMS.join(" or ")}), vn_version, checked, not_checked and result (pass, partial, fail)`;
-  return data.runs.flatMap((run, i) =>
-    isObject(run) &&
-    typeof run.date === "string" &&
-    /^\d{4}-\d{2}-\d{2}$/.test(run.date) &&
-    includes(VN_PLATFORMS, run.platform) &&
-    nonEmpty(run.vn_version) &&
-    Array.isArray(run.checked) &&
-    Array.isArray(run.not_checked) &&
-    includes(VERIFICATION_RESULTS, run.result)
-      ? []
-      : [v(`runs[${i}] ${need}`)],
-  );
+  return runs.flatMap((run, i) => {
+    if (!isRun(run)) return [v(`runs[${i}] ${need}`)];
+    const out: Problem[] = [];
+    if (run.result === "partial" && run.not_checked.length === 0) {
+      out.push(v(`runs[${i}] is partial: list what it did not check in not_checked`));
+    }
+    if (run.variant === undefined) return out;
+    const at = `runs[${i}].variant`;
+    const first = runs.findIndex((r) => isObject(r) && r.variant === run.variant);
+    if (!nonEmpty(run.variant)) out.push(v(`${at}: must be the id of a variant`));
+    else if (!variants.includes(run.variant)) {
+      out.push(v(`${at}: ${run.variant} is not a variant of this pack ${knownVariants(variants)}`));
+    } else if (first < i) {
+      out.push(v(`${at}: ${run.variant} already has a run (runs[${first}]); keep one run for each variant`));
+    }
+    return out;
+  });
 }
 
 const COVERAGE_UNITS = ["scene", "page", "clip", "section"] as const;
@@ -367,7 +389,7 @@ export async function checkDataFiles(packDir: string, m: Json): Promise<{ proble
   }
   await route(
     "verification.json",
-    checkVerification(await exists(at("verification.json")), await readJson(at("verification.json"))),
+    checkVerification(await exists(at("verification.json")), await readJson(at("verification.json")), variants),
   );
   // coverage.json measures a recipe against a reference video: a pack designed without one may leave it out
   const hasCoverage = await exists(at("coverage.json"));

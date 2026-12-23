@@ -1,0 +1,608 @@
+{
+  "name": "streak-reward",
+  "params": {
+    "aspect": "16:9",
+    "export_resolution": 1080,
+    "total_sec": 5.9,
+    "page_color": "#FFF6E9",
+    "ink": "#141226",
+    "accent": "#6D4AFF",
+    "line_a": "Day 7",
+    "line_b": "Task 1",
+    "light": "Inter-Light",
+    "line_size": 22,
+    "line_left": 0.075,
+    "line_y": 0.4482,
+    "letter_sp": -1,
+    "full": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    },
+    "phone_frame": {
+      "x": 0.3333,
+      "y": 0,
+      "width": 0.6667,
+      "height": 1
+    }
+  },
+  "expect": {
+    "aspect": {
+      "$param": "aspect"
+    },
+    "resolution": {
+      "$param": "export_resolution"
+    }
+  },
+  "stages": {
+    "setup": {
+      "requires": [],
+      "record": [
+        "projectId"
+      ],
+      "blocks": [
+        {
+          "block": "create_project",
+          "title": "Streak reward",
+          "aspect": {
+            "$param": "aspect"
+          }
+        }
+      ]
+    },
+    "rough": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [
+        "items.page",
+        "items.ground",
+        "items.phone",
+        "items.line_a",
+        "items.line_b"
+      ],
+      "blocks": [
+        {
+          "block": "color_clip",
+          "as": "page",
+          "color": {
+            "$default": [
+              {
+                "$input": "page_color"
+              },
+              {
+                "$param": "page_color"
+              }
+            ]
+          },
+          "duration": {
+            "$param": "total_sec"
+          }
+        },
+        {
+          "block": "overlay_items",
+          "as": "ground",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/streak-reward-ground.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "full"
+              }
+            }
+          ]
+        },
+        {
+          "block": "overlay_items",
+          "as": "phone",
+          "items": [
+            {
+              "path": {
+                "$asset": "reusable/svg/streak-reward-phone.svg"
+              },
+              "at": 0,
+              "duration": {
+                "$param": "total_sec"
+              },
+              "fit": "fit",
+              "frame": {
+                "$param": "phone_frame"
+              }
+            }
+          ]
+        },
+        {
+          "block": "title_text",
+          "as": "line_a",
+          "content": {
+            "$default": [
+              {
+                "$input": "line_a"
+              },
+              {
+                "$param": "line_a"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "alignment": "left",
+          "wrap": 8,
+          "font": {
+            "$param": "light"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "line_size"
+          },
+          "left": {
+            "$param": "line_left"
+          },
+          "y": {
+            "$param": "line_y"
+          },
+          "letter_spacing": {
+            "$param": "letter_sp"
+          }
+        },
+        {
+          "block": "title_text",
+          "as": "line_b",
+          "content": {
+            "$default": [
+              {
+                "$input": "line_b"
+              },
+              {
+                "$param": "line_b"
+              }
+            ]
+          },
+          "at": 0,
+          "duration": {
+            "$param": "total_sec"
+          },
+          "alignment": "left",
+          "wrap": 8,
+          "font": {
+            "$param": "light"
+          },
+          "color": {
+            "$default": [
+              {
+                "$input": "ink"
+              },
+              {
+                "$param": "ink"
+              }
+            ]
+          },
+          "font_size": {
+            "$param": "line_size"
+          },
+          "left": {
+            "$param": "line_left"
+          },
+          "y": {
+            "$param": "line_y"
+          },
+          "letter_spacing": {
+            "$param": "letter_sp"
+          }
+        },
+        {
+          "block": "preview",
+          "times": [
+            1.5
+          ],
+          "checkpoint": "rough_cut"
+        }
+      ]
+    },
+    "style": {
+      "requires": [
+        "projectId",
+        "items.phone",
+        "items.line_a",
+        "items.line_b"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "overlay_edit",
+          "ref": "phone",
+          "index": 0,
+          "svg_colors": [
+            {
+              "original": "#6D4AFF",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "accent"
+                  },
+                  {
+                    "$param": "accent"
+                  }
+                ]
+              }
+            },
+            {
+              "original": "#141226",
+              "color": {
+                "$default": [
+                  {
+                    "$input": "ink"
+                  },
+                  {
+                    "$param": "ink"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "line_a",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.5141,
+              "easing": "linear"
+            },
+            {
+              "at": 0.2,
+              "opacity": 0,
+              "y": 0.5141,
+              "easing": "linear"
+            },
+            {
+              "at": 0.267,
+              "opacity": 0.358,
+              "y": 0.4905,
+              "easing": "linear"
+            },
+            {
+              "at": 0.333,
+              "opacity": 0.779,
+              "y": 0.4627,
+              "easing": "linear"
+            },
+            {
+              "at": 0.4,
+              "opacity": 0.905,
+              "y": 0.4544,
+              "easing": "linear"
+            },
+            {
+              "at": 0.467,
+              "opacity": 0.955,
+              "y": 0.4512,
+              "easing": "linear"
+            },
+            {
+              "at": 0.533,
+              "opacity": 0.98,
+              "y": 0.4495,
+              "easing": "linear"
+            },
+            {
+              "at": 0.6,
+              "opacity": 0.992,
+              "y": 0.4487,
+              "easing": "linear"
+            },
+            {
+              "at": 0.667,
+              "opacity": 0.998,
+              "y": 0.4483,
+              "easing": "linear"
+            },
+            {
+              "at": 0.733,
+              "opacity": 1,
+              "y": 0.4482,
+              "easing": "linear"
+            },
+            {
+              "at": 0.867,
+              "opacity": 1,
+              "y": 0.4478,
+              "easing": "linear"
+            },
+            {
+              "at": 1.067,
+              "opacity": 1,
+              "y": 0.4471,
+              "easing": "linear"
+            },
+            {
+              "at": 1.267,
+              "opacity": 1,
+              "y": 0.4464,
+              "easing": "linear"
+            },
+            {
+              "at": 1.467,
+              "opacity": 1,
+              "y": 0.4458,
+              "easing": "linear"
+            },
+            {
+              "at": 1.667,
+              "opacity": 1,
+              "y": 0.4451,
+              "easing": "linear"
+            },
+            {
+              "at": 1.867,
+              "opacity": 1,
+              "y": 0.4445,
+              "easing": "linear"
+            },
+            {
+              "at": 2.067,
+              "opacity": 1,
+              "y": 0.4438,
+              "easing": "linear"
+            },
+            {
+              "at": 2.267,
+              "opacity": 1,
+              "y": 0.4431,
+              "easing": "linear"
+            },
+            {
+              "at": 2.467,
+              "opacity": 1,
+              "y": 0.4425,
+              "easing": "linear"
+            },
+            {
+              "at": 2.667,
+              "opacity": 1,
+              "y": 0.4418,
+              "easing": "linear"
+            },
+            {
+              "at": 2.8,
+              "opacity": 1,
+              "y": 0.4414,
+              "easing": "linear"
+            },
+            {
+              "at": 2.867,
+              "opacity": 0.968,
+              "y": 0.44,
+              "easing": "linear"
+            },
+            {
+              "at": 2.933,
+              "opacity": 0.865,
+              "y": 0.4355,
+              "easing": "linear"
+            },
+            {
+              "at": 3,
+              "opacity": 0.66,
+              "y": 0.4264,
+              "easing": "linear"
+            },
+            {
+              "at": 3.067,
+              "opacity": 0,
+              "y": 0.3975,
+              "easing": "linear"
+            },
+            {
+              "at": 3.133,
+              "opacity": 0,
+              "y": 0.3975,
+              "easing": "linear"
+            },
+            {
+              "at": 5.9,
+              "opacity": 0,
+              "y": 0.3975,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "keyframes",
+          "ref": "line_b",
+          "index": 0,
+          "frames": [
+            {
+              "at": 0,
+              "opacity": 0,
+              "y": 0.5141,
+              "easing": "linear"
+            },
+            {
+              "at": 3,
+              "opacity": 0,
+              "y": 0.5141,
+              "easing": "linear"
+            },
+            {
+              "at": 3.067,
+              "opacity": 0.358,
+              "y": 0.4905,
+              "easing": "linear"
+            },
+            {
+              "at": 3.133,
+              "opacity": 0.779,
+              "y": 0.4627,
+              "easing": "linear"
+            },
+            {
+              "at": 3.2,
+              "opacity": 0.905,
+              "y": 0.4544,
+              "easing": "linear"
+            },
+            {
+              "at": 3.267,
+              "opacity": 0.955,
+              "y": 0.4512,
+              "easing": "linear"
+            },
+            {
+              "at": 3.333,
+              "opacity": 0.98,
+              "y": 0.4495,
+              "easing": "linear"
+            },
+            {
+              "at": 3.4,
+              "opacity": 0.992,
+              "y": 0.4487,
+              "easing": "linear"
+            },
+            {
+              "at": 3.467,
+              "opacity": 0.998,
+              "y": 0.4483,
+              "easing": "linear"
+            },
+            {
+              "at": 3.533,
+              "opacity": 1,
+              "y": 0.4482,
+              "easing": "linear"
+            },
+            {
+              "at": 3.667,
+              "opacity": 1,
+              "y": 0.4478,
+              "easing": "linear"
+            },
+            {
+              "at": 3.867,
+              "opacity": 1,
+              "y": 0.4471,
+              "easing": "linear"
+            },
+            {
+              "at": 4.067,
+              "opacity": 1,
+              "y": 0.4464,
+              "easing": "linear"
+            },
+            {
+              "at": 4.267,
+              "opacity": 1,
+              "y": 0.4458,
+              "easing": "linear"
+            },
+            {
+              "at": 4.467,
+              "opacity": 1,
+              "y": 0.4451,
+              "easing": "linear"
+            },
+            {
+              "at": 4.667,
+              "opacity": 1,
+              "y": 0.4445,
+              "easing": "linear"
+            },
+            {
+              "at": 4.867,
+              "opacity": 1,
+              "y": 0.4438,
+              "easing": "linear"
+            },
+            {
+              "at": 5.067,
+              "opacity": 1,
+              "y": 0.4431,
+              "easing": "linear"
+            },
+            {
+              "at": 5.267,
+              "opacity": 1,
+              "y": 0.4425,
+              "easing": "linear"
+            },
+            {
+              "at": 5.467,
+              "opacity": 1,
+              "y": 0.4418,
+              "easing": "linear"
+            },
+            {
+              "at": 5.667,
+              "opacity": 1,
+              "y": 0.4412,
+              "easing": "linear"
+            },
+            {
+              "at": 5.9,
+              "opacity": 1,
+              "y": 0.4404,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "block": "preview",
+          "times": [
+            0.5,
+            1.2,
+            2,
+            3,
+            3.4,
+            4.2,
+            5.6,
+            6.6
+          ],
+          "checkpoint": "styled"
+        }
+      ]
+    },
+    "export": {
+      "requires": [
+        "projectId"
+      ],
+      "record": [],
+      "blocks": [
+        {
+          "block": "preview",
+          "times": [
+            6.6
+          ],
+          "checkpoint": "pre_export"
+        },
+        {
+          "block": "export_video",
+          "resolution": {
+            "$param": "export_resolution"
+          }
+        }
+      ]
+    }
+  }
+}
