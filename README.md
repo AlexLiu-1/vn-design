@@ -70,31 +70,47 @@ and change the topic or the path.
 A style pack saves a look: the files, the recipe and the honest list of what VN can and cannot reproduce, so the next
 video is made the same way and others can use it. Click a preview to open the pack.
 
+### Character
+
 <table width="100%">
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/character/bust-face-expressions"><img src="docs/assets/sample-bust-face-expressions.webp" width="182" height="102" alt="A flat bust-shot character in a red sweater on a dark navy background: her head tilts and her face changes between a smile, a wink, heart eyes and surprise while headwear pops up on her head, one piece after another"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/character/body-pose-actions"><img src="docs/assets/sample-body-pose-actions.webp" width="182" height="102" alt="A flat full-body runner on a dark navy parkour course: an opening shot of the course, a speed vault over a box, a jump-up climb onto a tall block, a leap across a gap, a drop from a deck and a forward roll, cut in six shots"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/montage/splitscreen-relay-montage"><img src="docs/assets/sample-splitscreen-relay-montage.webp" width="182" height="102" alt="A 16:9 montage on a black background: slanted coloured strips, then bands, columns and a grid of cells fill the frame one after another and cut to black, ending on a full-screen colour field"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/montage/beat-photo-stack"><img src="docs/assets/sample-beat-photo-stack.webp" width="182" height="102" alt="A dark 16:9 frame with white words in the four corners and a bracket on each side; a tilted photo lands in the centre every 0.2 seconds, each at a different angle, so a pile of photos grows, while soft streaks sweep sideways behind it"></a></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="top"><sub><b>Bust face expressions</b></sub><br><sub>a bust that changes face</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Body pose actions</b></sub><br><sub>35 joint-angle actions</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Splitscreen relay montage</b></sub><br><sub>a split-screen montage</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Beat photo stack</b></sub><br><sub>a growing pile of photos</sub></td>
 </tr>
+</table>
+
+### Courseware and explainers
+
+<table width="100%">
 <tr>
-<td width="25%" align="center" valign="bottom"><a href="packs/montage/through-the-year-recap"><img src="docs/assets/sample-through-the-year-recap.webp" width="182" height="102" alt="A 16:9 year-in-review mini-vlog built only from VN colour blocks: a year knockout rolls up to 2026 and zooms through the digits, a serif title card says And with that the 2026 season comes to an end, then a different colour block cuts in every 0.3 seconds under four white corner labels"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/courseware/signal-card-promo"><img src="docs/assets/sample-signal-card-promo-anim.webp" width="182" height="102" alt="A dark card with a big number, a row of names and an orange card with a large title"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/effects/ai"><img src="docs/assets/sample-effects-ai-claude-code.webp" width="182" height="102" alt="A dark terminal window with a rounded welcome panel, a pixel mascot, tips and recent activity; a prompt about making a 15 second intro is typed, then a reply and three tool calls follow, each with a counting Running line that turns into its result"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/courseware/film-chapter-cards"><img src="docs/assets/sample-film-chapter-cards-anim.webp" width="182" height="102" alt="A wide film title card on a warm light-leak backdrop with a cream serif title"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="102" height="182" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-swing-wipe"><img src="docs/assets/sample-pendulum-swing-wipe.webp" width="102" height="182" alt="A vertical card with no footage: a pendulum string is the edge of a wipe that swaps one question phrase for the next, first on a cream card with a red dot and then on a blue glow card with a rounded logo mark."></a></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><sub><b>Through the year recap</b></sub><br><sub>a year in review</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Signal card promo</b></sub><br><sub>cards with a huge title</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>AI interface scenes</b></sub><br><sub>chat, terminal and agent screens</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Film chapter cards</b></sub><br><sub>2.35:1 chapter titles</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Pendulum spotlight steps</b></sub><br><sub>an explainer, no footage</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Pendulum swing wipe</b></sub><br><sub>a swinging string wipes questions</sub></td>
 </tr>
+<tr>
+<td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-device-reveal"><img src="docs/assets/sample-pendulum-device-reveal.webp" width="102" height="182" alt="A vertical product promo with no footage: a pendulum with a logo swings from the first frame and wipes between full-colour web pages in a browser window, then a phone window rises beside it with the same pages."></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/courseware/linework-explainer-kit"><img src="docs/assets/sample-linework-explainer-kit.gif" width="102" height="182" alt="A vertical 27 second explainer in a hand-drawn stick-figure look on warm paper: a two-line heading, a worried stick figure beside a yellow sticky note, a red forgetting curve drawn on axes, stacked review notes and a cheering figure, with a two-line caption at the bottom"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>Pendulum device reveal</b></sub><br><sub>a voiced promo, web then phone</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Linework Explainer Kit</b></sub><br><sub>stick-figure explainers</sub></td>
+</tr>
+</table>
+
+### Data charts
+
+<table width="100%">
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-number-compare.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: a big number rolls up to 4.8M, a second number and a short bar appear, and a 15x ratio rolls in"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-progress-rank.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: six city bars grow in rank order with a 40 percent threshold line and the cities above it highlighted"></a></td>
@@ -106,6 +122,17 @@ video is made the same way and others can use it. Click a preview to open the pa
 <td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>progress bars and ranking</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>timeline line trend</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>rose donut with a picture frame</sub></td>
+</tr>
+</table>
+
+### Effects
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="bottom"><a href="packs/effects/ai"><img src="docs/assets/sample-effects-ai-claude-code.webp" width="182" height="102" alt="A dark terminal window with a rounded welcome panel, a pixel mascot, tips and recent activity; a prompt about making a 15 second intro is typed, then a reply and three tool calls follow, each with a counting Running line that turns into its result"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>AI interface scenes</b></sub><br><sub>chat, terminal and agent screens</sub></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/effects/diagrams-steps"><img src="docs/assets/sample-effects-diagrams-steps-split-triptych.webp" width="182" height="102" alt="A dark 16:9 page with a video card in the middle and a progress bar under it; two tilted tiles fan out from behind it and count up to 50 percent each, under a two-colour title"></a></td>
@@ -155,21 +182,49 @@ video is made the same way and others can use it. Click a preview to open the pa
 <td width="25%" align="center" valign="top"><sub><b>AI image grid</b></sub><br><sub>a prompt becomes a grid of pictures</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Macro click</b></sub><br><sub>a close-up click, then pull back</sub></td>
 </tr>
+</table>
+
+### Montage
+
+<table width="100%">
 <tr>
-<td width="25%" align="center" valign="bottom"><a href="packs/promo/showreel-hud-promo"><img src="docs/assets/sample-showreel-hud-promo.webp" width="102" height="182" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/courseware/pendulum-spotlight-steps"><img src="docs/assets/sample-pendulum-spotlight-steps.webp" width="102" height="182" alt="A vertical explainer: an orange ball swings like a pendulum and a spotlight reveals the words CLAUDE CLONES THE viral hit, then a rounded timeline lists the steps of how it works with small switch and terminal widgets"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/talking-head/talk-nametag-kit"><img src="docs/assets/sample-talk-nametag-kit.gif" width="102" height="182" alt="A vertical 24 second talking-head sample: a woman speaks to camera while eight different name cards slide in over the lower left one after another, from a thin accent line to a news bar, a rounded pill with a step number, a neon strip and an outlined frame, each showing a name and a job title"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/courseware/linework-explainer-kit"><img src="docs/assets/sample-linework-explainer-kit.gif" width="102" height="182" alt="A vertical 27 second explainer in a hand-drawn stick-figure look on warm paper: a two-line heading, a worried stick figure beside a yellow sticky note, a red forgetting curve drawn on axes, stacked review notes and a cheering figure, with a two-line caption at the bottom"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/montage/splitscreen-relay-montage"><img src="docs/assets/sample-splitscreen-relay-montage.webp" width="182" height="102" alt="A 16:9 montage on a black background: slanted coloured strips, then bands, columns and a grid of cells fill the frame one after another and cut to black, ending on a full-screen colour field"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/montage/beat-photo-stack"><img src="docs/assets/sample-beat-photo-stack.webp" width="182" height="102" alt="A dark 16:9 frame with white words in the four corners and a bracket on each side; a tilted photo lands in the centre every 0.2 seconds, each at a different angle, so a pile of photos grows, while soft streaks sweep sideways behind it"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/montage/through-the-year-recap"><img src="docs/assets/sample-through-the-year-recap.webp" width="182" height="102" alt="A 16:9 year-in-review mini-vlog built only from VN colour blocks: a year knockout rolls up to 2026 and zooms through the digits, a serif title card says And with that the 2026 season comes to an end, then a different colour block cuts in every 0.3 seconds under four white corner labels"></a></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><sub><b>Showreel HUD promo</b></sub><br><sub>a 15 s promo on the beat</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Pendulum spotlight steps</b></sub><br><sub>an explainer, no footage</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Talk nametag kit</b></sub><br><sub>14 name cards for talking heads</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Linework Explainer Kit</b></sub><br><sub>stick-figure explainers</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Splitscreen relay montage</b></sub><br><sub>a split-screen montage</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Beat photo stack</b></sub><br><sub>a growing pile of photos</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Through the year recap</b></sub><br><sub>a year in review</sub></td>
 </tr>
 </table>
 
+### Promos
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="bottom"><a href="packs/promo/showreel-hud-promo"><img src="docs/assets/sample-showreel-hud-promo.webp" width="102" height="182" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>Showreel HUD promo</b></sub><br><sub>a 15 s promo on the beat</sub></td>
+</tr>
+</table>
+
+### Talking head
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="bottom"><a href="packs/talking-head/talk-nametag-kit"><img src="docs/assets/sample-talk-nametag-kit.gif" width="102" height="182" alt="A vertical 24 second talking-head sample: a woman speaks to camera while eight different name cards slide in over the lower left one after another, from a thin accent line to a news bar, a rounded pill with a step number, a neon strip and an outlined frame, each showing a name and a job title"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>Talk nametag kit</b></sub><br><sub>14 name cards for talking heads</sub></td>
+</tr>
+</table>
+
+
 <sub>Looping previews cut from videos made with the sample packs, exported from VN.</sub>
+
+<!-- TODO(DESIGN-11): a 9:16 preview of packs/talking-head/talking-head-panel-kit (cut-out speaker, card panel) is still to be added to the Talking head group. -->
 
 <!-- TODO(DESIGN-10): one 16:9 preview per pack, same size and tone (swiss-grid-stat-cards, panel-talk-clips, science-explainer and stickman-director-styles are missing). -->
 
