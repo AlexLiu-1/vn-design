@@ -92,6 +92,11 @@ packs" and "First time in a session" above. If the request is about a video or a
 project but does not say which, ask one question: a new video (from an idea, or in a style pack), short clips from a long
 video, an explainer video, a change to a project that exists, or a new style pack.
 
+## Media the user does not have
+
+A picture or a clip that neither VN nor the user's files can give may be generated with CawCut. It is optional, costs
+CawCut credits and sends the prompt to CawCut: read `references/cawcut.md` before you offer it.
+
 ## File formats and the pack specification
 
 `references/spec/` holds the style pack specification (`style-pack.md`) and the recipe blocks (`recipes.md`);

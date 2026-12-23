@@ -79,6 +79,8 @@ A style pack describes a style, and may bring scripts of its own for what vn-des
   the price they agreed to, only after they agree. After a refusal, use free options and
   do not suggest paid ones again unless asked. Buying credits needs a signed-in account;
   subscribing to VN Pro does not.
+- CawCut (optional, generated pictures and clips) has its own credits and takes its own uploads: ask before each
+  generation the plan did not list, and follow `cawcut.md`.
 - Uploads: the plan lists every step that uploads the user's media, such as automatic
   beat detection on their own music, cloud recognition, text to speech or voice
   change, and the user's go-ahead on the plan covers the ones it lists: do not ask
