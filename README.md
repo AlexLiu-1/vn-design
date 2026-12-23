@@ -127,30 +127,6 @@ video is made the same way and others can use it. Click a preview to open the pa
 <td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>highlight card with a tilted sticker</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>KPI numbers and a share bar</sub></td>
 </tr>
-<tr>
-<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-leaderboard-cards.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: two revenue cards where the lower card's value rolls past the other and the cards swap places, then a plus 9 percent badge pops"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-grouped-columns.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: two column series grow in three groups with value labels and a 1.4x output badge"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-paired-bars.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: before and after bars grow one metric at a time, then a delta pill appears under each pair"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-radar.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: a five-axis radar polygon scales in after its labels, and the lowest score gets a ring and a callout card"></a></td>
-</tr>
-<tr>
-<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>leaderboard cards that swap places</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>grouped columns</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>paired comparison bars</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>radar with a weak-spot callout</sub></td>
-</tr>
-<tr>
-<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-topk-list.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: four ranked words with percentage bars and a ringed 71 percent for the top word"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-stacked-area.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: three stacked areas wipe in from the left while a total counts up to 48K, then a legend and a note appear"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-gap-lines.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: two lines draw across the chart, the gap between them fills in and a bracket shows a plus 77 points badge"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-drop-arrows.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: grey list-price columns stay tall while orange paid columns drop, with red arrows and percentage pills"></a></td>
-</tr>
-<tr>
-<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>top-k probability list</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>stacked area chart</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>two-line gap chart</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>DataChart Motion Kit</b></sub><br><sub>price drop arrows</sub></td>
-</tr>
 </table>
 
 ### Effects
@@ -163,10 +139,10 @@ video is made the same way and others can use it. Click a preview to open the pa
 <td width="25%" align="center" valign="bottom"><a href="packs/effects/diagrams-steps"><img src="docs/assets/sample-effects-diagrams-steps-clip-sampler.webp" width="182" height="102" alt="A dark 16:9 page with a video player, a two-colour title and a short line; every 0.8 seconds the picture flashes and a still frame drops into the next of six numbered slots, with its time under it"></a></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><sub><b>Split triptych</b></sub><br><sub>a video card between two counting tiles</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Row spotlight</b></sub><br><sub>a ranked list with a highlight box</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Pan trail</b></sub><br><sub>cards joined by connectors, panned along</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Clip sampler</b></sub><br><sub>a clip sampled into still frames</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Diagrams steps</b></sub><br><sub>a video card between two counting tiles</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Diagrams steps</b></sub><br><sub>a ranked list with a highlight box</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Diagrams steps</b></sub><br><sub>cards joined by connectors, panned along</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Diagrams steps</b></sub><br><sub>a clip sampled into still frames</sub></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/effects/graphic-looks"><img src="docs/assets/sample-effects-graphic-looks-synthwave.webp" width="182" height="102" alt="A night sky with a violet haze over a perspective grid: a yellow-to-pink sun cut by thin stripes sits on the horizon and the grid scrolls toward it"></a></td>
@@ -175,10 +151,10 @@ video is made the same way and others can use it. Click a preview to open the pa
 <td width="25%" align="center" valign="bottom"><a href="packs/effects/graphic-looks"><img src="docs/assets/sample-effects-graphic-looks-blueprint.webp" width="182" height="102" alt="An orange video camera on a cream ground wipes into a navy blueprint sheet, where it is redrawn in white lines with dimensions and a label"></a></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><sub><b>Synthwave</b></sub><br><sub>a neon horizon with a striped sun</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Brick mosaic</b></sub><br><sub>toy bricks build a play button</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Comic panels</b></sub><br><sub>a comic page cracks into an action burst</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Blueprint</b></sub><br><sub>a camera wipes into a blueprint sheet</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Graphic looks</b></sub><br><sub>a neon horizon with a striped sun</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Graphic looks</b></sub><br><sub>toy bricks build a play button</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Graphic looks</b></sub><br><sub>a comic page cracks into an action burst</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Graphic looks</b></sub><br><sub>a camera wipes into a blueprint sheet</sub></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/effects/logo-stings"><img src="docs/assets/sample-effects-logo-stings-spotlight.webp" width="182" height="102" alt="A soft spotlight searches a dark stage, then lands on a white app icon with a name under it"></a></td>
@@ -187,10 +163,10 @@ video is made the same way and others can use it. Click a preview to open the pa
 <td width="25%" align="center" valign="bottom"><a href="packs/effects/logo-stings"><img src="docs/assets/sample-effects-logo-stings-gravity-grid.webp" width="182" height="102" alt="A perspective grid sags into a well as an orange mass falls through it, then the logo and its name settle inside a glowing ring"></a></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><sub><b>Spotlight</b></sub><br><sub>a spotlight lands on your logo</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Ink bloom</b></sub><br><sub>ink blooms into your logo</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Flood sting</b></sub><br><sub>a ring picks the logo, a flood follows</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Gravity grid</b></sub><br><sub>a mass bends a grid, the logo settles in</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Logo stings</b></sub><br><sub>a spotlight lands on your logo</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Logo stings</b></sub><br><sub>ink blooms into your logo</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Logo stings</b></sub><br><sub>a ring picks the logo, a flood follows</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Logo stings</b></sub><br><sub>a mass bends a grid, the logo settles in</sub></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/effects/product-scenes"><img src="docs/assets/sample-effects-product-scenes-device-grows-around.webp" width="182" height="102" alt="A name types in on a dark page, a phone frame grows around it and the screen fills with a dashboard of charts and numbers"></a></td>
@@ -199,27 +175,25 @@ video is made the same way and others can use it. Click a preview to open the pa
 <td width="25%" align="center" valign="bottom"><a href="packs/effects/product-scenes"><img src="docs/assets/sample-effects-product-scenes-macro-click.webp" width="182" height="102" alt="A close-up of an editor toolbar: the pointer clicks Publish, the button turns into a green v2 check and the view pulls back to the whole editor"></a></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><sub><b>Device grows around</b></sub><br><sub>a phone frame grows around the app name</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Heat drain reveal</b></sub><br><sub>a glowing calendar drains to a clean grid</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>AI image grid</b></sub><br><sub>a prompt becomes a grid of pictures</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Macro click</b></sub><br><sub>a close-up click, then pull back</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Product scenes</b></sub><br><sub>a phone frame grows around the app name</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Product scenes</b></sub><br><sub>a glowing calendar drains to a clean grid</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Product scenes</b></sub><br><sub>a prompt becomes a grid of pictures</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Product scenes</b></sub><br><sub>a close-up click, then pull back</sub></td>
 </tr>
 </table>
 
-### Montage and promos
+### Montage
 
 <table width="100%">
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/montage/splitscreen-relay-montage"><img src="docs/assets/sample-splitscreen-relay-montage.webp" width="182" height="102" alt="A 16:9 montage on a black background: slanted coloured strips, then bands, columns and a grid of cells fill the frame one after another and cut to black, ending on a full-screen colour field"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/montage/beat-photo-stack"><img src="docs/assets/sample-beat-photo-stack.webp" width="182" height="102" alt="A dark 16:9 frame with white words in the four corners and a bracket on each side; a tilted photo lands in the centre every 0.2 seconds, each at a different angle, so a pile of photos grows, while soft streaks sweep sideways behind it"></a></td>
 <td width="25%" align="center" valign="bottom"><a href="packs/montage/through-the-year-recap"><img src="docs/assets/sample-through-the-year-recap.webp" width="182" height="102" alt="A 16:9 year-in-review mini-vlog built only from VN colour blocks: a year knockout rolls up to 2026 and zooms through the digits, a serif title card says And with that the 2026 season comes to an end, then a different colour block cuts in every 0.3 seconds under four white corner labels"></a></td>
-<td width="25%" align="center" valign="bottom"><a href="packs/promo/showreel-hud-promo"><img src="docs/assets/sample-showreel-hud-promo.webp" width="102" height="182" alt="The first 5 seconds of a vertical showreel promo: a black HUD screen with a typed terminal line and an orange dot, then an orange scene with the words MEASURE and BUILD in heavy type, then a cream scene with simple shapes and an italic serif word"></a></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="top"><sub><b>Splitscreen relay montage</b></sub><br><sub>a split-screen montage</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Beat photo stack</b></sub><br><sub>a growing pile of photos</sub></td>
 <td width="25%" align="center" valign="top"><sub><b>Through the year recap</b></sub><br><sub>a year in review</sub></td>
-<td width="25%" align="center" valign="top"><sub><b>Showreel HUD promo</b></sub><br><sub>a 15 s promo on the beat</sub></td>
 </tr>
 </table>
 
@@ -240,16 +214,16 @@ video is made the same way and others can use it. Click a preview to open the pa
 </tr>
 <tr>
 <td width="25%" align="center" valign="bottom"><a href="packs/talking-head/talk-nametag-kit"><img src="docs/assets/sample-talk-nametag-kit.gif" width="102" height="182" alt="A vertical 24 second talking-head sample: a woman speaks to camera while eight different name cards slide in over the lower left one after another, from a thin accent line to a news bar, a rounded pill with a step number, a neon strip and an outlined frame, each showing a name and a job title"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="packs/talking-head/talking-head-panel-kit"><img src="docs/assets/sample-talking-head-panel-kit.webp" width="102" height="182" alt="A vertical 12 second talking-head sample: a cut-out speaker fills the lower half while a white card in a pale grid panel shows a new clip every three seconds, with a short phrase under the card and bold word captions under the face"></a></td>
 </tr>
 <tr>
 <td width="25%" align="center" valign="top"><sub><b>Talk nametag kit</b></sub><br><sub>14 name cards for talking heads</sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Talking head panel kit</b></sub><br><sub>cut-out speaker, card panel, word captions</sub></td>
 </tr>
 </table>
 
 
 <sub>Looping previews cut from videos made with the sample packs, exported from VN.</sub>
-
-<!-- TODO(DESIGN-11): a 9:16 preview of packs/talking-head/talking-head-panel-kit (cut-out speaker, card panel) is still to be added to the Talking head group. -->
 
 <!-- TODO(DESIGN-10): one 16:9 preview per pack, same size and tone (swiss-grid-stat-cards, panel-talk-clips, science-explainer and stickman-director-styles are missing). -->
 
