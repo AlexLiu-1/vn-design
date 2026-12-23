@@ -1,4 +1,3 @@
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import "../src/commands.js";
 import { main } from "../src/cli/main.js";
@@ -7,6 +6,7 @@ import { checkRecipe } from "../src/recipe/check.js";
 import { evaluateStage, placeholderFacts } from "../src/recipe/engine.js";
 import type { BuildRecipe, FactPath } from "../src/recipe/types.js";
 import type { Facts, Stage } from "../src/sequence/types.js";
+import { gridSampleDir } from "./helpers/grid-pack.js";
 import { memoryIo } from "./helpers/io.js";
 
 const pack = {
@@ -118,7 +118,7 @@ describe("when_mode", () => {
 
   it("--mode rejects an unknown value", async () => {
     const io = memoryIo();
-    const grid = path.resolve("packs/video-style/city-grid-beat");
+    const grid = gridSampleDir;
     expect(await main(["build", grid, "--stage", "setup", "--inputs", "x.json", "--mode", "bogus"], io)).toBe(2);
     expect(io.err.join("")).toContain("--mode");
   });

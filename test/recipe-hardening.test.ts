@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildSequence } from "../src/flows/index.js";
 import type { LoadedPack } from "../src/pack/load.js";
@@ -6,10 +5,9 @@ import { planProduction } from "../src/plan/plan.js";
 import { checkRecipe } from "../src/recipe/check.js";
 import { evaluateStage } from "../src/recipe/engine.js";
 import type { BuildRecipe } from "../src/recipe/types.js";
+import { gridSampleManifest } from "./helpers/grid-pack.js";
 
-const sample = JSON.parse(
-  readFileSync(new URL("../packs/video-style/city-grid-beat/manifest.json", import.meta.url), "utf8"),
-);
+const sample = gridSampleManifest;
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
 const pack = {

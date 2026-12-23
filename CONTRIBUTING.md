@@ -11,7 +11,7 @@ The project is pre-alpha and interfaces still change. For anything beyond a pack
 
 | You want to add | Where it goes | Usual size |
 |---|---|---|
-| A style pack | `packs/<kind>/<name>/` | one folder |
+| A style pack | `packs/<category>/<name>/` | one folder |
 | A fix or a new mode for the skill | `skills/vn-design/SKILL.md`, `skills/vn-design/references/` | one or two files |
 | Someone else's open-source skill | `skills/vn-design/vendor/<name>/` and a row in `vendor/index.json` | one folder of reference text, copied as it is |
 | A coding agent for `setup` | `src/setup/agents.ts`, `test/setup.test.ts` | one entry and a test |
@@ -41,7 +41,7 @@ copies in your style packs folder, including any you changed.
 
 ## Adding a style pack
 
-- Put it in `packs/<kind>/<name>/` and make it pass `vn-design pack check --public`.
+- Put it in `packs/<category>/<name>/` and make it pass `vn-design pack check --public`.
 - Every media file names its origin and its licence. Add only media you have the right to redistribute; describing a look
   needs no licence, shipping a file does.
 - Show it working: a few preview frames, or a short clip of a project built from it, in the pull request.

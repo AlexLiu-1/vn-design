@@ -1,14 +1,11 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { packBrief } from "../src/pack/brief.js";
 import { checkPack } from "../src/pack/check/index.js";
 import { loadPack } from "../src/pack/load.js";
-import { makeGridPack } from "./helpers/grid-pack.js";
+import { gridSampleManifest, makeGridPack } from "./helpers/grid-pack.js";
 import { makePack } from "./helpers/pack.js";
 
-const gridBuild = JSON.parse(
-  readFileSync(new URL("../packs/video-style/city-grid-beat/manifest.json", import.meta.url), "utf8"),
-).build as Record<string, unknown>;
+const gridBuild = gridSampleManifest.build as Record<string, unknown>;
 
 describe("loadPack", () => {
   it("loads a valid pack", async () => {

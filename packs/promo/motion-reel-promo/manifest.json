@@ -1,0 +1,2510 @@
+{
+  "pack": "motion-reel-promo",
+  "version": "0.1",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-12-22",
+  "summary": "A 15 s landscape motion reel as a timeline template: 13 colour scenes with HUD labels, a bouncing ball, type that flies off the page, shape morphs, a cube burst, a halftone ring, ribbons, a toggle dashboard, a counter, quick icon flashes and an end title.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.7.2.313",
+      "macos": "1.9.0"
+    },
+    "verified_on": "0.7.0.300",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "title",
+      "role": "the name of the project",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 40
+      }
+    },
+    {
+      "id": "header",
+      "role": "the line at the top left of the page, shown on every page",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 22
+      }
+    },
+    {
+      "id": "year_tag",
+      "role": "the small tag at the top right",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 8
+      }
+    },
+    {
+      "id": "section_labels",
+      "role": "the page label at the bottom left, one for each of the 8 sections",
+      "type": "text",
+      "count": 8,
+      "constraints": {
+        "minCount": 8,
+        "maxCount": 8,
+        "maxCharsEach": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "id": "timecodes",
+      "role": "the counter at the bottom right, one for each of its 11 steps",
+      "type": "text",
+      "count": 11,
+      "constraints": {
+        "minCount": 11,
+        "maxCount": 11,
+        "maxCharsEach": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "id": "hero_words",
+      "role": "three big words that slide in and fly out together",
+      "type": "text",
+      "count": 3,
+      "constraints": {
+        "minCount": 3,
+        "maxCount": 3,
+        "maxCharsEach": [
+          5,
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "id": "counter_values",
+      "role": "five numbers that count up fast",
+      "type": "text",
+      "count": 5,
+      "constraints": {
+        "minCount": 5,
+        "maxCount": 5,
+        "maxCharsEach": [
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "id": "drop_letter",
+      "role": "one letter that falls off the page",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 2
+      }
+    },
+    {
+      "id": "end_words",
+      "role": "the two words of the end title, typed letter by letter",
+      "type": "text",
+      "count": 2,
+      "constraints": {
+        "minCount": 2,
+        "maxCount": 2,
+        "maxCharsEach": [
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "id": "end_tag",
+      "role": "the small italic tag next to the end title",
+      "type": "text",
+      "count": 1,
+      "constraints": {
+        "maxChars": 5
+      }
+    },
+    {
+      "id": "footer_lines",
+      "role": "three small lines under the end title: left, middle, right",
+      "type": "text",
+      "count": 3,
+      "constraints": {
+        "minCount": 3,
+        "maxCount": 3,
+        "maxCharsEach": [
+          36,
+          34,
+          15
+        ]
+      }
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "reusable/bounce-floor-ball.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "bounce floor ball",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/dashboard.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "dashboard",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/end-ball.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "end ball",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/flash-dots.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "flash dots",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/flash-eye.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "flash eye",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/flash-orbit.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "flash orbit",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/flash-speed-lines.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "flash speed lines",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/flash-sun.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "flash sun",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/flash-vinyl.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "flash vinyl",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/halftone-ring.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "halftone ring",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/register-crosses.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "register crosses",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/ribbons.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "ribbons",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/rings.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "rings",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/shape-morph.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "shape morph",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/toggle.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "toggle",
+      "origin": "drawn by the pack authors for this pack",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/cube-burst.mkv",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "recipe element"
+      ],
+      "shows": "cubes that fly apart (three.js scene by the pack authors)",
+      "origin": "rendered from a three.js script written for this pack",
+      "license": "CC0-1.0"
+    }
+  ],
+  "build": {
+    "name": "from-project",
+    "params": {
+      "aspect": "16:9",
+      "duration_sec": 15.061
+    },
+    "expect": {
+      "aspect": {
+        "$param": "aspect"
+      },
+      "duration_sec": {
+        "$param": "duration_sec"
+      }
+    },
+    "stages": {
+      "setup": {
+        "requires": [],
+        "record": [
+          "projectId"
+        ],
+        "blocks": [
+          {
+            "block": "create_project",
+            "title": {
+              "$input": "title"
+            },
+            "aspect": {
+              "$param": "aspect"
+            }
+          }
+        ]
+      },
+      "rough": {
+        "requires": [
+          "projectId"
+        ],
+        "record": [
+          "items.main0",
+          "items.main1",
+          "items.main2",
+          "items.main3",
+          "items.main4",
+          "items.main5",
+          "items.main6",
+          "items.main7",
+          "items.main8",
+          "items.main9",
+          "items.main10",
+          "items.main11",
+          "items.main12",
+          "items.text0",
+          "items.text1",
+          "items.text2",
+          "items.text3",
+          "items.text4",
+          "items.text5",
+          "items.text6",
+          "items.text7",
+          "items.text8",
+          "items.text9",
+          "items.text10",
+          "items.text11",
+          "items.text12",
+          "items.text13",
+          "items.text14",
+          "items.text15",
+          "items.text16",
+          "items.text17",
+          "items.text18",
+          "items.text19",
+          "items.text20",
+          "items.text21",
+          "items.text22",
+          "items.text23",
+          "items.text24",
+          "items.text25",
+          "items.text26",
+          "items.text27",
+          "items.text28",
+          "items.text29",
+          "items.text30",
+          "items.text31",
+          "items.text32",
+          "items.text33",
+          "items.text34",
+          "items.text35",
+          "items.text36",
+          "items.text37",
+          "items.text38",
+          "items.text39",
+          "items.text40",
+          "items.text41",
+          "items.text42",
+          "items.text43",
+          "items.text44",
+          "items.text45",
+          "items.text46",
+          "items.text47",
+          "items.text48",
+          "items.overlay0",
+          "items.overlay1",
+          "items.overlay2",
+          "items.overlay3",
+          "items.overlay4",
+          "items.overlay5",
+          "items.overlay6",
+          "items.overlay7",
+          "items.overlay8",
+          "items.overlay9",
+          "items.overlay10",
+          "items.overlay11",
+          "items.overlay12",
+          "items.overlay13",
+          "items.overlay14",
+          "items.overlay15",
+          "items.overlay16",
+          "items.overlay17",
+          "items.overlay18",
+          "items.overlay19"
+        ],
+        "blocks": [
+          {
+            "block": "color_clip",
+            "as": "main0",
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "duration": 1.6
+          },
+          {
+            "block": "color_clip",
+            "as": "main1",
+            "color": {
+              "$token": "colors.accent.value"
+            },
+            "duration": 1.383
+          },
+          {
+            "block": "color_clip",
+            "as": "main2",
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "duration": 1.384
+          },
+          {
+            "block": "color_clip",
+            "as": "main3",
+            "color": {
+              "$token": "colors.blue.value"
+            },
+            "duration": 1.466
+          },
+          {
+            "block": "color_clip",
+            "as": "main4",
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "duration": 3.134
+          },
+          {
+            "block": "color_clip",
+            "as": "main5",
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "duration": 1.733
+          },
+          {
+            "block": "color_clip",
+            "as": "main6",
+            "color": {
+              "$token": "colors.yellow.value"
+            },
+            "duration": 0.183
+          },
+          {
+            "block": "color_clip",
+            "as": "main7",
+            "color": {
+              "$token": "colors.pink.value"
+            },
+            "duration": 0.184
+          },
+          {
+            "block": "color_clip",
+            "as": "main8",
+            "color": {
+              "$token": "colors.accent.value"
+            },
+            "duration": 0.183
+          },
+          {
+            "block": "color_clip",
+            "as": "main9",
+            "color": {
+              "$token": "colors.blue.value"
+            },
+            "duration": 0.2
+          },
+          {
+            "block": "color_clip",
+            "as": "main10",
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "duration": 0.183
+          },
+          {
+            "block": "color_clip",
+            "as": "main11",
+            "color": {
+              "$token": "colors.blue.value"
+            },
+            "duration": 0.184
+          },
+          {
+            "block": "color_clip",
+            "as": "main12",
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "duration": 3.244
+          },
+          {
+            "block": "title_text",
+            "as": "text0",
+            "content": {
+              "$input": "header"
+            },
+            "at": 0,
+            "duration": 1.5,
+            "font": "Inter-Medium",
+            "x": 0.135,
+            "y": 0.045,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text1",
+            "content": {
+              "$input": "year_tag"
+            },
+            "at": 0,
+            "duration": 1.5,
+            "font": "Inter-Medium",
+            "x": 0.94,
+            "y": 0.045,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text2",
+            "content": {
+              "$input": "header"
+            },
+            "at": 1.5,
+            "duration": 2.867,
+            "font": "Inter-Medium",
+            "x": 0.135,
+            "y": 0.045,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text3",
+            "content": {
+              "$input": "year_tag"
+            },
+            "at": 1.5,
+            "duration": 2.867,
+            "font": "Inter-Medium",
+            "x": 0.94,
+            "y": 0.045,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text4",
+            "content": {
+              "$input": "header"
+            },
+            "at": 4.367,
+            "duration": 4.6,
+            "font": "Inter-Medium",
+            "x": 0.135,
+            "y": 0.045,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text5",
+            "content": {
+              "$input": "year_tag"
+            },
+            "at": 4.367,
+            "duration": 4.6,
+            "font": "Inter-Medium",
+            "x": 0.94,
+            "y": 0.045,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text6",
+            "content": {
+              "$input": "header"
+            },
+            "at": 8.967,
+            "duration": 2.283,
+            "font": "Inter-Medium",
+            "x": 0.135,
+            "y": 0.045,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text7",
+            "content": {
+              "$input": "year_tag"
+            },
+            "at": 8.967,
+            "duration": 2.283,
+            "font": "Inter-Medium",
+            "x": 0.94,
+            "y": 0.045,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text8",
+            "content": {
+              "$input": "header"
+            },
+            "at": 11.25,
+            "duration": 0.567,
+            "font": "Inter-Medium",
+            "x": 0.135,
+            "y": 0.045,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text9",
+            "content": {
+              "$input": "year_tag"
+            },
+            "at": 11.25,
+            "duration": 0.567,
+            "font": "Inter-Medium",
+            "x": 0.94,
+            "y": 0.045,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text10",
+            "content": {
+              "$input": "header"
+            },
+            "at": 11.817,
+            "duration": 3.244,
+            "font": "Inter-Medium",
+            "x": 0.135,
+            "y": 0.045,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text11",
+            "content": {
+              "$input": "year_tag"
+            },
+            "at": 11.817,
+            "duration": 3.244,
+            "font": "Inter-Medium",
+            "x": 0.94,
+            "y": 0.045,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text12",
+            "content": {
+              "$input": "section_labels",
+              "index": 0
+            },
+            "at": 0,
+            "duration": 1.5,
+            "font": "Inter-Medium",
+            "x": 0.083,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text13",
+            "content": {
+              "$input": "timecodes",
+              "index": 0
+            },
+            "at": 0,
+            "duration": 1.5,
+            "font": "Inter-Medium",
+            "x": 0.92,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text14",
+            "content": {
+              "$input": "section_labels",
+              "index": 1
+            },
+            "at": 1.5,
+            "duration": 1.483,
+            "font": "Inter-Medium",
+            "x": 0.075,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text15",
+            "content": {
+              "$input": "timecodes",
+              "index": 1
+            },
+            "at": 1.5,
+            "duration": 1.483,
+            "font": "Inter-Medium",
+            "x": 0.92,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text16",
+            "content": {
+              "$input": "section_labels",
+              "index": 2
+            },
+            "at": 2.983,
+            "duration": 1.384,
+            "font": "Inter-Medium",
+            "x": 0.075,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text17",
+            "content": {
+              "$input": "timecodes",
+              "index": 2
+            },
+            "at": 2.983,
+            "duration": 1.384,
+            "font": "Inter-Medium",
+            "x": 0.92,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text18",
+            "content": {
+              "$input": "section_labels",
+              "index": 3
+            },
+            "at": 4.367,
+            "duration": 1.466,
+            "font": "Inter-Medium",
+            "x": 0.083,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text19",
+            "content": {
+              "$input": "timecodes",
+              "index": 3
+            },
+            "at": 4.367,
+            "duration": 1.466,
+            "font": "Inter-Medium",
+            "x": 0.92,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text20",
+            "content": {
+              "$input": "section_labels",
+              "index": 4
+            },
+            "at": 5.833,
+            "duration": 3.134,
+            "font": "Inter-Medium",
+            "x": 0.092,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text21",
+            "content": {
+              "$input": "timecodes",
+              "index": 4
+            },
+            "at": 5.833,
+            "duration": 3.134,
+            "font": "Inter-Medium",
+            "x": 0.92,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text22",
+            "content": {
+              "$input": "section_labels",
+              "index": 5
+            },
+            "at": 8.967,
+            "duration": 1.533,
+            "font": "Inter-Medium",
+            "x": 0.11,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text23",
+            "content": {
+              "$input": "timecodes",
+              "index": 5
+            },
+            "at": 8.967,
+            "duration": 1.533,
+            "font": "Inter-Medium",
+            "x": 0.92,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text24",
+            "content": {
+              "$input": "section_labels",
+              "index": 6
+            },
+            "at": 10.5,
+            "duration": 0.75,
+            "font": "Inter-Medium",
+            "x": 0.087,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text25",
+            "content": {
+              "$input": "timecodes",
+              "index": 6
+            },
+            "at": 10.5,
+            "duration": 0.75,
+            "font": "Inter-Medium",
+            "x": 0.92,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text26",
+            "content": {
+              "$input": "section_labels",
+              "index": 6
+            },
+            "at": 11.25,
+            "duration": 0.567,
+            "font": "Inter-Medium",
+            "x": 0.087,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text27",
+            "content": {
+              "$input": "timecodes",
+              "index": 7
+            },
+            "at": 11.25,
+            "duration": 0.567,
+            "font": "Inter-Medium",
+            "x": 0.92,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text28",
+            "content": {
+              "$input": "section_labels",
+              "index": 7
+            },
+            "at": 11.817,
+            "duration": 3.244,
+            "font": "Inter-Medium",
+            "x": 0.065,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text29",
+            "content": {
+              "$input": "timecodes",
+              "index": 8
+            },
+            "at": 11.817,
+            "duration": 1.2,
+            "font": "Inter-Medium",
+            "x": 0.92,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text30",
+            "content": {
+              "$input": "timecodes",
+              "index": 9
+            },
+            "at": 13.017,
+            "duration": 1.5,
+            "font": "Inter-Medium",
+            "x": 0.92,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text31",
+            "content": {
+              "$input": "timecodes",
+              "index": 10
+            },
+            "at": 14.517,
+            "duration": 0.544,
+            "font": "Inter-Medium",
+            "x": 0.92,
+            "y": 0.955,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 2,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text32",
+            "content": {
+              "$input": "hero_words",
+              "index": 0
+            },
+            "at": 1.6,
+            "duration": 1.383,
+            "font": "RussoOne-Regular",
+            "x": 0.37,
+            "y": 0.27,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "font_size": 94
+          },
+          {
+            "block": "title_text",
+            "as": "text33",
+            "content": {
+              "$input": "hero_words",
+              "index": 1
+            },
+            "at": 1.8,
+            "duration": 1.183,
+            "font": "RussoOne-Regular",
+            "x": 0.875,
+            "y": 0.27,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "font_size": 94
+          },
+          {
+            "block": "title_text",
+            "as": "text34",
+            "content": {
+              "$input": "hero_words",
+              "index": 2
+            },
+            "at": 2.2,
+            "duration": 0.783,
+            "font": "RussoOne-Regular",
+            "x": 0.395,
+            "y": 0.73,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "font_size": 94
+          },
+          {
+            "block": "title_text",
+            "as": "text35",
+            "content": {
+              "$input": "counter_values",
+              "index": 0
+            },
+            "at": 9.87,
+            "duration": 0.06,
+            "font": "RussoOne-Regular",
+            "x": 0.66,
+            "y": 0.26,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "font_size": 92
+          },
+          {
+            "block": "title_text",
+            "as": "text36",
+            "content": {
+              "$input": "counter_values",
+              "index": 1
+            },
+            "at": 9.93,
+            "duration": 0.06,
+            "font": "RussoOne-Regular",
+            "x": 0.66,
+            "y": 0.26,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "font_size": 92
+          },
+          {
+            "block": "title_text",
+            "as": "text37",
+            "content": {
+              "$input": "counter_values",
+              "index": 2
+            },
+            "at": 9.99,
+            "duration": 0.06,
+            "font": "RussoOne-Regular",
+            "x": 0.66,
+            "y": 0.26,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "font_size": 92
+          },
+          {
+            "block": "title_text",
+            "as": "text38",
+            "content": {
+              "$input": "counter_values",
+              "index": 3
+            },
+            "at": 10.05,
+            "duration": 0.06,
+            "font": "RussoOne-Regular",
+            "x": 0.66,
+            "y": 0.26,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "font_size": 92
+          },
+          {
+            "block": "title_text",
+            "as": "text39",
+            "content": {
+              "$input": "counter_values",
+              "index": 4
+            },
+            "at": 10.11,
+            "duration": 0.39,
+            "font": "RussoOne-Regular",
+            "x": 0.66,
+            "y": 0.26,
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "alignment": "center",
+            "font_size": 92
+          },
+          {
+            "block": "title_text",
+            "as": "text40",
+            "content": {
+              "$input": "drop_letter"
+            },
+            "at": 11.883,
+            "duration": 0.45,
+            "font": "RussoOne-Regular",
+            "x": 0.31,
+            "y": 0.5,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "font_size": 70
+          },
+          {
+            "block": "title_text",
+            "as": "text41",
+            "content": {
+              "$input": "end_words",
+              "index": 0
+            },
+            "at": 12.05,
+            "duration": 0.2,
+            "font": "RussoOne-Regular",
+            "x": 0.5,
+            "y": 0.3,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "font_size": 80
+          },
+          {
+            "block": "title_text",
+            "as": "text42",
+            "content": {
+              "$input": "end_words",
+              "index": 1
+            },
+            "at": 12.2,
+            "duration": 0.15,
+            "font": "RussoOne-Regular",
+            "x": 0.34,
+            "y": 0.65,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "font_size": 80
+          },
+          {
+            "block": "title_text",
+            "as": "text43",
+            "content": {
+              "$input": "end_words",
+              "index": 0
+            },
+            "at": 12.25,
+            "duration": 2.811,
+            "font": "RussoOne-Regular",
+            "x": 0.5,
+            "y": 0.3,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "font_size": 80
+          },
+          {
+            "block": "title_text",
+            "as": "text44",
+            "content": {
+              "$input": "end_words",
+              "index": 1
+            },
+            "at": 12.35,
+            "duration": 2.711,
+            "font": "RussoOne-Regular",
+            "x": 0.34,
+            "y": 0.65,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "font_size": 80
+          },
+          {
+            "block": "title_text",
+            "as": "text45",
+            "content": {
+              "$input": "end_tag"
+            },
+            "at": 12.4,
+            "duration": 2.661,
+            "font": "PlayfairDisplay-Italic",
+            "x": 0.79,
+            "y": 0.66,
+            "color": {
+              "$token": "colors.accent.value"
+            },
+            "alignment": "center",
+            "font_size": 84
+          },
+          {
+            "block": "title_text",
+            "as": "text46",
+            "content": {
+              "$input": "footer_lines",
+              "index": 0
+            },
+            "at": 12.9,
+            "duration": 2.161,
+            "font": "Inter-Medium",
+            "x": 0.215,
+            "y": 0.845,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 1,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text47",
+            "content": {
+              "$input": "footer_lines",
+              "index": 1
+            },
+            "at": 12.9,
+            "duration": 2.161,
+            "font": "Inter-Medium",
+            "x": 0.56,
+            "y": 0.845,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 1,
+            "font_size": 5
+          },
+          {
+            "block": "title_text",
+            "as": "text48",
+            "content": {
+              "$input": "footer_lines",
+              "index": 2
+            },
+            "at": 12.9,
+            "duration": 2.161,
+            "font": "Inter-Medium",
+            "x": 0.9,
+            "y": 0.845,
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "alignment": "center",
+            "letter_spacing": 1,
+            "font_size": 5
+          },
+          {
+            "block": "overlays",
+            "as": "overlay0",
+            "paths": {
+              "$asset": "reusable/bounce-floor-ball.svg"
+            },
+            "at": 0,
+            "duration": 1.6,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay1",
+            "color": {
+              "$token": "colors.accent.value"
+            },
+            "count": 1,
+            "at": 1.5,
+            "duration": 0.12,
+            "frame": {
+              "x": 0,
+              "y": 0.3166,
+              "width": 1,
+              "height": 0.3668
+            }
+          },
+          {
+            "block": "overlays",
+            "as": "overlay2",
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "count": 1,
+            "at": 2.55,
+            "duration": 0.43,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            }
+          },
+          {
+            "block": "overlays",
+            "as": "overlay3",
+            "paths": {
+              "$asset": "reusable/register-crosses.svg"
+            },
+            "at": 2.983,
+            "duration": 1.384,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay4",
+            "paths": {
+              "$asset": "reusable/shape-morph.svg"
+            },
+            "at": 2.983,
+            "duration": 1.384,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay5",
+            "paths": {
+              "$asset": "reusable/cube-burst.mkv"
+            },
+            "at": 4.367,
+            "duration": 1.467,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            }
+          },
+          {
+            "block": "overlays",
+            "as": "overlay6",
+            "paths": {
+              "$asset": "reusable/halftone-ring.svg"
+            },
+            "at": 5.97,
+            "duration": 1.45,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay7",
+            "paths": {
+              "$asset": "reusable/ribbons.svg"
+            },
+            "at": 7.35,
+            "duration": 1.5,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay8",
+            "color": {
+              "$token": "colors.paper.value"
+            },
+            "count": 1,
+            "at": 8.6,
+            "duration": 0.367,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            }
+          },
+          {
+            "block": "overlays",
+            "as": "overlay9",
+            "paths": {
+              "$asset": "reusable/toggle.svg"
+            },
+            "at": 8.967,
+            "duration": 0.9,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay10",
+            "paths": {
+              "$asset": "reusable/dashboard.svg"
+            },
+            "at": 9.87,
+            "duration": 0.63,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay11",
+            "paths": {
+              "$asset": "reusable/rings.svg"
+            },
+            "at": 10.5,
+            "duration": 0.2,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay12",
+            "paths": {
+              "$asset": "reusable/flash-sun.svg"
+            },
+            "at": 10.7,
+            "duration": 0.183,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay13",
+            "paths": {
+              "$asset": "reusable/flash-eye.svg"
+            },
+            "at": 10.883,
+            "duration": 0.184,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay14",
+            "paths": {
+              "$asset": "reusable/flash-dots.svg"
+            },
+            "at": 11.067,
+            "duration": 0.183,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay15",
+            "paths": {
+              "$asset": "reusable/flash-orbit.svg"
+            },
+            "at": 11.25,
+            "duration": 0.2,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay16",
+            "paths": {
+              "$asset": "reusable/flash-vinyl.svg"
+            },
+            "at": 11.45,
+            "duration": 0.183,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay17",
+            "paths": {
+              "$asset": "reusable/flash-speed-lines.svg"
+            },
+            "at": 11.633,
+            "duration": 0.184,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay18",
+            "paths": {
+              "$asset": "reusable/end-ball.svg"
+            },
+            "at": 11.817,
+            "duration": 3.244,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1
+            },
+            "fit": "fit"
+          },
+          {
+            "block": "overlays",
+            "as": "overlay19",
+            "color": {
+              "$token": "colors.ink.value"
+            },
+            "count": 1,
+            "at": 12.9,
+            "duration": 2.161,
+            "frame": {
+              "x": 0.02,
+              "y": 0.815,
+              "width": 0.96,
+              "height": 0.004
+            }
+          },
+          {
+            "block": "preview",
+            "times": [
+              7.531
+            ],
+            "checkpoint": "rough_cut"
+          }
+        ]
+      },
+      "style": {
+        "requires": [
+          "projectId",
+          "items.text32",
+          "items.text33",
+          "items.text34",
+          "items.text40",
+          "items.text41",
+          "items.text42",
+          "items.text45",
+          "items.overlay1",
+          "items.overlay2",
+          "items.overlay4",
+          "items.overlay5",
+          "items.overlay8"
+        ],
+        "record": [],
+        "blocks": [
+          {
+            "block": "animate_items",
+            "ref": "text32",
+            "count": 1,
+            "animation": "slide-from-left",
+            "duration": 0.2,
+            "out_animation": "fade",
+            "out_duration": 0.2
+          },
+          {
+            "block": "keyframes",
+            "ref": "text32",
+            "index": 0,
+            "frames": [
+              {
+                "at": 2.7,
+                "scale": 1,
+                "x": 0.37,
+                "y": 0.27
+              },
+              {
+                "at": 2.95,
+                "easing": "ease-in",
+                "scale": 5,
+                "x": -1.35,
+                "y": -2
+              }
+            ]
+          },
+          {
+            "block": "animate_items",
+            "ref": "text33",
+            "count": 1,
+            "animation": "slide-from-right",
+            "duration": 0.2,
+            "out_animation": "fade",
+            "out_duration": 0.2
+          },
+          {
+            "block": "keyframes",
+            "ref": "text33",
+            "index": 0,
+            "frames": [
+              {
+                "at": 2.7,
+                "scale": 1,
+                "x": 0.875,
+                "y": 0.27
+              },
+              {
+                "at": 2.95,
+                "easing": "ease-in",
+                "scale": 5,
+                "x": 1.215,
+                "y": -2
+              }
+            ]
+          },
+          {
+            "block": "animate_items",
+            "ref": "text34",
+            "count": 1,
+            "animation": "slide-from-bottom",
+            "duration": 0.2,
+            "out_animation": "fade",
+            "out_duration": 0.2
+          },
+          {
+            "block": "keyframes",
+            "ref": "text34",
+            "index": 0,
+            "frames": [
+              {
+                "at": 2.7,
+                "scale": 1,
+                "x": 0.395,
+                "y": 0.73
+              },
+              {
+                "at": 2.95,
+                "easing": "ease-in",
+                "scale": 5,
+                "x": -1.185,
+                "y": 0.17
+              }
+            ]
+          },
+          {
+            "block": "keyframes",
+            "ref": "text40",
+            "index": 0,
+            "frames": [
+              {
+                "at": 11.89,
+                "rotation": 0,
+                "x": 0.3,
+                "y": 0.5
+              },
+              {
+                "at": 12,
+                "easing": "ease-out",
+                "rotation": 0,
+                "x": 0.36,
+                "y": 0.5
+              },
+              {
+                "at": 12.15,
+                "easing": "ease-in",
+                "rotation": 22,
+                "x": 0.375,
+                "y": 0.8
+              },
+              {
+                "at": 12.3,
+                "easing": "ease-in",
+                "rotation": 55,
+                "x": 0.4,
+                "y": 1.1
+              }
+            ]
+          },
+          {
+            "block": "animate_items",
+            "ref": "text41",
+            "count": 1,
+            "text_animation": "letter-by-letter"
+          },
+          {
+            "block": "animate_items",
+            "ref": "text42",
+            "count": 1,
+            "text_animation": "letter-by-letter"
+          },
+          {
+            "block": "animate_items",
+            "ref": "text45",
+            "count": 1,
+            "animation": "slide-from-bottom",
+            "duration": 0.3
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay1",
+            "index": 0,
+            "layer": 2
+          },
+          {
+            "block": "keyframes",
+            "ref": "overlay1",
+            "index": 0,
+            "frames": [
+              {
+                "at": 1.5,
+                "scale": 0.12,
+                "x": 0.5,
+                "y": 0.69
+              },
+              {
+                "at": 1.61,
+                "easing": "ease-in",
+                "scale": 4.6,
+                "x": 0.5,
+                "y": 0.6
+              }
+            ]
+          },
+          {
+            "block": "clip_mask",
+            "ref": "overlay2",
+            "count": 1,
+            "shape": "circle",
+            "size": 0.7,
+            "x": 0.5,
+            "y": 0.5,
+            "feather": 0
+          },
+          {
+            "block": "keyframes",
+            "ref": "overlay2",
+            "index": 0,
+            "frames": [
+              {
+                "at": 2.55,
+                "scale": 0.4,
+                "x": 0.79,
+                "y": 0.87
+              },
+              {
+                "at": 2.75,
+                "scale": 0.45,
+                "x": 0.79,
+                "y": 0.87
+              },
+              {
+                "at": 2.97,
+                "easing": "ease-in",
+                "scale": 20,
+                "x": 0.5,
+                "y": 0.5
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay4",
+            "index": 0,
+            "layer": 1
+          },
+          {
+            "block": "clip_look",
+            "ref": "overlay5",
+            "count": 1,
+            "blur_type": "gaussian",
+            "blur_strength": 1
+          },
+          {
+            "block": "keyframes",
+            "ref": "overlay5",
+            "index": 0,
+            "frames": [
+              {
+                "at": 4.38,
+                "blur": {
+                  "strength": 0
+                },
+                "x": 0.5,
+                "y": 0.5
+              },
+              {
+                "at": 5.55,
+                "blur": {
+                  "strength": 0
+                },
+                "x": 0.5,
+                "y": 0.5
+              },
+              {
+                "at": 5.72,
+                "blur": {
+                  "strength": 8
+                },
+                "x": 0.5,
+                "y": 0.5
+              },
+              {
+                "at": 5.83,
+                "blur": {
+                  "strength": 18
+                },
+                "x": 0.5,
+                "y": 0.5
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay8",
+            "index": 0,
+            "layer": 2
+          },
+          {
+            "block": "clip_mask",
+            "ref": "overlay8",
+            "count": 1,
+            "shape": "circle",
+            "size": 0.7,
+            "x": 0.5,
+            "y": 0.5,
+            "feather": 0
+          },
+          {
+            "block": "keyframes",
+            "ref": "overlay8",
+            "index": 0,
+            "frames": [
+              {
+                "at": 8.6,
+                "scale": 0.5,
+                "x": 0.06,
+                "y": 1.02
+              },
+              {
+                "at": 8.85,
+                "easing": "ease",
+                "scale": 4,
+                "x": 0.2,
+                "y": 0.85
+              },
+              {
+                "at": 8.96,
+                "scale": 20,
+                "x": 0.45,
+                "y": 0.6
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay0",
+            "index": 0,
+            "svg_colors": [
+              {
+                "original": "#FC491B",
+                "color": {
+                  "$token": "colors.accent.value"
+                }
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay4",
+            "index": 0,
+            "svg_colors": [
+              {
+                "original": "#EDE8DB",
+                "color": {
+                  "$token": "colors.paper.value"
+                }
+              },
+              {
+                "original": "#FC491B",
+                "color": {
+                  "$token": "colors.accent.value"
+                }
+              },
+              {
+                "original": "#1B33EF",
+                "color": {
+                  "$token": "colors.blue.value"
+                }
+              },
+              {
+                "original": "#FFC726",
+                "color": {
+                  "$token": "colors.yellow.value"
+                }
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay6",
+            "index": 0,
+            "svg_colors": [
+              {
+                "original": "#FC491B",
+                "color": {
+                  "$token": "colors.accent.value"
+                }
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay7",
+            "index": 0,
+            "svg_colors": [
+              {
+                "original": "#EDE8DB",
+                "color": {
+                  "$token": "colors.paper.value"
+                }
+              },
+              {
+                "original": "#FC491B",
+                "color": {
+                  "$token": "colors.accent.value"
+                }
+              },
+              {
+                "original": "#1B33EF",
+                "color": {
+                  "$token": "colors.blue.value"
+                }
+              },
+              {
+                "original": "#FFC726",
+                "color": {
+                  "$token": "colors.yellow.value"
+                }
+              },
+              {
+                "original": "#FCACC8",
+                "color": {
+                  "$token": "colors.pink.value"
+                }
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay9",
+            "index": 0,
+            "svg_colors": [
+              {
+                "original": "#0C0C0F",
+                "color": {
+                  "$token": "colors.ink.value"
+                }
+              },
+              {
+                "original": "#EDE8DB",
+                "color": {
+                  "$token": "colors.paper.value"
+                }
+              },
+              {
+                "original": "#FC491B",
+                "color": {
+                  "$token": "colors.accent.value"
+                }
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay10",
+            "index": 0,
+            "svg_colors": [
+              {
+                "original": "#0C0C0F",
+                "color": {
+                  "$token": "colors.ink.value"
+                }
+              },
+              {
+                "original": "#EDE8DB",
+                "color": {
+                  "$token": "colors.paper.value"
+                }
+              },
+              {
+                "original": "#FC491B",
+                "color": {
+                  "$token": "colors.accent.value"
+                }
+              },
+              {
+                "original": "#1B33EF",
+                "color": {
+                  "$token": "colors.blue.value"
+                }
+              },
+              {
+                "original": "#FFC726",
+                "color": {
+                  "$token": "colors.yellow.value"
+                }
+              },
+              {
+                "original": "#FCACC8",
+                "color": {
+                  "$token": "colors.pink.value"
+                }
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay11",
+            "index": 0,
+            "svg_colors": [
+              {
+                "original": "#0C0C0F",
+                "color": {
+                  "$token": "colors.ink.value"
+                }
+              },
+              {
+                "original": "#FC491B",
+                "color": {
+                  "$token": "colors.accent.value"
+                }
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay12",
+            "index": 0,
+            "svg_colors": [
+              {
+                "original": "#0C0C0F",
+                "color": {
+                  "$token": "colors.ink.value"
+                }
+              },
+              {
+                "original": "#FC491B",
+                "color": {
+                  "$token": "colors.accent.value"
+                }
+              },
+              {
+                "original": "#FFC726",
+                "color": {
+                  "$token": "colors.yellow.value"
+                }
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay13",
+            "index": 0,
+            "svg_colors": [
+              {
+                "original": "#0C0C0F",
+                "color": {
+                  "$token": "colors.ink.value"
+                }
+              },
+              {
+                "original": "#EDE8DB",
+                "color": {
+                  "$token": "colors.paper.value"
+                }
+              },
+              {
+                "original": "#1B33EF",
+                "color": {
+                  "$token": "colors.blue.value"
+                }
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay14",
+            "index": 0,
+            "svg_colors": [
+              {
+                "original": "#0C0C0F",
+                "color": {
+                  "$token": "colors.ink.value"
+                }
+              },
+              {
+                "original": "#EDE8DB",
+                "color": {
+                  "$token": "colors.paper.value"
+                }
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay15",
+            "index": 0,
+            "svg_colors": [
+              {
+                "original": "#EDE8DB",
+                "color": {
+                  "$token": "colors.paper.value"
+                }
+              },
+              {
+                "original": "#FFC726",
+                "color": {
+                  "$token": "colors.yellow.value"
+                }
+              },
+              {
+                "original": "#FCACC8",
+                "color": {
+                  "$token": "colors.pink.value"
+                }
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay16",
+            "index": 0,
+            "svg_colors": [
+              {
+                "original": "#0C0C0F",
+                "color": {
+                  "$token": "colors.ink.value"
+                }
+              },
+              {
+                "original": "#FC491B",
+                "color": {
+                  "$token": "colors.accent.value"
+                }
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay17",
+            "index": 0,
+            "svg_colors": [
+              {
+                "original": "#EDE8DB",
+                "color": {
+                  "$token": "colors.paper.value"
+                }
+              },
+              {
+                "original": "#FFC726",
+                "color": {
+                  "$token": "colors.yellow.value"
+                }
+              },
+              {
+                "original": "#FCACC8",
+                "color": {
+                  "$token": "colors.pink.value"
+                }
+              }
+            ]
+          },
+          {
+            "block": "overlay_edit",
+            "ref": "overlay18",
+            "index": 0,
+            "svg_colors": [
+              {
+                "original": "#FC491B",
+                "color": {
+                  "$token": "colors.accent.value"
+                }
+              }
+            ]
+          },
+          {
+            "block": "preview",
+            "times": [
+              7.531
+            ],
+            "checkpoint": "styled"
+          }
+        ]
+      },
+      "export": {
+        "requires": [
+          "projectId"
+        ],
+        "record": [],
+        "blocks": [
+          {
+            "block": "preview",
+            "times": [
+              7.531
+            ],
+            "checkpoint": "pre_export"
+          },
+          {
+            "block": "export_video"
+          }
+        ]
+      }
+    }
+  }
+}

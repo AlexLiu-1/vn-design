@@ -1,0 +1,26 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-22",
+      "platform": "windows",
+      "vn_version": "0.7.0.300",
+      "inputs": "example/inputs.json",
+      "checked": [
+        "setup, rough and style stages replayed call by call in VN (the 25 overlays went in three add_overlay calls: one call with all of them was refused as running into the next clip)",
+        "every call accepted after fixing the recipe: volume keyframes were dropped (VN refuses them on a clip without sound), blur is added before blur keyframes, the keyframe gap is above 0.05 s",
+        "preview at 9 moments across the 40 s",
+        "svg_colors recolour works on imported svg files (tested with the ocean theme values on the drop zone, the brand card and the end card)",
+        "export decoded: 1080x1920, 30 fps, 39.67 s"
+      ],
+      "not_checked": [
+        "the exported frames were not compared with a reference video",
+        "a full theme run (only 3 svgs were recoloured)",
+        "the active word colour on every caption of a longer SRT (the example SRT has two captions)",
+        "real card clips with sound (the example clip is silent)",
+        "macOS"
+      ],
+      "result": "partial",
+      "notes": "The example uses one synthetic clip for all 14 video slots, so the cards look alike; the look of the cards with real media was checked in the pack authors' own project, not in this run."
+    }
+  ]
+}

@@ -14,11 +14,10 @@ compares the numbers. These are the files it uses.
       "id": "E1",
       "title": "One photo as a 3x3 grid revealed on the beat",
       "pack": "city-grid-beat",
-      "promptWithout": "Make a vertical VN project ... {main_image} ... {music} ...",
+      "promptWithout": "Make a vertical VN project ... {music} ...",
       "promptWith": "Use vn-design with the style pack city-grid-beat. Inputs: ...",
       "inputs": {
-        "main_image": "packs/video-style/city-grid-beat/example/grid-sample.png",
-        "music": "packs/video-style/city-grid-beat/example/click-120bpm.m4a"
+        "music": "packs/montage/city-grid-beat/example/click-120bpm.m4a"
       },
       "expected": ["The nine cells tile the whole 9:16 canvas with no gap or overlap."]
     }
