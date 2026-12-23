@@ -79,24 +79,21 @@ video is made the same way and others can use it. Click a preview to open the pa
 ### Character Animation
 
 
-<table width="100%">
+<table width="50%">
 <tr>
 <td width="25%" align="center" valign="top"><a href="packs/character/bust-face-expressions"><img src="docs/assets/sample-bust-face-expressions.webp" width="182" height="102" alt="A flat bust-shot character in a red sweater on a dark navy background: her head tilts and her face changes between a smile, a wink, heart eyes and surprise while headwear pops up on her head, one piece after another"></a><br><sub><b>Bust Face Expressions</b></sub><br><sub>a bust that changes face</sub></td>
 <td width="25%" align="center" valign="top"><a href="packs/character/body-pose-actions"><img src="docs/assets/sample-body-pose-actions.webp" width="182" height="102" alt="A flat full-body runner on a dark navy parkour course: an opening shot of the course, a speed vault over a box, a jump-up climb onto a tall block, a leap across a gap, a drop from a deck and a forward roll, cut in six shots"></a><br><sub><b>Body Pose Actions</b></sub><br><sub>35 joint-angle actions</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/assets/spacer.png" width="182" height="1" alt=""></td>
-<td width="25%" align="center" valign="top"><img src="docs/assets/spacer.png" width="182" height="1" alt=""></td>
 </tr>
 </table>
 
 ### Montage
 
 
-<table width="100%">
+<table width="75%">
 <tr>
 <td width="25%" align="center" valign="top"><a href="packs/montage/splitscreen-relay-montage"><img src="docs/assets/sample-splitscreen-relay-montage.webp" width="182" height="102" alt="A 16:9 montage on a black background: slanted coloured strips, then bands, columns and a grid of cells fill the frame one after another and cut to black, ending on a full-screen colour field"></a><br><sub><b>Splitscreen Relay Montage</b></sub><br><sub>a split-screen montage</sub></td>
 <td width="25%" align="center" valign="top"><a href="packs/montage/beat-photo-stack"><img src="docs/assets/sample-beat-photo-stack.webp" width="182" height="102" alt="A dark 16:9 frame with white words in the four corners and a bracket on each side; a tilted photo lands in the centre every 0.2 seconds, each at a different angle, so a pile of photos grows, while soft streaks sweep sideways behind it"></a><br><sub><b>Beat Photo Stack</b></sub><br><sub>a growing pile of photos</sub></td>
 <td width="25%" align="center" valign="top"><a href="packs/montage/through-the-year-recap"><img src="docs/assets/sample-through-the-year-recap.webp" width="182" height="102" alt="A 16:9 year-in-review mini-vlog built only from VN colour blocks: a year knockout rolls up to 2026 and zooms through the digits, a serif title card says And with that the 2026 season comes to an end, then a different colour block cuts in every 0.3 seconds under four white corner labels"></a><br><sub><b>Through The Year Recap</b></sub><br><sub>a year in review</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/assets/spacer.png" width="182" height="1" alt=""></td>
 </tr>
 </table>
 
@@ -104,18 +101,20 @@ video is made the same way and others can use it. Click a preview to open the pa
 
 
 <table width="100%">
+<tbody>
 <tr>
 <td width="25%" align="center" valign="top"><a href="packs/talking-head/talk-lime"><img src="docs/assets/sample-talk-lime-chart-reel.webp" width="182" height="102" alt="A 16:9 talking-head sample in an orange-black look, four effects one after another: a line that draws itself and tags its peak next to a round speaker window, a five-row ranking beside the speaker, five bars that rise with a growth tag, and four counting percentages with progress bars"></a><br><sub><b>Talk Lime</b></sub><br><sub>four chart looks in one video</sub></td>
 <td width="25%" align="center" valign="top"><a href="packs/talking-head/talk-lime"><img src="docs/assets/sample-talk-lime-signals.webp" width="182" height="102" alt="A 16:9 talking-head sample in an orange-black look: the speaker in a rounded window on the left, a two-colour title, and four percentages that count up with progress bars, one of them in the accent colour"></a><br><sub><b>Talk Lime</b></sub><br><sub>counting percentages and bars</sub></td>
 <td width="25%" align="center" valign="top"><a href="packs/talking-head/talk-lime"><img src="docs/assets/sample-talk-lime-growth.webp" width="182" height="102" alt="A 16:9 talking-head sample in an orange-black look: five bars rise one after another from grey through sand and amber to orange, the last one with a plus 328 percent tag, and a round speaker window at the right"></a><br><sub><b>Talk Lime</b></sub><br><sub>bars rise, the last gets a tag</sub></td>
 <td width="25%" align="center" valign="top"><a href="packs/talking-head/talk-lime"><img src="docs/assets/sample-talk-lime-ranking.webp" width="182" height="102" alt="A 16:9 talking-head sample in an orange-black look: the speaker in a rounded window on the left and a five-row ranking with bars and scores sliding in, the first row highlighted"></a><br><sub><b>Talk Lime</b></sub><br><sub>a ranking, first row lit</sub></td>
 </tr>
+</tbody>
+<tbody>
 <tr>
 <td width="25%" align="center" valign="top"><a href="packs/talking-head/talk-nametag-kit"><img src="docs/assets/sample-talk-nametag-kit.gif" width="102" height="182" alt="A vertical 24 second talking-head sample: a woman speaks to camera while eight different name cards slide in over the lower left one after another, from a thin accent line to a news bar, a rounded pill with a step number, a neon strip and an outlined frame, each showing a name and a job title"></a><br><sub><b>Talk Nametag Kit</b></sub><br><sub>14 name cards for talking heads</sub><br><img src="docs/assets/spacer.png" width="182" height="1" alt=""></td>
 <td width="25%" align="center" valign="top"><a href="packs/talking-head/talking-head-panel-kit"><img src="docs/assets/sample-talking-head-panel-kit.webp" width="102" height="182" alt="A vertical 12 second talking-head sample: a cut-out speaker fills the lower half while a white card in a pale grid panel shows a new clip every three seconds, with a short phrase under the card and bold word captions under the face"></a><br><sub><b>Talking Head Panel Kit</b></sub><br><sub>cut-out speaker and panels</sub><br><img src="docs/assets/spacer.png" width="182" height="1" alt=""></td>
-<td width="25%" align="center" valign="top"><img src="docs/assets/spacer.png" width="182" height="1" alt=""></td>
-<td width="25%" align="center" valign="top"><img src="docs/assets/spacer.png" width="182" height="1" alt=""></td>
 </tr>
+</tbody>
 </table>
 
 
@@ -127,18 +126,22 @@ video is made the same way and others can use it. Click a preview to open the pa
 
 
 <table width="100%">
+<tbody>
 <tr>
 <td width="25%" align="center" valign="top"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-number-compare.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: a big number rolls up to 4.8M, a second number and a short bar appear, and a 15x ratio rolls in"></a><br><sub><b>DataChart Motion Kit</b></sub><br><sub>number roll and ratio compare</sub></td>
 <td width="25%" align="center" valign="top"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-progress-rank.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: six city bars grow in rank order with a 40 percent threshold line and the cities above it highlighted"></a><br><sub><b>DataChart Motion Kit</b></sub><br><sub>progress bars and ranking</sub></td>
 <td width="25%" align="center" valign="top"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-line-trend.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: two lines fall over three years, the focus line ends with a minus 45 percent headline and a 4M label"></a><br><sub><b>DataChart Motion Kit</b></sub><br><sub>timeline line trend</sub></td>
 <td width="25%" align="center" valign="top"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-rose-donut.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: five rose-donut sectors grow around a picture frame, with a rolling 52 percent headline bar"></a><br><sub><b>DataChart Motion Kit</b></sub><br><sub>rose donut with a photo frame</sub></td>
 </tr>
+</tbody>
+<tbody>
 <tr>
 <td width="25%" align="center" valign="top"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-diverging-bars.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: two sets of bars grow left and right of a centre line, with plus and minus value labels"></a><br><sub><b>DataChart Motion Kit</b></sub><br><sub>diverging bars</sub></td>
 <td width="25%" align="center" valign="top"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-donut-list.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: a donut ring with a rolling total in the centre and a four-row ranked list where the first row is highlighted"></a><br><sub><b>DataChart Motion Kit</b></sub><br><sub>donut ring with a ranked list</sub></td>
 <td width="25%" align="center" valign="top"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-highlight-card.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: highlighted text lines on a dark card next to a tilted 70 percent sticker with a small caption"></a><br><sub><b>DataChart Motion Kit</b></sub><br><sub>highlight card, tilted sticker</sub></td>
 <td width="25%" align="center" valign="top"><a href="packs/data-chart/datachart-motion-kit"><img src="docs/assets/sample-datachart-kpi-share-bar.gif" width="182" height="102" alt="A 16:9 then 9:16 data-chart demo in an orange-white theme: four big numbers roll up above small progress bars, followed by a four-colour share bar"></a><br><sub><b>DataChart Motion Kit</b></sub><br><sub>KPI numbers and a share bar</sub></td>
 </tr>
+</tbody>
 </table>
 
 ### Courseware and explainers
