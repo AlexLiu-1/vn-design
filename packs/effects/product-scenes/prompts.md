@@ -8,4 +8,4 @@ bento-build, deploy-pipeline and prompt-to-app show tool names in JetBrains Mono
 
 Say that nothing is uploaded and nothing costs credits.
 
-Build the stages with `vn-design build product-scenes --variant <scene> --stage rough|style|export`. A scene that recolours its SVG or masks an item does it in the style stage, so build the style stage with the item ids of the rough stage as facts.
+Build the stages with `vn-design build product-scenes --variant <scene> --stage setup|rough|style|export`. A scene that recolours its SVG or masks an item does it in the style stage, so build the style stage with the item ids of the rough stage as facts.

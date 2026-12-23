@@ -20,14 +20,14 @@
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
-      "result": "partial",
+      "result": "pass",
       "inputs": "phone-scroll built from its recipe, defaults, 16:9",
       "checked": [
-        "svg audit ok",
-        "replay in VN (PS phone-scroll v4), frames compared with the reference",
+        "svg audit ok, stages build",
+        "clean replay in VN (PS phone-scroll fix B), frames compared with the reference",
         "recolour checked",
         "buttons and labels checked at full size"
       ],
@@ -45,7 +45,7 @@
       "inputs": "bento-build built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok",
-        "clean replay in VN (PS bento-build fix v3), frames compared with the reference",
+        "clean replay in VN, frames compared with the reference",
         "recolour checked"
       ],
       "not_checked": [
@@ -56,17 +56,19 @@
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
       "inputs": "deploy-pipeline built from its recipe, defaults, 16:9",
       "result": "partial",
       "checked": [
-        "svg audit ok",
-        "clean replay in VN (PS deploy-pipeline v4), frames compared with the reference"
+        "svg audit ok, stages build, pack check clean for this scene",
+        "rough stage and header, label and button keyframes replayed in VN (project PS deploy-pipeline fix B v2): Publish button dark from its first frame, no early 3 MB v2, camera push follows on texts and SVG",
+        "log row pitch verified from the generated keyframes (max 0.1 px off the 38 px row pitch)"
       ],
       "not_checked": [
-        "a user logo that is not the VN icon",
+        "a clean replay of all 42 log-row keyframe calls in VN (not finished, so result stays partial)",
+        "recolour",
         "a product name longer than 12 letters"
       ]
     },
@@ -78,7 +80,7 @@
       "inputs": "prompt-to-app built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS prompt-to-app fix), frames compared with the reference",
+        "clean replay in VN, frames compared with the reference",
         "buttons and labels checked at full size"
       ],
       "not_checked": [
@@ -88,20 +90,21 @@
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
       "inputs": "roadmap-timeline built from its recipe, defaults, 16:9",
       "result": "partial",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS roadmap-timeline v3), frames compared with the reference",
-        "recolour checked"
+        "clean replay in VN (PS roadmap-timeline fix B2), frames compared with the reference",
+        "recolour build checked (no default colour left in the calls)",
+        "buttons and labels checked at full size"
       ],
       "not_checked": [
-        "a full replay in VN with the custom colours",
-        "a long product name against the toolbar",
-        "the media input (not used by this scene)"
+        "recolour replay in VN",
+        "the slow camera push of the reference (dropped, see deviation)",
+        "a long product name against the toolbar"
       ]
     },
     {
@@ -112,7 +115,7 @@
       "inputs": "redline-measure built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS redline-measure fix r2), frames compared with the reference",
+        "clean replay in VN, frames compared with the reference",
         "recolour checked"
       ],
       "not_checked": [
@@ -122,18 +125,19 @@
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
       "result": "partial",
       "inputs": "graph-relayout built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "replay in VN, frames compared with the reference",
-        "recolour checked"
+        "clean replay in VN, frames compared with the reference",
+        "recolour build checked (no default colour left in the calls)",
+        "buttons and labels checked at full size"
       ],
       "not_checked": [
-        "a long product name against the kicker",
+        "a long product name against the header",
         "the logo and media inputs (not used by this scene)"
       ]
     },
@@ -145,7 +149,7 @@
       "inputs": "node-trail built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS node-trail fix B), frames compared with the reference",
+        "clean replay in VN, frames compared with the reference",
         "recolour checked"
       ],
       "not_checked": [
@@ -177,7 +181,7 @@
       "inputs": "scan-fix built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS scan-fix fix B r3), frames compared with the reference",
+        "clean replay in VN, frames compared with the reference",
         "recolour checked"
       ],
       "not_checked": [
@@ -212,7 +216,7 @@
       "result": "partial",
       "inputs": "audit-boxes built from its recipe, defaults, 16:9",
       "checked": [
-        "clean replay in VN (PS audit-boxes fix B), frames compared with the reference",
+        "clean replay in VN, frames compared with the reference",
         "recolour checked"
       ],
       "not_checked": [
@@ -228,7 +232,7 @@
       "inputs": "token-tags built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS token-tags fix v2), frames compared with the reference",
+        "clean replay in VN, frames compared with the reference",
         "recolour checked",
         "buttons and labels checked at full size"
       ],
@@ -246,7 +250,7 @@
       "result": "pass",
       "checked": [
         "svg audit ok",
-        "clean replay in VN (PS flow-builder fix B), frames compared with the reference",
+        "clean replay in VN, frames compared with the reference",
         "recolour checked",
         "buttons and labels checked at full size"
       ],
@@ -258,21 +262,20 @@
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
       "result": "pass",
       "inputs": "wireframe-to-final built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS wireframe-to-final v3), frames compared with the reference",
-        "recolour checked"
+        "clean replay in VN (PS wireframe-to-final fix B2), frames compared with the reference",
+        "recolour checked",
+        "buttons, labels and caption swap checked at full size"
       ],
       "not_checked": [
-        "preview smoothness of the filtered, pushed SVG during playback",
-        "a user logo image",
-        "a user product name",
-        "other aspect ratios"
+        "a user logo image and product name",
+        "smooth playback of the masked SVG"
       ]
     },
     {
@@ -283,12 +286,14 @@
       "inputs": "table-filter built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS table-filter v3), frames compared with the reference",
-        "recolour checked"
+        "clean replay in VN (PS table-filter fix B), frames compared with the reference",
+        "recolour checked",
+        "buttons and labels checked at full size"
       ],
       "not_checked": [
         "a long product name",
-        "9:16"
+        "9:16",
+        "the recolour of the page colour clip"
       ]
     },
     {
@@ -299,7 +304,7 @@
       "inputs": "whats-new-modal built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS whats-new-modal fix B), frames compared with the reference",
+        "clean replay in VN, frames compared with the reference",
         "recolour checked"
       ],
       "not_checked": [
@@ -310,16 +315,16 @@
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
       "result": "pass",
       "inputs": "status-page built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS status-page v3), frames compared with the reference",
+        "clean replay in VN (PS status-page fix B), frames compared with the reference",
         "recolour checked",
-        "buttons and labels checked at full size"
+        "Share button and labels checked at full size"
       ],
       "not_checked": [
         "a user logo image",
@@ -327,20 +332,21 @@
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
       "result": "partial",
       "inputs": "live-activity built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS live-activity v3), frames compared with the reference",
-        "recolour checked"
+        "clean replay in VN (PS live-activity fix B), frames compared with the reference",
+        "recolour checked",
+        "buttons and labels checked at full size"
       ],
       "not_checked": [
         "other aspect ratios",
         "a custom tagline or logo",
-        "smoothness of the camera zoom during real playback"
+        "smoothness of the camera drift during real playback"
       ]
     },
     {
@@ -351,7 +357,7 @@
       "inputs": "notification-avalanche built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS notification-avalanche fix), frames compared with the reference"
+        "clean replay in VN, frames compared with the reference"
       ],
       "not_checked": [
         "other aspect ratios",
@@ -361,15 +367,15 @@
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
       "result": "pass",
       "inputs": "calendar-booking built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS calendar-booking v3), frames compared with the reference",
-        "recolour checked",
+        "clean replay in VN (PS calendar-booking fix B), frames compared with the reference",
+        "recolour inputs build",
         "buttons and labels checked at full size"
       ],
       "not_checked": [
@@ -378,15 +384,16 @@
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
-      "result": "pass",
+      "result": "partial",
       "inputs": "feature-flag-rollout built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS feature-flag-rollout v3), frames compared with the reference",
-        "recolour checked"
+        "clean replay in VN (PS feature-flag-rollout fix B2), frames compared with the reference",
+        "recolour checked",
+        "buttons and labels checked at full size"
       ],
       "not_checked": [
         "a user logo image",
@@ -394,14 +401,14 @@
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
       "result": "pass",
       "inputs": "analytics-funnel built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS analytics-funnel v3), frames compared with the reference",
+        "clean replay in VN (PS analytics-funnel fix B v2), frames compared with the reference",
         "recolour checked",
         "buttons and labels checked at full size"
       ],
@@ -417,7 +424,7 @@
       "result": "partial",
       "inputs": "home-widget built from its recipe, defaults, 16:9",
       "checked": [
-        "clean replay in VN (PS home-widget fix B), frames compared with the reference"
+        "clean replay in VN, frames compared with the reference"
       ],
       "not_checked": [
         "other aspect ratios",
@@ -445,106 +452,107 @@
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
-      "result": "partial",
+      "result": "pass",
       "inputs": "macro-click built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS macro-click v3), frames compared with the reference",
-        "recolour checked",
+        "clean replay in VN (PS macro-click fix B), frames compared with the reference",
         "buttons and labels checked at full size"
       ],
       "not_checked": [
-        "a user logo image",
-        "a user product name"
+        "recolour with accent, ink and page_color",
+        "a user logo image, a user product name and a user tagline"
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
       "result": "pass",
       "inputs": "chaos-to-order built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS chaos-to-order v3), frames compared with the reference",
-        "recolour checked"
+        "clean replay in VN (PS chaos-to-order fix 2), frames compared with the reference",
+        "buttons and labels checked at full size"
       ],
       "not_checked": [
-        "a product name longer than about 9 characters (it stays centred on the default place and can touch the logo)",
-        "media input (not used)",
+        "recolour",
+        "a product name longer than about 9 characters",
         "a custom logo image"
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
       "result": "partial",
       "inputs": "tile-snake-loader built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS tile-snake-loader v3), frames compared with the reference",
-        "recolour checked",
+        "clean replay in VN (PS tile-snake-loader fix B), frames compared with the reference",
         "buttons and labels checked at full size"
       ],
       "not_checked": [
         "a user logo image",
         "a user product name or a long tagline (three lines would reach the grey placeholder lines)",
         "user media pictures",
-        "the keyframed texts, pictures and logo under the recolour inputs"
+        "recolour inputs on this round (the recipe's colour path is unchanged)"
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
-      "result": "pass",
+      "result": "partial",
       "inputs": "world-signups built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS world-signups v3), frames compared with the reference",
+        "clean replay in VN (PS world-signups fix B), frames compared with the reference",
         "recolour checked",
         "buttons and labels checked at full size"
       ],
       "not_checked": [
         "a long product name",
-        "9:16"
+        "9:16",
+        "a chip that starts while another fades 8 frames apart in the far corners"
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
       "result": "pass",
       "inputs": "ai-image-grid built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS ai-image-grid v3), frames compared with the reference",
+        "clean replay in VN (PS ai-image-grid fix B3), frames compared with the reference",
         "recolour checked",
-        "buttons and labels checked at full size"
+        "buttons, pills and the Save ring checked at full size"
       ],
       "not_checked": [
-        "the user's own pictures (not supported by this scene)",
         "a prompt very different in length from the default",
-        "9:16"
+        "the user's own pictures (not supported by this scene)",
+        "9:16",
+        "recolour of the page colour clip and the two texts"
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
-      "result": "pass",
+      "result": "partial",
       "inputs": "live-dashboard built from its recipe, defaults, 16:9",
       "checked": [
-        "svg audit ok, stages build",
-        "clean replay in VN (PS live-dashboard v3), frames compared with the reference",
-        "recolour checked",
-        "buttons and labels checked at full size"
+        "svg audit ok on the six SVGs, stages build",
+        "clean replay in VN (project PS live-dashboard fix B), odometer roll viewed at full size on it; the other beats (0.3 to 6.75 s) viewed on an earlier draft replay with the same SVGs",
+        "recolour (accent #E63946, ink #1D3557) checked on the draft project"
       ],
       "not_checked": [
+        "every beat in the final project",
+        "a clean recolour replay",
         "a user logo image",
         "a long product name",
         "9:16"
@@ -558,7 +566,7 @@
       "inputs": "heat-drain-reveal built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS heat-drain-reveal fix), frames compared with the reference",
+        "clean replay in VN, frames compared with the reference",
         "recolour checked",
         "buttons and labels checked at full size"
       ],
@@ -577,7 +585,7 @@
       "inputs": "pr-merge built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS pr-merge fix B), frames compared with the reference"
+        "clean replay in VN, frames compared with the reference"
       ],
       "not_checked": [
         "a recoloured copy (accent, ink, page_color) after this round",
@@ -613,7 +621,7 @@
       "inputs": "multiplayer-cursors built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS multiplayer-cursors fix B), frames compared with the reference",
+        "clean replay in VN, frames compared with the reference",
         "buttons and labels checked at full size"
       ],
       "not_checked": [
@@ -623,20 +631,21 @@
       ]
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
-      "result": "pass",
+      "result": "partial",
       "inputs": "design-audit built from its recipe, defaults, 16:9",
       "checked": [
-        "svg audit ok, stages build",
-        "clean replay in VN (PS design-audit v3), frames compared with the reference",
-        "recolour checked",
-        "buttons and labels checked at full size"
+        "svg audit ok on the four SVGs, four stages build",
+        "clean replay in VN (project PS design-audit fix B final), frames at 0, 0.3, 1.5, 3.4, 5.4, 8.2, 8.7, 9.0, 9.3, 10.8 and 11.7 s; the beats between were seen in two earlier replays with the same SVGs",
+        "recolour calls applied to an earlier scratch project, frames at 1.5, 3.4 and 8.2 s"
       ],
       "not_checked": [
+        "a clean replay frame check of every beat in the final project",
+        "a clean recolour replay",
         "a user logo image",
-        "a user product name longer than Your App (the v1 chip sits at the width of the default name)"
+        "a product name longer than Your App"
       ]
     },
     {
@@ -647,7 +656,7 @@
       "inputs": "invite-team built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS invite-team fix B), frames compared with the reference",
+        "clean replay in VN, frames compared with the reference",
         "recolour checked",
         "buttons and labels checked at full size"
       ],
@@ -666,7 +675,7 @@
       "inputs": "ride-tracking built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS ride-tracking fix B r2), frames compared with the reference",
+        "clean replay in VN, frames compared with the reference",
         "recolour checked",
         "buttons and labels checked at full size"
       ],
@@ -719,7 +728,7 @@
       "date": "2026-12-23",
       "platform": "windows",
       "vn_version": "0.7.0.300",
-      "inputs": "timeline-editor built from its recipe (fix round), defaults, 16:9; clean replay in project 1797989853827 (PS timeline-editor fix 2)",
+      "inputs": "timeline-editor built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
         "clean replay in VN, frames compared with the reference"
@@ -735,7 +744,7 @@
       "platform": "windows",
       "vn_version": "VN 0.7.0.300",
       "result": "partial",
-      "inputs": "phone-trio built from its recipe (clean replay of the CLI calls), defaults, 16:9",
+      "inputs": "phone-trio built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok",
         "clean replay in VN, frames compared with the reference",
@@ -753,10 +762,10 @@
       "platform": "windows",
       "vn_version": "0.7.0.300",
       "result": "pass",
-      "inputs": "file-dropzone fix built from its recipe, defaults, 16:9",
+      "inputs": "file-dropzone built from its recipe, defaults, 16:9",
       "checked": [
         "svg audit ok, stages build",
-        "clean replay in VN (PS file-dropzone fix), frames compared with the reference",
+        "clean replay in VN, frames compared with the reference",
         "recolour checked",
         "buttons and labels checked at full size"
       ],

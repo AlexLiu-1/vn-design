@@ -6,7 +6,7 @@
     "effects"
   ],
   "created": "2026-12-22",
-  "summary": "Short product scenes built from VN items and animated SVG, inspired by the product-scenes category of an open-source Remotion library: the same kinds of scene, with the layout, beats and proportions of the original and our own colours and words (true words only: the product, the slogan, the prompt, the stages, VN item and tool names, neutral labels and numbers): a calendar dashboard with column guides, a phone that scrolls beside the slogan, a bento grid, a build page, a prompt that becomes a video frame, a roadmap with a dragged bar, an editor timeline that ends in an export, files dropped into an upload dialog, spacing redlines, a node graph that rearranges itself, a prompt node that trails to workflow nodes, a spreadsheet that fills a formula down a column, a scan band that leaves the fixed build behind it and a prompt card that swells into a builder window, plus a wireframe that fills in, a workflow canvas that runs, a filtered and sorted table, an uptime status page, a phone live activity, a what's-new modal, audit boxes and design-token tags, and, in the next batch, a calendar booking, a pile of windows that snaps into a tracker, a macro click that publishes, a home-screen widget, a streak reward, a notification avalanche, an analytics funnel and a feature-flag rollout; and, in the last two batches, a picture-grid generator, three phones side by side, a swipe deck, a device that grows around a counter, a live dashboard, a dotted world map, a tile snake loader, a glowing calendar, a route tracker, a music player, a merge request, a full design audit, shared-board cursors and an invite dialog.",
+  "summary": "Short product scenes built from VN items and animated SVG: an app window, a phone or a dashboard that shows one thing happening, inspired by the product-scenes category of an open-source Remotion library. Each scene keeps the layout, beats and proportions of the original, with our own colours and neutral words.",
   "docs": {
     "style_card": "style-card.md",
     "prompts": "prompts.md"
@@ -17,7 +17,7 @@
       "windows": "0.7.0.298",
       "macos": "1.9.0"
     },
-    "verified_on": null,
+    "verified_on": "0.7.0.300",
     "pro_required": [],
     "credit_steps": [],
     "uploads_user_media": []
@@ -1147,9 +1147,9 @@
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "wireframe-to-final: the whole screen drawn once frame by frame: blueprint outlines drawing on, crop marks, dimension lines with ticks and numbers, the diagonal fill sweep with its front line, the finished skeleton dashboard with a chart, the colour glow and the contact shadow, all inside one camera push"
+        "wireframe-to-final: the whole screen drawn once frame by frame: blueprint outlines drawing on, crop marks, dimension lines with ticks and numbers, the soft diagonal fill sweep (the wires leave exactly where the front passes), the finished dashboard with neutral words, icons, KPI cards, a gradient chart, a task list and a table, the colour glow, the contact shadow and the post-sweep resolve beats, all inside one camera push"
       ],
-      "shows": "an accent-coloured blueprint of a dashboard (window, sidebar, header, three cards, a chart card, a list card, a table) that is replaced by a white skeleton screen with a sky to violet to pink chart, with a soft shadow and colour glow",
+      "shows": "an accent-coloured blueprint of a dashboard that a diagonal sweep replaces with a finished white screen: navigation with icons, search, KPI cards with sparklines, a sky-violet-pink chart with a tooltip, a task list, a progress table, with a soft shadow and colour glow",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -1159,9 +1159,9 @@
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "the soft white light and ink vignette behind the window (still)"
+        "the soft white light, two faint accent glows and an ink vignette behind the window"
       ],
-      "shows": "a paper-toned ground: one white glow and a faint ink edge",
+      "shows": "a paper-toned ground: a white glow and two soft accent glows that drift slowly, and a faint ink edge",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -1209,7 +1209,7 @@
       "use": [
         "the filter popover and the bulk-action bar"
       ],
-      "shows": "a popover (Status is, Search, five statuses with a hover) and an ink bar with a violet check, 1 / 4 to 3 / 4, a violet Share button, Save and a trash icon that slides up",
+      "shows": "a popover (Status is, Search, five statuses with a hover) and an ink bar with a violet check, 1 / 4 to 3 / 4, a violet Share button that presses and turns into a mint check, Save, a trash icon and a close icon split by hairlines, that slides up and leaves",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -1221,7 +1221,7 @@
       "use": [
         "the pointer"
       ],
-      "shows": "a white pointer arrow with an ink outline that glides with arcs and presses with a small dip",
+      "shows": "a white pointer arrow with an ink outline that glides with arcs, dips on every click and sends out a ring, then fades out after the last press",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -1267,9 +1267,9 @@
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "status-page: the white card with its shadow, the header week label and Share button, the banner (spinner, check, 0 / 5 to 5 / 5, 14:02), the list header and five rows of names and counting percentages, with the card rise and the camera push, hold and drift per frame"
+        "status-page: the white card with its shadow, the header week label and Share button, the banner (spinner, check, counter 0 / 5 to 4 / 5 then 5 / 5 OK, 14:02, end ripple), the list header, five rows of names and counting percentages and a colour legend, with the card rise and the camera push, hold and drift per frame"
       ],
-      "shows": "card shell and shadow, button, banner icon and two cross-fading lines, row names, percentages that count up, dividers",
+      "shows": "card shell and shadow, button, banner icon and two cross-fading lines, row names, percentages that count up, dividers, legend (OK, Status A, Status B)",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -1377,7 +1377,7 @@
       "use": [
         "the card shadow and box, the host panel and the month grid"
       ],
-      "shows": "a white card (radius 22) that rises, widens and morphs, with its shadow, a host panel (avatar tile, Item A, four skeleton lines, 30 min, Place A, UTC+0), a month header with two chevrons, weekday letters S M T W T F S and the day cells of October 2026 that appear in a wave, the picked day filling ink; per-frame motion inside the file",
+      "shows": "a white card (radius 22) that rises, widens and morphs, with its shadow, a host panel (avatar tile, Item A, the lines Mon to Fri and 07:30 to 10:30, 30 min, Place A, UTC+0), a month header with two chevrons, weekday letters S M T W T F S and the day cells of October 2026 that appear in a wave, the picked day filling ink; per-frame motion inside the file",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -1389,7 +1389,7 @@
       "use": [
         "the slot column, the Confirm button and the confirmation view"
       ],
-      "shows": "a divider and the label Mon 12, seven time slots (07:30 to 10:30) that slide in, the 09:00 slot splitting into time and a violet Confirm button, and the confirmation view with a check disc, OK, the headline Item A, Mon 12, 09:00 and three rows (Day, Item, Place); per-frame motion inside the file",
+      "shows": "a divider and the label Mon 12, seven time slots (07:30 to 10:30) that slide in, the 09:00 slot splitting into time and a violet Confirm button, and the confirmation view with a check disc and a ring pulse, OK, the headline Item A, Mon 12, 09:00, three icon rows (Day, Item, Place) and two buttons (Save, Share); per-frame motion inside the file",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -1401,7 +1401,7 @@
       "use": [
         "the pointer"
       ],
-      "shows": "a white pointer arrow with an ink outline that glides in arcs between the day, the slot and Confirm, presses with a small dip and fades out",
+      "shows": "a white pointer arrow with an ink outline that glides in arcs between the day, the slot and Confirm, presses with a dip and a ripple ring, and fades out",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -1447,7 +1447,7 @@
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "feature-flag-rollout: the two guardrail cards with a live value, a control value, scrolling control and live lines, area, head dot and 5%, 25%, 100% markers, under the same rise and camera"
+        "feature-flag-rollout: the two guardrail cards with a live value, a control value, gridlines, a tangerine limit line, scrolling control and live lines, area, head dot and 5%, 25%, 100% markers, under the same rise and camera"
       ],
       "shows": "two scrolling line charts with a dashed control line, a mint live line and dashed markers",
       "origin": "written by the pack authors",
@@ -1509,7 +1509,7 @@
       "use": [
         "the total, the uplift badge and the three stats"
       ],
-      "shows": "a Total label with a percentage that rises in and counts from 10.8 to 13.7 percent, a mint +27% badge that pops, and three stats (Step 1 12,000, Step 5 1,300 to 1,650, Time 06:12 to 04:48) that rise in 0.1 s apart",
+      "shows": "a Total label with a percentage that rises in and counts from 10.8 to 13.7 percent, a mint +26% badge that pops, and three stats (Step 1 12,000, Step 5 1,300 to 1,640, Time 06:12 to 04:48) that rise in 0.1 s apart",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -1651,7 +1651,7 @@
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "macro-click: the builder window (toolbar, pages panel, settings panel, site preview with its picture), the Publish button states, the address pill, the v1 to v2 chip, the cursor and the toast, with the camera pan, push, pull-back, focus blur and motion blur per frame"
+        "macro-click: the builder window (toolbar, pages panel, settings panel, site preview with its picture card), the Publish button states, the address pill, the v1 to v2 chip, the cursor and the toast, with the camera pan, push, pull-back, focus blur and motion blur per frame"
       ],
       "shows": "whole builder window drawn once, camera and states as per-frame transforms",
       "origin": "written by the pack authors",
@@ -1677,7 +1677,7 @@
       "use": [
         "the tracker window that springs up after the pull"
       ],
-      "shows": "a dark 880 x 530 window with a sidebar (Home, Tasks, Section A, Items, Cards, Section B, Group A, Tasks, List 1, List 2), a tab row (List 1 to List 3) and twelve rows (Status A to C with Task 1 to Task 9, skeleton titles, label pills, avatars, dates) whose camera, pop and row springs are per-frame",
+      "shows": "a dark 880 x 530 window with a sidebar (Home, Tasks, Section A, Items, Cards, Section B, Group A, Tasks, List 1, List 2), a tab row (List 1 to List 3) and twelve rows (Status A to C with Task 1 to Task 9, neutral titles, label pills, avatars, dates) with an accent glow, whose camera, pop and row springs are per-frame",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -1689,7 +1689,7 @@
       "use": [
         "the unread counter on the chat rail"
       ],
-      "shows": "a tangerine pill that counts per frame from 2 to 99+",
+      "shows": "a large tangerine pill that counts per frame from 2 to 99+",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -1879,9 +1879,9 @@
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "tile-snake-loader: the snake of picture tiles around the loader (27 tiles that pop in and out) and the Loading label with a percentage, per frame"
+        "tile-snake-loader: the snake of picture tiles around the loader (24 tiles that pop in and out, equally spaced) per frame"
       ],
-      "shows": "twelve drawn tile kinds (pictures, chart, list, phone, toggles, player), each popping in with a spring and shrinking out, plus the scrambling label and the 0 to 100 percent pill",
+      "shows": "twelve drawn tile kinds (pictures, chart, list, phone, toggles, player), each popping in with a spring and shrinking out, ",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -1891,7 +1891,7 @@
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "tile-snake-loader: the skeleton bar that grows into the landing window, with its top bar, rail, placeholder lines, buttons, hero card and picture slots, the settle and the final push per frame"
+        "tile-snake-loader: the Loading label with its percentage, the shimmering skeleton bar that grows into the landing window, with its top bar, rail, placeholder lines, buttons, hero card and picture slots, the settle and the final push per frame"
       ],
       "shows": "a growing rounded box, a window with a nav pill and a Share button, a four-icon rail, two grey lines, Get and Open buttons, a hero card with Card 1 and 00:20, four picture slots, camera scale per frame",
       "origin": "written by the pack authors",
@@ -2013,7 +2013,7 @@
       "use": [
         "the dotted map and its heat"
       ],
-      "shows": "1,668 grey dots in the shape of the continents that fade in from west to east, and violet dots near each landing that heat up in six strengths",
+      "shows": "1,668 grey dots (30 percent ink) in the shape of the continents that fade in from west to east, and violet dots within about 36 px of each landing that heat up in six strengths",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -2025,7 +2025,7 @@
       "use": [
         "the arcs, rings and landing dots"
       ],
-      "shows": "a violet arc that runs from the previous landing to the next, an expanding ring and a violet dot with a white edge for each of fifteen landings",
+      "shows": "a violet arc (2.75 px with a soft glow) that runs from the previous landing to the next, two expanding rings and a violet dot with a white edge for each of twenty landings",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -2037,7 +2037,7 @@
       "use": [
         "the chips above the landings"
       ],
-      "shows": "fifteen white pill chips (a round generic icon, Item A to Item O, Task 1 to Task 15) that pop in above each landing, hold and fade out",
+      "shows": "twenty white pill chips (a round generic icon, Item A to Item T, Task 5 to Task 24) that pop in below (or above) each landing, hold and fade out, placed so that no two chips overlap",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -2061,7 +2061,7 @@
       "use": [
         "the blinking dot, the rolling counter and the delta"
       ],
-      "shows": "a mint blinking dot with the label Total, a 60 px light number (12,847 and up) whose last digits slide up on each landing, and a mint +18.2%",
+      "shows": "a mint blinking dot with the label Total, a 60 px light number (12,847 up to 12,892) whose changed digits swap one by one (the old one rises 12 px and fades out, the new one rises into place), and a mint +18.2%",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -2073,7 +2073,7 @@
       "use": [
         "the feed rows"
       ],
-      "shows": "the label Feed and rows (a round generic icon, Item A, Task 1 · OK, 3 s) that fade in at the top, flash a violet tint and slide down one slot for each new row, fading out at the bottom",
+      "shows": "the label Feed and rows (a round generic icon, Item A, Task 5 · OK, +2) with four rows (Item Z to Item W) already in place; a new row fades in at the top after the rows below have slid one slot down, flashes a violet tint, and the list fades out at the bottom",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -2119,9 +2119,9 @@
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "the four picture tiles and the zoomed hero, one full-frame per-frame SVG (pop in, blur resolving into the picture, shimmer, percent pill, hover ring, fade of the other tiles, zoom of the picked one, slow push)"
+        "the four picture tiles and the zoomed hero, one full-frame per-frame SVG (pop in, tinted blur resolving into the picture, shimmer, percent pill, hover ring, fade of the other tiles, zoom of the picked one, slow push)"
       ],
-      "shows": "four drawn pictures (dusk hills, sea with a boat, night mountains and a lake, a poster of shapes) on dark tiles with a rounded edge, a hairline and a soft shadow; the picked picture (sea) zooms to 664 x 498 of 1280 x 720",
+      "shows": "four drawn sailboat pictures in one flat style (dusk, sunrise, night, noon) on dark tiles with a rounded edge, a hairline and a soft shadow; the picked picture (sunrise) zooms to 664 x 498 of 1280 x 720",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -2131,9 +2131,9 @@
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "the prompt card with its chips and send button, the details (2 of 4, Size 1024, Seed 12, v1, Share, Open, Save) and the pointer, one full-frame per-frame SVG over the tiles"
+        "the prompt card with its chips and send button, the details (2 of 4, Size 1024, Seed 12, v1, Share, Open, Save with a progress ring and a check) and the pointer, one full-frame per-frame SVG over the tiles"
       ],
-      "shows": "a dark card (radius 20, hairline, shadow) with a placeholder, an image icon, v1, 4:3, 4 images and a round paper send button that becomes a spinner while the tiles resolve; mono detail line and row, two ghost buttons and a paper Save button; a white pointer arrow that glides in arcs and presses",
+      "shows": "a dark card (radius 20, hairline, shadow) with a placeholder, an image icon, v1, 4:3, 4 images and a round paper send button that becomes a spinner while the tiles resolve; mono detail line and row, two ghost buttons and a paper Save button that fills a ring and turns mint with a check; a white pointer arrow that glides in arcs and presses",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -2169,7 +2169,7 @@
       "use": [
         "live-dashboard: the big total counting up and rolling digit by digit when a live item lands, and the change line"
       ],
-      "shows": "per-frame number strings on a fixed digit pitch, rolling digits in clipped slots, +15.1% and the vs line counting",
+      "shows": "per-frame number strings on a fixed digit pitch, odometer digits in one-digit-high windows, +15% and the vs line counting",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -2179,9 +2179,9 @@
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "live-dashboard: the chart grid, the dashed earlier line, the accent area and line growing with the dot, the drop line, the pulse, the amount chips and the weekday words"
+        "live-dashboard: the chart grid, the dashed earlier line, the accent area and line that draw on with the dot, the drop line, the pulse, the amount chips and the weekday words"
       ],
-      "shows": "chart with a clip that grows per frame",
+      "shows": "chart with a clip that grows per frame, a chip with a soft shadow and a tail",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -2191,7 +2191,7 @@
       "rights": "reusable",
       "for_generation": false,
       "use": [
-        "live-dashboard: six activity rows whose live ones land on top, glow and push the older ones down"
+        "live-dashboard: five activity rows whose live ones land on top, glow and slide the older ones down"
       ],
       "shows": "rows with an icon, a name and a value, a soft glow, a divider",
       "origin": "written by the pack authors",
@@ -2205,7 +2205,7 @@
       "use": [
         "live-dashboard: four stat tiles with a label, change, counting value and a sparkline that draws itself"
       ],
-      "shows": "four tiles with dividers, count-up numbers, one rolling value, four sparklines",
+      "shows": "four tiles with dividers, count-up numbers, one odometer value, four sparklines",
       "origin": "written by the pack authors",
       "license": "CC0-1.0"
     },
@@ -2814,12 +2814,12 @@
     },
     {
       "id": "wireframe-to-final",
-      "use": "a blueprint wireframe of a dashboard draws itself with dimension lines on a measuring grid, then a diagonal sweep fills in the finished screen while the caption swaps from Draft to Final and the camera pushes in",
+      "use": "a blueprint wireframe of a dashboard draws itself with dimension lines on a measuring grid, then a soft diagonal sweep turns it into the finished screen (real neutral content) while the caption swaps from Draft to Final, the camera pushes in and the chart, progress bars, a task check and the Save button resolve",
       "build": "builds/wireframe-to-final.json"
     },
     {
       "id": "table-filter",
-      "use": "A table window rises, a filter popover picks Status D so the other rows fade and collapse, the cursor sorts by Value so the rows flip into order, ticks three rows and a bulk-action bar slides up with a Share button the cursor hovers and presses; the camera pushes in while the table is filtered.",
+      "use": "A table window rises, a filter popover picks Status D so the other rows fade and collapse, the cursor sorts by Value so the rows flip into order, ticks three rows and a bulk-action bar slides up with a Share button the cursor presses: the button turns into a mint check, the bar leaves and the ticks clear; the camera keeps pushing in to the end.",
       "build": "builds/table-filter.json"
     },
     {
@@ -2829,7 +2829,7 @@
     },
     {
       "id": "status-page",
-      "use": "a status page whose five rows of 90 uptime bars build left to right, the banner turns from a spinner and 0 / 5 into a check and 5 / 5, then a cursor arcs in, hovers an incident bar, slides to a second one and leaves while the camera pushes in and pulls back",
+      "use": "a status page whose five rows of 90 uptime bars build left to right, the banner counts 0 / 5 up to 4 / 5 as each row fills, then turns from a spinner into a check and 5 / 5 OK, then a cursor arcs in, hovers an incident bar, slides to a second one and leaves while the camera pushes in a little and pulls back, and a ring ripples off the check at the end",
       "build": "builds/status-page.json"
     },
     {
@@ -2844,17 +2844,17 @@
     },
     {
       "id": "calendar-booking",
-      "use": "A booking card rises with a month grid, the pointer picks a day, a time slot splits into a Confirm button, and the card morphs into a confirmation card (Item A, Mon 12, 09:00); the camera pushes in twice.",
+      "use": "A booking card rises with a month grid, the pointer picks a day, a time slot splits into a Confirm button, and the card morphs into a confirmation card (Item A, Mon 12, 09:00, three rows, Save and Share); the camera pushes in and keeps drifting to the end.",
       "build": "builds/calendar-booking.json"
     },
     {
       "id": "feature-flag-rollout",
-      "use": "a flag window rises in, a toggle switches on and a cursor drags the rollout slider through 5%, 25% and 100% while two guardrail charts scroll and a log adds a row per step, with a slow camera push",
+      "use": "a flag window rises in, a toggle switches on and a cursor drags the rollout slider through 5%, 25% and 100% while two guardrail charts scroll and a log adds a row per step, with a slow camera push that keeps drifting through the hold",
       "build": "builds/feature-flag-rollout.json"
     },
     {
       "id": "analytics-funnel",
-      "use": "A funnel chart window rises and its five step bars grow one after another, a pointer flips a Variant B toggle so every bar morphs to the new counts with dashed control lines and a +27% badge, then a tooltip with Group A and Group B opens on Step 3 while the camera pushes in.",
+      "use": "A funnel chart window rises and its five step bars grow one after another, a pointer flips a Variant B toggle so every bar morphs to the new counts with dashed control lines and a +26% badge, then a tooltip with Group A and Group B opens on Step 3 while the camera pushes in.",
       "build": "builds/analytics-funnel.json"
     },
     {
@@ -2894,12 +2894,12 @@
     },
     {
       "id": "ai-image-grid",
-      "use": "A prompt card rises and the request types in, the pointer presses send and the card docks under a grid of four tiles that resolve from blur into drawn pictures one after another, then the pointer picks one tile, the others fall away and it zooms into a detail view (2 of 4, Size 1024, Seed 12, v1, Share, Open, Save).",
+      "use": "A prompt card types in a request for a picture of a sailboat on the sea and the pointer sends it, four sailboat pictures (dusk, sunrise, night, noon) resolve from tinted blur one after another in a grid, the pointer picks one, the others fall away and it zooms into a detail view, then the pointer presses Save, a ring fills and the button turns to a check mark.",
       "build": "builds/ai-image-grid.json"
     },
     {
       "id": "live-dashboard",
-      "use": "a dashboard window rises and its total counts up while the chart draws and the activity feed and four stat tiles fill in, then three live items land one by one, each bumping the chart, the total, the feed and a stat",
+      "use": "a dashboard window rises and its total counts up while the chart draws and the activity feed and four stat tiles fill in, then four live items land one by one, each bumping the chart, the total, the feed and a stat",
       "build": "builds/live-dashboard.json"
     },
     {
