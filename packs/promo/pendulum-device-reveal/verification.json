@@ -1,0 +1,85 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-23",
+      "platform": "macos",
+      "vn_version": "1.9.0",
+      "inputs": "example/inputs.json",
+      "checked": [
+        "the geometry model (pivot, fixed visible rope length, rotated rectangle masks, alternating swings) was built and checked frame by frame in a 22.6 s VN project made with the same formulas; exported at 1080p and inspected at every cut and corner",
+        "engine selftest: storyboard from synthetic word times, geometry for both devices, bounds check, rope length check, mask edge within 0.1 px of the rope line",
+        "the bounds check was shown to fail when the window is made too narrow",
+        "pack check and plan"
+      ],
+      "not_checked": [
+        "the new script, voice, word-time and storyboard flow was not run end to end in VN (it would spend credits)",
+        "a project built from this pack's layout.json and engine output",
+        "Windows",
+        "headline boxes wider or narrower than the example",
+        "the end card"
+      ],
+      "result": "partial",
+      "notes": "The geometry formulas come from a verified remake; the pack-driven build is untested."
+    },
+    {
+      "date": "2026-12-23",
+      "platform": "macos",
+      "vn_version": "1.9.0",
+      "inputs": "a seven-swing script about a video-making skill, brand VN, VN voice (Adam, Narration)",
+      "checked": [
+        "full flow run in VN: confirmed script and quote, text to speech (1.62 credits), one extra sentence added later with set_text_voice (0.32 credits), storyboard from the voiced caption times, sound effects, build, preview, export",
+        "21.8 s export at 1080p: 7 swings, phone rising in at the third, white rope and logo on the dark page, rounded corners, sound effects at every swing and cut",
+        "previews at ten times and enlarged frames at four cuts: rope and logo continue across each colour cut",
+        "loudness measured on the export: -18.2 LUFS, true peak -2.7 dBTP"
+      ],
+      "not_checked": [
+        "Windows",
+        "cloud word times (not needed: sentence starts come from the voice chunks)",
+        "enlarged corner check at every swing",
+        "the desktop window entry (not generated) and window shadows (not built)",
+        "the end card",
+        "loudness target of about -14 LUFS (the voice alone is quieter; it needs a limiter VN does not offer)"
+      ],
+      "result": "partial",
+      "notes": "The first build had half-size masks, a layer problem and one missing item; they were fixed and the plan command and flow notes were updated."
+    },
+    {
+      "date": "2026-12-23",
+      "platform": "macos",
+      "vn_version": "1.9.0",
+      "inputs": "an eleven-swing script about a video-making skill, brand VN, VN voice (Adam, Narration) at 1.2 times speed",
+      "checked": [
+        "second full run in VN: new script (2.25 credits), storyboard from the voiced caption times, sound effects, build from the plan command (about 200 items), preview, export, frame scan",
+        "export of 22 s at 1080p: the rope and logo are on the first frame and keep swinging with no stop at the cuts; the larger window settles while the phone rises; the page backdrop follows the page colour with soft glows",
+        "frame scan of the export at eight times: the colour edge and the rope line differ by at most about 4 px at 1080p (the rope is about 3 px wide), mean 2 px",
+        "loudness measured on the export: -18.8 LUFS, true peak -2.9 dBTP"
+      ],
+      "not_checked": [
+        "Windows",
+        "cloud word times (not needed)",
+        "the corner patches in every swing at enlarged size",
+        "text wipe edges for headlines much wider or narrower than the estimate",
+        "the end card (not built)"
+      ],
+      "result": "partial",
+      "notes": "Layer rules, overlapping same-layer texts and a missing chip field in the storyboard cost several rebuild rounds; the plan command now checks overlaps and the flow notes list the rules."
+    },
+    {
+      "date": "2026-12-23",
+      "platform": "macos",
+      "vn_version": "1.9.0",
+      "inputs": "same script as the previous run, rebuilt project exported again after two fixes",
+      "checked": [
+        "black spikes at the four phone corners: caused by the corner patch (square outer corners on the screen corners) sticking out of the bezel arc by 2 to 3 px at 1080p; the bezel is now drawn 2 percent larger; enlarged corners of the new export are smooth at 9.5 s",
+        "loudness: voice export was -18.8 LUFS, normalised after the export to -14.0 LUFS, true peak -1.5 dBTP (picture copied, project untouched)"
+      ],
+      "not_checked": [
+        "Windows",
+        "phone corners at times other than 9.5 s were measured only by the bounding box, not enlarged one by one",
+        "listening to the result"
+      ],
+      "result": "partial",
+      "notes": "VN has no voice-over volume setting, so loudness is a step after the export; both fixes are now in the engine, layout and flow notes."
+    }
+  ]
+}

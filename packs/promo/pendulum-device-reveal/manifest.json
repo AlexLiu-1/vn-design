@@ -1,0 +1,111 @@
+{
+  "pack": "pendulum-device-reveal",
+  "version": "0.4",
+  "spec_version": "2.1",
+  "kind": [
+    "video-style"
+  ],
+  "created": "2026-12-23",
+  "summary": "A logo on a rope swings across a desktop browser window and a phone mock-up; the rope line wipes each colour page and its headline into the next, cued by the narration. Script-driven: topic, script, voice and word times, storyboard, sound effects, animation, check, export.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.7.0.298",
+      "macos": "1.9.0"
+    },
+    "verified_on": "1.9.0",
+    "pro_required": [],
+    "credit_steps": [
+      "generate_tts: VN text to speech of the script, about 0.008 credits per character (voice dependent); always quote with the sum of characters first and wait for the user's yes. Skipped when the user records their own voice.",
+      "word times: cloud recognition (transcribe_media or generate_captions_in_project, engine cloud, includeWords) of the voice audio; quote first. Free fallback: local recognition plus `pendulum-engine words` (estimated word times, about +-0.2 s)."
+    ],
+    "uploads_user_media": [
+      "generate_tts: the narration text is sent to VN's server to be voiced",
+      "cloud word times: the voice audio (no picture) is uploaded for recognition; skipped on the free route"
+    ]
+  },
+  "inputs": [
+    {
+      "id": "topic",
+      "role": "what the video is about, in one sentence; the script is written from it and confirmed by the user",
+      "type": "text",
+      "constraints": {
+        "minChars": 8,
+        "maxChars": 140
+      }
+    },
+    {
+      "id": "brand_name",
+      "role": "name shown in the page header of both devices",
+      "type": "text",
+      "constraints": {
+        "maxChars": 18
+      }
+    },
+    {
+      "id": "script",
+      "role": "script.json: one entry per swing (spoken line, before page, after page); format in workflow/production-flow.md",
+      "type": "json"
+    },
+    {
+      "id": "voice",
+      "role": "optional: the user's own voice recording (free route); leave empty to use VN's text to speech",
+      "type": "audio",
+      "optional": true
+    },
+    {
+      "id": "logo",
+      "role": "optional: the pendulum logo as a square picture (a light and a dark version are best); default is a rounded colour mark",
+      "type": "image",
+      "optional": true
+    },
+    {
+      "id": "music",
+      "role": "optional: the user's own music; it is not analysed and nothing is uploaded",
+      "type": "audio",
+      "optional": true
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "assets": [
+    {
+      "path": "layout/layout.json",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "made by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "engine/pendulum-engine.mjs",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "made by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "example/script.json",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "made by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "workflow/production-flow.md",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "origin": "made by the pack authors",
+      "license": "CC0-1.0"
+    }
+  ]
+}

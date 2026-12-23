@@ -1,0 +1,124 @@
+{
+  "effects": [
+    {
+      "id": "E1",
+      "name": "Rope as a thin colour block with a fixed visible length",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay + set_keyframes",
+        "args": "colour block 0.003 x 0.234, keyframes x, y, rotation, scale (scale = visible length / 300 px)"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": ""
+    },
+    {
+      "id": "E2",
+      "name": "Logo on the rope end that rotates with the rope",
+      "status": "supported",
+      "vn": {
+        "tool": "add_overlay + set_mask + set_keyframes",
+        "args": "picture or rounded colour mark, rectangle mask cornerRadius 22, keyframes x, y, rotation"
+      },
+      "alternative": "",
+      "ref": "whole video",
+      "deviation": ""
+    },
+    {
+      "id": "E3",
+      "name": "Wipe of page colour and headline along the rope line",
+      "status": "supported",
+      "vn": {
+        "tool": "set_mask + set_keyframes",
+        "args": "rectangle mask on the old page, old headline and new headline; mask x, width, rotation keyframed from geometry.json; height 2, y 0.5 on every keyframe"
+      },
+      "alternative": "",
+      "ref": "every swing",
+      "deviation": "Edge accuracy depends on the estimated headline box; verify in preview."
+    },
+    {
+      "id": "E4",
+      "name": "Desktop browser window and phone mock-up",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay, add_text, set_mask",
+        "args": "colour blocks and texts from layout.json; inverted rounded masks hide the square page corners"
+      },
+      "alternative": "A device frame item is not used because the page colours must be masked per swing.",
+      "ref": "whole video",
+      "deviation": "Built from native shapes, not a real device frame."
+    },
+    {
+      "id": "E5",
+      "name": "Rounded window corners that show the backdrop",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay + set_mask invert",
+        "args": "corner patch per swing coloured like the local backdrop, extended 2 px beyond the window so no hairline shows"
+      },
+      "alternative": "",
+      "ref": "every corner",
+      "deviation": "A faint patch box may show on tinted backdrops; resample the backdrop colour."
+    },
+    {
+      "id": "E6",
+      "name": "Window settling and phone rising",
+      "status": "supported",
+      "vn": {
+        "tool": "set_keyframes",
+        "args": "every desktop item follows the window transform (layout.json entry); every phone item rises with ease-out y keyframes (phoneEntry); keyframe y must stay at or below 1"
+      },
+      "alternative": "",
+      "ref": "first second of the device stage",
+      "deviation": ""
+    },
+    {
+      "id": "E7",
+      "name": "Narration with word times",
+      "status": "supported",
+      "vn": {
+        "tool": "generate_tts, transcribe_media, generate_captions_in_project",
+        "args": "VN voice (credits) or the user's recording (free); word times by cloud recognition or the engine's estimate"
+      },
+      "alternative": "Estimated word times from local recognition.",
+      "ref": "whole video",
+      "deviation": ""
+    },
+    {
+      "id": "E8",
+      "name": "Swing and cut sound effects",
+      "status": "supported",
+      "vn": {
+        "tool": "search_resources + add_audio",
+        "args": "kind sound-effect at the times in storyboard.json"
+      },
+      "alternative": "",
+      "ref": "every swing",
+      "deviation": ""
+    },
+    {
+      "id": "E9",
+      "name": "Real shadow under the windows",
+      "status": "impossible",
+      "vn": {
+        "tool": "add_overlay",
+        "args": "black colour block at 30 percent opacity under each device"
+      },
+      "alternative": "No shadow is built: a flat shadow block shows as a grey wedge in the rounded corners.",
+      "ref": "device stage",
+      "deviation": "Windows have no shadow."
+    },
+    {
+      "id": "E10",
+      "name": "Background glow that follows the page colour",
+      "status": "approximate",
+      "vn": {
+        "tool": "add_overlay + set_mask circle + set_keyframes opacity",
+        "args": "two glows (above and below the window) per page colour, cross-faded in the middle of each swing"
+      },
+      "alternative": "A true gradient needs a gradient picture; VN's gradient background only fills around a clip.",
+      "ref": "whole video",
+      "deviation": "Glows are soft round spots, not a full gradient."
+    }
+  ]
+}
