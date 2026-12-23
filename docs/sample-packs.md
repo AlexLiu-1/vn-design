@@ -39,6 +39,27 @@ All sample packs of VN-Design, by what you want to make. They live in `packs/<ca
 |---|---|---|
 | [`datachart-motion-kit`](../packs/data-chart/datachart-motion-kit) | the aspect (16:9 or 9:16), a theme (colours), a topic wording and the data | dark-background, neon-accent data-chart motion graphics (number roll, progress bars, comparison bars, timelines, donut, rose donut, highlight card, flow fan-out) as an editable VN project; no credits; it places SVG items (Windows 0.7.0.298, macOS 1.9.0) |
 
+## Diagrams and steps
+
+<table width="100%">
+<tr>
+<td width="25%" align="center" valign="bottom"><a href="../packs/effects/diagrams-steps"><img src="assets/sample-effects-diagrams-steps-split-triptych.webp" width="182" height="102" alt="A dark 16:9 page with a video card in the middle and a progress bar under it; two tilted tiles fan out from behind it and count up to 50 percent each, under a two-colour title"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="../packs/effects/diagrams-steps"><img src="assets/sample-effects-diagrams-steps-row-spotlight.webp" width="182" height="102" alt="A dark 16:9 page with a two-colour heading over four ranked rows, each with an icon, a name, a bar and a percentage; a green highlight box sweeps down the rows and locks onto the second one while the others dim and a tag appears"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="../packs/effects/diagrams-steps"><img src="assets/sample-effects-diagrams-steps-pan-trail.webp" width="182" height="102" alt="A dark 16:9 scene of three picture cards: a big picture settles into the first card, coloured tags and thin connectors appear, the view pans along the three cards and pulls back to a row under a heading"></a></td>
+<td width="25%" align="center" valign="bottom"><a href="../packs/effects/diagrams-steps"><img src="assets/sample-effects-diagrams-steps-clip-sampler.webp" width="182" height="102" alt="A dark 16:9 page with a video player, a two-colour title and a short line; every 0.8 seconds the picture flashes and a still frame drops into the next of six numbered slots, with its time under it"></a></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><sub><b>Split triptych</b></sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Row spotlight</b></sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Pan trail</b></sub></td>
+<td width="25%" align="center" valign="top"><sub><b>Clip sampler</b></sub></td>
+</tr>
+</table>
+
+| Sample pack | You give it | You get |
+|---|---|---|
+| [`diagrams-steps`](../packs/effects/diagrams-steps) | optionally your own pictures, clip, words, an aspect (16:9 or 9:16) and a theme (`lime`, `yellow`, `lilac`, `blue`) | five short scenes for diagrams and steps, one variant each: a card grid with a priority card (`grid-priority`), a video card between two counting tiles (`split-triptych`), a ranked list with a highlight box (`row-spotlight`), cards joined by connectors with a camera pan (`pan-trail`) and a clip sampled into numbered still frames (`clip-sampler`); built from VN items with a few still SVGs, sample pictures and a sample clip generated for the pack, no uploads and no credits to use it |
+
 ## Talking-head name cards
 
 | Sample pack | You give it | You get |

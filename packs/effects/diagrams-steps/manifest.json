@@ -1,0 +1,812 @@
+{
+  "pack": "diagrams-steps",
+  "version": "0.1",
+  "spec_version": "2.1",
+  "kind": [
+    "effects"
+  ],
+  "created": "2026-12-23",
+  "summary": "Diagrams and steps, as short scenes built from VN items. grid-priority fills a 2 by 2 grid with four picture cards one after another and lands the priority card last, with an accent ring and a badge. split-triptych puts a video card with a progress bar in the middle and fans two tilted tiles out from behind it that count up to 50 percent each. row-spotlight ranks four rows with a bar and a percentage each, then sweeps a highlight box down the list and locks it onto one row while the rest dim. pan-trail settles a big picture into a card, adds a tag and a connector, pans along a chain of three cards and pulls back to the whole set under a heading. clip-sampler plays a clip in a player and drops a numbered still frame into a slot every 0.8 s until six fill the strip. All make 16:9 and 9:16 (input aspect) and take a colour theme (--theme lime, yellow, lilac or blue). The layouts, beats and proportions follow five components of an open-source motion library; colours, pictures and words are our own.",
+  "docs": {
+    "style_card": "style-card.md",
+    "prompts": "prompts.md"
+  },
+  "source": "source/source.json",
+  "vn": {
+    "min_version": {
+      "windows": "0.7.0.298",
+      "macos": "1.9.0"
+    },
+    "verified_on": "0.7.0.300",
+    "pro_required": [],
+    "credit_steps": [],
+    "uploads_user_media": []
+  },
+  "inputs": [
+    {
+      "id": "media",
+      "role": "your own pictures for the four cards, in card order (png or jpg); leave them out for the pack's four sample pictures (an airport window, a clifftop pool, a coastal road, a snow peak)",
+      "type": "image",
+      "count": 4,
+      "optional": true
+    },
+    {
+      "id": "kickers",
+      "role": "the small line above each title, four lines, at most 10 characters each; leave them out for Stop 1 to Stop 4",
+      "type": "text",
+      "count": 4,
+      "optional": true,
+      "constraints": {
+        "maxCharsEach": [
+          10,
+          10,
+          10,
+          10
+        ]
+      }
+    },
+    {
+      "id": "titles",
+      "role": "the title of each card, four lines, at most 14 characters each, the fourth is the priority card; leave them out for Take off, Cliff pool, Coast drive and Summit (they match the sample pictures)",
+      "type": "text",
+      "count": 4,
+      "optional": true,
+      "constraints": {
+        "maxCharsEach": [
+          14,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "id": "badge",
+      "role": "the word on the priority badge, at most 12 characters; leave it out for Priority",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 12
+      }
+    },
+    {
+      "id": "accent",
+      "role": "the accent colour; leave it out for the theme's own (lime #C2F84F in grid-priority, #C2F948 in split-triptych and row-spotlight). grid-priority: the priority ring, its kicker and the badge; split-triptych: the first tile, bar segments, play button and the second half of the title; row-spotlight: the box edge, bars 1 and 2, the focus figure, the tag and the second half of the heading",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "page_color",
+      "role": "the colour behind everything (and, in grid-priority, the badge word); leave it out for the theme's own (#0B100C in grid-priority, #0D120E in split-triptych, #080A07 in row-spotlight)",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "card_color",
+      "role": "the colour of the card panels; leave it out for the theme's own (#161815)",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "ink",
+      "role": "the colour of the titles, headings, names and numbers; leave it out for #F4F6F3",
+      "type": "colour",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "aspect",
+      "role": "the picture shape of the video: 16:9 (default) or 9:16; the layout changes with it (grid-priority: picture beside the words or above them; split-triptych: tiles beside the card or below it; row-spotlight: the bar between name and figure or under them)",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 4
+      }
+    },
+    {
+      "id": "photo",
+      "role": "your own picture (or a frame of your video) for the video card in the middle (png or jpg); leave it out for the pack's sample picture of two people at a sink",
+      "type": "image",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "title_a",
+      "role": "the first part of the title, in the ink colour, at most 14 characters; leave it out for Who does",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 14
+      }
+    },
+    {
+      "id": "title_b",
+      "role": "the second part of the title, in the accent colour, at most 14 characters; leave it out for the dishes",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 14
+      }
+    },
+    {
+      "id": "label_a",
+      "role": "the caption of the accent tile (the first side), at most 12 characters; leave it out for You",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 12
+      }
+    },
+    {
+      "id": "label_b",
+      "role": "the caption of the dark tile (the second side), at most 12 characters; leave it out for Roommate",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 12
+      }
+    },
+    {
+      "id": "heading_a",
+      "role": "the first part of the heading, in the ink colour, at most 16 characters; leave it out for Where the",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 16
+      }
+    },
+    {
+      "id": "heading_b",
+      "role": "the second part of the heading, in the accent colour, at most 16 characters; leave it out for time goes",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 16
+      }
+    },
+    {
+      "id": "rows",
+      "role": "the names of the four rows, top to bottom, at most 10 characters each; leave them out for Work, Rest, Meals and Travel (the icons and the figures 46, 27, 18 and 9 percent are the pack's own); the spotlight locks onto the second row",
+      "type": "text",
+      "count": 4,
+      "optional": true,
+      "constraints": {
+        "maxCharsEach": [
+          10,
+          10,
+          10,
+          10
+        ]
+      }
+    },
+    {
+      "id": "tag",
+      "role": "the word on the small tag above the locked row, at most 8 characters; leave it out for FOCUS",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 8
+      }
+    },
+    {
+      "id": "frames",
+      "role": "your own pictures for the three cards, in order (png or jpg, portrait works best); leave them out for the pack's three sample pictures",
+      "type": "image",
+      "count": 3,
+      "optional": true
+    },
+    {
+      "id": "heading",
+      "role": "the heading that settles in at the end, at most 28 characters; leave it out for Three ways to compose a shot",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 28
+      }
+    },
+    {
+      "id": "tags",
+      "role": "the three coloured tags above the cards, at most 10 characters each, in capitals; leave them out for CLOSE-UP, FULL SHOT and WIDE",
+      "type": "text",
+      "count": 3,
+      "optional": true,
+      "constraints": {
+        "maxCharsEach": [
+          10,
+          10,
+          10
+        ]
+      }
+    },
+    {
+      "id": "notes",
+      "role": "the three words at the foot of the cards, at most 10 characters each; leave them out for Emotion, Character and Place",
+      "type": "text",
+      "count": 3,
+      "optional": true,
+      "constraints": {
+        "maxCharsEach": [
+          10,
+          10,
+          10
+        ]
+      }
+    },
+    {
+      "id": "clip",
+      "role": "your own video, about 5 seconds, that plays in the player (mp4 or mov, 16:9 works best); leave it out for the sample clip, a short hiking story",
+      "type": "video",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "samples",
+      "role": "the six still frames taken from that video, one every 0.8 s starting at 0 s (png or jpg); needed with your own clip, since the frames are pictures; leave them out for the sample frames",
+      "type": "image",
+      "count": 6,
+      "optional": true
+    },
+    {
+      "id": "last",
+      "role": "a picture held in the player after the clip ends, the last frame of your clip; leave it out for the sample one",
+      "type": "image",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "kicker",
+      "role": "the small heading in the badge, at most 16 characters, capitals; leave it out for STILLS",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 16
+      }
+    },
+    {
+      "id": "head_a",
+      "role": "the first half of the title, in the ink colour, at most 16 characters; leave it out for Motion is only",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 16
+      }
+    },
+    {
+      "id": "head_b",
+      "role": "the second half of the title, in the accent colour, at most 16 characters; leave it out for stills in a row",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 16
+      }
+    },
+    {
+      "id": "sub",
+      "role": "the line under the title, at most 30 characters; it should say how often a frame is taken (the sample says 0.8 s, the pack takes one every 0.8 s); leave it out for A new frame lands every 0.8 s",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 30
+      }
+    },
+    {
+      "id": "play_label",
+      "role": "the word in the small pill on the picture, at most 6 characters; leave it out for PLAY",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 6
+      }
+    },
+    {
+      "id": "fps_label",
+      "role": "the frame rate in the other pill, at most 7 characters; say the clip's true rate; leave it out for 24 FPS",
+      "type": "text",
+      "count": 1,
+      "optional": true,
+      "constraints": {
+        "maxChars": 7
+      }
+    }
+  ],
+  "cawcut": {
+    "enabled": false,
+    "references": []
+  },
+  "rights_legend": {
+    "reference-only": "from the third-party reference; analysis and comparison only, never in published output, never shipped in a public pack",
+    "reusable": "ours; safe to use in output and to ship"
+  },
+  "for_generation_legend": "true = recommended CawCut generation reference (1-3 per node, only when cawcut.enabled); false = analysis and acceptance check only",
+  "assets": [
+    {
+      "path": "reusable/svg/grid-priority-grid.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "grid-priority and row-spotlight, 16:9: the still background grid (many hairlines and a few cross marks), recoloured with the variant's grid token"
+      ],
+      "shows": "a faint grid of hairlines with eight small cross marks, drawn over the page colour",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/grid-priority-tall-grid.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "grid-priority and row-spotlight, 9:16: the same still background grid for the vertical picture"
+      ],
+      "shows": "a faint grid of hairlines with eight small cross marks, for a 9:16 picture",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/grid-priority-photo1.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "grid-priority: the sample picture of card 1, used when the user gives no picture"
+      ],
+      "shows": "a woman in a beige coat seen from behind at a tall airport window, a parked airplane on the apron",
+      "origin": "generated with CawCut (Z Image Turbo, 1 credit) from a neutral prompt: an airport window with a woman seen from behind and an airplane outside",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/grid-priority-photo2.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "grid-priority: the sample picture of card 2, used when the user gives no picture"
+      ],
+      "shows": "an infinity pool on a cliff edge over a calm sea, an umbrella and sun loungers, warm light",
+      "origin": "generated with CawCut (Z Image Turbo, 1 credit) from a neutral prompt: a clifftop infinity pool above the sea at golden hour",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/grid-priority-photo3.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "grid-priority: the sample picture of card 3, used when the user gives no picture"
+      ],
+      "shows": "a silver sedan on a winding road above the sea, rocky cliffs, warm light",
+      "origin": "generated with CawCut (Z Image Turbo, 1 credit) from a neutral prompt: a silver sedan on a coastal road at sunset",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/grid-priority-photo4.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "grid-priority: the sample picture of card 4, used when the user gives no picture"
+      ],
+      "shows": "a snow covered peak under pink and orange clouds",
+      "origin": "generated with CawCut (Z Image Turbo, 1 credit) from a neutral prompt: a snow mountain peak at sunrise",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/split-triptych-tile-a.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "split-triptych, 16:9: the accent tile (a tilted quad with its icon badge and a star glyph)"
+      ],
+      "shows": "a tilted accent-coloured quad with a small rounded badge and an eight-ray star",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/split-triptych-tile-b.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "split-triptych, 16:9: the dark tile (a tilted quad with its icon badge and a sliders glyph)"
+      ],
+      "shows": "a tilted dark quad with a small rounded badge and three slider marks",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/split-triptych-tall-tile-a.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "split-triptych, 9:16: the accent tile, nearly square"
+      ],
+      "shows": "a nearly square accent-coloured quad with a small badge and an eight-ray star",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/split-triptych-tall-tile-b.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "split-triptych, 9:16: the dark tile, nearly square"
+      ],
+      "shows": "a nearly square dark quad with a small badge and three slider marks",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/split-triptych-swirl.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "split-triptych, 16:9: faint loops in two corners of the page"
+      ],
+      "shows": "two groups of thin overlapping ellipses, top left and bottom right",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/split-triptych-tall-swirl.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "split-triptych, 9:16: faint loops in two corners of the page"
+      ],
+      "shows": "two groups of thin overlapping ellipses, top left and bottom right of a vertical picture",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/split-triptych-photo.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "split-triptych: the sample picture of the video card, used when the user gives no picture"
+      ],
+      "shows": "two people washing dishes at a kitchen sink, warm light",
+      "origin": "generated with CawCut (Z Image Turbo, 1 credit) from a neutral prompt: two housemates washing dishes together at a kitchen sink",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/row-spotlight-icon1.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "row-spotlight: the icon of row 1 (a briefcase in a small rounded square)"
+      ],
+      "shows": "a dark rounded square with a light briefcase outline",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/row-spotlight-icon2.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "row-spotlight: the icon of row 2 (a moon)"
+      ],
+      "shows": "a dark rounded square with a light moon outline",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/row-spotlight-icon3.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "row-spotlight: the icon of row 3 (a bowl with steam)"
+      ],
+      "shows": "a dark rounded square with a light bowl outline",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/row-spotlight-icon4.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "row-spotlight: the icon of row 4 (a winding route with an arrow head)"
+      ],
+      "shows": "a dark rounded square with a light route outline",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/pan-trail-photo1.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "pan-trail: the sample picture of card 1, used when the user gives no picture"
+      ],
+      "shows": "a young woman seen in profile at a train window, warm evening light",
+      "origin": "generated with CawCut (Z Image Turbo, 1 credit) from a neutral prompt: a young woman seen in profile looking out of a train window at sunset",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/pan-trail-photo2.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "pan-trail: the sample picture of card 2, used when the user gives no picture"
+      ],
+      "shows": "a hiker with a backpack on a rocky ridge above a sea of clouds at sunrise",
+      "origin": "generated with CawCut (Z Image Turbo, 1 credit) from a neutral prompt: a hiker with a backpack standing on a rocky ridge above a sea of clouds at sunrise",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/pan-trail-photo3.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "pan-trail: the sample picture of card 3, used when the user gives no picture"
+      ],
+      "shows": "green aurora over snow covered mountains and a calm lake at night",
+      "origin": "generated with CawCut (Z Image Turbo, 1 credit) from a neutral prompt: green aurora swirling over snow covered mountains and a calm dark lake at night",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/video/clip-sampler-clip.mp4",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler: the sample clip that plays in the player, used when the user gives no clip"
+      ],
+      "shows": "a short story of one hiker in five shots: leaving a tent at dawn, a mountain trail, a plank bridge over a stream, a snowy ridge and the summit at sunrise, 5 s, no sound",
+      "origin": "generated with CawCut (Seedance 2.0 Mini, 25 credits) from a neutral prompt: a five-shot story of one hiker on a dawn climb (tent, trail, plank bridge, snowy ridge, summit at sunrise)",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/clip-sampler-frame1.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler: the sampled picture 1, taken from the sample clip at 0.0 s, used when the user gives no pictures"
+      ],
+      "shows": "a snowy peak under a hazy sun, from the air",
+      "origin": "a still taken from the generated sample clip",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/clip-sampler-frame2.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler: the sampled picture 2, taken from the sample clip at 0.8 s, used when the user gives no pictures"
+      ],
+      "shows": "the same peak, closer, in clear light",
+      "origin": "a still taken from the generated sample clip",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/clip-sampler-frame3.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler: the sampled picture 3, taken from the sample clip at 1.6 s, used when the user gives no pictures"
+      ],
+      "shows": "a neon-lit city street at night, wet road",
+      "origin": "a still taken from the generated sample clip",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/clip-sampler-frame4.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler: the sampled picture 4, taken from the sample clip at 2.4 s, used when the user gives no pictures"
+      ],
+      "shows": "a tropical beach with a turquoise sea and palms",
+      "origin": "a still taken from the generated sample clip",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/clip-sampler-frame5.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler: the sampled picture 5, taken from the sample clip at 3.2 s, used when the user gives no pictures"
+      ],
+      "shows": "desert dunes under a bright sun",
+      "origin": "a still taken from the generated sample clip",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/clip-sampler-frame6.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler: the sampled picture 6, taken from the sample clip at 4.0 s, used when the user gives no pictures"
+      ],
+      "shows": "a forest waterfall in mist",
+      "origin": "a still taken from the generated sample clip",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/images/clip-sampler-last.jpg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler: the last picture of the sample clip, held after the clip ends"
+      ],
+      "shows": "a forest waterfall in mist",
+      "origin": "a still taken from the generated sample clip",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/clip-sampler-bg.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler, 16:9: the page texture, slanted bands and hairlines"
+      ],
+      "shows": "faint slanted bands and horizontal hairlines on the dark page",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/clip-sampler-tall-bg.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler, 9:16: the page texture"
+      ],
+      "shows": "faint slanted bands and horizontal hairlines on the dark page, tall",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/clip-sampler-brackets.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler, 16:9: the four corner marks over the picture"
+      ],
+      "shows": "four small L shaped corner marks in the accent colour",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/clip-sampler-tall-brackets.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler, 9:16: the four corner marks over the picture"
+      ],
+      "shows": "four small L shaped corner marks in the accent colour",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/clip-sampler-markers.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler, 16:9: the six sample dots on the progress line"
+      ],
+      "shows": "six small rings in a row",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/clip-sampler-tall-markers.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler, 9:16: the six sample dots on the progress line"
+      ],
+      "shows": "six small rings in a row",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/clip-sampler-slots.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler, 16:9: the six empty frame slots in a row"
+      ],
+      "shows": "six empty rounded outlines in a row",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/clip-sampler-tall-slots.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler, 9:16: the six empty frame slots in a 3 by 2 grid"
+      ],
+      "shows": "six empty rounded outlines in two rows",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    },
+    {
+      "path": "reusable/svg/clip-sampler-icon.svg",
+      "module": "core",
+      "rights": "reusable",
+      "for_generation": false,
+      "use": [
+        "clip-sampler: the small clock icon on the badge"
+      ],
+      "shows": "a rounded square with a clock face",
+      "origin": "written by the pack authors",
+      "license": "CC0-1.0"
+    }
+  ],
+  "variants": [
+    {
+      "id": "grid-priority",
+      "use": "four picture cards fill a 2 by 2 grid one after another, then the priority card lands last and gets an accent ring and a badge; 16:9 or 9:16 (input aspect), colour themes lime, yellow, lilac and blue (--theme)",
+      "build": "builds/grid-priority.json"
+    },
+    {
+      "id": "split-triptych",
+      "use": "a video card with a progress bar in the middle and two tilted tiles that fan out from behind it and count up to 50 percent each: how one job splits between two sides; 16:9 or 9:16 (input aspect), colour themes lime, yellow, lilac and blue (--theme)",
+      "build": "builds/split-triptych.json"
+    },
+    {
+      "id": "row-spotlight",
+      "use": "a short ranked list (number, icon, name, percentage and a bar for each of four rows) that counts up, then a highlight box sweeps down the rows and locks onto the one that matters while the others dim and a tag appears; 16:9 or 9:16 (input aspect), colour themes lime, yellow, lilac and blue (--theme)",
+      "build": "builds/row-spotlight.json"
+    },
+    {
+      "id": "pan-trail",
+      "use": "three picture cards, each with a coloured tag and a word, linked one after another by thin connectors: a big picture settles into the first card, the view pans along the chain, then pulls back to the whole set under a heading (a row in 16:9, a small tree in 9:16); 16:9 or 9:16 (input aspect), colour themes lime, yellow, lilac and blue (--theme)",
+      "build": "builds/pan-trail.json"
+    },
+    {
+      "id": "clip-sampler",
+      "use": "a short clip plays in a player panel (play pill, fps pill, corner marks, a progress line with a playhead) next to a small heading, a two-part title and a line; every 0.8 s the picture flashes and a still frame drops into a numbered slot with its time under it, until six frames fill the strip (a row under the player in 16:9, a 3 by 2 grid in 9:16); 16:9 or 9:16 (input aspect), colour themes lime, yellow, lilac and blue (--theme)",
+      "build": "builds/clip-sampler.json"
+    }
+  ]
+}
