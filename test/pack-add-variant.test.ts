@@ -67,7 +67,10 @@ describe("pack add-variant: one variant's files go into the shared files of the 
     // the ids of the checklist stay C1, C2, ... in order, with no gap and no repeat
     expect(checklist.map((i) => i.id)).toEqual(checklist.map((_, n) => `C${n + 1}`));
     expect((await json(dir, "feasibility.json")).effects.some((e: { id: string }) => e.id === "glow")).toBe(true);
-    expect((await json(dir, "verification.json")).runs.at(-1).inputs).toBe("glow with its defaults");
+    expect((await json(dir, "verification.json")).runs.at(-1)).toMatchObject({
+      variant: "glow",
+      inputs: "glow with its defaults",
+    });
     expect(await readFile(path.join(dir, "README.md"), "utf8")).toContain(
       "| `glow` | a glow that follows the spoken word |",
     );

@@ -38,11 +38,13 @@ export function describeEffectsPack(dir: string, variants: string[], options: Ef
       const f = (await json("feasibility.json")) as { effects: { id: string; status: string }[] };
       expect(f.effects.map((e) => e.id)).toEqual(variants);
       for (const e of f.effects) expect(["supported", "approximate"], e.id).toContain(e.status);
-      const v = (await json("verification.json")) as { runs: { inputs: string; result: string }[] };
+      const v = (await json("verification.json")) as { runs: { variant?: string; inputs: string; result: string }[] };
       for (const id of variants) {
         expect(
           v.runs.some(
-            (r) => r.inputs.startsWith(id) && (r.result === "pass" || (options.allowPartial && r.result === "partial")),
+            (r) =>
+              (r.variant ?? r.inputs.split(" ")[0]) === id &&
+              (r.result === "pass" || (options.allowPartial && r.result === "partial")),
           ),
           id,
         ).toBe(true);

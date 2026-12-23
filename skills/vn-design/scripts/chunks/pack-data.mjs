@@ -156,11 +156,10 @@ function perVariant(items, variants) {
   const general = items.filter((i) => !(isObject(i) && typeof i.variant === "string")).length;
   return variants.length === 0 ? [[null, items.length]] : variants.map((v) => [v, general + own(v)]);
 }
+var knownVariants = (variants) => variants.length ? `(${variants.join(", ")})` : "(it has no variants)";
 function unknownStyles(items, variants) {
   return items.flatMap(
-    (item, i) => isObject(item) && typeof item.variant === "string" && !variants.includes(item.variant) ? [
-      `items[${i}].variant: ${item.variant} is not a style of this pack${variants.length ? ` (${variants.join(", ")})` : " (it has no variants)"}`
-    ] : []
+    (item, i) => isObject(item) && typeof item.variant === "string" && !variants.includes(item.variant) ? [`items[${i}].variant: ${item.variant} is not a style of this pack ${knownVariants(variants)}`] : []
   );
 }
 function checkChecklist(data, variants) {
@@ -216,17 +215,33 @@ function checkExample(m, data, file = "example/inputs.json") {
   const ids = new Set(Array.isArray(m.inputs) ? m.inputs.filter(isObject).map((i) => i.id) : []);
   return Object.keys(data).filter((k) => !ids.has(k)).map((k) => e(`unknown input ${k}`));
 }
-function checkVerification(present, data) {
+var isRun = (r) => isObject(r) && typeof r.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && includes(VN_PLATFORMS, r.platform) && nonEmpty(r.vn_version) && Array.isArray(r.checked) && Array.isArray(r.not_checked) && includes(VERIFICATION_RESULTS, r.result);
+function checkVerification(present, data, variants = []) {
   if (!present) {
     return [p("verification.missing", "verification.json: missing: build the recipe once in VN and record the run")];
   }
   const v = (d) => p("verification.invalid", `verification.json: ${d}`);
   if (data === void 0) return [v("not valid JSON")];
   if (!isObject(data) || !Array.isArray(data.runs)) return [v("runs must be a list")];
+  const runs = data.runs;
   const need = `needs date (YYYY-MM-DD), platform (${VN_PLATFORMS.join(" or ")}), vn_version, checked, not_checked and result (pass, partial, fail)`;
-  return data.runs.flatMap(
-    (run, i) => isObject(run) && typeof run.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(run.date) && includes(VN_PLATFORMS, run.platform) && nonEmpty(run.vn_version) && Array.isArray(run.checked) && Array.isArray(run.not_checked) && includes(VERIFICATION_RESULTS, run.result) ? [] : [v(`runs[${i}] ${need}`)]
-  );
+  return runs.flatMap((run, i) => {
+    if (!isRun(run)) return [v(`runs[${i}] ${need}`)];
+    const out = [];
+    if (run.result === "partial" && run.not_checked.length === 0) {
+      out.push(v(`runs[${i}] is partial: list what it did not check in not_checked`));
+    }
+    if (run.variant === void 0) return out;
+    const at = `runs[${i}].variant`;
+    const first = runs.findIndex((r) => isObject(r) && r.variant === run.variant);
+    if (!nonEmpty(run.variant)) out.push(v(`${at}: must be the id of a variant`));
+    else if (!variants.includes(run.variant)) {
+      out.push(v(`${at}: ${run.variant} is not a variant of this pack ${knownVariants(variants)}`));
+    } else if (first < i) {
+      out.push(v(`${at}: ${run.variant} already has a run (runs[${first}]); keep one run for each variant`));
+    }
+    return out;
+  });
 }
 var COVERAGE_UNITS = ["scene", "page", "clip", "section"];
 var COVERAGE_STATUSES = ["aligned", "approximate", "missing"];
@@ -308,7 +323,7 @@ async function checkDataFiles(packDir, m) {
   }
   await route(
     "verification.json",
-    checkVerification(await exists(at("verification.json")), await readJson(at("verification.json")))
+    checkVerification(await exists(at("verification.json")), await readJson(at("verification.json")), variants)
   );
   const hasCoverage = await exists(at("coverage.json"));
   const fromReference = async () => {

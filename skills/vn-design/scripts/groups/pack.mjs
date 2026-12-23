@@ -218,9 +218,11 @@ async function addVariant(packDir, raw) {
   if (b.verification) {
     const file = await readJsonFile(path.join(packDir, "verification.json"), { runs: [] });
     const runs = Array.isArray(file.runs) ? file.runs.filter(isObject) : [];
+    const run = { ...b.verification, variant: id };
+    const at = runs.findIndex((r) => r.variant === id || r.inputs === run.inputs);
     writes.push({
       file: "verification.json",
-      text: asJson({ ...file, runs: replaceBy(runs, b.verification, "inputs") })
+      text: asJson({ ...file, runs: at < 0 ? [...runs, run] : runs.map((r, i) => i === at ? run : r) })
     });
   }
   if (b.readme_row) {
