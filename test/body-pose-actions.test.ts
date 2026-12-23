@@ -13,7 +13,7 @@ import { samplePackDir } from "./helpers/pack.js";
  * plans for VN. These tests check what vn-design can see without running that engine: the pack passes the public
  * check, it loads without a recipe, and every action only names poses the pack has.
  */
-const dir = samplePackDir("video-style", "body-pose-actions");
+const dir = samplePackDir("character", "body-pose-actions");
 /** A JSON file of the pack, read as the shape the caller says it has (the tests below check the values). */
 const json = async <T>(rel: string): Promise<T> => (await readJson(path.join(dir, rel))) as T;
 let pack: LoadedPack;
