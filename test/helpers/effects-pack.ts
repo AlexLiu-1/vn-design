@@ -59,7 +59,7 @@ export function describeEffectsPack(dir: string, variants: string[], options: Ef
       }
     });
 
-    it("draws every word as a VN text, never inside an SVG", async () => {
+    it("draws user words as VN texts; an SVG draws only counters, or fixed words when the pack allows it", async () => {
       const manifest = await json("manifest.json");
       for (const a of (manifest.assets as { path: string }[]).filter((x) => x.path.endsWith(".svg"))) {
         const svg = await readFile(path.join(dir, a.path), "utf8");

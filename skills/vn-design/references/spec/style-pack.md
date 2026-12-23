@@ -320,7 +320,10 @@ Kind modules:
   entries the pack ships, each `supported` or `approximate`, with what differs; an entry VN cannot make is left out,
   not listed. Every entry is a variant with its own build file in `builds/` (`--variant` picks it);
   ways of making a move that several entries share go in `reusable/`. These are conventions: `pack check` does not
-  require `builds/` or variants for this kind. The sample pack `ai` is the model.
+  require `builds/` or variants for this kind. Each variant has one run in `verification.json` (its `inputs` start with
+  the variant id; a `partial` run says what it did not check in `not_checked`). A per-frame SVG may draw counters, and
+  fixed words only when the pack's `rules.json` allows it; words the user gives stay VN texts. The sample pack `ai` is
+  the model.
 - **cover**: a still cover or thumbnail made as a one-frame VN project. `layouts/layouts.json` holds each layout as
   fractions of the frame (the units of a VN overlay `frame`), with the safe zones; the style card says what makes the
   style (headline size, accent colour rules, photo look), which parts of the photo VN cannot make (the photo
