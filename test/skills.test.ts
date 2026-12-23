@@ -111,6 +111,7 @@ describe("checkSkill", () => {
     const text = await readFile(path.join(dir, "SKILL.md"), "utf8");
     const names = (await readdir(path.join(dir, "references"))).filter((n) => n.endsWith(".md")).sort();
     expect(names).toEqual([
+      "cawcut.md",
       "craft.md",
       "create.md",
       "effects-packs.md",
