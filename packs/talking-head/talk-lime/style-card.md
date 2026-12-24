@@ -44,6 +44,12 @@ Every colour is used by role. A theme changes the value of a role, never the lay
 - Do not give the cutout a `shadow` stroke: it turns the speaker into a black silhouette.
 - Video cutout is local and free, but VN's tool description says it needs a Mac with Apple silicon. On other machines use `archive-flat`, which has no cutout.
 
+## peak: the speaker window rides the line
+- The round speaker window (the sticker `el13` in `builds/peak.json`) is part of the chart. It starts on the first point of the line (about x 0.10, y 0.63 of the frame at 1.39 s) and moves with the tip of the line: one `x`/`y` keyframe about every 0.107 s on the line points, up and right, until it stops on the peak (about x 0.69, y 0.39 at 3.1 s). It then stays there, with its ring and the MAX tag, while the +68% card appears to its left.
+- These keyframes are in the `style` stage, not in `rough`. Without `style` the window stays at the start of the line: that is a wrong result.
+- When the line numbers change, move the window keyframes with them: every keyframe must sit on the same point as the line at that time. This is the one place where an element moves after its entrance; all other elements hold still.
+- Check on a preview at 1.5, 2.5, 3.4 and 5 s: the window must be at the tip of the line, then on the peak.
+
 ## Length and media
 - Variant lengths are in README. The speaker video must be 16:9, have sound and last at least 7.3 s.
 - The main track is 0.02 to 0.05 s longer than the overlays, so frame rounding never pushes an overlay past the main track.

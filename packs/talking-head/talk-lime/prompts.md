@@ -21,7 +21,7 @@ Use talk-lime archive for a year recap. If the machine has no Apple silicon, use
 Use talk-lime gallery with these four clips as cards. Each clip must be at least 6.9 s long; they play muted.
 
 ## Chart variants
-Give the real numbers first, then ask the agent to change the values, the lengths and the keyframes together (peak, signals, growth, ranking). Do not publish the sample numbers.
+Give the real numbers first, then ask the agent to change the values, the lengths and the keyframes together (peak, signals, growth, ranking). For `peak` this includes the keyframes of the round speaker window, which ride the line. Always run all four stages: motion lives in `style`. Do not publish the sample numbers.
 
 ## Several variants
 Join chapter, highlight, keywords and checklist into one talking-head video with showreel, taking each from a different part of the footage, then check the speaker windows and the end of the last part.
