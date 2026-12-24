@@ -8,6 +8,7 @@ import "./explain/commands.js";
 import "./guard/index.js";
 import "./metrics/commands.js";
 import "./pack/commands.js";
+import "./palette/commands.js";
 import "./plan/commands.js";
 import "./project/commands.js";
 import "./session/commands.js";

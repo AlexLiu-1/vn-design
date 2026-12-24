@@ -15,6 +15,9 @@ import {
   loadPack
 } from "./pack-load.mjs";
 import {
+  themeArg
+} from "./palette-map.mjs";
+import {
   folderArg
 } from "./cli-files.mjs";
 import {
@@ -202,10 +205,10 @@ async function packAt(arg, io, opts = {}) {
   }
   return pack;
 }
-async function packsAt(arg, io, variant) {
-  const pack = await packAt(arg, io, { variant, allVariants: true });
+async function packsAt(arg, io, variant, theme) {
+  const pack = await packAt(arg, io, { variant, theme, allVariants: true });
   if (pack.variant !== void 0 || pack.variants.length === 0) return [pack];
-  return Promise.all(pack.variants.map((v) => loadPack(pack.dir, v.id)));
+  return Promise.all(pack.variants.map((v) => loadPack(pack.dir, v.id, theme)));
 }
 function sequenceText(seq) {
   const lines = [`stage ${seq.stage} (${seq.steps.length} steps)`];
@@ -232,7 +235,8 @@ var build = async (args, io) => {
       out: { type: "string" },
       mode: { type: "string" },
       variant: { type: "string" },
-      theme: { type: "string" }
+      theme: { type: "string" },
+      palette: { type: "string" }
     },
     1
   );
@@ -242,7 +246,7 @@ var build = async (args, io) => {
   }
   const mode = parseMode(values.mode);
   if (typeof values.inputs !== "string") throw new UsageError("--inputs <file> is required");
-  const pack = await packAt(positionals[0], io, { variant: values.variant, theme: values.theme });
+  const pack = await packAt(positionals[0], io, { variant: values.variant, theme: themeArg(values) });
   const inputs = await readInputs(path.resolve(io.cwd, values.inputs), pack);
   const facts = await readFacts(typeof values.facts === "string" ? path.resolve(io.cwd, values.facts) : void 0);
   const seq = buildSequence({ pack, inputs, facts, stage, mode });
@@ -268,12 +272,15 @@ var showreel = async (args, io) => {
       title: { type: "string" },
       aspect: { type: "string" },
       stages: { type: "string" },
-      out: { type: "string" }
+      out: { type: "string" },
+      theme: { type: "string" },
+      palette: { type: "string" }
     },
     1
   );
   const dir = positionals[0];
-  const whole = await packAt(dir, io, { allVariants: true });
+  const theme = themeArg(values);
+  const whole = await packAt(dir, io, { allVariants: true, theme });
   const wanted = typeof values.variants === "string" ? values.variants.split(",").map((v) => v.trim()).filter((v) => v !== "") : whole.variants.map((v) => v.id);
   if (whole.variants.length === 0)
     throw new UsageError(`pack ${whole.name} has no variants: a showreel plays variants`);
@@ -287,7 +294,7 @@ var showreel = async (args, io) => {
     if (!STAGES.includes(s))
       throw new UsageError(`--stages: ${s} is not one of ${STAGES.join(", ")}`);
   }
-  const packs = await Promise.all(wanted.map((v) => loadPack(whole.dir, v)));
+  const packs = await Promise.all(wanted.map((v) => loadPack(whole.dir, v, theme)));
   const reel = await buildShowreel({
     packs,
     title: typeof values.title === "string" ? values.title : `${whole.name} showreel`,

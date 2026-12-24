@@ -32,10 +32,13 @@ import {
   isListInput,
   isMediaInput
 } from "../chunks/pack-load.mjs";
+import {
+  themeArg
+} from "../chunks/palette-map.mjs";
 import "../chunks/svg-root.mjs";
 import "../chunks/text-faces.mjs";
-import "../chunks/cli-files.mjs";
 import "../chunks/flows-geometry.mjs";
+import "../chunks/cli-files.mjs";
 import "../chunks/text-chars.mjs";
 import {
   isHex
@@ -248,6 +251,7 @@ async function planProduction(opts) {
     ok: inputProblems.length === 0,
     pack: pack.name,
     ...pack.theme !== void 0 ? { theme: pack.theme } : {},
+    ...pack.palette !== void 0 ? { palette: pack.palette } : {},
     flow: pack.build?.name ?? null,
     scriptDriven,
     declared: scriptDriven ? declared : { credits: [], uploads: [] },
@@ -293,9 +297,19 @@ function readCalls(pack, inputs, stages, stops) {
 function declaredSteps(v) {
   return Array.isArray(v) ? v.map((x) => isObject(x) ? JSON.stringify(x) : String(x)) : [];
 }
+function paletteLines(p) {
+  const u = p.palette;
+  if (!u) return [];
+  return [
+    `palette ${u.id} (${u.name}, ${u.mode} background): background ${u.bg}, accent ${u.accent}`,
+    ...u.engineArg !== void 0 ? [`give the pack's own script: ${u.engineArg}${u.engineNote ? ` (${u.engineNote})` : ""}`] : [],
+    ...u.warnings.map((w) => `palette warning: ${w}`)
+  ];
+}
 function scriptDrivenText(p) {
   const lines = [
     `pack ${p.pack} (script-driven): vn-design does not plan its VN calls; follow the pack's own flow and engine`,
+    ...paletteLines(p),
     p.declared.credits.length ? `credits declared by the pack (vn-design does not plan them; quote before any, skip the ones for an input not used): ${p.declared.credits.join("; ")}` : "credits: none declared by the pack",
     p.declared.uploads.length ? `uploads declared by the pack (approving this plan approves these; credit steps are still priced one by one; skip the ones for an input not used): ${p.declared.uploads.join("; ")}` : "uploads: none declared by the pack"
   ];
@@ -311,6 +325,7 @@ function planText(p) {
   const header = p.projects.perClip ? `${calls} for each project, up to ${p.projects.max} projects, one per clip` : p.clips !== null ? `${calls}, one project that holds every clip (${p.clips} clips), exported once and cut into one file per clip` : `${calls}, ${p.projects.min} new project`;
   const lines = [
     `pack ${p.pack} (${p.flow ?? "no flow"})${p.theme ? `, theme ${p.theme}` : ""}: ${header}`,
+    ...paletteLines(p),
     ...p.projects.limitHint ? [`projects: ${p.projects.limitHint}`] : [],
     `about ${p.readCalls} more calls to read and check (inspect_media on each file, get_project_changes after each stop, get_workspace, the export check)`,
     ...p.stages.map((s) => `- ${s.stage}: ${s.steps} steps${s.checkpoint ? `, then stop at ${s.checkpoint}` : ""}`),
@@ -334,6 +349,7 @@ var plan = async (args, io) => {
       clips: { type: "string" },
       variant: { type: "string" },
       theme: { type: "string" },
+      palette: { type: "string" },
       facts: { type: "string" },
       "vn-version": { type: "string" },
       platform: { type: "string" }
@@ -344,7 +360,7 @@ var plan = async (args, io) => {
   const mode = parseMode(values.mode);
   const clips = numberFlag(values, "clips", { positive: true, integer: true });
   if (clips !== void 0 && mode !== "single-project") throw new UsageError("--clips is for --mode single-project");
-  const pack = await packAt(positionals[0], io, { variant: values.variant, theme: values.theme });
+  const pack = await packAt(positionals[0], io, { variant: values.variant, theme: themeArg(values) });
   const { inputs, unused } = await readInputsFile(path2.resolve(io.cwd, values.inputs), pack);
   const facts = typeof values.facts === "string" ? await readFacts(path2.resolve(io.cwd, values.facts)) : void 0;
   const vnText = typeof values["vn-version"] === "string" ? values["vn-version"] : void 0;

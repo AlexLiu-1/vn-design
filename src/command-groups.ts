@@ -21,6 +21,7 @@ export const COMMAND_MODULES: Record<string, (() => Promise<unknown>)[]> = {
   guard: [() => import("./guard/index.js")],
   metrics: [() => import("./metrics/commands.js")],
   pack: [() => import("./pack/commands.js")],
+  palette: [() => import("./palette/commands.js")],
   plan: [() => import("./plan/commands.js")],
   project: [() => import("./project/commands.js")],
   recolor: [() => import("./project/commands.js")],

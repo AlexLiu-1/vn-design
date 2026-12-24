@@ -20,6 +20,7 @@ import "../chunks/util-spans.mjs";
 import {
   loadPack
 } from "../chunks/pack-load.mjs";
+import "../chunks/palette-map.mjs";
 import "../chunks/svg-root.mjs";
 import "../chunks/text-faces.mjs";
 import "../chunks/flows-geometry.mjs";

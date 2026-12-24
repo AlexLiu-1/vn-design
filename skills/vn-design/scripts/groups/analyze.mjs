@@ -2,6 +2,7 @@ import {
   TOKEN_GROUPS
 } from "../chunks/pack-data.mjs";
 import "../chunks/pack-load.mjs";
+import "../chunks/palette-map.mjs";
 import {
   parseSrt,
   transcriptStats

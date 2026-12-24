@@ -15,13 +15,16 @@ import {
   readManifest,
   themedTokens
 } from "../chunks/pack-load.mjs";
+import {
+  themeArg
+} from "../chunks/palette-map.mjs";
 import "../chunks/svg-root.mjs";
+import "../chunks/flows-geometry.mjs";
 import {
   folderArg,
   readJsonInput,
   writeOut
 } from "../chunks/cli-files.mjs";
-import "../chunks/flows-geometry.mjs";
 import {
   isHex
 } from "../chunks/util-colour.mjs";
@@ -247,6 +250,7 @@ var recolorCommand = async (args, io) => {
       map: { type: "string" },
       pack: { type: "string" },
       theme: { type: "string" },
+      palette: { type: "string" },
       project: { type: "string" },
       out: { type: "string" }
     },
@@ -257,7 +261,7 @@ var recolorCommand = async (args, io) => {
   let map;
   if (typeof values.map === "string") {
     map = colourMap((await readJsonInput(io, values.map, "give the colour map file", "colour map")).json);
-  } else if (typeof values.pack === "string" && typeof values.theme === "string") {
+  } else if (typeof values.pack === "string" && themeArg(values) !== void 0) {
     const dir = await folderArg(io, values.pack);
     const [{ manifest, problems }, tokens] = await Promise.all([
       readManifest(dir),
@@ -265,9 +269,9 @@ var recolorCommand = async (args, io) => {
     ]);
     if (!manifest) throw new UsageError(problems[0]?.message ?? "manifest.json is not usable");
     const own = isObject(tokens) ? tokens : {};
-    map = themeMap(own, await themedTokens(dir, manifest, own, values.theme));
+    map = themeMap(own, await themedTokens(dir, manifest, own, themeArg(values)));
   } else {
-    throw new UsageError("give --map <file>, or --pack <pack> with --theme <id>");
+    throw new UsageError("give --map <file>, or --pack <pack> with --theme <id> or --palette <id>");
   }
   const r = await recolor(json, map, values.project);
   const text = [

@@ -1,4 +1,6 @@
 import path from "node:path";
+import { contrastWarnings, mapProblems, parseThemeMap, themeFromMap } from "../../palette/map.js";
+import { presets, resolvePalette } from "../../palette/registry.js";
 import { exists, listFiles, readJson, readText } from "../files.js";
 import { applyTheme, hasRecipe, THEME_ID } from "../load.js";
 import { includes, isObject, type Json, nonEmpty, type Problem, type RuleId, VN_PLATFORMS } from "../types.js";
@@ -122,6 +124,33 @@ function checkTokens(tokens: unknown): Problem[] {
     } else {
       for (const [name, leaf] of Object.entries(body)) out.push(...leafProblems(`${group}.${name}`, group, leaf));
     }
+  }
+  return out;
+}
+
+/**
+ * tokens/theme-map.json: well formed, every colour role mapped or fixed, and (as warnings) the contrast its own pairs reach with each
+ * preset palette.
+ */
+function checkThemeMap(tokens: unknown, raw: unknown): { problems: Problem[]; warnings: Problem[] } {
+  const at = "tokens/theme-map.json";
+  const { map, problems } = parseThemeMap(raw);
+  const out = { problems: problems.map((m) => p("tokens.palette", `${at}: ${m}`)), warnings: [] as Problem[] };
+  if (!map) return out;
+  const own: Json = isObject(tokens) ? tokens : {};
+  out.problems.push(...mapProblems(map, own).map((m) => p("tokens.palette", `${at}: ${m}`)));
+  if (out.problems.length || map.mode === "engine") return out;
+  const short: string[] = [];
+  for (const preset of presets()) {
+    const palette = resolvePalette(preset.id);
+    const theme = themeFromMap(map, palette, own);
+    if (!applyTheme(own, theme).problems.length) {
+      for (const w of contrastWarnings(map, theme, own)) short.push(`${preset.id}: ${w}`);
+    }
+  }
+  if (short.length) {
+    const more = short.length > 4 ? ` (and ${short.length - 4} more)` : "";
+    out.warnings.push(p("tokens.palette", `${at}: contrast falls short with ${short.slice(0, 4).join("; ")}${more}`));
   }
   return out;
 }
@@ -366,6 +395,14 @@ export async function checkDataFiles(packDir: string, m: Json): Promise<{ proble
   const themes = hasRecipe(m) ? await listFiles(at("tokens/themes")) : [];
   for (const theme of themes.filter((f) => f.rel.endsWith(".json"))) {
     await route(`tokens/themes/${theme.rel}`, checkTheme(tokens, await readJson(theme.abs), theme.rel));
+  }
+  const themeMap = await readJson(at("tokens/theme-map.json"));
+  if (themeMap === undefined && (await exists(at("tokens/theme-map.json")))) {
+    problems.push(p("tokens.palette", "tokens/theme-map.json: not valid JSON"));
+  } else if (themeMap !== undefined) {
+    const r = checkThemeMap(tokens, themeMap);
+    problems.push(...r.problems);
+    warnings.push(...r.warnings);
   }
   await route(null, checkCard(tokens, await readText(at("style-card.md"))));
   const variants = Array.isArray(m.variants)

@@ -4,6 +4,14 @@ import {
   hasRecipe
 } from "./pack-load.mjs";
 import {
+  contrastWarnings,
+  mapProblems,
+  parseThemeMap,
+  presets,
+  resolvePalette,
+  themeFromMap
+} from "./palette-map.mjs";
+import {
   VN_PLATFORMS,
   includes,
   isObject,
@@ -123,6 +131,28 @@ function checkTokens(tokens) {
     } else {
       for (const [name, leaf] of Object.entries(body)) out.push(...leafProblems(`${group}.${name}`, group, leaf));
     }
+  }
+  return out;
+}
+function checkThemeMap(tokens, raw) {
+  const at = "tokens/theme-map.json";
+  const { map, problems } = parseThemeMap(raw);
+  const out = { problems: problems.map((m) => p("tokens.palette", `${at}: ${m}`)), warnings: [] };
+  if (!map) return out;
+  const own = isObject(tokens) ? tokens : {};
+  out.problems.push(...mapProblems(map, own).map((m) => p("tokens.palette", `${at}: ${m}`)));
+  if (out.problems.length || map.mode === "engine") return out;
+  const short = [];
+  for (const preset of presets()) {
+    const palette = resolvePalette(preset.id);
+    const theme = themeFromMap(map, palette, own);
+    if (!applyTheme(own, theme).problems.length) {
+      for (const w of contrastWarnings(map, theme, own)) short.push(`${preset.id}: ${w}`);
+    }
+  }
+  if (short.length) {
+    const more = short.length > 4 ? ` (and ${short.length - 4} more)` : "";
+    out.warnings.push(p("tokens.palette", `${at}: contrast falls short with ${short.slice(0, 4).join("; ")}${more}`));
   }
   return out;
 }
@@ -304,6 +334,14 @@ async function checkDataFiles(packDir, m) {
   const themes = hasRecipe(m) ? await listFiles(at("tokens/themes")) : [];
   for (const theme of themes.filter((f) => f.rel.endsWith(".json"))) {
     await route(`tokens/themes/${theme.rel}`, checkTheme(tokens, await readJson(theme.abs), theme.rel));
+  }
+  const themeMap = await readJson(at("tokens/theme-map.json"));
+  if (themeMap === void 0 && await exists(at("tokens/theme-map.json"))) {
+    problems.push(p("tokens.palette", "tokens/theme-map.json: not valid JSON"));
+  } else if (themeMap !== void 0) {
+    const r = checkThemeMap(tokens, themeMap);
+    problems.push(...r.problems);
+    warnings.push(...r.warnings);
   }
   await route(null, checkCard(tokens, await readText(at("style-card.md"))));
   const variants = Array.isArray(m.variants) ? m.variants.filter(isObject).flatMap((v) => typeof v.id === "string" ? [v.id] : []) : [];

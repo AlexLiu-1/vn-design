@@ -13,6 +13,7 @@ import {
 } from "../pack/load.js";
 import { isObject, type Json } from "../pack/types.js";
 import { type VnRuntime, vnVersionWarning } from "../pack/version.js";
+import type { PaletteUse } from "../palette/pack.js";
 import { exampleFacts, placeholderCount, placeholderInputs } from "../recipe/check.js";
 import {
   blockCallsOf,
@@ -47,6 +48,8 @@ export interface Plan {
   flow: string | null;
   /** The colour theme the pack was loaded with (tokens/themes/<id>.json), if any. */
   theme?: string;
+  /** The palette (`--palette`) the theme comes from: its mode, contrast warnings, and for a pack with its own script the argument to give it. */
+  palette?: PaletteUse;
   stages: StagePlan[];
   totalSteps: { min: number; max: number };
   /** Calls beyond the sequence steps: inspecting the files, reading changes after each stop, checking the export. */
@@ -301,6 +304,7 @@ export async function planProduction(opts: {
     ok: inputProblems.length === 0,
     pack: pack.name,
     ...(pack.theme !== undefined ? { theme: pack.theme } : {}),
+    ...(pack.palette !== undefined ? { palette: pack.palette } : {}),
     flow: pack.build?.name ?? null,
     scriptDriven,
     declared: scriptDriven ? declared : { credits: [], uploads: [] },
@@ -363,9 +367,23 @@ function declaredSteps(v: unknown): string[] {
 }
 
 /** Text rendering of a plan for a pack whose own engine builds the video. */
+/** The lines about the palette of a plan, if it has one. */
+function paletteLines(p: Plan): string[] {
+  const u = p.palette;
+  if (!u) return [];
+  return [
+    `palette ${u.id} (${u.name}, ${u.mode} background): background ${u.bg}, accent ${u.accent}`,
+    ...(u.engineArg !== undefined
+      ? [`give the pack's own script: ${u.engineArg}${u.engineNote ? ` (${u.engineNote})` : ""}`]
+      : []),
+    ...u.warnings.map((w) => `palette warning: ${w}`),
+  ];
+}
+
 function scriptDrivenText(p: Plan): string {
   const lines = [
     `pack ${p.pack} (script-driven): vn-design does not plan its VN calls; follow the pack's own flow and engine`,
+    ...paletteLines(p),
     p.declared.credits.length
       ? `credits declared by the pack (vn-design does not plan them; quote before any, skip the ones for an input not used): ${p.declared.credits.join("; ")}`
       : "credits: none declared by the pack",
@@ -391,6 +409,7 @@ export function planText(p: Plan): string {
       : `${calls}, ${p.projects.min} new project`;
   const lines = [
     `pack ${p.pack} (${p.flow ?? "no flow"})${p.theme ? `, theme ${p.theme}` : ""}: ${header}`,
+    ...paletteLines(p),
     ...(p.projects.limitHint ? [`projects: ${p.projects.limitHint}`] : []),
     `about ${p.readCalls} more calls to read and check (inspect_media on each file, get_project_changes after each stop, get_workspace, the export check)`,
     ...p.stages.map((s) => `- ${s.stage}: ${s.steps} steps${s.checkpoint ? `, then stop at ${s.checkpoint}` : ""}`),

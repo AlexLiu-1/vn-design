@@ -51,6 +51,7 @@ export type RuleId =
   | "tokens.source"
   | "tokens.card_mismatch"
   | "tokens.theme"
+  | "tokens.palette"
   | "checklist.invalid"
   | "feasibility.invalid"
   | "unrecovered.invalid"

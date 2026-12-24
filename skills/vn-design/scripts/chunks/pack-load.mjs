@@ -1,4 +1,8 @@
 import {
+  paletteFor,
+  paletteSpecOf
+} from "./palette-map.mjs";
+import {
   isHex
 } from "./util-colour.mjs";
 import {
@@ -83,6 +87,11 @@ function reusableAssets(assets) {
 }
 async function themedTokens(dir, manifest, own, theme) {
   if (theme === void 0) return own;
+  const spec = paletteSpecOf(theme);
+  if (spec !== void 0) {
+    const r = await paletteFor(dir, spec, own);
+    return r.use.engineArg !== void 0 ? own : withTheme(own, r.theme, theme);
+  }
   if (!hasRecipe(manifest)) {
     throw new UsageError(
       `pack ${String(manifest.pack ?? path2.basename(dir))} has no build recipe: a colour theme is for a recipe`
@@ -102,6 +111,8 @@ async function loadPack(dir, variant, theme) {
   };
   const own = await data("tokens/tokens.json") ?? {};
   const tokens = await themedTokens(dir, manifest, own, theme);
+  const spec = paletteSpecOf(theme);
+  const palette = spec !== void 0 ? (await paletteFor(dir, spec, own)).use : void 0;
   const checklist = (await data("checklist.json"))?.items;
   const feasibility = (await data("feasibility.json"))?.effects;
   const unrecovered = (await data("unrecovered.json"))?.items;
@@ -137,6 +148,7 @@ async function loadPack(dir, variant, theme) {
     variants,
     ...variant !== void 0 ? { variant } : {},
     ...theme !== void 0 ? { theme } : {},
+    ...palette !== void 0 ? { palette } : {},
     buildInvalid: variant !== void 0 ? build === null : b !== void 0 && build === null,
     warnings
   };
@@ -144,6 +156,11 @@ async function loadPack(dir, variant, theme) {
 var THEME_ID = /^[a-z0-9][a-z0-9-]*$/;
 var hasRecipe = (m) => m.build !== void 0 || Array.isArray(m.variants);
 async function readTheme(dir, id) {
+  const spec = paletteSpecOf(id);
+  if (spec !== void 0) {
+    const own = await readJson(path2.join(dir, "tokens", "tokens.json"));
+    return (await paletteFor(dir, spec, isObject(own) ? own : {})).theme;
+  }
   const theme = THEME_ID.test(id) ? await readJson(path2.join(dir, "tokens", "themes", `${id}.json`)) : void 0;
   if (!isObject(theme)) throw new UsageError(`the pack has no theme ${id} (tokens/themes/${id}.json)`);
   return theme;

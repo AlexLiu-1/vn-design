@@ -1,5 +1,6 @@
 import path from "node:path";
 import { UsageError } from "../cli/errors.js";
+import { type PaletteUse, paletteFor, paletteSpecOf } from "../palette/pack.js";
 import type { BuildRecipe } from "../recipe/types.js";
 import { isHex } from "../util/colour.js";
 import { isPackJsonPath, readJson } from "./files.js";
@@ -85,6 +86,8 @@ export interface LoadedPack {
   variant?: string;
   /** The colour theme this pack was loaded with (tokens/themes/<id>.json): `tokens` already carry its colours. */
   theme?: string;
+  /** The palette (`--palette`) behind the theme: what it is, what falls short of contrast, the argument for a pack's own script. */
+  palette?: PaletteUse;
   /** The manifest has a build block but it has the wrong shape (a pack without any build block is script-driven). */
   buildInvalid?: boolean;
   warnings: string[];
@@ -120,6 +123,12 @@ export function reusableAssets(assets: unknown): string[] {
 /** A pack's tokens with a colour theme applied (`own` as they are without one); a theme is for a pack with a recipe. */
 export async function themedTokens(dir: string, manifest: Json, own: Json, theme?: string): Promise<Json> {
   if (theme === undefined) return own;
+  const spec = paletteSpecOf(theme);
+  if (spec !== undefined) {
+    const r = await paletteFor(dir, spec, own);
+    // a pack that draws with its own script takes the palette as an argument: its tokens stay
+    return r.use.engineArg !== undefined ? own : withTheme(own, r.theme, theme);
+  }
   if (!hasRecipe(manifest)) {
     throw new UsageError(
       `pack ${String(manifest.pack ?? path.basename(dir))} has no build recipe: a colour theme is for a recipe`,
@@ -144,6 +153,8 @@ export async function loadPack(dir: string, variant?: string, theme?: string): P
   };
   const own = (await data("tokens/tokens.json")) ?? {};
   const tokens = await themedTokens(dir, manifest, own, theme);
+  const spec = paletteSpecOf(theme);
+  const palette = spec !== undefined ? (await paletteFor(dir, spec, own)).use : undefined;
   const checklist = (await data("checklist.json"))?.items;
   const feasibility = (await data("feasibility.json"))?.effects;
   const unrecovered = (await data("unrecovered.json"))?.items;
@@ -182,6 +193,7 @@ export async function loadPack(dir: string, variant?: string, theme?: string): P
     variants,
     ...(variant !== undefined ? { variant } : {}),
     ...(theme !== undefined ? { theme } : {}),
+    ...(palette !== undefined ? { palette } : {}),
     buildInvalid: variant !== undefined ? build === null : b !== undefined && build === null,
     warnings,
   };
@@ -195,6 +207,11 @@ export const hasRecipe = (m: Json): boolean => m.build !== undefined || Array.is
 
 /** tokens/themes/<id>.json of a pack, or a usage error naming the themes it has. */
 export async function readTheme(dir: string, id: string): Promise<Json> {
+  const spec = paletteSpecOf(id);
+  if (spec !== undefined) {
+    const own = await readJson(path.join(dir, "tokens", "tokens.json"));
+    return (await paletteFor(dir, spec, isObject(own) ? own : {})).theme;
+  }
   const theme = THEME_ID.test(id) ? await readJson(path.join(dir, "tokens", "themes", `${id}.json`)) : undefined;
   if (!isObject(theme)) throw new UsageError(`the pack has no theme ${id} (tokens/themes/${id}.json)`);
   return theme;

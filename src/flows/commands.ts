@@ -8,6 +8,7 @@ import { type Command, registerCommand } from "../cli/main.js";
 import { readText, stripBom } from "../pack/files.js";
 import { type Inputs, isFileInput, type LoadedPack, loadPack } from "../pack/load.js";
 import { isObject } from "../pack/types.js";
+import { themeArg } from "../palette/pack.js";
 import { validateFacts } from "../sequence/facts.js";
 import { type Facts, parseMode, type Sequence, STAGES, type Stage } from "../sequence/types.js";
 import { buildSequence } from "./index.js";
@@ -76,10 +77,10 @@ export async function packAt(
 }
 
 /** The pack for each of its variants, or the pack itself when it has none (or the one variant asked for). */
-export async function packsAt(arg: string, io: Io, variant?: unknown): Promise<LoadedPack[]> {
-  const pack = await packAt(arg, io, { variant, allVariants: true });
+export async function packsAt(arg: string, io: Io, variant?: unknown, theme?: string): Promise<LoadedPack[]> {
+  const pack = await packAt(arg, io, { variant, theme, allVariants: true });
   if (pack.variant !== undefined || pack.variants.length === 0) return [pack];
-  return Promise.all(pack.variants.map((v) => loadPack(pack.dir, v.id)));
+  return Promise.all(pack.variants.map((v) => loadPack(pack.dir, v.id, theme)));
 }
 
 export function sequenceText(seq: Sequence): string {
@@ -109,6 +110,7 @@ const build: Command = async (args, io) => {
       mode: { type: "string" },
       variant: { type: "string" },
       theme: { type: "string" },
+      palette: { type: "string" },
     },
     1,
   );
@@ -118,7 +120,7 @@ const build: Command = async (args, io) => {
   }
   const mode = parseMode(values.mode);
   if (typeof values.inputs !== "string") throw new UsageError("--inputs <file> is required");
-  const pack = await packAt(positionals[0] as string, io, { variant: values.variant, theme: values.theme });
+  const pack = await packAt(positionals[0] as string, io, { variant: values.variant, theme: themeArg(values) });
   const inputs = await readInputs(path.resolve(io.cwd, values.inputs), pack);
   const facts = await readFacts(typeof values.facts === "string" ? path.resolve(io.cwd, values.facts) : undefined);
   const seq = buildSequence({ pack, inputs, facts, stage, mode });
@@ -146,11 +148,14 @@ const showreel: Command = async (args, io) => {
       aspect: { type: "string" },
       stages: { type: "string" },
       out: { type: "string" },
+      theme: { type: "string" },
+      palette: { type: "string" },
     },
     1,
   );
   const dir = positionals[0] as string;
-  const whole = await packAt(dir, io, { allVariants: true });
+  const theme = themeArg(values);
+  const whole = await packAt(dir, io, { allVariants: true, theme });
   const wanted =
     typeof values.variants === "string"
       ? values.variants
@@ -172,7 +177,7 @@ const showreel: Command = async (args, io) => {
     if (!(STAGES as readonly string[]).includes(s))
       throw new UsageError(`--stages: ${s} is not one of ${STAGES.join(", ")}`);
   }
-  const packs = await Promise.all(wanted.map((v) => loadPack(whole.dir, v)));
+  const packs = await Promise.all(wanted.map((v) => loadPack(whole.dir, v, theme)));
   const reel = await buildShowreel({
     packs,
     title: typeof values.title === "string" ? values.title : `${whole.name} showreel`,

@@ -8,6 +8,7 @@ import { readJson } from "../pack/files.js";
 import { themedTokens } from "../pack/load.js";
 import { readManifest } from "../pack/manifest.js";
 import { isObject } from "../pack/types.js";
+import { themeArg } from "../palette/pack.js";
 import { auditProject, projectAuditText } from "./audit.js";
 import { colourMap, recolor, themeMap } from "./recolor.js";
 
@@ -31,6 +32,7 @@ const recolorCommand: Command = async (args, io) => {
       map: { type: "string" },
       pack: { type: "string" },
       theme: { type: "string" },
+      palette: { type: "string" },
       project: { type: "string" },
       out: { type: "string" },
     },
@@ -41,7 +43,7 @@ const recolorCommand: Command = async (args, io) => {
   let map: Map<string, string>;
   if (typeof values.map === "string") {
     map = colourMap((await readJsonInput(io, values.map, "give the colour map file", "colour map")).json);
-  } else if (typeof values.pack === "string" && typeof values.theme === "string") {
+  } else if (typeof values.pack === "string" && themeArg(values) !== undefined) {
     const dir = await folderArg(io, values.pack);
     const [{ manifest, problems }, tokens] = await Promise.all([
       readManifest(dir),
@@ -49,9 +51,9 @@ const recolorCommand: Command = async (args, io) => {
     ]);
     if (!manifest) throw new UsageError(problems[0]?.message ?? "manifest.json is not usable");
     const own = isObject(tokens) ? tokens : {};
-    map = themeMap(own, await themedTokens(dir, manifest, own, values.theme));
+    map = themeMap(own, await themedTokens(dir, manifest, own, themeArg(values)));
   } else {
-    throw new UsageError("give --map <file>, or --pack <pack> with --theme <id>");
+    throw new UsageError("give --map <file>, or --pack <pack> with --theme <id> or --palette <id>");
   }
   const r = await recolor(json, map, values.project);
   const text = [

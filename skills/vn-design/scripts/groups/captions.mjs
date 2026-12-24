@@ -9,12 +9,12 @@ import {
   faceWidths
 } from "../chunks/text-faces.mjs";
 import {
+  aspectValue
+} from "../chunks/flows-geometry.mjs";
+import {
   readInputFile,
   writeOut
 } from "../chunks/cli-files.mjs";
-import {
-  aspectValue
-} from "../chunks/flows-geometry.mjs";
 import {
   CLOSERS,
   COMMA,

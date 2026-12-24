@@ -4,6 +4,7 @@ import { UsageError } from "../cli/errors.js";
 import { type Command, registerCommand } from "../cli/main.js";
 import { packAt, readFacts, readInputsFile } from "../flows/commands.js";
 import { parseVnRuntime } from "../pack/version.js";
+import { themeArg } from "../palette/pack.js";
 import { platformInfo } from "../platform/index.js";
 import { parseMode } from "../sequence/types.js";
 import { planProduction, planText } from "./plan.js";
@@ -17,6 +18,7 @@ const plan: Command = async (args, io) => {
       clips: { type: "string" },
       variant: { type: "string" },
       theme: { type: "string" },
+      palette: { type: "string" },
       facts: { type: "string" },
       "vn-version": { type: "string" },
       platform: { type: "string" },
@@ -27,7 +29,7 @@ const plan: Command = async (args, io) => {
   const mode = parseMode(values.mode);
   const clips = numberFlag(values, "clips", { positive: true, integer: true });
   if (clips !== undefined && mode !== "single-project") throw new UsageError("--clips is for --mode single-project");
-  const pack = await packAt(positionals[0] as string, io, { variant: values.variant, theme: values.theme });
+  const pack = await packAt(positionals[0] as string, io, { variant: values.variant, theme: themeArg(values) });
   const { inputs, unused } = await readInputsFile(path.resolve(io.cwd, values.inputs), pack);
   const facts = typeof values.facts === "string" ? await readFacts(path.resolve(io.cwd, values.facts)) : undefined;
   const vnText = typeof values["vn-version"] === "string" ? values["vn-version"] : undefined;
