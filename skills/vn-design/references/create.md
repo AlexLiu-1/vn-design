@@ -14,6 +14,8 @@ Ask only what changes the video, and not what you can decide:
 - What it says, how long, which shape (16:9, 9:16, 1:1), which language for the captions.
 - The voice: the user's own recording (free), VN's voice (spends credits and sends the text to VN's server: quote first,
   see `explain.md` section 2), or none. Music: the user's own file or none.
+- Pictures and clips: what the user has. For what they lack and VN cannot make, CawCut can generate it (`cawcut.md`:
+  optional, costs credits).
 - A reference (a video, a picture, a link) only as a mood: use it to understand, never copy its picture, text or sound.
   If the user wants the style saved from a reference, that is `make-pack.md`.
 

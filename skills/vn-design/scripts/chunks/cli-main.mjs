@@ -72,7 +72,7 @@ async function loadCommands(words) {
   await Promise.all(commandModules(words).map((load) => load()));
 }
 function packageVersion() {
-  if (true) return "0.1.4";
+  if (true) return "0.1.5";
   const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
   return pkg.version;
 }
