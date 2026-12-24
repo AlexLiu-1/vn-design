@@ -33,7 +33,7 @@ def dv20(topic,data):
         if i==hi:
             wl=c.w(nm,"fontStrong",26)+36;c.blk("primary",cx-wl/2,B+22,wl,44,3.6,op=1);c.mkfs.append(dict(ov=len(c.ov)-1,kf=[dict(atSec=3.6,mask=dict(x=0.5,y=0.5,width=0.02,height=1)),dict(atSec=4.0,mask=MF,easing="cubic-out")]))
         c.tx_(nm,"fontStrong",26,"text",cx,B+44,t+0.3);ci=len(c.tx)-1
-        if i==hi:c.tkf.append(dict(tx=ci,kf=[dict(atSec=3.6,color="#FFFFFF"),dict(atSec=4.0,color=T["onPrimary"])]))
+        if i==hi:c.tkf.append(dict(tx=ci,kf=[dict(atSec=3.6,color=T["text"]),dict(atSec=4.0,color=T["onPrimary"])]))
         else:c.tkf.append(dict(tx=ci,kf=[dict(atSec=3.6,opacity=1),dict(atSec=4.0,opacity=0.45)]))
     return c
 if __name__=="__main__":

@@ -20,7 +20,7 @@
 - One line: a dark, techy infographic — accent-coloured bars, rings and lines grow item by item, big numbers roll and settle.
 
 ### 1. Design tokens (`tokens/tokens.json`, `tokens/design-notes.json`, `reusable/engine/theme_*.json`)
-- Built-in theme: `orange-white` (primary #FF7A1A, secondary #F5F1EA, accent #FFB36B, bg #0E0B08). Add themes by copying the JSON and changing the values.
+- Built-in theme: `orange-white` (primary #FF7A1A, secondary #F5F1EA, accent #FFB36B, bg #0E0B08). Add themes by copying the JSON and changing the values. Any `custom:<bg>:<accent>` pair is derived into the same roles by `themes.py` (light backgrounds flip text and lines to dark ink; the alert colour avoids the accent hue). The preset palettes are kept by the skill, not by this pack: `vn-design palette list`, and `vn-design plan <pack> --palette <id>` prints the `custom:<bg>:<accent>` argument for the engine.
 - **Every colour is a role** (bg / primary / primaryDim / secondary / secondaryDim / accent / neutral / track / surface / text / textDim / textMuted / onPrimary / badgeNeutral / grid / seg1-3 …).
 - Fonts: title Mohave-MediumItalic; body Inter-SemiBold, emphasis Inter-Bold, numbers and big headings Inter-ExtraBold. Size conversion: **VN font size = pixel size ÷ 2.53** (960×540 basis) [measured].
 - Positions are canvas ratios (x/960, y/540). VN text x, y are the **centre of the text box**; left or right alignment uses the width table (`metrics.py`, error < 1 % [measured]).
@@ -144,7 +144,7 @@ Do not reuse anyone else's data, company or country examples, series titles or w
 **Confirmation path (before generating any video, one question per step): ① aspect → ② colours → ③ topic → ④ data.** The aspect decides layout and planner (`build.py 16x9|9x16`), colours pick a theme or custom role colours, topic = wording, data = numbers. After step ④ show the derived values (shares, ratio, roll end values, highlighted rows) before building.
 
 ### C1. Layout differences between 9:16 and 16:9
-- **Content area**: content covers about 85-90 % of the frame in the 9:16 builds of v1.0 [measured]. The canvas basis is 540×960; layouts are written in 480×854 reference px and multiplied by 1.125 [measured].
+- **Content area**: content sits in the upper ~72 % of the frame (y ≤ 0.72); the lower 28 % is left free for platform UI [measured]. The canvas basis is 540×960; layouts are written in 480×854 reference px and multiplied by 1.125 [measured].
 - **Font size**: VN font size scales with **canvas width**: `VN size = em_px × 1.125 ÷ (2.53 × 540/960)` (÷ 2.53 on a 960-wide 16:9 canvas) [measured].
 - dv01: not side by side; A is centred then moves up, B appears below it → both shrink and left-align → bars below → ratio as a large centred number → pill + subtitle.
 - dv02: name and rank sit **above the bar**, value on the right of the track; row pitch 69.5 px; title and badge left-aligned.

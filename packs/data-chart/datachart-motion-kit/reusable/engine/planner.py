@@ -75,7 +75,7 @@ def dv03(T,topic,data):
     ys=[193+54*i for i in range(N)]; SC=300/max(abs(v) for _,v in rows); t0s=[round(1.2+0.8*i,2) for i in range(N)]
     base=ys[-1]+26
     p.block("grid",137,base,686,1.2,0.9,0.25); p.block("primary",374,40,212,19,0.15)
-    p.block("#FFFFFF",479.3,142,1.4,base+10-142,0.5,0.85,grow=(0.5,1.4,"D"),name="axis"); p.block("#FFFFFF",476.5,138.5,7,7,0.5,name="dot")
+    p.block("line",479.3,142,1.4,base+10-142,0.5,0.85,grow=(0.5,1.4,"D"),name="axis"); p.block("line",476.5,138.5,7,7,0.5,name="dot")
     p.text(topic["tag"],"fontHeavy",11,"onPrimary",480,49.5,0.15); p.text(topic["title"],"fontHeavy",40,"text",480,94,0.0)
     p.lt(topic["left"],"fontHeavy",16,154,131,0.5,"primary"); p.rt(topic["right"],"fontHeavy",16,801,131,0.5,"secondary")
     p.text("‹","fontStrong",32,"primary",86,128,0.5); p.text("›","fontStrong",32,"secondary",868,128,0.5)
@@ -108,7 +108,7 @@ def dv01(T,topic,data):
     mini=max(round(vB/vA*bw),10)
     p.block("primary",73,372,mini,38,3.7,grow=(3.7,4.3,"R"),corner=8,name="mini")
     p.block("grid",73,417,bw,1,3.6,0.2)
-    for k in range(11): p.block("#FFFFFF",73+bw/10*k,414,1,6,3.6,0.35)
+    for k in range(11): p.block("line",73+bw/10*k,414,1,6,3.6,0.35)
     for k in range(1,10): p.block("divider",73+bw/10*k-1,220,2,40,3.4)
     p.block("primary",640,350,170,24,5.1); p.text(topic["ratioNote"],"fontHeavy",13,"onPrimary",725,362,5.1)
     p.text(topic["ratioSub"],"fontText",21,"text",725,400,5.5)
@@ -173,7 +173,7 @@ def dv05(T,topic,data):
     p.text("0%","fontText",13,"textDim",338,60,0.2); p.rt("−40%","fontText",13,772,226,0.2,"textDim"); p.rt("−80%","fontText",13,772,396,0.2,"textDim")
     xs=data["x"]; p.lt(xs[0],"fontStrong",14,59,435,0.2,"text"); p.text(xs[1],"fontStrong",14,"text",426,435,0.2); p.rt(xs[2],"fontStrong",14,772,435,0.2,"text")
     ye=Hp[-1][1]; yr=Mp[-1][1]
-    p.block("#FFFFFF",X1-3.5,yr-3.5,7,7,2.4); p.block("accent",X1-3.5,ye-3.5,7,7,2.4); p.block("tagDark",786,ye-14,64+ (len(topic["focus"])-6)*9,26,2.4)
+    p.block("line",X1-3.5,yr-3.5,7,7,2.4); p.block("accent",X1-3.5,ye-3.5,7,7,2.4); p.block("tagDark",786,ye-14,64+ (len(topic["focus"])-6)*9,26,2.4)
     p.lt(topic["ref"],"fontStrong",15,786,yr-2,2.4,"text"); p.text(topic["focus"],"fontStrong",14,"accent",786+(64+(len(topic["focus"])-6)*9)/2,ye-1,2.4)
     p.rt(topic["note"],"fontText",17,898,142,2.6,"text"); p.block("accent",64,310,2,72,2.9); p.lt(topic["cap"],"fontText",14,78,321,2.9,"textDim")
     end=-data["focus"][-1]; seq=[round(end*f) for f in (0.05,0.12,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,0.96,0.99)]
@@ -220,5 +220,5 @@ def dv04(T,topic,data):
 BUILD={"dv01":dv01,"dv02":dv02,"dv03":dv03,"dv04":dv04,"dv05":dv05,"dv06":dv06}
 if __name__=="__main__":
     chart,theme,ds=sys.argv[1],sys.argv[2],sys.argv[3]
-    T=json.load(open(f"{HERE}/theme_{theme}.json",encoding="utf-8")); S_=json.load(open(f"{HERE}/samples/{chart}.json",encoding="utf-8"))[ds]
+    import themes; T=themes.load(theme); S_=json.load(open(f"{HERE}/samples/{chart}.json",encoding="utf-8"))[ds]
     BUILD[chart](T,S_["topic"],S_["data"]).emit(f"{chart} {ds}")

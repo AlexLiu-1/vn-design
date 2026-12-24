@@ -29,7 +29,7 @@ def dv19(topic,data):
     c.mkfs.append(dict(svg=0,kf=[dict(atSec=2.9,mask=dict(x=0.5,y=0,width=1,height=0.02)),dict(atSec=3.4,mask=MF,easing="cubic-out")]))
     for i,cx in enumerate(CX):
         f=1-dr[i]/100;ym=(TOP+B-H*f)/2-2;t=3.4+0.1*i;lab=f"\u2212{dr[i]}%";wl=c.w(lab,"fontHeavy",13)+10;px=cx+3+CW/2+6
-        c.blk("#3A2420",px,ym-13,wl,26,t);c.tx_(lab,"fontHeavy",13,"alert",px+wl/2,ym,t+0.05)
+        c.blk(T["alertBg"],px,ym-13,wl,26,t);c.tx_(lab,"fontHeavy",13,"alert",px+wl/2,ym,t+0.05)
     return c
 if __name__=="__main__":
     out=sys.argv[1] if len(sys.argv)>1 else ".";s=json.load(open(f"{HERE}/samples/dv19.json",encoding="utf-8"))[os.environ.get("DV_SET","A")]

@@ -3,7 +3,7 @@
 import json,math,sys,os
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 from metrics import width
-THEME=os.environ.get("DV_THEME","orange");T=json.load(open(HERE+f"/theme_{THEME}.json",encoding="utf-8"));END=7.0
+THEME=os.environ.get("DV_THEME","orange");import themes;T=themes.load(THEME);END=7.0
 class C:
     def __init__(s,asp):
         s.asp=asp;s.W,s.H=(960,540) if asp=="16x9" else (540,960)

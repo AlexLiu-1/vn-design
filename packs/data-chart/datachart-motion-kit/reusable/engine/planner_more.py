@@ -122,7 +122,7 @@ def dv19(topic,data):
     c.mkfs.append(dict(svg=0,kf=[dict(atSec=2.9,mask=dict(x=0.5,y=0,width=1,height=0.02)),dict(atSec=3.4,mask=MF,easing="cubic-out")]))
     for i,cx in enumerate(CX):
         f=1-dr[i]/100;ym=(TOP+B-H*f)/2-2;t=3.4+0.1*i;lab=f"\u2212{dr[i]}%";wl=c.w(lab,"fontHeavy",16)+22
-        c.blk("#3A2420",cx+37+8,ym-15,wl,30,t);c.tx_(lab,"fontHeavy",16,"alert",cx+37+8+wl/2,ym,t+0.05)
+        c.blk(T["alertBg"],cx+37+8,ym-15,wl,30,t);c.tx_(lab,"fontHeavy",16,"alert",cx+37+8+wl/2,ym,t+0.05)
     return c
 def dv20(topic,data):
     # Three columns on dim tracks; one value corrects (17 -> 19), then the others dim and the winner's label gets a pill.
@@ -157,7 +157,7 @@ def dv20(topic,data):
         if i==hi:
             wl=c.w(nm,"fontStrong",15)+26;c.blk("primary",cx-wl/2,B+14,wl,24,3.6,op=1);c.mkfs.append(dict(ov=len(c.ov)-1,kf=[dict(atSec=3.6,mask=dict(x=0.5,y=0.5,width=0.02,height=1)),dict(atSec=4.0,mask=MF,easing="cubic-out")]))
         c.tx_(nm,"fontStrong",15,"text",cx,B+26,t+0.3);ci=len(c.tx)-1
-        if i==hi:c.tkf.append(dict(tx=ci,kf=[dict(atSec=3.6,color="#FFFFFF"),dict(atSec=4.0,color=T["onPrimary"])]))
+        if i==hi:c.tkf.append(dict(tx=ci,kf=[dict(atSec=3.6,color=T["text"]),dict(atSec=4.0,color=T["onPrimary"])]))
         else:c.tkf.append(dict(tx=ci,kf=[dict(atSec=3.6,opacity=1),dict(atSec=4.0,opacity=0.45)]))
     return c
 F={"dv16":dv16,"dv17":dv17,"dv18":dv18,"dv19":dv19,"dv20":dv20}

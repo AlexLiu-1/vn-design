@@ -25,7 +25,7 @@ BG=os.path.normpath(os.path.join(HERE,"..","..","backgrounds"))  # the backgroun
 def bg_files(T,tag):
     os.makedirs(BG,exist_ok=True)
     write(f"{BG}/bg9_grid_{tag}.svg",head9(T)+"</svg>")
-    g=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 854" width="480" height="854"><defs><radialGradient id="bgr" cx="0.5" cy="0.25" r="0.9"><stop offset="0" stop-color="{T["glow"]}"/><stop offset="1" stop-color="{T["bg"]}"/></radialGradient></defs><rect width="480" height="854" fill="url(#bgr)"/><g fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.3"><path d="M-20 80 C 60 20 140 90 110 170 C 90 230 30 250 -20 230"/><path d="M-20 100 C 50 55 120 100 95 165 C 75 215 30 235 -20 215"/><path d="M500 790 C 420 840 350 790 380 730 C 400 690 450 680 500 690"/><path d="M500 770 C 430 815 360 775 385 728 C 405 696 450 690 500 702"/></g></svg>'
+    g=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 854" width="480" height="854"><defs><radialGradient id="bgr" cx="0.5" cy="0.25" r="0.9"><stop offset="0" stop-color="{T["glow"]}"/><stop offset="1" stop-color="{T["bg"]}"/></radialGradient></defs><rect width="480" height="854" fill="url(#bgr)"/><g fill="none" stroke="{T["line"]}" stroke-opacity="0.16" stroke-width="1.3"><path d="M-20 80 C 60 20 140 90 110 170 C 90 230 30 250 -20 230"/><path d="M-20 100 C 50 55 120 100 95 165 C 75 215 30 235 -20 215"/><path d="M500 790 C 420 840 350 790 380 730 C 400 690 450 680 500 690"/><path d="M500 770 C 430 815 360 775 385 728 C 405 696 450 690 500 702"/></g></svg>'
     write(f"{BG}/bg9_glow_{tag}.svg",g)
 # ---- DV-02
 def dv02(T,topic,data):
@@ -57,7 +57,7 @@ def dv03(T,topic,data):
     p=P9(T); rows=data["rows"]; N=len(rows); CX=240; ys=[258+85.3*i for i in range(N)]
     SC=134/max(abs(v) for _,v in rows) if False else 6.95*19.2/max(abs(v) for _,v in rows); t0s=[round(1.2+0.8*i,2) for i in range(N)]; base=ys[-1]+49
     p.block("grid",107,base,267,1.2,0.9,0.25); p.block("primary",143,85,194,23,0.15)
-    p.block("#FFFFFF",CX-0.7,203,1.4,base+4-203,0.5,0.85,grow=(0.5,1.4,"D"),name="axis"); p.block("#FFFFFF",CX-3.5,199.5,7,7,0.5,name="dot")
+    p.block("line",CX-0.7,203,1.4,base+4-203,0.5,0.85,grow=(0.5,1.4,"D"),name="axis"); p.block("line",CX-3.5,199.5,7,7,0.5,name="dot")
     p.text(topic["tag"],"fontHeavy",11.5,"onPrimary",CX,96.5,0.15); tem=min(30.5,30.5*440/p.w(topic["title"],"fontHeavy",30.5)); p.text(topic["title"],"fontHeavy",tem,"text",CX,138,0.0)
     p.lt(topic["left"],"fontHeavy",15.5,96,186,0.5,"primary"); p.rt(topic["right"],"fontHeavy",15.5,384,186,0.5,"secondary")
     p.text("‹","fontStrong",26,"primary",62,184,0.5); p.text("›","fontStrong",26,"secondary",418,184,0.5)
@@ -120,7 +120,7 @@ def dv05(T,topic,data):
     p.rt("0%","fontText",12,360,y0-10,0.2,"textDim"); p.rt("−40%","fontText",12,360,y0+40*sc-10,0.2,"textDim"); p.rt("−80%","fontText",12,360,y0+80*sc-10,0.2,"textDim")
     xs=data["x"]; p.lt(xs[0],"fontStrong",12.5,36,663,0.2,"text"); p.text(xs[1],"fontStrong",12.5,"text",199,663,0.2); p.rt(xs[2],"fontStrong",12.5,361,663,0.2,"text")
     ye=Hp[-1][1];yr=Mp[-1][1]; tw=max(56,p.w(topic["focus"],"fontStrong",12.5)+16)
-    p.block("#FFFFFF",X1-3.5,yr-3.5,7,7,2.4);p.block("accent",X1-3.5,ye-3.5,7,7,2.4);p.block("tagDark",372,ye-11,tw,22,2.4)
+    p.block("line",X1-3.5,yr-3.5,7,7,2.4);p.block("accent",X1-3.5,ye-3.5,7,7,2.4);p.block("tagDark",372,ye-11,tw,22,2.4)
     p.lt(topic["ref"],"fontStrong",12.5,378,yr,2.4,"text"); p.text(topic["focus"],"fontStrong",12.5,"accent",372+tw/2,ye,2.4)
     p.lt(topic["note"],"fontText",14.7,36,153,2.6,"text"); p.block("accent",39,575,2,62,2.9); p.lt(topic["cap"],"fontText",12.5,52,589,2.9,"textDim")
     end=-data["focus"][-1]; seq=[round(end*f) for f in (0.05,0.12,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,0.96,0.99)]
@@ -183,7 +183,7 @@ def dv01(T,topic,data):
     p.block("barLight",bx,238,bw,34,3.4,grow=(3.4,4.3,"R"),corner=8,name="bar");p.block("primary",bx,368,max(round(vB/vA*bw),10),33,3.7,grow=(3.7,4.3,"R"),corner=8,name="mini")
     for yy in (283,410):
         p.block("grid",bx,yy+3,bw,1,3.6,0.2)
-        for k in (0,2,4,6,8,11): p.block("#FFFFFF",bx+bw/11*k,yy,1,6,3.6,0.35)
+        for k in (0,2,4,6,8,11): p.block("line",bx+bw/11*k,yy,1,6,3.6,0.35)
     for k in range(1,12): p.block("divider",bx+bw/12*k-1,238,2,34,3.4)
     p.block("primary",125,590,230,30,5.1);p.text(topic["ratioNote"],"fontHeavy",16.5,"onPrimary",240,605,5.1);p.text(topic["ratioSub"],"fontText",23,"text",240,640,5.5)
     seq=[max(1,round(ratio*f)) for f in (0.25,0.45,0.6,0.75,0.9)]+[ratio];t=3.95
@@ -193,5 +193,5 @@ def dv01(T,topic,data):
 BUILD={"dv01":dv01,"dv02":dv02,"dv03":dv03,"dv04":dv04,"dv05":dv05,"dv06":dv06}
 if __name__=="__main__":
     chart,theme,ds=sys.argv[1:4]
-    T=json.load(open(f"{HERE}/theme_{theme}.json",encoding="utf-8"));S_=json.load(open(f"{HERE}/samples/{chart}.json",encoding="utf-8"))[ds]
-    bg_files(T,theme); BUILD[chart](T,S_["topic"],S_["data"]).emit(f"{chart} 9:16 {ds}")
+    import themes; T=themes.load(theme);S_=json.load(open(f"{HERE}/samples/{chart}.json",encoding="utf-8"))[ds]
+    import re; bg_files(T,re.sub(r"[^a-z0-9-]","-",theme.lower())); BUILD[chart](T,S_["topic"],S_["data"]).emit(f"{chart} 9:16 {ds}")

@@ -37,9 +37,9 @@
 ## How to use
 ```bash
 cd reusable/engine
-python3 -I build.py 9x16 dv02 orange B   # aspect (16x9|9x16)  chart  theme (orange|custom)  dataset (A|B from samples/)
+python3 -I build.py 9x16 dv02 orange B   # aspect (16x9|9x16)  chart (dv01-dv20)  theme (orange | ocean | custom:<bg>:<accent>)  dataset (A|B)  [out_dir]
 ```
-Hand the output to VN following `prompts.md` Group B. Switching theme colours = rebuild the page (Group C, verified). Custom theme: copy `theme_orange.json` and change the colour values. Custom data: follow `samples/<chart>.json` (topic + data).
+Hand the output to VN following `prompts.md` Group B. Switching theme colours = rebuild the page (Group C, verified). Colours: a preset palette of the skill (`vn-design palette list`) or `custom:<bg>:<accent>` (see v1.3 below). Custom data: follow `samples/<chart>.json` (topic + data).
 
 ## Status
 - Version 0.3 (2026-12-16, verified on VN 1.9.0). All six components were rebuilt in VN in both aspects with the orange-white theme and sample set B, and passed preview checks (self-rated about 8/10).
@@ -104,6 +104,21 @@ Known limits: the builds were checked on preview frames and exported frames in V
 - Fonts: Mohave (display) and Inter (text) are used by name; both ship with VN. SVG text uses font-family Inter.
 - Demo videos are H.264, yuv420p, 24 fps, no audio, at most 480p (854x480 or 480x854), with the moov atom at the front, so they play on both systems and stream well. The zip stores every file with relative paths, no hidden OS files, no absolute paths.
 
+## v1.3: any background + accent pair, and the skill's preset palettes
+Give a **background + accent** pair and every other role colour (text, tracks, segments, pills, alert, backgrounds, SVG layers) is derived automatically, light or dark.
+
+```bash
+cd reusable/engine
+python3 -I build.py 9x16 dv10 custom:101211:D1FA65 A out          # your own pair: custom:<bg>:<accent>
+python3 -I make_theme.py --bg 101211 --accent D1FA65 --name my-brand --out themes_out   # save theme_*.json + 4 themed backgrounds
+```
+- The 24 preset palettes are not stored in this pack: they live in the vn-design skill (`vn-design palette list`). `vn-design plan <pack> --palette <id>` prints the `custom:<bg>:<accent>` argument to give the engine (`tokens/theme-map.json`, mode `engine`).
+- `themes.py` derives the roles and picks an alert colour that does not clash with the accent. Light backgrounds switch to dark text and dark lines automatically.
+- Several charts in one project: `build.py ... --offset SEC` shifts every start time by SEC, so the output is in timeline seconds for a later page (prompts.md Group E).
+- Every planner (dv01 to dv20, both aspects) accepts these theme names through `build.py`, `DV_THEME=<name>` or the planner's theme argument.
+- Themed backgrounds (grid and glow, 16:9 and 9:16) are written by `make_theme.py` (it recolours the orange templates in `backgrounds/`); use them with `replace_media` on the main track (prompts.md Group C).
+- Checked: all 24 presets x 20 charts x 2 aspects (960 builds) ran without errors in the standalone v1.3.2 pack, plus a custom pair. Not yet viewed chart by chart in VN with every preset; low-contrast pairs (e.g. a mid-tone background) are legible but worth a look before delivery.
+
 ## In the vn-design repository
 - Brought to style pack spec 2.1: `tokens/tokens.json` has the spec's shape (the old file with the themes, roles and layout is `tokens/design-notes.json`), and `checklist.json`, `feasibility.json`, `unrecovered.json` and `example/inputs.json` are new.
 - `vn.min_version` names a version for each platform (Windows 0.7.0.298, macOS 1.9.0); the pack places SVG items.
@@ -111,3 +126,4 @@ Known limits: the builds were checked on preview frames and exported frames in V
 - The SVGs of `reusable/engine/svg_ext/` carry `data-vn-reason`, and `planner_ext.py` writes it.
 - The input type `choice` is `text`.
 - The 9:16 builds `planner9x_dv10.py` to `planner9x_dv20.py`, `planner_new.py` and `planner_more.py` write their SVGs with `data-vn-reason="undrawable"` on the root. The `showcase/` folder of the standalone pack is not part of this copy (the README GIFs live in `docs/assets/`).
+- v1.3.2 brought in from the standalone pack: `themes.py` and `make_theme.py` (custom background + accent themes), the theme-aware planners (alert background, line and text colours come from the theme), the 9:16 content-area note. The vn-design copies of the planners keep their `data-vn-reason` SVG marks and the `backgrounds/` folder. The preset palette list (`palettes.json`), the palette table animation and the preset backgrounds of the standalone pack are not part of this copy: the presets are kept only in the skill (`palettes/palettes.json`).
