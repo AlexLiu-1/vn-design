@@ -174,6 +174,8 @@ recipe: the project's times and number of scenes are fixed, only the words, medi
   to it with `$token`, so a theme (`tokens/themes/<id>.json`) recolours the whole pack. Put `tokens` into
   `tokens/tokens.json`, rename the roles by what they do, and add the `card` lines to the style card (it must mention
   every colour token). A colour with an alpha byte stays as it is.
+- `tokens/theme-map.json` (optional) says how each colour role takes its value from a preset palette's slots, so
+  `--palette <id>` recolours the pack (`spec/style-pack.md` section 4.9).
 
 ## coverage.json (optional)
 

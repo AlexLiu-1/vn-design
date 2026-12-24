@@ -57,14 +57,26 @@ Packs live in the folder `doctor` reports as `packs_root` (Windows:
 For each pack, `vn-design pack brief <pack> --format text` gives a short summary.
 Read the brief, not the whole style card, unless you need a detail.
 
+## Colours: preset palettes
+
+`palettes/palettes.json` holds the preset palettes. `vn-design palette table` prints the fixed picker (number, name, background, accent, dark or
+light, and how to answer): show it as it is. When the user wants a pack in other colours, let them
+pick one by number or id (or give `custom:<bg>:<accent>`) and pass `--palette <id>` to `plan`, `build`, `showreel` or `recolor`: a pack that has
+`tokens/theme-map.json` takes the colours from it, and `plan` lists any contrast that falls short. A pack without a map refuses
+`--palette`: use its own `--theme` or tell the user it has no palette support yet.
+
 ## Always plan first
 
 Before any production: collect the inputs, run `vn-design plan <pack> --inputs <file>` (with no pack, write the same
 plan yourself, see `references/create.md`), and show the user the number of VN calls, where you will stop for them,
 what costs credits and what uploads their media. Pass `--vn-version "<first line of get_workspace>"` so that the plan
-warns when VN is older than the pack's `vn.min_version`; tell the user about that warning. Start only after they agree.
-That one go-ahead covers every upload the plan lists, so do not ask about those
-again while you run; credits are still quoted per call.
+warns when VN is older than the pack's `vn.min_version`; tell the user about that warning.
+
+**When to wait for a yes:** only when the plan declares credits or uploads of the user's media, needs VN Pro the user lacks, or a
+choice that changes the result is still open. When the user has chosen everything the plan is made of (the look, the colours, the
+content) and it declares no credits and no uploads, show the plan as information and start at once: do not ask "start?" again.
+A yes to a plan that lists uploads covers all of them, so do not ask about those again while you run; credits are still quoted
+per call. Put every open choice (which components, which colours, the topic) into one round of questions, not several.
 
 Ask only about what is the user's call. For a low-stakes choice (a free animation,
 font or effect) pick what fits the pack and say what you picked; the user can change

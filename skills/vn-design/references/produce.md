@@ -24,6 +24,12 @@ the SKILL.md one folder up says how to run them.
    which and why, and let them change it), then give `--variant <id>` to `plan`, `build` and
    `verify-export`, and read the brief again with `pack brief <pack> --variant <id>`. Do not mix
    styles in one video.
+   **Colours:** if the pack has `tokens/theme-map.json` (`pack brief` shows it), offer the pack's own colours or a preset
+   palette in the same round as the other open choices (which components, the topic): print `vn-design palette table` as it is
+   (number, name, background, accent, dark or light) and ask once; the answer is a number, an id, `custom:<bg>:<accent>`, or
+   "keep". Do not ask a second question to narrow it down. Use the same `--palette <id>` in `plan`, in every `build` and in
+   `showreel`. Read the plan's `palette` lines: tell the user about a contrast warning, and give a pack in engine mode the printed
+   argument (`give the pack's own script: ...`). Look at a preview before going on: a palette is not verified for every variant.
 4. Run `vn-design plan <pack> --inputs inputs.json` (with `--variant <id>` for a pack with
    styles). Fix every `inputProblems`
    entry with the user. For each `agentChecks` entry, call `inspect_media` and
@@ -36,7 +42,8 @@ the SKILL.md one folder up says how to run them.
    with `--facts <file>`: the counts and the problems then follow them (the project, its
    revision and the item ids in the file are left out of a plan).
    Show the plan, including its `permissions` (the VN tools the production uses,
-   uploads, credits), and get the user's go-ahead.
+   uploads, credits). Wait for the user's go-ahead only when it declares credits or uploads, or something is still open
+   (`SKILL.md`, "When to wait for a yes"); when the user has chosen everything and it declares neither, start at once.
 5. Missing preset ids in the pack's `reusable/vn-presets.json` (the brief lists
    them as "Presets still to choose"):
    - A music preset is only needed when the user gave no music of their own

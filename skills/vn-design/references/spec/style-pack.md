@@ -59,6 +59,7 @@ structure in pages; in a video, a page is a shot or a segment.
 ├── source/source.json     facts about the reference (path, specs, rights note); never the reference itself
 ├── tokens/tokens.json     design tokens, independent of output format
 ├── tokens/themes/         optional: colour themes, one file each (section 4.8)
+├── tokens/theme-map.json  optional: how colour roles take their values from a preset palette (section 4.9)
 ├── checklist.json         acceptance checklist, 8-12 items
 ├── feasibility.json       how each effect is made in VN, or why it cannot be
 ├── unrecovered.json       what could not be confirmed and how to confirm it
@@ -281,6 +282,44 @@ keep their values. A theme works with every variant. `verification.json` records
 pack's own colours; a theme is not verified on its own. In a pack with a build recipe, `pack check` refuses a theme that names
 a role `tokens.json` lacks or a colour that is not `#RRGGBB` / `#RRGGBBAA` (`tokens.theme`).
 
+### 4.9 Preset palettes (`--palette`)
+
+The skill ships `palettes/palettes.json`: preset palettes, each with a stable `id`, a display number `no`, a `name`, a background
+`bg` and an accent `accent` (both `#RRGGBB`), and optionally `overrides`: `{ "<slot>": "#RRGGBB" }` that hand-picks a derived slot
+where the formula looks wrong. `vn-design palette list` shows them; `vn-design palette show <id|no|custom:<bg>:<accent>> [--pack <pack>]`
+shows the derived slots and what a pack gets. A palette can also be given as `custom:RRGGBB:RRGGBB`.
+
+From the two colours vn-design derives standard slots (dark or light background decides the formulas): `bg`, `bg_deep`, `surface`,
+`panel`, `line`, `track`, `text`, `muted`, `dim`, `paper` (a card colour) and `ink` (text on it), `accent`, `accent_soft`, `accent_dark`,
+`accent_on` (text on the accent), `secondary`, `secondary_light`, `tertiary`, `tertiary_deep` (shades near the accent's hue), `warm_tint`,
+`warm_ground`. It also reports contrast that falls short (text on `bg`, `accent_on` on `accent`, ...).
+
+A pack opts in with `tokens/theme-map.json`:
+
+```json
+{
+  "schema": "vn-design.theme-map/1",
+  "mode": "roles",
+  "roles": { "ground": "bg", "ground_alt": "surface", "warm_tint": { "mix": ["bg", "accent", 0.28] } },
+  "fixed": ["skin"],
+  "contrast": [{ "fg": "text", "bg": "ground", "min": 4.5 }]
+}
+```
+
+- `roles` maps each colour role of `tokens.json` to a slot (`"bg"`), `{ "slot": "accent", "alpha": "80" }`,
+  `{ "mix": [<slot or #RRGGBB>, <slot or #RRGGBB>, 0.3] }` or `{ "shift": { "slot": "accent", "hue": 16, "light": 0.04, "sat": 1 } }`.
+  A role whose own value has an alpha byte keeps it.
+- `fixed` lists roles that must not change (skin, a logo's own colours, a white flash). Every colour role must be in `roles` or in
+  `fixed`: `pack check` reports the others (`tokens.palette`) and warns where a `contrast` pair falls short with any preset.
+- `contrast` names pairs of the pack's own roles with a minimum ratio; `plan` and `palette show --pack` report a palette that breaks one.
+- `"mode": "engine"` is for a pack that draws with its own script: it has no `roles`, and `"engine": { "arg": "custom:{bg}:{accent}" }`
+  says what to give the script (`{bg}`, `{accent}`, `{secondary}`, `{id}` are replaced, six hex digits without `#`). `plan --palette`
+  prints the argument; the pack's tokens are not changed.
+
+`--palette <id>` works with `build`, `plan`, `showreel` and `recolor --pack` the way `--theme` does (the two exclude each other); a
+pack without `theme-map.json` refuses it and names `--theme`. A palette is not verified on its own: check a light and a dark one in a
+preview. Colours baked into a pack's SVG or image files do not change; list those in the pack's style card.
+
 ## 5. Style card
 
 Written for people, in the user's language, keeping only what helps make a new
@@ -450,6 +489,7 @@ marked *public*. Each problem or warning is reported with its rule id and a mess
 | `tokens.file` | `tokens/tokens.json` is missing, invalid, or has an unknown group |
 | `tokens.source` | a token lacks a valid `source`, its `value` (`family` for fonts), or `from` when measured, seen or inferred |
 | `tokens.card_mismatch` | a color value or font family from the tokens does not appear in `style-card.md` |
+| `tokens.palette` | `tokens/theme-map.json` has a wrong shape, names a slot or role that does not exist, or leaves a colour role neither mapped nor fixed (a contrast pair that falls short with a preset is a warning) |
 | `tokens.theme` | a file in `tokens/themes/` has a bad name, names a colour role `tokens.json` lacks, or a value that is not `#RRGGBB` / `#RRGGBBAA` |
 | `checklist.invalid` | `checklist.json` is missing or invalid, has fewer than 8 or more than 12 items, or has a bad or duplicate id |
 | `feasibility.invalid` | `feasibility.json` is missing or invalid, an effect has a bad status, or an id repeats |

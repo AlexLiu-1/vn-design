@@ -31,7 +31,7 @@ Read `vn-constraints.md` and `vn-native.md` (in this folder) first. Sequences fr
 When the user wants the project in other colours (a brand palette, one of a pack's themes), do not recolour items one
 by one. Write the project as a dump with each item's `itemId` (`formats/pack-files.md`), then
 `vn-design recolor <dump> --project <projectId> --map <map.json>` (`{ "#F24D1F": "#2F6BFF" }`), or
-`--pack <pack> --theme <id>` for a pack's theme. It gives the calls in order: `update_text` for texts,
+`--pack <pack> --theme <id>` for a pack's theme, or `--pack <pack> --palette <id>` for a preset palette (`palette list`; the pack needs `tokens/theme-map.json`). It gives the calls in order: `update_text` for texts,
 `set_clip_appearance` `color` for colour blocks and colour clips, `update_overlay` `svgColors` for SVG overlays and
 stickers; a text with keyframes gets the colours at every keyframe (`set_keyframes`), and a colour block with keyframes
 takes one `set_clip_appearance` `color` call (VN keeps its keyframes). Show the user what it changes, run the calls, then `get_project_changes`. What it lists as

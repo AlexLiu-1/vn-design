@@ -83,6 +83,11 @@ and continue with the measurements that do not need it.
      files into the pack and list them as assets); its colours stay colour roles.
    - A pack the user wants in other colours too: one `tokens/themes/<id>.json` per palette, naming only the colour
      roles it changes (`spec/style-pack.md` section 4.8); `vn-design plan <pack> --theme <id>` shows it is used.
+   - A pack that should take any of the preset palettes: write `tokens/theme-map.json` (`spec/style-pack.md` section 4.9). For
+     every colour role decide what it is (a background, a panel, text on the background, the accent, text on the accent, a card and
+     its ink, a line) and map it to the matching slot, or list it in `fixed`; add `contrast` pairs for the text that must stay readable.
+     Check with `vn-design pack check` and `vn-design palette show <light and dark preset> --pack <pack>`; colours drawn into SVG or image
+     files do not change, so keep them out of the files that must change or say so in the style card.
    - `manifest.json`: `inputs` (what the user brings, with constraints), the `vn`
      block (minimum version, Pro resources, credit steps, uploads) and, to make the
      pack buildable, a `build` recipe made only from vn-design's existing blocks
