@@ -30,4 +30,5 @@ Read `style-card.md`, `checklist.json` and `feasibility.json`. Tell the user: th
 "Enlarge the text for 9:16: title about the full width with at most 5 % bleed, front words scale 1.4-2.3 below the face, bottom lines whip in from the left and right edges."
 
 ## Theme switch
+For a preset palette, first run `vn-design palette show {PALETTE} --pack <pack>` and use the colours it prints for bg, ink, accent, accent-ink and sub as the theme.
 "Rebuild with theme {THEME}: recolour the dim overlay, texts and strokes. Text effect packs only change fill; use plain text with colour and stroke keyframes when the whole look must change."

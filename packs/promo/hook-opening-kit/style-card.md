@@ -32,6 +32,8 @@ Default theme "volt" (all values also in `tokens/tokens.json`):
 
 Other themes are in `tokens/themes/`: **signal** (bg #F4F1EA, ink #111111, accent #E5322D) and **ocean** (bg #0B1B3A, accent #F5C451). A theme names only the roles it changes.
 
+Preset palettes: `tokens/theme-map.json` maps `bg`, `ink`, `accent`, `accent-ink` and `sub` to the standard palette slots (`tile` and `flash` stay as they are). This pack has no build recipe, so `--palette` does not recolour a build: run `vn-design palette show <palette> --pack <pack>` and use the `colors` it prints as the theme values for those five roles. The logo tiles are bitmaps and keep their own colours.
+
 Font: **Inter-Black** [chosen] (VN built-in, English). For other scripts use a bold local font plus a stroke.
 
 Sizes: VN font size is relative to the canvas width, so the same size fills the same width in 16:9 and 9:16. Per character about 0.0017 x font size of the canvas width for Inter-Black capitals [measured]. Minimum size 18, bottom row 26 or more.
